@@ -1,0 +1,115 @@
+"""Command-line interface for MedGraph-Agent (`medgraph demo` & `medgraph serve`)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+import uvicorn
+
+from medgraph_agent.pipeline import MedGraphPipeline
+from medgraph_agent.schemas import ConsultationRequest, PatientProfile
+
+
+def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
+    print("=" * 72)
+    print(f"MedGraph-Agent v0.1.0 | {case_title}")
+    print(f"Engine: {resp_dict['engine_mode']} | Total: {resp_dict['stage_timings_ms'].get('total_ms', 0)} ms")
+    print("-" * 72)
+
+    s1 = resp_dict["stage1_extraction"]
+    pres = [f"+{p['name_zh']}({p['id']})" for p in s1["present_phenotypes"]]
+    excl = [f"-{p['name_zh']}({p['id']})" for p in s1["excluded_phenotypes"]]
+    print(f"[Stage 1] 侧别={s1['dominant_laterality']} | 起病={s1['dominant_onset']}")
+    print("  阳性表型:", ", ".join(pres) or "无")
+    print("  阴性排除:", ", ".join(excl) or "无")
+
+    s2 = resp_dict["stage2_reasoning"]
+    if s2["red_flag_alerts"]:
+        for rf in s2["red_flag_alerts"]:
+            print(f"  [RED FLAG · {rf['severity'].upper()}] {rf['disease_name']}: {rf['reason']}")
+
+    print("[Stage 2] 候选疾病图谱排序:")
+    for cand in s2["candidates"][:4]:
+        print(
+            f"  #{cand['rank']} {cand['name_zh']} ({cand['icd10']}) "
+            f"Post={cand['posterior_probability']*100:.1f}% | "
+            f"Score={cand['total_score']:.2f} "
+            f"(+{cand['positive_score']:.2f}, cov=+{cand['coverage_bonus']:.2f}, pen=-{cand['exclusion_penalty']:.2f})"
+        )
+
+    s3 = resp_dict["stage3_questions"]
+    print(f"[Stage 3] 竞争熵 H={s3['prior_entropy_bits']:.3f} bits | 靶向追问:")
+    for q in s3["questions"]:
+        print(f"  - [{q['phenotype_id']}] {q['question_text']} (IG={q['information_gain_bits']:.4f} bits)")
+
+    s4 = resp_dict["stage4_evidence"]
+    print("[Stage 4] 循证指南卡:")
+    for ev in s4["evidence_cards"][:2]:
+        print(f"  - [{ev['evidence_level']} | {ev['guideline_id']}] {ev['title']} (score={ev['total_score']:.2f})")
+
+    s5 = resp_dict["stage5_emr_guard"]
+    print(f"[Stage 5] 病历质控: passed={s5['passed']} | score={s5['quality_score']}/100")
+    for issue in s5["issues"]:
+        print(f"  * [{issue['severity'].upper()}] {issue['rule_id']} {issue['title']}")
+    print("=" * 72)
+
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except (OSError, ValueError):
+            pass
+    parser = argparse.ArgumentParser(
+        prog="medgraph",
+        description="MedGraph-Agent: Explainable Phenotype KG & Information-Gain Consultation CLI",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    serve_p = sub.add_parser("serve", help="Start FastAPI server and Web Reasoning Workbench")
+    serve_p.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    serve_p.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
+    serve_p.add_argument("--reload", action="store_true", help="Enable uvicorn auto-reload")
+
+    demo_p = sub.add_parser("demo", help="Run built-in deterministic clinical reasoning demo")
+    demo_p.add_argument(
+        "--case",
+        default="acute_glaucoma",
+        help="Demo case_id (acute_glaucoma, crao_stroke, anterior_uveitis, ambiguous_red_eye, qc_conflict_demo)",
+    )
+    demo_p.add_argument("--json", action="store_true", help="Output raw JSON response")
+
+    args = parser.parse_args(argv)
+
+    if args.command == "serve":
+        uvicorn.run("medgraph_agent.web.app:app", host=args.host, port=args.port, reload=args.reload)
+        return 0
+
+    if args.command == "demo":
+        pipeline = MedGraphPipeline()
+        cases = pipeline.load_demo_cases()
+        selected = next((c for c in cases if c["case_id"] == args.case), None)
+        if selected is None:
+            valid = ", ".join(c["case_id"] for c in cases)
+            print(f"Unknown case '{args.case}'. Available cases: {valid}", file=sys.stderr)
+            return 2
+
+        req = ConsultationRequest(
+            clinical_text=selected["clinical_text"],
+            patient_profile=PatientProfile(**selected.get("patient_profile", {})),
+            proposed_plan=selected.get("proposed_plan", []),
+        )
+        resp = pipeline.run_sync(req)
+        if args.json:
+            print(json.dumps(resp.model_dump(), ensure_ascii=False, indent=2))
+        else:
+            _print_pretty_summary(selected["title"], resp.model_dump())
+        return 0
+
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

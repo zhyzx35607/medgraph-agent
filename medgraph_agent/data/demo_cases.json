@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "cases": [
+    {
+      "case_id": "acute_glaucoma",
+      "title": "典型急症1 · 右眼突发剧痛虹视伴同侧头痛呕吐",
+      "patient_profile": {
+        "age": 66,
+        "sex": "female",
+        "allergies": ["磺胺类过敏"],
+        "past_history": ["远视眼"],
+        "current_medications": []
+      },
+      "clinical_text": "患者66岁女性，傍晚暗室看电视后突发右眼剧烈眼球胀痛3小时，伴注视灯光彩虹圈（虹视）、右眼视物模糊下降，并出现右侧剧烈头痛及恶心呕吐2次。查体：右眼混合充血，角膜雾状混浊水肿，前房极浅，右眼瞳孔竖椭圆形中度散大固定，指测眼压T+2（非接触眼压52mmHg）；否认外伤史，无脓性分泌物。",
+      "proposed_plan": ["甘露醇静脉滴注降眼压", "毛果芸香碱频点缩瞳", "前房角镜评估"]
+    },
+    {
+      "case_id": "crao_stroke",
+      "title": "典型急症2 · 左眼骤然无痛性失明伴樱桃红斑",
+      "patient_profile": {
+        "age": 71,
+        "sex": "male",
+        "allergies": [],
+        "past_history": ["心房颤动", "高血压"],
+        "current_medications": ["氨氯地平"]
+      },
+      "clinical_text": "患者71岁男性，既往有心房颤动及高血压病史，1小时前晨起突发左眼无痛性视力丧失，仅剩眼前手动。否认眼痛，无眼红，无畏光流泪，无咀嚼痛。查体：左眼RAPD阳性，眼底见后极部视网膜弥漫乳白色水肿伴黄斑樱桃红斑，眼压15mmHg正常。",
+      "proposed_plan": ["急诊卒中中心会诊", "颈动脉超声与心电图评估", "急查血沉与CRP"]
+    },
+    {
+      "case_id": "anterior_uveitis",
+      "title": "鉴别诊断3 · 青年男性眼红畏光眼痛伴晨僵（待与急性青光眼鉴别）",
+      "patient_profile": {
+        "age": 29,
+        "sex": "male",
+        "allergies": [],
+        "past_history": ["强直性脊柱炎腰背晨僵"],
+        "current_medications": []
+      },
+      "clinical_text": "患者29岁男性，左眼眼红、眼痛、明显畏光流泪伴轻度视物模糊2天。既往有腰背晨僵及强直性脊柱炎病史。否认虹视，无恶心呕吐，无脓性分泌物。裂隙灯见左眼睫状充血，角膜后尘状沉着物（KP阳性），前房房水闪辉，左眼瞳孔缩小部分后粘连，眼压14mmHg（无高眼压）。",
+      "proposed_plan": ["醋酸泼尼松龙滴眼液抗炎", "复方托吡卡胺活动瞳孔防粘连", "HLA-B27复核"]
+    },
+    {
+      "case_id": "ambiguous_red_eye",
+      "title": "信息增益追问演示4 · 模糊主诉“单眼发红伴视物不清”（触发高区分度追问）",
+      "patient_profile": {
+        "age": 54,
+        "sex": "female",
+        "allergies": ["青霉素过敏"],
+        "past_history": [],
+        "current_medications": []
+      },
+      "clinical_text": "患者54岁女性，主诉右眼发红伴视物模糊半天，略感畏光不适，尚未测眼压及裂隙灯。",
+      "proposed_plan": []
+    },
+    {
+      "case_id": "qc_conflict_demo",
+      "title": "质控拦截演示5 · 侧别矛盾 + 磺胺类交叉过敏 + 急性青光眼误开散瞳药",
+      "patient_profile": {
+        "age": 64,
+        "sex": "female",
+        "allergies": ["磺胺类药物严重皮疹过敏"],
+        "past_history": ["支气管哮喘"],
+        "current_medications": []
+      },
+      "clinical_text": "患者64岁女性，右眼突发剧烈眼痛、虹视、视力下降伴同侧头痛呕吐4小时，右眼高眼压48mmHg，瞳孔散大固定，角膜水肿。",
+      "proposed_plan": [
+        "拟行左眼激光周边虹膜切除术",
+        "口服乙酰唑胺片250mg降眼压",
+        "噻吗洛尔滴眼液点眼",
+        "阿托品滴眼液散瞳检查"
+      ]
+    }
+  ]
+}

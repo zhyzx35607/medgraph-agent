@@ -1,0 +1,580 @@
+{
+  "version": "1.0.0",
+  "disclaimer": "Synthetic textbook-level phenotype-disease weighted bipartite graph for open-source medical AI architecture research. Does not constitute medical advice.",
+  "diseases": [
+    {
+      "id": "DIS:OPH_001",
+      "name_zh": "急性闭角型青光眼（急性发作期）",
+      "name_en": "Acute Angle-Closure Glaucoma",
+      "icd10": "H40.21",
+      "specialty": "眼科 · 青光眼",
+      "prior": 0.045,
+      "is_red_flag": true,
+      "red_flag_reason": "眼科急危重症：眼压急剧飙升可在24–48小时内造成不可逆视神经萎缩与永久失明，需立即紧急降眼压处理并排查全身禁忌用药。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": ["散瞳剂/抗胆碱药（阿托品、托吡卡胺）"],
+      "recommended_workup": ["非接触/Goldmann眼压测量", "前房角镜/UBM检查", "裂隙灯角膜与瞳孔评估"],
+      "phenotypes": {
+        "HP:0200026": {"weight": 0.96, "frequency": "very_frequent", "is_core": true},
+        "HP:0007663": {"weight": 0.92, "frequency": "very_frequent", "is_core": true},
+        "HP:0012798": {"weight": 0.90, "frequency": "frequent", "is_core": true},
+        "HP:0007906": {"weight": 0.98, "frequency": "obligate", "is_core": true},
+        "HP:0007957": {"weight": 0.88, "frequency": "very_frequent", "is_core": false},
+        "HP:0011499": {"weight": 0.94, "frequency": "very_frequent", "is_core": true},
+        "HP:0030834": {"weight": 0.80, "frequency": "frequent", "is_core": false},
+        "HP:0002315": {"weight": 0.84, "frequency": "frequent", "is_core": false},
+        "HP:0002017": {"weight": 0.78, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0200026": 0.75,
+        "HP:0007906": 0.95,
+        "HP:0011499": 0.65
+      }
+    },
+    {
+      "id": "DIS:OPH_002",
+      "name_zh": "原发性开角型青光眼",
+      "name_en": "Primary Open-Angle Glaucoma",
+      "icd10": "H40.1",
+      "specialty": "眼科 · 青光眼",
+      "prior": 0.060,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["非哮喘筛查下禁用非选择性β受体阻滞剂（噻吗洛尔）"],
+      "recommended_workup": ["24小时眼压曲线", "标准自动视野检查", "视盘OCT与RNFL厚度分析", "房角镜检查"],
+      "phenotypes": {
+        "HP:0007906": {"weight": 0.82, "frequency": "frequent", "is_core": true},
+        "HP:0001095": {"weight": 0.95, "frequency": "very_frequent", "is_core": true},
+        "HP:0001123": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0007663": {"weight": 0.55, "frequency": "occasional", "is_core": false},
+        "HP:0000545": {"weight": 0.45, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0001095": 0.80,
+        "HP:0001123": 0.60
+      }
+    },
+    {
+      "id": "DIS:OPH_003",
+      "name_zh": "视网膜中央动脉阻塞",
+      "name_en": "Central Retinal Artery Occlusion (CRAO)",
+      "icd10": "H34.1",
+      "specialty": "眼科 · 眼底血管急症",
+      "prior": 0.018,
+      "is_red_flag": true,
+      "red_flag_reason": "眼卒中超急症：视网膜内层缺血超过90分钟即可导致永久性视功能丧失，且高度提示急性缺血性脑卒中与心血管栓塞风险。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["散瞳眼底检查/OCT", "颈动脉多普勒超声与心电图", "卒中中心绿色通道评估", "ESR与CRP（排查巨细胞动脉炎）"],
+      "phenotypes": {
+        "HP:0025586": {"weight": 0.98, "frequency": "obligate", "is_core": true},
+        "HP:0007663": {"weight": 0.95, "frequency": "obligate", "is_core": true},
+        "HP:0012795": {"weight": 0.96, "frequency": "very_frequent", "is_core": true},
+        "HP:0012046": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0001638": {"weight": 0.72, "frequency": "frequent", "is_core": false},
+        "HP:0000822": {"weight": 0.65, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0025586": 0.80,
+        "HP:0012795": 0.75
+      }
+    },
+    {
+      "id": "DIS:OPH_004",
+      "name_zh": "视网膜中央静脉阻塞",
+      "name_en": "Central Retinal Vein Occlusion (CRVO)",
+      "icd10": "H34.81",
+      "specialty": "眼科 · 眼底病",
+      "prior": 0.038,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "urgent",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["黄斑OCT（评估黄斑水肿）", "超广角眼底照相/FFA", "血压、血糖及血脂凝血筛查"],
+      "phenotypes": {
+        "HP:0025586": {"weight": 0.84, "frequency": "very_frequent", "is_core": true},
+        "HP:0007663": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0030860": {"weight": 0.96, "frequency": "obligate", "is_core": true},
+        "HP:0012046": {"weight": 0.58, "frequency": "occasional", "is_core": false},
+        "HP:0000822": {"weight": 0.74, "frequency": "frequent", "is_core": false},
+        "HP:0000819": {"weight": 0.50, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0030860": 0.85
+      }
+    },
+    {
+      "id": "DIS:OPH_005",
+      "name_zh": "孔源性视网膜脱离",
+      "name_en": "Rhegmatogenous Retinal Detachment",
+      "icd10": "H33.0",
+      "specialty": "眼科 · 眼底外科",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "眼科急症：脱离一旦累及黄斑区将严重影响术后中心视力恢复，需限期手术复位。",
+      "urgency_level": "urgent",
+      "contraindicated_drug_classes": ["剧烈运动或散瞳前未排查窄房角者慎用强效缩瞳剂（毛果芸香碱可诱发玻璃体牵拉）"],
+      "recommended_workup": ["散瞳间接检眼镜三面镜检查", "眼部B超", "超广角眼底照相与黄斑OCT"],
+      "phenotypes": {
+        "HP:0100833": {"weight": 0.86, "frequency": "very_frequent", "is_core": true},
+        "HP:0030083": {"weight": 0.88, "frequency": "frequent", "is_core": true},
+        "HP:0030845": {"weight": 0.95, "frequency": "very_frequent", "is_core": true},
+        "HP:0000541": {"weight": 0.97, "frequency": "obligate", "is_core": true},
+        "HP:0007663": {"weight": 0.82, "frequency": "frequent", "is_core": false},
+        "HP:0000545": {"weight": 0.72, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0030845": 0.65,
+        "HP:0000541": 0.90
+      }
+    },
+    {
+      "id": "DIS:OPH_006",
+      "name_zh": "急性前葡萄膜炎（虹膜睫状体炎）",
+      "name_en": "Acute Anterior Uveitis",
+      "icd10": "H20.0",
+      "specialty": "眼科 · 葡萄膜病",
+      "prior": 0.050,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "urgent",
+      "contraindicated_drug_classes": ["缩瞳剂（毛果芸香碱会加重虹膜后粘连与睫状肌痉挛痛）"],
+      "recommended_workup": ["裂隙灯前房闪辉/KP分级", "眼压测量（警惕继发性眼压变化）", "HLA-B27及风湿免疫筛查"],
+      "phenotypes": {
+        "HP:0200026": {"weight": 0.86, "frequency": "very_frequent", "is_core": true},
+        "HP:0000992": {"weight": 0.88, "frequency": "very_frequent", "is_core": true},
+        "HP:0030834": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0011500": {"weight": 0.85, "frequency": "frequent", "is_core": true},
+        "HP:0012373": {"weight": 0.96, "frequency": "obligate", "is_core": true},
+        "HP:0007663": {"weight": 0.68, "frequency": "frequent", "is_core": false},
+        "HP:0009926": {"weight": 0.62, "frequency": "occasional", "is_core": false},
+        "HP:0001369": {"weight": 0.70, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0012373": 0.85,
+        "HP:0200026": 0.55,
+        "HP:0011500": 0.50
+      }
+    },
+    {
+      "id": "DIS:OPH_007",
+      "name_zh": "感染性角膜炎（细菌/真菌性角膜溃疡）",
+      "name_en": "Infectious Keratitis (Corneal Ulcer)",
+      "icd10": "H16.0",
+      "specialty": "眼科 · 角膜与眼表",
+      "prior": 0.042,
+      "is_red_flag": true,
+      "red_flag_reason": "重度致盲性感染急症：角膜溃疡伴前房积脓进展迅速，存在角膜穿孔及眼内炎风险，未明确病原体前严禁盲目单用糖皮质激素滴眼液。",
+      "urgency_level": "urgent",
+      "contraindicated_drug_classes": ["局部糖皮质激素滴眼液（真菌性或急性细菌性溃疡期禁用）"],
+      "recommended_workup": ["角膜病灶刮片涂片及细菌/真菌培养药敏", "共聚焦显微镜检查", "角膜荧光素染色裂隙灯照相"],
+      "phenotypes": {
+        "HP:0200026": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0000992": {"weight": 0.88, "frequency": "very_frequent", "is_core": true},
+        "HP:0009926": {"weight": 0.84, "frequency": "very_frequent", "is_core": false},
+        "HP:0030834": {"weight": 0.85, "frequency": "very_frequent", "is_core": false},
+        "HP:0007759": {"weight": 0.97, "frequency": "obligate", "is_core": true},
+        "HP:0007700": {"weight": 0.86, "frequency": "frequent", "is_core": true},
+        "HP:0030870": {"weight": 0.82, "frequency": "frequent", "is_core": true},
+        "HP:0007663": {"weight": 0.80, "frequency": "frequent", "is_core": false},
+        "HP:0030839": {"weight": 0.72, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0007759": 0.92,
+        "HP:0200026": 0.65
+      }
+    },
+    {
+      "id": "DIS:OPH_008",
+      "name_zh": "糖尿病视网膜病变",
+      "name_en": "Diabetic Retinopathy",
+      "icd10": "E11.31",
+      "specialty": "眼科 · 眼底内分泌",
+      "prior": 0.075,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["散瞳七方位/超广角眼底检查", "黄斑OCT及OCTA", "荧光素眼底血管造影（FFA）", "HbA1c与肾功能检测"],
+      "phenotypes": {
+        "HP:0000819": {"weight": 0.96, "frequency": "obligate", "is_core": true},
+        "HP:0007902": {"weight": 0.95, "frequency": "very_frequent", "is_core": true},
+        "HP:0007663": {"weight": 0.78, "frequency": "frequent", "is_core": true},
+        "HP:0100833": {"weight": 0.65, "frequency": "occasional", "is_core": false},
+        "HP:0012508": {"weight": 0.58, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0000819": 0.90,
+        "HP:0007902": 0.75
+      }
+    },
+    {
+      "id": "DIS:OPH_009",
+      "name_zh": "年龄相关性黄斑变性（新生血管性/干性）",
+      "name_en": "Age-Related Macular Degeneration (AMD)",
+      "icd10": "H35.30",
+      "specialty": "眼科 · 黄斑病",
+      "prior": 0.068,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["黄斑高分辨OCT与OCTA", "Amsler方格表自测", "眼底彩照及必要时ICGA"],
+      "phenotypes": {
+        "HP:0012508": {"weight": 0.93, "frequency": "very_frequent", "is_core": true},
+        "HP:0011508": {"weight": 0.96, "frequency": "obligate", "is_core": true},
+        "HP:0007663": {"weight": 0.85, "frequency": "very_frequent", "is_core": true}
+      },
+      "exclusion_penalties": {
+        "HP:0011508": 0.85,
+        "HP:0012508": 0.60
+      }
+    },
+    {
+      "id": "DIS:OPH_010",
+      "name_zh": "年龄相关性白内障",
+      "name_en": "Age-Related Cataract",
+      "icd10": "H25.9",
+      "specialty": "眼科 · 晶状体病",
+      "prior": 0.095,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["裂隙灯散瞳晶状体LOCS III分级", "最佳矫正视力与验光", "光学生物测量及角膜内皮计数"],
+      "phenotypes": {
+        "HP:0000518": {"weight": 0.97, "frequency": "obligate", "is_core": true},
+        "HP:0007663": {"weight": 0.88, "frequency": "very_frequent", "is_core": true},
+        "HP:0000992": {"weight": 0.42, "frequency": "occasional", "is_core": false},
+        "HP:0000651": {"weight": 0.35, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0000518": 0.92,
+        "HP:0007663": 0.65
+      }
+    },
+    {
+      "id": "DIS:OPH_011",
+      "name_zh": "干眼症（睑板腺功能障碍相关）",
+      "name_en": "Dry Eye Disease",
+      "icd10": "H04.12",
+      "specialty": "眼科 · 眼表疾病",
+      "prior": 0.110,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["长期高频使用含苯扎氯铵防腐剂滴眼液"],
+      "recommended_workup": ["非侵入性泪膜破裂时间（NIBUT）", "角膜荧光素染色评分", "睑板腺红外成像与Schirmer I试验"],
+      "phenotypes": {
+        "HP:0001097": {"weight": 0.95, "frequency": "very_frequent", "is_core": true},
+        "HP:0030872": {"weight": 0.93, "frequency": "very_frequent", "is_core": true},
+        "HP:0030833": {"weight": 0.55, "frequency": "occasional", "is_core": false},
+        "HP:0000992": {"weight": 0.52, "frequency": "occasional", "is_core": false},
+        "HP:0009926": {"weight": 0.48, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0001097": 0.80,
+        "HP:0030872": 0.70
+      }
+    },
+    {
+      "id": "DIS:OPH_012",
+      "name_zh": "过敏性结膜炎",
+      "name_en": "Allergic Conjunctivitis",
+      "icd10": "H10.1",
+      "specialty": "眼科 · 眼表变态反应",
+      "prior": 0.085,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["裂隙灯睑结膜乳头/滤泡检查", "过敏原筛查（必要时）", "眼压基线监测（若短期用激素滴眼液）"],
+      "phenotypes": {
+        "HP:0030838": {"weight": 0.96, "frequency": "obligate", "is_core": true},
+        "HP:0030833": {"weight": 0.84, "frequency": "very_frequent", "is_core": true},
+        "HP:0030840": {"weight": 0.78, "frequency": "frequent", "is_core": false},
+        "HP:0012393": {"weight": 0.82, "frequency": "frequent", "is_core": true},
+        "HP:0009926": {"weight": 0.65, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0030838": 0.88,
+        "HP:0030839": 0.35
+      }
+    },
+    {
+      "id": "DIS:OPH_013",
+      "name_zh": "急性细菌性结膜炎",
+      "name_en": "Acute Bacterial Conjunctivitis",
+      "icd10": "H10.0",
+      "specialty": "眼科 · 眼表感染",
+      "prior": 0.078,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["患眼严禁包扎遮盖（包扎升高结膜囊温度加速细菌繁殖）"],
+      "recommended_workup": ["裂隙灯排查角膜受累", "重度或超急性脓性分泌物行涂片革兰染色"],
+      "phenotypes": {
+        "HP:0030839": {"weight": 0.96, "frequency": "very_frequent", "is_core": true},
+        "HP:0030833": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0001097": {"weight": 0.62, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0030839": 0.85,
+        "HP:0030833": 0.75
+      }
+    },
+    {
+      "id": "DIS:OPH_014",
+      "name_zh": "病毒性结膜炎",
+      "name_en": "Viral Conjunctivitis",
+      "icd10": "B30.9",
+      "specialty": "眼科 · 眼表感染",
+      "prior": 0.072,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["单纯疱疹病毒上皮型角膜受累时禁用局部糖皮质激素"],
+      "recommended_workup": ["裂隙灯下睑结膜滤泡与角膜上皮点状浸润检查", "耳前淋巴结触诊", "接触隔离宣教"],
+      "phenotypes": {
+        "HP:0030840": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0030833": {"weight": 0.88, "frequency": "very_frequent", "is_core": true},
+        "HP:0001945": {"weight": 0.84, "frequency": "frequent", "is_core": true},
+        "HP:0001097": {"weight": 0.65, "frequency": "frequent", "is_core": false},
+        "HP:0009926": {"weight": 0.70, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0030840": 0.75,
+        "HP:0030833": 0.75
+      }
+    },
+    {
+      "id": "DIS:OPH_015",
+      "name_zh": "急性视神经炎",
+      "name_en": "Acute Optic Neuritis",
+      "icd10": "H46.9",
+      "specialty": "眼科 · 神经眼科",
+      "prior": 0.028,
+      "is_red_flag": true,
+      "red_flag_reason": "神经眼科急症：需排查视神经脊髓炎谱系疾病（AQP4/MOG抗体）及多发性硬化，避免单用口服泼尼松增加复发率。",
+      "urgency_level": "urgent",
+      "contraindicated_drug_classes": ["典型脱髓鞘视神经炎禁忌单独口服中等剂量泼尼松（ONTT研究证实增加复发风险）"],
+      "recommended_workup": ["眼眶及颅脑增强MRI", "血清AQP4-IgG与MOG-IgG检测", "视野、VEP与色觉检查"],
+      "phenotypes": {
+        "HP:0007663": {"weight": 0.92, "frequency": "very_frequent", "is_core": true},
+        "HP:0030850": {"weight": 0.93, "frequency": "very_frequent", "is_core": true},
+        "HP:0000551": {"weight": 0.88, "frequency": "very_frequent", "is_core": true},
+        "HP:0012046": {"weight": 0.91, "frequency": "very_frequent", "is_core": true},
+        "HP:0001123": {"weight": 0.75, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0007663": 0.85,
+        "HP:0012046": 0.70
+      }
+    },
+    {
+      "id": "DIS:OPH_016",
+      "name_zh": "甲状腺相关眼病",
+      "name_en": "Thyroid Eye Disease (Graves Orbitopathy)",
+      "icd10": "E05.0",
+      "specialty": "眼科 · 眼眶与内分泌",
+      "prior": 0.032,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["活动期中重度眼病慎行放射性碘-131治疗而无糖皮质激素保护"],
+      "recommended_workup": ["Hertel眼球突出度与CAS活动度评分", "眼眶CT/MRI评估眼外肌腹肥大", "甲状腺功能及TRAb抗体检测"],
+      "phenotypes": {
+        "HP:0000520": {"weight": 0.95, "frequency": "very_frequent", "is_core": true},
+        "HP:0000651": {"weight": 0.82, "frequency": "frequent", "is_core": true},
+        "HP:0000836": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0001097": {"weight": 0.65, "frequency": "frequent", "is_core": false},
+        "HP:0030833": {"weight": 0.58, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0000520": 0.80,
+        "HP:0000836": 0.65
+      }
+    },
+    {
+      "id": "DIS:OPH_017",
+      "name_zh": "睑腺炎（麦粒肿）",
+      "name_en": "Hordeolum",
+      "icd10": "H00.0",
+      "specialty": "眼科 · 眼睑病",
+      "prior": 0.080,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["脓肿未成熟期严禁自行挤压（眼睑静脉无瓣膜，可致海绵窦血栓性静脉炎）"],
+      "recommended_workup": ["眼睑局部触诊与睑缘翻转检查", "必要时排查眶隔前蜂窝织炎扩散征象"],
+      "phenotypes": {
+        "HP:0010609": {"weight": 0.97, "frequency": "obligate", "is_core": true},
+        "HP:0200026": {"weight": 0.68, "frequency": "frequent", "is_core": false},
+        "HP:0030833": {"weight": 0.52, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0010609": 0.92
+      }
+    },
+    {
+      "id": "DIS:OPH_018",
+      "name_zh": "玻璃体后脱离",
+      "name_en": "Posterior Vitreous Detachment (PVD)",
+      "icd10": "H43.81",
+      "specialty": "眼科 · 玻璃体病",
+      "prior": 0.070,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["散瞳周边视网膜详细检查（必须排除伴发视网膜裂孔）", "眼部B超"],
+      "phenotypes": {
+        "HP:0100833": {"weight": 0.94, "frequency": "very_frequent", "is_core": true},
+        "HP:0030083": {"weight": 0.78, "frequency": "frequent", "is_core": true},
+        "HP:0000545": {"weight": 0.62, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0100833": 0.85,
+        "HP:0030845": -0.25
+      }
+    },
+    {
+      "id": "DIS:SYS_001",
+      "name_zh": "高血压视网膜病变及高血压急症",
+      "name_en": "Hypertensive Retinopathy / Hypertensive Crisis",
+      "icd10": "H35.03",
+      "specialty": "内科 · 心血管与眼底关联",
+      "prior": 0.045,
+      "is_red_flag": true,
+      "red_flag_reason": "全身血管急症信号：恶性高血压伴视盘水肿或火焰状出血提示靶器官急性损害，需紧急平稳调控血压。",
+      "urgency_level": "urgent",
+      "contraindicated_drug_classes": ["拟交感血管收缩类滴眼液（去氧肾上腺素散瞳剂慎用）"],
+      "recommended_workup": ["双上肢血压连续监测", "眼底Keith-Wagener分级检查", "肾功能、尿蛋白及心电图评估"],
+      "phenotypes": {
+        "HP:0000822": {"weight": 0.97, "frequency": "obligate", "is_core": true},
+        "HP:0002315": {"weight": 0.78, "frequency": "frequent", "is_core": true},
+        "HP:0007663": {"weight": 0.74, "frequency": "frequent", "is_core": false},
+        "HP:0030860": {"weight": 0.80, "frequency": "frequent", "is_core": true}
+      },
+      "exclusion_penalties": {
+        "HP:0000822": 0.92
+      }
+    },
+    {
+      "id": "DIS:SYS_002",
+      "name_zh": "巨细胞动脉炎（动脉炎性前部缺血性视神经病变）",
+      "name_en": "Giant Cell Arteritis (Arteritic AION)",
+      "icd10": "M31.5",
+      "specialty": "内科 · 风湿免疫与神经眼科急症",
+      "prior": 0.014,
+      "is_red_flag": true,
+      "red_flag_reason": "高危双盲急症：未及时启动大剂量全身糖皮质激素冲击治疗时，对侧眼可在数日内继发永久性失明。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["急查血沉（ESR）、C反应蛋白（CRP）与血小板", "颞浅动脉彩色超声或活检", "风湿免疫科急会诊评估激素冲击"],
+      "phenotypes": {
+        "HP:0025586": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0030880": {"weight": 0.97, "frequency": "very_frequent", "is_core": true},
+        "HP:0002315": {"weight": 0.88, "frequency": "very_frequent", "is_core": true},
+        "HP:0012046": {"weight": 0.84, "frequency": "frequent", "is_core": false},
+        "HP:0007663": {"weight": 0.90, "frequency": "very_frequent", "is_core": true},
+        "HP:0000651": {"weight": 0.48, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0030880": 0.82,
+        "HP:0002315": 0.60
+      }
+    },
+    {
+      "id": "DIS:SYS_003",
+      "name_zh": "视觉先兆性偏头痛",
+      "name_en": "Migraine with Visual Aura",
+      "icd10": "G43.1",
+      "specialty": "内科 · 神经内科",
+      "prior": 0.052,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["合并未控制高血压或冠心病者禁用曲普坦类及麦角胺类药物"],
+      "recommended_workup": ["详细询问闪光暗点持续时间（典型为5–60分钟完全可逆）", "眼压检查排除间歇性青光眼", "必要时头颅MRI排除结构性病变"],
+      "phenotypes": {
+        "HP:0002315": {"weight": 0.94, "frequency": "very_frequent", "is_core": true},
+        "HP:0030083": {"weight": 0.86, "frequency": "very_frequent", "is_core": true},
+        "HP:0002017": {"weight": 0.76, "frequency": "frequent", "is_core": false},
+        "HP:0000992": {"weight": 0.74, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0002315": 0.80,
+        "HP:0007906": -0.20
+      }
+    },
+    {
+      "id": "DIS:SYS_004",
+      "name_zh": "HLA-B27相关血清阴性脊柱关节病伴眼受累",
+      "name_en": "HLA-B27 Associated Spondyloarthropathy",
+      "icd10": "M45.9",
+      "specialty": "内科 · 风湿免疫科",
+      "prior": 0.026,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["活动性消化道溃疡或肾功能不全者慎用非甾体抗炎药（NSAIDs）"],
+      "recommended_workup": ["HLA-B27基因分型", "骶髂关节MRI/CT", "ESR、CRP及眼科裂隙灯随访"],
+      "phenotypes": {
+        "HP:0001369": {"weight": 0.96, "frequency": "obligate", "is_core": true},
+        "HP:0012373": {"weight": 0.88, "frequency": "very_frequent", "is_core": true},
+        "HP:0200026": {"weight": 0.75, "frequency": "frequent", "is_core": false},
+        "HP:0000992": {"weight": 0.76, "frequency": "frequent", "is_core": false},
+        "HP:0030834": {"weight": 0.72, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0001369": 0.90
+      }
+    },
+    {
+      "id": "DIS:SYS_005",
+      "name_zh": "2型糖尿病伴微血管并发症",
+      "name_en": "Type 2 Diabetes Mellitus with Microvascular Complications",
+      "icd10": "E11.6",
+      "specialty": "内科 · 内分泌代谢科",
+      "prior": 0.062,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": ["全身应用大剂量糖皮质激素可诱发高渗性高血糖危机"],
+      "recommended_workup": ["空腹/餐后血糖与糖化血红蛋白（HbA1c）", "尿微量白蛋白/肌酐比值（UACR）", "年度散瞳眼底筛查"],
+      "phenotypes": {
+        "HP:0000819": {"weight": 0.97, "frequency": "obligate", "is_core": true},
+        "HP:0007663": {"weight": 0.68, "frequency": "frequent", "is_core": false},
+        "HP:0007902": {"weight": 0.84, "frequency": "frequent", "is_core": true},
+        "HP:0000651": {"weight": 0.42, "frequency": "occasional", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0000819": 0.94
+      }
+    },
+    {
+      "id": "DIS:SYS_006",
+      "name_zh": "颈内动脉眼动脉段TIA / 心源性栓塞综合征",
+      "name_en": "Carotid-Ophthalmic TIA / Cardioembolic Amaurosis",
+      "icd10": "G45.3",
+      "specialty": "内科 · 神经血管科",
+      "prior": 0.022,
+      "is_red_flag": true,
+      "red_flag_reason": "脑卒中预警红旗：一过性黑楿或视网膜动脉栓塞是缺血性脑卒中的高危前驱事件，需紧急抗栓与血管评估。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": ["头颈部CTA/MRA", "24小时动态心电图与经胸超声心动图", "脑梗死DWI序列MRI"],
+      "phenotypes": {
+        "HP:0001638": {"weight": 0.95, "frequency": "very_frequent", "is_core": true},
+        "HP:0025586": {"weight": 0.88, "frequency": "very_frequent", "is_core": true},
+        "HP:0000822": {"weight": 0.72, "frequency": "frequent", "is_core": false},
+        "HP:0007663": {"weight": 0.76, "frequency": "frequent", "is_core": false}
+      },
+      "exclusion_penalties": {
+        "HP:0001638": 0.82
+      }
+    }
+  ]
+}

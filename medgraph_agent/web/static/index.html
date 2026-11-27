@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedGraph-Agent · 循证表型图谱推理透视工作台</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="disclaimer-bar" role="banner">
+    <span class="badge-research">RESEARCH DEMO</span>
+    <span>免责声明：MedGraph-Agent 为医疗 AI 工程架构与算法研究演示系统，内置公开教科书级合成表型知识图谱，不构成真实临床诊断或处方建议。</span>
+  </div>
+
+  <header class="top-header">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">MG</div>
+      <div>
+        <h1>MedGraph-Agent <span class="version-pill">v0.1.0</span></h1>
+        <p class="subtitle">表型标准化映射 · IC知识图谱排序 · 最大信息增益追问 · 循证指南核验 · 病历冲突质控</p>
+      </div>
+    </div>
+    <div class="header-metrics" id="headerMetrics">
+      <span class="metric-chip">图谱加载中...</span>
+    </div>
+  </header>
+
+  <main class="workspace-grid">
+    <!-- Left Column: Clinical Input & Controls -->
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <h2>01 · 临床病例输入与追问上下文</h2>
+        <span class="engine-badge" id="engineBadge">Offline Deterministic</span>
+      </div>
+
+      <div class="field-group">
+        <label for="demoCaseSelect">预置公开典型教学病例</label>
+        <div class="demo-row">
+          <select id="demoCaseSelect"></select>
+          <button type="button" id="loadCaseBtn" class="btn-secondary">载入病例</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="clinicalText">主诉 / 现病史 / 裂隙灯与眼底体征</label>
+        <textarea id="clinicalText" rows="5" placeholder="输入自然语言临床描述，支持显式阴性（如：否认眼痛、无高眼压）及数值（如：眼压48mmHg）..."></textarea>
+      </div>
+
+      <div class="profile-grid">
+        <div class="field-group">
+          <label for="patientAge">年龄</label>
+          <input type="number" id="patientAge" min="0" max="120" placeholder="66" />
+        </div>
+        <div class="field-group">
+          <label for="patientSex">性别</label>
+          <select id="patientSex">
+            <option value="unknown">未指定</option>
+            <option value="female">女性</option>
+            <option value="male">男性</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="patientAllergies">过敏史（逗号分隔）</label>
+          <input type="text" id="patientAllergies" placeholder="如：磺胺类过敏" />
+        </div>
+        <div class="field-group">
+          <label for="patientHistory">全身/既往史（逗号分隔）</label>
+          <input type="text" id="patientHistory" placeholder="如：支气管哮喘, 高血压" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="proposedPlan">拟定医嘱/处置方案（每行一条，用于 Stage 5 质控核验）</label>
+        <textarea id="proposedPlan" rows="3" placeholder="例如：&#10;拟行左眼激光周边虹膜切除术&#10;口服乙酰唑胺片250mg"></textarea>
+      </div>
+
+      <details class="llm-drawer">
+        <summary>可选 OpenAI 兼容 LLM 增强适配器（默认关闭，零密钥纯本地运行）</summary>
+        <div class="llm-fields">
+          <label class="checkbox-row">
+            <input type="checkbox" id="llmEnabled" />
+            <span>启用 LLM 补充表型映射与综述生成</span>
+          </label>
+          <input type="text" id="llmBaseUrl" placeholder="Base URL (e.g. https://api.openai.com/v1)" />
+          <input type="password" id="llmApiKey" placeholder="API Key (仅内存传递，不落盘)" />
+          <input type="text" id="llmModel" placeholder="Model (e.g. gpt-4o-mini)" />
+        </div>
+      </details>
+
+      <div class="followup-memory" id="followupMemoryBox" hidden>
+        <div class="followup-memory-header">
+          <span>已确认追问表型 (<span id="followupCount">0</span>)</span>
+          <button type="button" id="clearFollowupsBtn" class="btn-link">清空追问</button>
+        </div>
+        <div id="followupTags" class="tag-cloud"></div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="runStreamBtn" class="btn-primary">启动五阶段 SSE 透视推理</button>
+        <button type="button" id="runSyncBtn" class="btn-secondary">快速同步推理</button>
+      </div>
+
+      <!-- Stage Timeline Stepper -->
+      <div class="stage-stepper" id="stageStepper">
+        <div class="step" data-stage="1"><span class="dot"></span><span>1.表型映射</span><small class="step-ms" id="ms-1">--</small></div>
+        <div class="step" data-stage="2"><span class="dot"></span><span>2.图谱排序</span><small class="step-ms" id="ms-2">--</small></div>
+        <div class="step" data-stage="3"><span class="dot"></span><span>3.信息增益</span><small class="step-ms" id="ms-3">--</small></div>
+        <div class="step" data-stage="4"><span class="dot"></span><span>4.循证检索</span><small class="step-ms" id="ms-4">--</small></div>
+        <div class="step" data-stage="5"><span class="dot"></span><span>5.病历质控</span><small class="step-ms" id="ms-5">--</small></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Transparent Reasoning Workbench -->
+    <section class="results-column">
+      <!-- Red Flag Alert Banner -->
+      <div id="redFlagBanner" class="red-flag-banner" hidden></div>
+
+      <!-- Optional LLM Brief -->
+      <div id="llmBriefCard" class="panel brief-panel" hidden></div>
+
+      <!-- Stage 1 & Stage 2 Row -->
+      <div class="two-col">
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Stage 1 · 临床表型标准化标签云</h3>
+            <span class="meta-text" id="s1Modifiers">侧别: -- | 起病: --</span>
+          </div>
+          <div class="sub-label">阳性表型 (Present)</div>
+          <div id="presentPhenotypes" class="tag-cloud empty-hint">等待推理...</div>
+          <div class="sub-label">显式阴性排除 (Excluded)</div>
+          <div id="excludedPhenotypes" class="tag-cloud empty-hint">暂无阴性排除项</div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Stage 2 · 图谱特异性与贝叶斯候选排序</h3>
+            <span class="meta-text" id="otherProbText">未建模假说: --</span>
+          </div>
+          <div id="diseaseRanking" class="ranking-list empty-hint">等待图谱评分...</div>
+        </article>
+      </div>
+
+      <!-- Stage 3: Information Gain Interactive Questions -->
+      <article class="panel">
+        <div class="panel-header">
+          <h3>Stage 3 · 最大信息增益靶向鉴别追问（点击选项实时重算图谱）</h3>
+          <span class="meta-text" id="entropyText">当前竞争熵 H(D): -- bits</span>
+        </div>
+        <div id="questionCards" class="question-grid empty-hint">等待生成高区分度追问...</div>
+      </article>
+
+      <!-- Stage 4 & Stage 5 Row -->
+      <div class="two-col">
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Stage 4 · 循证指南溯源与证据分级</h3>
+            <span class="meta-text" id="evidenceSummaryText">BM25 + 实体加权</span>
+          </div>
+          <div id="evidenceCards" class="evidence-list empty-hint">等待检索临床指南...</div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Stage 5 · 反思核验与结构化病历冲突质控</h3>
+            <span class="qc-badge" id="qcScoreBadge">质控评分: --</span>
+          </div>
+          <div id="qcIssues" class="qc-issues"></div>
+          <div id="reflectionNotes" class="reflection-box"></div>
+          <div id="structuredEmr" class="emr-box empty-hint">等待生成结构化病历摘要...</div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

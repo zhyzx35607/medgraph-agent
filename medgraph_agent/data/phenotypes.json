@@ -1,0 +1,456 @@
+{
+  "version": "1.0.0",
+  "disclaimer": "Synthetic textbook-derived medical phenotype lexicon for algorithmic and architectural demonstration only. Not for clinical diagnosis.",
+  "phenotypes": [
+    {
+      "id": "HP:0200026",
+      "name_zh": "眼痛",
+      "name_en": "Ocular pain",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否存在明显眼痛或眼球胀痛？",
+      "synonyms": ["眼球胀痛", "眼部疼痛", "眼酸胀痛", "眼睛剧痛", "眼眶胀痛", "eye pain", "ocular pain"]
+    },
+    {
+      "id": "HP:0007663",
+      "name_zh": "视力下降",
+      "name_en": "Reduced visual acuity",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否出现视力减退或视物不清？",
+      "synonyms": ["视物模糊", "视力减退", "看不清", "视物不清", "视力模糊", "blurred vision", "decreased vision"]
+    },
+    {
+      "id": "HP:0025586",
+      "name_zh": "突发无痛性视力丧失",
+      "name_en": "Sudden painless vision loss",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": true,
+      "question_prompt": "视力下降是否为数分钟至数小时内突然发生且无明显眼痛？",
+      "synonyms": ["突发视力丧失", "骤然失明", "突然看不见", "突发黑楿不恢复", "骤降无痛", "sudden vision loss"]
+    },
+    {
+      "id": "HP:0012798",
+      "name_zh": "虹视",
+      "name_en": "Halos around lights",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": true,
+      "question_prompt": "患者注视灯光时是否看到彩色光环（虹视）？",
+      "synonyms": ["看灯光有彩虹圈", "彩色光晕", "灯光彩虹环", "虹视现象", "halos around lights"]
+    },
+    {
+      "id": "HP:0007906",
+      "name_zh": "高眼压",
+      "name_en": "Ocular hypertension",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": true,
+      "question_prompt": "眼压测量值是否升高（>21 mmHg）或指测眼压偏硬？",
+      "synonyms": ["眼压升高", "眼压高", "眼球坚硬如石", "指测眼压T+2", "指测眼压T+3", "elevated iop", "high intraocular pressure"]
+    },
+    {
+      "id": "HP:0007957",
+      "name_zh": "角膜水肿",
+      "name_en": "Corneal edema",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": true,
+      "question_prompt": "裂隙灯下是否可见角膜雾状混浊或上皮水肿？",
+      "synonyms": ["角膜雾状混浊", "角膜混浊水肿", "角膜哈气样改变", "corneal edema"]
+    },
+    {
+      "id": "HP:0011499",
+      "name_zh": "瞳孔散大固定",
+      "name_en": "Mid-dilated fixed pupil",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": true,
+      "question_prompt": "患眼瞳孔是否呈中等度散大或竖椭圆形且对光反射迟钝？",
+      "synonyms": ["瞳孔中度散大", "瞳孔竖椭圆形散大", "竖椭圆形中度散大", "散大固定", "对光反射消失", "瞳孔散大", "fixed dilated pupil"]
+    },
+    {
+      "id": "HP:0011500",
+      "name_zh": "瞳孔缩小",
+      "name_en": "Miosis",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "患眼是否表现为瞳孔缩小或虹膜后粘连？",
+      "synonyms": ["小瞳孔", "虹膜后粘连", "梅花形瞳孔", "miosis", "small pupil"]
+    },
+    {
+      "id": "HP:0030833",
+      "name_zh": "结膜充血",
+      "name_en": "Conjunctival hyperemia",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "眼表是否存在结膜充血（眼红）表现？",
+      "synonyms": ["眼红", "白眼珠发红", "球结膜充血", "睑结膜充血", "眼睛发红", "发红", "red eye", "conjunctival injection"]
+    },
+    {
+      "id": "HP:0030834",
+      "name_zh": "睫状充血",
+      "name_en": "Ciliary injection",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "裂隙灯检查是否呈深层角膜缘睫状充血或混合充血？",
+      "synonyms": ["混合充血", "角膜缘紫红色充血", "深层充血", "ciliary flush", "circumcorneal injection"]
+    },
+    {
+      "id": "HP:0000992",
+      "name_zh": "畏光",
+      "name_en": "Photophobia",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者遇到强光或室外光线时是否明显畏光睁不开眼？",
+      "synonyms": ["怕光", "见光流泪刺痛", "强光不适", "photophobia"]
+    },
+    {
+      "id": "HP:0009926",
+      "name_zh": "流泪",
+      "name_en": "Epiphora",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否伴有明显溢泪或反射性流泪？",
+      "synonyms": ["溢泪", "迎风流泪", "流眼泪", "tearing", "epiphora"]
+    },
+    {
+      "id": "HP:0001097",
+      "name_zh": "眼干涩异物感",
+      "name_en": "Keratoconjunctivitis sicca",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否有眼干涩、磨砂样异物感或烧灼感？",
+      "synonyms": ["眼干", "干涩感", "异物感", "磨砂感", "烧灼感", "眼睛干涩", "dry eye", "foreign body sensation"]
+    },
+    {
+      "id": "HP:0030838",
+      "name_zh": "眼痒",
+      "name_en": "Ocular pruritus",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否以奇痒难忍、频繁揉眼为突出表现？",
+      "synonyms": ["眼睛痒", "眼部奇痒", "睑缘痒", "揉眼", "itchy eyes", "ocular itching"]
+    },
+    {
+      "id": "HP:0030839",
+      "name_zh": "脓性或黏液分泌物",
+      "name_en": "Purulent ocular discharge",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "晨起是否有大量黄白色脓性分泌物糊住睫毛？",
+      "synonyms": ["眼屎多", "脓性分泌物", "黄白色眼眵", "分泌物增多", "晨起糊眼", "purulent discharge"]
+    },
+    {
+      "id": "HP:0030840",
+      "name_zh": "水样分泌物",
+      "name_en": "Watery ocular discharge",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "眼部分泌物是否为清亮水样或稀薄浆液性？",
+      "synonyms": ["水样眼屎", "清亮分泌物", "浆液性分泌物", "拉丝状黏液", "watery discharge"]
+    },
+    {
+      "id": "HP:0100833",
+      "name_zh": "眼前黑影飘动",
+      "name_en": "Vitreous floaters",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者近期是否新发蚊蝇状、烟雾状眼前黑影飘动（飞蚊症）？",
+      "synonyms": ["飞蚊症", "黑影飘动", "蚊蝇飞舞感", "眼前黑点", "floaters", "vitreous floaters"]
+    },
+    {
+      "id": "HP:0030083",
+      "name_zh": "闪光感",
+      "name_en": "Photopsia",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": true,
+      "question_prompt": "暗处或转动眼球时是否出现闪电样闪光感？",
+      "synonyms": ["闪电感", "眼前闪光", "眼球转动闪光", "photopsia", "flashes of light"]
+    },
+    {
+      "id": "HP:0030845",
+      "name_zh": "幕样视野遮挡",
+      "name_en": "Curtain-like visual field defect",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": true,
+      "question_prompt": "患者是否感觉某一方向有固定黑幕或窗帘样遮挡感？",
+      "synonyms": ["黑幕遮挡", "窗帘样遮挡", "视野缺损遮挡", "固定黑影遮挡", "curtain over vision"]
+    },
+    {
+      "id": "HP:0012508",
+      "name_zh": "视物变形",
+      "name_en": "Metamorphopsia",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "注视门框或方格直线时是否发现线条弯曲变形（视物变形）？",
+      "synonyms": ["直线变弯", "视物扭曲", "看东西变形", "中心暗点", "metamorphopsia"]
+    },
+    {
+      "id": "HP:0000651",
+      "name_zh": "复视",
+      "name_en": "Diplopia",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否存在把一个物体看成两个（复视）的现象？",
+      "synonyms": ["重影", "看东西重影", "双眼复视", "diplopia", "double vision"]
+    },
+    {
+      "id": "HP:0000520",
+      "name_zh": "眼球突出",
+      "name_en": "Proptosis",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "外观或突眼计检查是否提示单侧或双侧眼球突出、眼睑退缩？",
+      "synonyms": ["突眼", "眼睑退缩", "眼球前突", "迟落征", "exophthalmos", "proptosis"]
+    },
+    {
+      "id": "HP:0030850",
+      "name_zh": "眼球转动痛",
+      "name_en": "Pain with eye movement",
+      "category": "ophthalmic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "眼球转动时是否诱发球后牵拉痛或深部疼痛？",
+      "synonyms": ["转眼痛", "球后转动痛", "眼球运动痛", "pain on eye movement"]
+    },
+    {
+      "id": "HP:0000551",
+      "name_zh": "色觉异常",
+      "name_en": "Color vision defect",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "患眼是否伴有红绿色觉减退或物体颜色变暗淡？",
+      "synonyms": ["红色脱饱和", "色觉减退", "看颜色变淡", "dyschromatopsia"]
+    },
+    {
+      "id": "HP:0012046",
+      "name_zh": "相对性传入性瞳孔障碍",
+      "name_en": "Relative afferent pupillary defect",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": true,
+      "question_prompt": "手电筒交替照射试验是否检出相对性传入性瞳孔障碍（RAPD阳性）？",
+      "synonyms": ["RAPD阳性", "传入性瞳孔障碍", "Marcus-Gunn瞳孔", "rapd positive"]
+    },
+    {
+      "id": "HP:0012373",
+      "name_zh": "前房房水闪辉",
+      "name_en": "Anterior chamber flare and cells",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "裂隙灯下是否可见前房细胞、房水闪辉或角膜后沉着物（KP）？",
+      "synonyms": ["房水闪辉", "角膜后沉着物", "KP阳性", "前房炎症细胞", "尘状KP", "羊脂状KP", "aqueous flare", "keratic precipitates"]
+    },
+    {
+      "id": "HP:0007700",
+      "name_zh": "前房积脓",
+      "name_en": "Hypopyon",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": true,
+      "question_prompt": "前房下方是否可见黄白色液平状积脓（前房积脓）？",
+      "synonyms": ["下方积脓液平", "前房液平积脓", "hypopyon"]
+    },
+    {
+      "id": "HP:0007759",
+      "name_zh": "角膜浸润或溃疡",
+      "name_en": "Corneal ulceration",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": true,
+      "question_prompt": "角膜荧光素染色是否阳性并见灰白色基质浸润或溃疡灶？",
+      "synonyms": ["角膜溃疡", "角膜灰白浸润", "树枝状角膜溃疡", "荧光素染色阳性", "corneal infiltrate", "corneal ulcer"]
+    },
+    {
+      "id": "HP:0000518",
+      "name_zh": "晶状体混浊",
+      "name_en": "Cataract",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "裂隙灯检查是否显示晶状体皮质、核性或后囊下混浊？",
+      "synonyms": ["晶状体核硬化", "晶状体皮质混浊", "后囊下混浊", "lens opacity"]
+    },
+    {
+      "id": "HP:0001095",
+      "name_zh": "视盘杯盘比增大",
+      "name_en": "Increased cup-to-disc ratio",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "眼底检查是否发现视盘凹陷扩大、杯盘比（C/D > 0.6）增高或盘沿变窄？",
+      "synonyms": ["杯盘比大", "C/D增大", "视神经盘沿变窄", "青光眼视杯扩大", "optic disc cupping"]
+    },
+    {
+      "id": "HP:0001123",
+      "name_zh": "周边视野缺损",
+      "name_en": "Visual field defect",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "自动视野计检查是否提示弓形暗点、鼻侧阶梯或管状视野？",
+      "synonyms": ["弓形暗点", "鼻侧阶梯", "管状视野", "视野缩窄", "visual field loss"]
+    },
+    {
+      "id": "HP:0012795",
+      "name_zh": "黄斑樱桃红斑",
+      "name_en": "Cherry red spot of the macula",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": true,
+      "question_prompt": "眼底后极部视网膜是否呈乳白色水肿伴黄斑中心樱桃红斑？",
+      "synonyms": ["樱桃红斑", "后极部视网膜苍白水肿", "视网膜动脉极细", "cherry-red spot"]
+    },
+    {
+      "id": "HP:0030860",
+      "name_zh": "火焰状视网膜出血",
+      "name_en": "Flame-shaped retinal hemorrhage",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "眼底是否可见沿视网膜静脉迂曲扩张分布的放射状/火焰状出血？",
+      "synonyms": ["视网膜火焰状出血", "视网膜静脉迂曲扩张", "血暴样眼底", "棉绒斑伴静脉扩张", "retinal vein tortuosity and hemorrhage"]
+    },
+    {
+      "id": "HP:0007902",
+      "name_zh": "玻璃体积血或微血管瘤",
+      "name_en": "Retinal microaneurysms and dot-blot hemorrhages",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "眼底是否可见微血管瘤、点片状出血、硬性渗出或新生血管？",
+      "synonyms": ["微血管瘤", "硬性渗出", "点片状视网膜出血", "视网膜新生血管", "玻璃体积血", "microaneurysms"]
+    },
+    {
+      "id": "HP:0011508",
+      "name_zh": "黄斑玻璃膜疣或脉络膜新生血管",
+      "name_en": "Macular drusen or choroidal neovascularization",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "黄斑区OCT或眼底是否可见玻璃膜疣、视网膜下液或脉络膜新生血管（CNV）？",
+      "synonyms": ["玻璃膜疣", "脉络膜新生血管", "黄斑水肿渗出", "黄斑CNV", "macular drusen", "subretinal fluid"]
+    },
+    {
+      "id": "HP:0000541",
+      "name_zh": "视网膜裂孔伴神经上皮脱离",
+      "name_en": "Retinal detachment with tear",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": true,
+      "question_prompt": "散瞳眼底或B超是否发现马蹄形视网膜裂孔及灰白色波浪状隆起？",
+      "synonyms": ["视网膜灰白隆起", "马蹄形裂孔", "视网膜脱离征", "retinal tear"]
+    },
+    {
+      "id": "HP:0010609",
+      "name_zh": "眼睑红肿压痛硬结",
+      "name_en": "Eyelid erythematous tender nodule",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "眼睑局部是否可触及红肿热痛的急性炎性硬结或黄色脓点？",
+      "synonyms": ["眼睑红肿热痛", "睑缘脓点", "眼皮肿痛硬结", "麦粒肿硬结", "tender eyelid nodule"]
+    },
+    {
+      "id": "HP:0000545",
+      "name_zh": "高度近视",
+      "name_en": "High myopia",
+      "category": "ophthalmic_history",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者既往屈光度是否为高度近视（≤ -6.00D）或眼轴明显延长？",
+      "synonyms": ["重度近视", "近视超过600度", "高度近视眼底", "眼轴长", "high myopia"]
+    },
+    {
+      "id": "HP:0030870",
+      "name_zh": "角膜接触镜配戴或角膜外伤史",
+      "name_en": "Contact lens wear or corneal trauma",
+      "category": "ophthalmic_history",
+      "is_red_flag_signal": false,
+      "question_prompt": "发病前是否有配戴隐形眼镜过夜、植物叶擦伤或角膜异物剔除史？",
+      "synonyms": ["戴隐形眼镜", "美瞳配戴史", "树枝划伤眼睛", "植物外伤史", "角膜擦伤史", "contact lens wear"]
+    },
+    {
+      "id": "HP:0030872",
+      "name_zh": "泪膜破裂时间缩短",
+      "name_en": "Reduced tear break-up time",
+      "category": "ophthalmic_sign",
+      "is_red_flag_signal": false,
+      "question_prompt": "泪膜破裂时间（BUT）是否小于10秒或睑板腺开口脂质栓塞？",
+      "synonyms": ["BUT缩短", "睑板腺功能障碍", "Schirmer试验降低", "泪液分泌减少", "short tbut"]
+    },
+    {
+      "id": "HP:0002315",
+      "name_zh": "同侧剧烈头痛",
+      "name_en": "Ipsilateral severe headache",
+      "category": "systemic_symptom",
+      "is_red_flag_signal": true,
+      "question_prompt": "患者是否伴有同侧偏头痛、额颞部剧烈胀痛或头皮触痛？",
+      "synonyms": ["头痛", "同侧偏头痛", "额颞部胀痛", "眉弓胀痛", "剧烈头痛", "headache"]
+    },
+    {
+      "id": "HP:0002017",
+      "name_zh": "恶心呕吐",
+      "name_en": "Nausea and vomiting",
+      "category": "systemic_symptom",
+      "is_red_flag_signal": true,
+      "question_prompt": "眼痛发作时是否伴随反射性恶心、呕吐？",
+      "synonyms": ["恶心", "呕吐", "反胃呕吐", "nausea", "vomiting"]
+    },
+    {
+      "id": "HP:0030880",
+      "name_zh": "颞浅动脉压痛或咀嚼间歇痛",
+      "name_en": "Jaw claudication or temporal artery tenderness",
+      "category": "systemic_symptom",
+      "is_red_flag_signal": true,
+      "question_prompt": "患者是否有咀嚼无力疼痛（下颌间歇痛）、头皮梳头触痛或血沉/CRP显著升高？",
+      "synonyms": ["咀嚼痛", "下颌间歇性跛行", "头皮触痛", "颞动脉增粗无搏动", "血沉显著升高", "jaw claudication", "temporal tenderness"]
+    },
+    {
+      "id": "HP:0000822",
+      "name_zh": "高血压",
+      "name_en": "Hypertension",
+      "category": "systemic_history",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否合并高血压病史或近期血压急剧升高（≥180/110 mmHg）？",
+      "synonyms": ["血压高", "高血压病史", "恶性高血压", "血压升高", "high blood pressure", "hypertension"]
+    },
+    {
+      "id": "HP:0000819",
+      "name_zh": "糖尿病",
+      "name_en": "Diabetes mellitus",
+      "category": "systemic_history",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否有糖尿病史或空腹血糖/糖化血红蛋白（HbA1c）升高？",
+      "synonyms": ["血糖高", "2型糖尿病", "1型糖尿病", "糖尿病病史", "多饮多尿消瘦", "diabetes"]
+    },
+    {
+      "id": "HP:0000836",
+      "name_zh": "甲状腺功能亢进症",
+      "name_en": "Hyperthyroidism",
+      "category": "systemic_history",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否有心悸、怕热多汗、体重减轻或甲亢（Graves病）病史？",
+      "synonyms": ["甲亢", "心悸多汗消瘦", "手抖怕热", "TSH降低", "Graves病", "hyperthyroidism"]
+    },
+    {
+      "id": "HP:0001369",
+      "name_zh": "自身免疫性关节痛或口腔溃疡",
+      "name_en": "Autoimmune arthralgia or oral ulcers",
+      "category": "systemic_history",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否有腰背晨僵（HLA-B27/强直性脊柱炎）、反复口腔溃疡或风湿免疫病史？",
+      "synonyms": ["强直性脊柱炎", "反复口腔溃疡", "腰背晨僵", "关节肿痛", "HLA-B27阳性", "白塞病史", "ankylosing spondylitis"]
+    },
+    {
+      "id": "HP:0001945",
+      "name_zh": "发热或近期上呼吸道感染",
+      "name_en": "Fever or recent URI",
+      "category": "systemic_symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "发病前是否伴有感冒发热、咽痛或耳前淋巴结肿大压痛？",
+      "synonyms": ["发热", "发烧", "感冒史", "耳前淋巴结肿大", "咽痛", "fever", "preauricular lymphadenopathy"]
+    },
+    {
+      "id": "HP:0012393",
+      "name_zh": "过敏性鼻炎或特应性体质",
+      "name_en": "Allergic rhinitis or atopy",
+      "category": "systemic_history",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否合并季节性花粉过敏、过敏性鼻炎、打喷嚏或湿疹病史？",
+      "synonyms": ["花粉过敏", "过敏性鼻炎", "尘螨过敏", "打喷嚏流清涕", "湿疹哮喘史", "allergic rhinitis"]
+    },
+    {
+      "id": "HP:0001638",
+      "name_zh": "心房颤动或颈动脉粥样硬化斑块",
+      "name_en": "Atrial fibrillation or carotid plaque",
+      "category": "systemic_history",
+      "is_red_flag_signal": false,
+      "question_prompt": "患者是否有房颤、心脏瓣膜病或颈动脉超声提示易损斑块病史？",
+      "synonyms": ["房颤", "心房颤动", "颈动脉斑块", "动脉硬化栓子", "冠心病", "atrial fibrillation"]
+    }
+  ]
+}

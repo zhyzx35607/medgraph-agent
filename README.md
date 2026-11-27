@@ -1,0 +1,154 @@
+# MedGraph-Agent
+
+**Explainable Clinical Phenotype Knowledge-Graph Reasoning, Information-Gain Differential Questioning, and EMR Quality-Control Multi-Agent Framework**
+
+[![CI](https://github.com/zhyzx35607/medgraph-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/zhyzx35607/medgraph-agent/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+> **医疗免责声明 / Medical Disclaimer**  
+> 本框架（`MedGraph-Agent`）为**医疗人工智能工程架构与可解释推理算法研究演示系统**，内置基于公开临床医学教科书与国际实践指南摘要构建的**合成表型-疾病知识图谱样例**。所有推理得分、追问建议、红旗提示与病历质控规则仅供科研教学与软件工程验证，**不构成真实临床诊断、处方或医疗决策依据**。
+
+---
+
+## 1. 核心设计动机 (Motivation)
+
+在传统“纯提示词（Prompt-only）大模型医疗问诊”中，系统常面临四类结构性缺陷：
+1. **黑盒伪概率幻觉**：LLM 直接输出“青光眼 80%、葡萄膜炎 15%、结膜炎 5%”等缺乏数学锚点的固定递减假概率；
+2. **阴性排除信息丢失**：患者明确表述“否认眼痛”“眼压 14 mmHg 正常”时，普通向量检索仍因关键词共现给出高分；
+3. **盲目/重复追问**：缺乏对候选疾病后验分布不确定度的量化，反复询问无法拉开鉴别差距的冗余症状；
+4. **结构化病历与用药安全盲区**：缺少对左右眼侧别矛盾、磺胺交叉过敏、疾病禁忌用药（如急性闭角型青光眼误用散瞳剂）及红旗急症漏报的确定性拦截。
+
+**MedGraph-Agent** 通过 **“确定性表型图谱引擎为骨 + 可选 OpenAI 兼容 LLM 为翼”** 的五阶段透明推理流水线，提供**零外部 API 依赖即可离线运行、每一步评分与追问均数学可溯源**的开源框架。
+
+---
+
+## 2. 五阶段透明推理架构 (Five-Stage Architecture)
+
+```mermaid
+flowchart LR
+    Input["临床主诉/体征 + 患者档案 + 拟定医嘱"] --> S1
+    S1["Stage 1 · 临床表型标准化器<br/>阳性 Present / 阴性 Excluded / 侧别与起病修饰"] --> S2
+    S2["Stage 2 · 图谱特异性与贝叶斯排序引擎<br/>IC 加权 + 核心协同 + 阴性惩罚 + 红旗预警"] --> S3
+    S3["Stage 3 · 最大信息增益鉴别追问器<br/>Shannon 熵减 ΔH(D; p) 优化"] --> S4
+    S4["Stage 4 · 循证指南检索与证据分级器<br/>BM25 + 实体图谱加权 + Level I-IV 分级"] --> S5
+    S5["Stage 5 · 反思核验与结构化病历质控器<br/>侧别 / 交叉过敏 / 禁忌药 / 红旗漏报拦截"]
+    S3 -.->|"交互选项反馈 (present/excluded/unknown)"| S1
+```
+
+### 各阶段核心算法与数学原理
+
+#### Stage 1 · 临床表型标准化器 (`phenotype_extractor.py`)
+- 基于最长优先子串匹配、中英文同义词典及分句级否定作用域（Negation Scope）解析，将自然语言映射为 50 个 HPO 风格标准表型节点（如 `HP:0200026` 眼痛、`HP:0007906` 高眼压、`HP:0012795` 黄斑樱桃红斑）。
+- 支持**正向特例保护**（如“突发无痛性视力丧失”识别为阳性 `HP:0025586`，同时显式排除 `HP:0200026` 眼痛）及**定量检查阈值语义化**（眼压 `>21 mmHg` 判定阳性高眼压，`8–21 mmHg` 自动记为阴性排除；视力 `<0.6` 映射视力下降；屈光度 `≤-6.0D` 映射高度近视）。
+
+#### Stage 2 · 知识图谱特异性评分与贝叶斯排序 (`kg_reasoner.py`)
+内置公开合成的 **24 种疾病（18 种眼科常见与急重症 + 6 种关联内科全身病）** 带权二分图。
+- **信息量权重 (Information Content, IC)**：依据表型在疾病谱中的文档频率 $df(p)$ 计算平滑信息量：
+  $$\mathrm{IC}(p) = -\ln\left(\frac{df(p) + 0.5}{|D| + 1.0}\right) + 0.65$$
+  高频泛化症状（如视力下降）获得较低 IC，高特异性体征（如樱桃红斑、前房积脓）获得高 IC，保证特异性加分单调性。
+- **可拆解对数似然比得分**：
+  $$S(d) = S_{\text{prior}}(d) + \sum_{p \in P^+} \mathrm{IC}(p)\cdot w_{d,p}\cdot \gamma_{\text{core}} + B_{\text{synergy}}(d) - \sum_{p \in P^-} \mathrm{Penalty}(d, p)$$
+- **校准后验分布**：引入显式“未建模假说锚点（Unmodeled Other Anchor）”进行温度缩放 Softmax，杜绝无根据的 100% 过度自信：
+  $$P(d_i \mid P^+, P^-) = \frac{\exp(\tau \cdot S(d_i))}{\exp(\tau \cdot S_{\text{other}}) + \sum_{j} \exp(\tau \cdot S(d_j))}$$
+
+#### Stage 3 · 最大信息增益鉴别追问器 (`question_planner.py`)
+针对 Top-K 竞争候选疾病分布 $P(D)$，计算当前竞争香农熵 $H(D) = -\sum_i P(d_i)\log_2 P(d_i)$，对尚未确认且未标记为 `unknown` 的表型 $p$ 计算期望条件熵与**信息增益（Information Gain）**：
+$$\mathrm{IG}(D; p) = H(D) - \Big[P(p=1)\,H(D \mid p=1) + P(p=0)\,H(D \mid p=0)\Big]$$
+自动选出最能拉开当前 Top-K 候选差距的 1～3 个靶向追问，并支持点击选项实时回流 Stage 1 重算后验分布。
+
+#### Stage 4 · 循证指南检索与证据分级 (`evidence_retriever.py`)
+结合中英文双语分词（English tokens + Chinese unigram/bigram）**BM25** 与**表型/疾病实体图谱重合度加权**，检索内置 12 份国际/国内指南摘要知识卡，并按 `Level I` – `Level IV` 与 GRADE 推荐等级输出循证依据与鉴别要点。
+
+#### Stage 5 · 反思核验与结构化病历冲突质控 (`emr_guard.py`)
+生成标准化门诊病历摘要（`StructuredEMR`），并执行 6 类确定性安全拦截规则：
+- `QC-LAT-001/002`：患眼侧别与手术/用药侧别矛盾拦截（如右眼发作却拟行左眼手术）
+- `QC-ALG-001/002`：磺胺过敏与碳酸酐酶抑制剂（乙酰唑胺/布林佐胺）交叉过敏、青霉素过敏拦截
+- `QC-DRUG-001/002/003`：疾病-药物绝对禁忌（如急性闭角型青光眼禁用阿托品散瞳、急性前葡萄膜炎禁用缩瞳剂、感染性角膜溃疡未明病原禁用激素）
+- `QC-COMORB-001`：合并症禁忌（如支气管哮喘禁用噻吗洛尔等 β 受体阻滞剂滴眼液）
+- `QC-DEMO-001/002`：妊娠期与低龄儿童高危用药核验
+- `QC-RF-001/002`：红旗急危重症预警未体现急诊处置措施漏报拦截
+
+---
+
+## 3. 快速开始 (Quickstart)
+
+### 安装
+```bash
+git clone https://github.com/zhyzx35607/medgraph-agent.git
+cd medgraph-agent
+python -m pip install -e ".[dev]"
+```
+
+### 运行 CLI 离线演示（零密钥）
+```bash
+# 运行经典急性闭角型青光眼急症案例
+medgraph demo --case acute_glaucoma
+
+# 运行模糊主诉信息增益追问案例
+medgraph demo --case ambiguous_red_eye
+
+# 运行病历冲突质控拦截案例（输出 JSON）
+medgraph demo --case qc_conflict_demo --json
+```
+
+### 启动 FastAPI + 交互式 Web 推理透视工作台
+```bash
+medgraph serve --host 127.0.0.1 --port 8000
+```
+浏览器打开 `http://127.0.0.1:8000` 即可使用实时 SSE 五阶段推理透视工作台：
+- 阳性 / 阴性表型标准化标签云
+- 候选疾病 IC 分数构成条形图
+- 信息增益（$\Delta H$）可交互追问卡片（点击选项实时重算）
+- 红旗危重症告警横幅与循证指南证据卡
+- 结构化病历摘要与 Blocker 级用药冲突拦截报告
+
+### Python SDK 调用示例
+```python
+from medgraph_agent import ConsultationRequest, MedGraphPipeline, PatientProfile
+
+pipeline = MedGraphPipeline()
+request = ConsultationRequest(
+    clinical_text="右眼突发剧烈眼痛3小时，伴虹视及恶心呕吐，眼压52mmHg，瞳孔散大固定。",
+    patient_profile=PatientProfile(age=66, sex="female", allergies=["磺胺类过敏"]),
+    proposed_plan=["口服乙酰唑胺片250mg", "甘露醇静脉滴注降眼压"],
+)
+response = pipeline.run_sync(request)
+print(response.stage2_reasoning.candidates[0].name_zh)
+print("质控通过:", response.stage5_emr_guard.passed)
+```
+
+---
+
+## 4. 可选 OpenAI 兼容 LLM 增强模式
+
+在保持确定性图谱核心可解释性的前提下，可通过 `LLMConfig` 接入任意兼容 OpenAI `/chat/completions` 协议的本地或云端模型（如 vLLM、Ollama、OpenAI 等）：
+- **补充表型映射**：识别口语化隐喻表达并严格校验映射 ID 属于标准词典（自动过滤模型幻觉编码）；
+- **循证综述生成**：仅基于 Stage 2/4/5 结构化输出生成简明临床摘要；
+- **异常自动回退**：上游模型超时或不可用时自动无缝回退至离线确定性引擎。
+
+---
+
+## 5. 测试与工程验证 (Verification)
+
+仓库包含 **55 项** 覆盖各推理阶段数学性质、安全拦截规则、FastAPI REST/SSE 流式端点、`httpx.MockTransport` LLM 协议适配及 CLI 的自动化测试：
+
+```bash
+ruff check medgraph_agent tests
+pytest -v
+```
+
+| 验证模块 | 覆盖要点 | 状态 |
+| :--- | :--- | :--- |
+| Stage 1 (`test_stage1_phenotypes.py`) | 同义词、否定作用域、正向特例、定量阈值、随访覆盖 | 11 passed |
+| Stage 2 (`test_stage2_kg_reasoner.py`) | 24 病种覆盖、IC 单调性、阴性惩罚、红旗预警、后验校准 | 11 passed |
+| Stage 3 (`test_stage3_question_planner.py`) | 香农熵公式、高 IG 追问、防重复/跳过未知项、多轮收敛 | 8 passed |
+| Stage 4 (`test_stage4_evidence.py`) | 双语 BM25 分词、实体加权、GRADE 分级与排序单调性 | 7 passed |
+| Stage 5 (`test_stage5_emr_guard.py`) | 侧别矛盾、磺胺交叉过敏、禁忌用药、哮喘/妊娠/红旗漏报 | 10 passed |
+| API / LLM / CLI (`test_api_llm_and_cli.py`) | FastAPI REST & SSE 流、MockTransport 校验、错误回退、CLI | 8 passed |
+
+---
+
+## 6. 开源协议 (License)
+
+本项目采用 [MIT License](LICENSE) 开源。

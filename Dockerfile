@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 WORKDIR /app
-RUN pip install --no-cache-dir fastapi httpx jsonschema uvicorn
+RUN pip install --no-cache-dir fastapi httpx jsonschema uvicorn -i https://mirrors.aliyun.com/pypi/simple/
 ENV PYTHONPATH=/app
 COPY medgraph_agent ./medgraph_agent
 COPY benchmarks ./benchmarks

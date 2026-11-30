@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -27,9 +28,33 @@ def validate_knowledge() -> list[str]:
         errors.extend(f"{code}/{error.json_path}: {error.message}" for error in validator.iter_errors(pack))
     if errors:
         return errors
-    for pack in packs:
+    # Every synthetic specialty datum declares its stable source family and content hash.
+    for code, pack in zip(SPECIALTIES, packs):
         for field, base_rows in (("phenotypes", phenotypes), ("diseases", diseases), ("guidelines", guidelines)):
+            for row in pack[field]:
+                provenance = row.get("provenance")
+                expected_hash = hashlib.sha256(
+                    json.dumps({key: value for key, value in row.items() if key != "provenance"},
+                               ensure_ascii=False, sort_keys=True).encode("utf-8")
+                ).hexdigest()
+                if not provenance or provenance.get("source_type") != "public_synthetic":
+                    errors.append(f"{code}/{field}/{row['id']} missing synthetic source provenance")
+                elif provenance.get("content_sha256") != expected_hash:
+                    errors.append(f"{code}/{field}/{row['id']} provenance hash mismatch")
             base_rows.extend(pack[field])
+
+    legacy = json.loads((BASE / "disease_graph.json").read_text(encoding="utf-8"))["diseases"]
+    expected_legacy_ids = {row["id"] for row in legacy}
+    actual_ids = {row["id"] for row in diseases}
+    if not expected_legacy_ids <= actual_ids:
+        errors.append(f"missing legacy disease IDs: {sorted(expected_legacy_ids - actual_ids)}")
+    actual_by_id = {row["id"]: row for row in diseases}
+    for legacy_row in legacy:
+        if legacy_row["id"] in actual_by_id and actual_by_id[legacy_row["id"]] != legacy_row:
+            errors.append(f"legacy disease content changed: {legacy_row['id']}")
+    legacy_count = sum(row.get("source") != "public_synthetic" for row in diseases)
+    if legacy_count < 24:
+        errors.append(f"expected at least 24 retained legacy diseases, found {legacy_count}")
 
     pids = {item["id"] for item in phenotypes}
     dids = {item["id"] for item in diseases}

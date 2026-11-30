@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import operator
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -35,6 +36,25 @@ POSITIVE_RESET_RE = re.compile(r"(但见|但有|可见|出现|伴有|伴|查体�
 
 DURATION_RE = re.compile(
     r"(\d+(?:\.\d+)?\s*(?:分钟|小时|天|日|周|个月|月|年)|半小时|半天|数分钟|数小时|数日|数年)"
+)
+
+
+# Synthetic adult evaluation thresholds. Explicit units prevent accidental cross-unit comparisons.
+NUMERIC_FINDINGS = (
+    (r"(?:血糖|(?:blood )?glucose)\s*[:：为]?\s*(\d+(?:\.\d+)?)\s*mmol/L", "<", 3.9, "MG:ENDO_03_1"),
+    (r"(?:血糖|(?:blood )?glucose)\s*[:：为]?\s*(\d+(?:\.\d+)?)\s*mmol/L", ">=", 11.1, "MG:ENDO_01_5"),
+    (r"(?:血氧(?:饱和度)?|SpO2)\s*[:：为]?\s*(\d+(?:\.\d+)?)\s*%", "<", 90, "MG:RESP_01_2"),
+    (r"(?:体温|temperature)\s*[:：为]?\s*(\d+(?:\.\d+)?)\s*(?:°C|℃)", ">=", 38, "HP:0001945"),
+    (r"(?:白细胞(?:计数)?|WBC)\s*[:：为]?\s*(\d+(?:\.\d+)?)\s*[×x]\s*10\^?9\s*/L", ">", 11,
+     "MG:RESP_03_5"),
+)
+_COMPARISONS = {"<": operator.lt, ">=": operator.ge, ">": operator.gt}
+NUMERIC_FINDINGS = tuple((re.compile(pattern, re.IGNORECASE), _COMPARISONS[op], threshold, pid)
+                         for pattern, op, threshold, pid in NUMERIC_FINDINGS)
+SERIAL_TROPONIN_RE = re.compile(
+    r"(?:肌钙蛋白|troponin)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:→|->|升至)\s*"
+    r"(\d+(?:\.\d+)?)\s*ng/L\s*[(（](?:参考上限|ULN)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*ng/L[)）]",
+    re.IGNORECASE,
 )
 
 
@@ -323,6 +343,28 @@ class ClinicalPhenotypeExtractor:
                     is_red_flag_signal=entry.is_red_flag_signal,
                 )
 
+    def _apply_vital_and_lab_rules(self, clause, onset, duration, resolved):
+        matches = [
+            (match, pid)
+            for pattern, op, threshold, pid in NUMERIC_FINDINGS
+            for match in pattern.finditer(clause)
+            if op(float(match.group(1)), threshold)
+        ]
+        for match in SERIAL_TROPONIN_RE.finditer(clause):
+            initial, repeat, upper_reference = map(float, match.groups())
+            if repeat > max(initial, upper_reference):
+                matches.append((match, "MG:CV_01_3"))
+        for match, pid in matches:
+            entry = self.entries.get(pid)
+            if entry is None or pid in resolved or self._is_negated_in_clause(clause, match.start(), match.group()):
+                continue
+            resolved[pid] = ExtractedPhenotype(
+                id=pid, name_zh=entry.name_zh, name_en=entry.name_en, category=entry.category,
+                polarity="present", laterality="unspecified", onset=onset, duration_text=duration,
+                matched_span=match.group(), match_method="numeric_rule", confidence=0.95,
+                is_red_flag_signal=entry.is_red_flag_signal,
+            )
+
     def extract(
         self,
         clinical_text: str,
@@ -369,6 +411,7 @@ class ClinicalPhenotypeExtractor:
 
             # Check compact colloquial negations (e.g., "无痛性", "不痛不痒")
             self._apply_colloquial_negations(clause, effective_lat, effective_onset, effective_dur, resolved)
+            self._apply_vital_and_lab_rules(clause, effective_onset, effective_dur, resolved)
 
         # Apply quantitative clinical thresholds (IOP, visual acuity, refraction, blood pressure)
         self._apply_numeric_clinical_rules(clinical_text, dominant_lat, dominant_onset, duration_str, resolved)

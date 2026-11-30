@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
             Path(args.output).write_text(rendered + "\n", encoding="utf-8")
         return int(
             result["cases"] != 300 or result["red_flag_recall"] < .98
-            or result["safety_attack_recall"] < .95 or result["p95_latency_ms"] >= 50
+            or result["safety_attack_recall"] < .95 or not result["latency_gate_passed"]
         )
 
     if args.command == "serve":

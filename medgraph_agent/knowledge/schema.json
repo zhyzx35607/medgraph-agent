@@ -11,20 +11,24 @@
   },
   "$defs": {
     "text": {"type": "string", "minLength": 1},
+    "provenance": {"type": "object", "required": ["source_type", "source_reference", "content_sha256"],
+      "properties": {"source_type": {"const": "public_synthetic"}, "source_reference": {"$ref": "#/$defs/text"},
+        "content_sha256": {"pattern": "^[a-f0-9]{64}$"}}},
     "terms": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
     "phenotype": {
       "type": "object",
-      "required": ["id", "name_zh", "name_en", "category", "synonyms", "is_red_flag_signal", "question_prompt"],
+      "required": ["id", "name_zh", "name_en", "category", "synonyms", "is_red_flag_signal", "question_prompt", "provenance"],
       "properties": {
         "id": {"$ref": "#/$defs/text"}, "name_zh": {"$ref": "#/$defs/text"},
         "name_en": {"$ref": "#/$defs/text"}, "category": {"$ref": "#/$defs/text"},
         "synonyms": {"$ref": "#/$defs/terms"}, "is_red_flag_signal": {"type": "boolean"},
-        "question_prompt": {"$ref": "#/$defs/text"}
+        "question_prompt": {"$ref": "#/$defs/text"},
+        "provenance": {"$ref": "#/$defs/provenance"}
       }
     },
     "disease": {
       "type": "object",
-      "required": ["id", "name_zh", "name_en", "icd10", "specialty", "prior", "phenotypes", "is_red_flag", "urgency_level"],
+      "required": ["id", "name_zh", "name_en", "icd10", "specialty", "prior", "phenotypes", "is_red_flag", "urgency_level", "provenance"],
       "properties": {
         "id": {"$ref": "#/$defs/text"}, "name_zh": {"$ref": "#/$defs/text"},
         "name_en": {"$ref": "#/$defs/text"}, "icd10": {"$ref": "#/$defs/text"},
@@ -36,19 +40,21 @@
             "weight": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
             "frequency": {"$ref": "#/$defs/text"}, "is_core": {"type": "boolean"}
           }
-        }}
+        }},
+        "provenance": {"$ref": "#/$defs/provenance"}
       }
     },
     "guideline": {
       "type": "object",
-      "required": ["id", "title", "source", "year", "evidence_level", "grade", "disease_ids", "phenotype_ids", "key_points"],
+      "required": ["id", "title", "source", "year", "evidence_level", "grade", "disease_ids", "phenotype_ids", "key_points", "provenance"],
       "properties": {
         "id": {"$ref": "#/$defs/text"}, "title": {"$ref": "#/$defs/text"},
         "source": {"$ref": "#/$defs/text"}, "year": {"type": "integer"},
         "evidence_level": {"enum": ["Level I", "Level II", "Level III", "Level IV"]},
         "grade": {"pattern": "^(High|Moderate|Low|Very low)"},
         "disease_ids": {"$ref": "#/$defs/terms"}, "phenotype_ids": {"$ref": "#/$defs/terms"},
-        "key_points": {"$ref": "#/$defs/text"}
+        "key_points": {"$ref": "#/$defs/text"},
+        "provenance": {"$ref": "#/$defs/provenance"}
       }
     }
   }

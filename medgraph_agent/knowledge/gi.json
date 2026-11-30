@@ -51,6 +51,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_01_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "7b82bd7137c3fef4df6229fe49f6723dcd0d8251427009e58760ab5fd1376410"
       }
     },
     {
@@ -102,6 +107,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_02_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "bf463979e0eec4d8465626e03a8f3b95a63c1330902355d80e726efa8ff79ed1"
       }
     },
     {
@@ -153,6 +163,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_03_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "e179b8fc08d830199aeb814f6f57a0827eb3a8fce1e3696684686ab52a450b84"
       }
     },
     {
@@ -204,6 +219,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_04_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "6d48a934a70bd9f589d5e58eec22a39319c13236d2c0da812526659a673d0425"
       }
     },
     {
@@ -255,6 +275,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_05_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "374f7cc1456b40f91fc62a7b5af9f00a2e795282278f90f6c9929ff3494eccdd"
       }
     },
     {
@@ -301,6 +326,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_06_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "5570080c8fbc83523303a54e8db8b93439fa2bfe94b4d5b6940b3c8d01552a0b"
       }
     },
     {
@@ -352,6 +382,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_07_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "4b54fbac06dfd651e827b0d1de5e16d06b47d19a8c028f5dc2d18f69953b6303"
       }
     },
     {
@@ -403,6 +438,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_08_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "9461e2236f2b5ace601de95ff0ea32a9d2d35973ae4c4aa2395fe834732df070"
       }
     },
     {
@@ -449,6 +489,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_09_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "a5d1793a02f0b4f686ac8aac62e0a0d2e8c98e5f99540f551662d56402743b88"
       }
     },
     {
@@ -500,6 +545,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_10_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "cc445c10d4fb780648e873465b9d292ac4dff4ee1e9a6110a08c36924e4a5ec5"
       }
     },
     {
@@ -551,6 +601,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_11_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "883ce99b75d860cec5681baacc53c69faa754eaf633948d5b43317206d364b67"
       }
     },
     {
@@ -597,6 +652,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_12_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "32b1784be07aaad4d5346a27a61543b18d184ee45e08c38f2261f1806c1fdcb4"
       }
     },
     {
@@ -643,6 +703,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_13_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "2245fb1ce80957c2e3890bbe920a5d1d28da16d8d3220cfbfd74ca712fd338d0"
       }
     },
     {
@@ -694,6 +759,11 @@
       },
       "exclusion_penalties": {
         "MG:GI_14_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "d8279355b2bef1a9bd10f3fd6d73d46eb47e2f408b2a46493e589336a40c3919"
       }
     }
   ],
@@ -708,7 +778,12 @@
       "synonyms": [
         "脂肪酶显著升高阳性",
         "markedly elevated lipase present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9e59cceec4bbe093b3ad2c0f889c0ab3b9f1b9a0c7a833f22ce525fd3e2d92c8"
+      }
     },
     {
       "id": "MG:GI_01_2",
@@ -720,7 +795,12 @@
       "synonyms": [
         "上腹痛放射至背部阳性",
         "epigastric pain radiating to back present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "88a63b344fec483b8da6de7dd4226fc295ae170ea57c8ae4ac9c8271f98226f5"
+      }
     },
     {
       "id": "MG:GI_01_3",
@@ -732,7 +812,12 @@
       "synonyms": [
         "胰周脂肪浸润阳性",
         "peripancreatic fat stranding present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7d7f0cfa79574b699214a2021c7caf4ba573951607c16a329bd3495ed9bbcc84"
+      }
     },
     {
       "id": "MG:GI_01_4",
@@ -744,7 +829,12 @@
       "synonyms": [
         "胰腺水肿阳性",
         "pancreatic edema present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "be0c5d6e08c92052570892d94aeb67f8605d0dae0951189df284bef0653c1fef"
+      }
     },
     {
       "id": "MG:GI_01_5",
@@ -756,7 +846,12 @@
       "synonyms": [
         "胰周液体积聚阳性",
         "peripancreatic fluid collection present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7150dc11f71e5d6de09900eaa15a1682e1f00f538116484156ae61d80a304b31"
+      }
     },
     {
       "id": "MG:GI_02_1",
@@ -768,7 +863,12 @@
       "synonyms": [
         "寒战伴黄疸阳性",
         "rigors with jaundice present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "be4937ad407c591ad2423c0c6ae6122eed651fb1207d53c6961ba60eae5de2f3"
+      }
     },
     {
       "id": "MG:GI_02_2",
@@ -780,7 +880,12 @@
       "synonyms": [
         "胆管扩张阳性",
         "bile duct dilation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "6ad09c2126ef05ab37c4e913a1c42bb2088402d78a7b3a9dbc1a0c8bed8f156c"
+      }
     },
     {
       "id": "MG:GI_02_3",
@@ -792,7 +897,12 @@
       "synonyms": [
         "胆总管结石阳性",
         "common bile duct stone present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "120a9ea88a7a8fc7174c888fa33ce84ba992950f97634e81a357eed99de1f0ef"
+      }
     },
     {
       "id": "MG:GI_02_4",
@@ -804,7 +914,12 @@
       "synonyms": [
         "胆汁淤积生化异常阳性",
         "cholestatic liver tests present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "80ae72ced9573105a45cf6397f66bac02c0000d18d0cb1412b18889074d77099"
+      }
     },
     {
       "id": "MG:GI_02_5",
@@ -816,7 +931,12 @@
       "synonyms": [
         "右上腹痛阳性",
         "right upper quadrant pain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0767f571bf580addd394a14cc89af312d75a7ee8bdc5c0b4ec077b9b832b8e49"
+      }
     },
     {
       "id": "MG:GI_03_1",
@@ -828,7 +948,12 @@
       "synonyms": [
         "墨菲征阳性阳性",
         "positive murphy sign present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "445ad442f155ed904d50c9fd4bc5733a361afbc1dd651cb520ad2abb0b50ba11"
+      }
     },
     {
       "id": "MG:GI_03_2",
@@ -840,7 +965,12 @@
       "synonyms": [
         "胆囊壁增厚阳性",
         "gallbladder wall thickening present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1f4e4c9c59a8b96d283ce2b4d344a851962721eb487d70aee0e7cbb4a462dbdd"
+      }
     },
     {
       "id": "MG:GI_03_3",
@@ -852,7 +982,12 @@
       "synonyms": [
         "胆囊周围积液阳性",
         "pericholecystic fluid present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "66b4af52a8eb0e6673c321b54968bb09fe4ab9ce62dec235417ef86a95d71794"
+      }
     },
     {
       "id": "MG:GI_03_4",
@@ -864,7 +999,12 @@
       "synonyms": [
         "胆囊颈嵌顿结石阳性",
         "impacted gallbladder neck stone present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dd8c4afe7cc30a8541ac7da6af8f760c882fab13f8abd8c2e4c15a4122bbe5f1"
+      }
     },
     {
       "id": "MG:GI_03_5",
@@ -876,7 +1016,12 @@
       "synonyms": [
         "胆囊不显影阳性",
         "nonvisualized gallbladder on hida present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "09234ca8a3951b2aaf77717b43df70f4b3fa3dfb86f9f348429fb8bd4f1a4e30"
+      }
     },
     {
       "id": "MG:GI_04_1",
@@ -888,7 +1033,12 @@
       "synonyms": [
         "转移性右下腹痛阳性",
         "migratory right lower quadrant pain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ef616422e7ea4cee230868924b915c06b5b2a62b8da549a6c405f5812f2e21e7"
+      }
     },
     {
       "id": "MG:GI_04_2",
@@ -900,7 +1050,12 @@
       "synonyms": [
         "麦氏点压痛阳性",
         "mcburney point tenderness present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "582bbcaafae85f38da2e7dcf45917c6a274e4888706aaf13ca9c3975b775c2f0"
+      }
     },
     {
       "id": "MG:GI_04_3",
@@ -912,7 +1067,12 @@
       "synonyms": [
         "阑尾不可压缩阳性",
         "noncompressible appendix present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dbfecff57a1c4a037243c6d0acba06d177774897e51705d992698be8b40841c9"
+      }
     },
     {
       "id": "MG:GI_04_4",
@@ -924,7 +1084,12 @@
       "synonyms": [
         "阑尾周围脂肪浸润阳性",
         "periappendiceal fat stranding present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b219b4f6a29829bb931da27cae77f63757653277c65be13157193aab97140353"
+      }
     },
     {
       "id": "MG:GI_04_5",
@@ -936,7 +1101,12 @@
       "synonyms": [
         "腰大肌征阳性阳性",
         "positive psoas sign present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "cb47454d881802e43c3895fa7a6382447bd6c77adcaac3392f452b0a73df8728"
+      }
     },
     {
       "id": "MG:GI_05_1",
@@ -948,7 +1118,12 @@
       "synonyms": [
         "腹痛与体征不相称阳性",
         "pain out of proportion to abdominal examination present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "feddbe2ecf56fe29dff670006236259897469823da8b56ff4a3d2cbfbfd4501d"
+      }
     },
     {
       "id": "MG:GI_05_2",
@@ -960,7 +1135,12 @@
       "synonyms": [
         "肠系膜动脉充盈缺损阳性",
         "mesenteric arterial filling defect present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a004a645879479aebd6a0fb2386c4194e47e9d55daeb95ccce3b640d44ff5e75"
+      }
     },
     {
       "id": "MG:GI_05_3",
@@ -972,7 +1152,12 @@
       "synonyms": [
         "肠壁强化减弱阳性",
         "decreased bowel wall enhancement present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d8b08e48e04d2472085ab1c98567a3d33d7118548dbf00e74df2fd9c9f8f431e"
+      }
     },
     {
       "id": "MG:GI_05_4",
@@ -984,7 +1169,12 @@
       "synonyms": [
         "肠壁积气阳性",
         "pneumatosis intestinalis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "78c7bd7ac5815785e75e3f217592950aa50c21fb79b19c2cc9a4545d4b4eb1b6"
+      }
     },
     {
       "id": "MG:GI_05_5",
@@ -996,7 +1186,12 @@
       "synonyms": [
         "门静脉积气阳性",
         "portal venous gas present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7b49c7a3c3ab61ae3dd0c21db71368696c44ab2ec75359cece5cf5c2a399f687"
+      }
     },
     {
       "id": "MG:GI_06_1",
@@ -1008,7 +1203,12 @@
       "synonyms": [
         "停止排气排便阳性",
         "obstipation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3cf22c9765dc158e0c44d269c40be786b8f9f9457461beda3707039ced3d44f2"
+      }
     },
     {
       "id": "MG:GI_06_2",
@@ -1020,7 +1220,12 @@
       "synonyms": [
         "小肠移行点阳性",
         "small bowel transition point present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e34bbb8c1f2404852b2d3d031f644e6359cf6275902699b56254964432560371"
+      }
     },
     {
       "id": "MG:GI_06_3",
@@ -1032,7 +1237,12 @@
       "synonyms": [
         "多发阶梯状气液平阳性",
         "multiple step ladder air fluid levels present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a6ab817a80c22cc7432f967e5a2de2ca59cce1b0425159afede34771b22d7f2a"
+      }
     },
     {
       "id": "MG:GI_06_4",
@@ -1044,7 +1254,12 @@
       "synonyms": [
         "近端小肠扩张阳性",
         "proximal small bowel dilation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "75015789fb6b258c37f4993a8510e6fa16c664e5c2763fdb1fc0cbe170f7f2d6"
+      }
     },
     {
       "id": "MG:GI_06_5",
@@ -1056,7 +1271,12 @@
       "synonyms": [
         "胆汁性呕吐阳性",
         "bilious emesis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c8992b30d41b1a289513aebccac3b2e5780717efd761c8c28064c5f705df2b36"
+      }
     },
     {
       "id": "MG:GI_07_1",
@@ -1068,7 +1288,12 @@
       "synonyms": [
         "肠道跳跃病变阳性",
         "skip lesions present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "89230afc5393f1a83fa1fbfff480c114093423ebfa72f526bde380a1408b9e12"
+      }
     },
     {
       "id": "MG:GI_07_2",
@@ -1080,7 +1305,12 @@
       "synonyms": [
         "肠壁全层炎症阳性",
         "transmural intestinal inflammation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d47d0633e78abb77ba8dcc4bb2346881d68858873f0daf5442db0e52945f1bce"
+      }
     },
     {
       "id": "MG:GI_07_3",
@@ -1092,7 +1322,12 @@
       "synonyms": [
         "肛周瘘阳性",
         "perianal fistula present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e92271c48ebb121648ff14c463352cf17f05113449dae7a699572216b94e24e6"
+      }
     },
     {
       "id": "MG:GI_07_4",
@@ -1104,7 +1339,12 @@
       "synonyms": [
         "肠黏膜鹅卵石样改变阳性",
         "cobblestone mucosa present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "677108fa5e17508b3a7bf70f725db0a243930c1ec05689a42b88f618d4588df5"
+      }
     },
     {
       "id": "MG:GI_07_5",
@@ -1116,7 +1356,12 @@
       "synonyms": [
         "末段回肠炎阳性",
         "terminal ileitis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "73d0074ee2c9d35065aeb43117670159600049b109ae7c39a15a79e832f707c9"
+      }
     },
     {
       "id": "MG:GI_08_1",
@@ -1128,7 +1373,12 @@
       "synonyms": [
         "连续性结肠炎阳性",
         "continuous colitis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0d6953093c5cf1b4107d3b5938500b78c7878e9c428bb10da414ca30eb53cae4"
+      }
     },
     {
       "id": "MG:GI_08_2",
@@ -1140,7 +1390,12 @@
       "synonyms": [
         "直肠受累阳性",
         "rectal involvement present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "11eec1cd2198e2cec5d73353132f13fd609ff313f43eca397977fccff048a49b"
+      }
     },
     {
       "id": "MG:GI_08_3",
@@ -1152,7 +1407,12 @@
       "synonyms": [
         "排便里急后重阳性",
         "rectal tenesmus present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a5f12f160f37129c1f94770dbd1a5d4b9b25b6fe41f18e4895e7fd6021ce2e3d"
+      }
     },
     {
       "id": "MG:GI_08_4",
@@ -1164,7 +1424,12 @@
       "synonyms": [
         "黏液血便阳性",
         "bloody mucoid stool present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a6c474c2557f37efe9cd7dccf3d128e6b8d3a4fecc018afed50473f1a70b36dd"
+      }
     },
     {
       "id": "MG:GI_08_5",
@@ -1176,7 +1441,12 @@
       "synonyms": [
         "结肠隐窝脓肿阳性",
         "colonic crypt abscesses present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1f764c36eca5c43eedb5e1d470871e34524e57af0e13083ccec9e9b36382541c"
+      }
     },
     {
       "id": "MG:GI_09_1",
@@ -1188,7 +1458,12 @@
       "synonyms": [
         "组织转谷氨酰胺酶抗体升高阳性",
         "elevated tissue transglutaminase antibodies present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "78e79f5c9dd94086eb549f38b02797c591545e6fb438289f9321280d6041708a"
+      }
     },
     {
       "id": "MG:GI_09_2",
@@ -1200,7 +1475,12 @@
       "synonyms": [
         "十二指肠绒毛萎缩阳性",
         "duodenal villous atrophy present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4f154e481975466eae2c688c1cecc53255c9ced0ee36e0ab6f6601d25bbf2dbb"
+      }
     },
     {
       "id": "MG:GI_09_3",
@@ -1212,7 +1492,12 @@
       "synonyms": [
         "疱疹样皮炎阳性",
         "dermatitis herpetiformis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d96cf7a33910d518935149f487a6fe48daed505f25dfd72d251464bb751b359b"
+      }
     },
     {
       "id": "MG:GI_09_4",
@@ -1224,7 +1509,12 @@
       "synonyms": [
         "隐窝增生阳性",
         "crypt hyperplasia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c5bbba946e86ec4a355237717b570fc6a2093f8b736b53c467d0cadfe1b2a599"
+      }
     },
     {
       "id": "MG:GI_09_5",
@@ -1236,7 +1526,12 @@
       "synonyms": [
         "上皮内淋巴细胞增多阳性",
         "intraepithelial lymphocytosis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "06ec2fc1399605dc721398a701b93ad414f910649105dd3dc88c869de77b82d4"
+      }
     },
     {
       "id": "MG:GI_10_1",
@@ -1248,7 +1543,12 @@
       "synonyms": [
         "肝表面结节阳性",
         "nodular hepatic contour present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "787b934ed0cd083cb63fbd8b5ebafba451d2ecfbc63eb0ee41b8aef60e53a526"
+      }
     },
     {
       "id": "MG:GI_10_2",
@@ -1260,7 +1560,12 @@
       "synonyms": [
         "脐静脉再通阳性",
         "recanalized umbilical vein present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "996427e4db31d78fcd598274a29b3bb6c36449b5fa4aa15c86edc50867360205"
+      }
     },
     {
       "id": "MG:GI_10_3",
@@ -1272,7 +1577,12 @@
       "synonyms": [
         "门静脉高压性腹水阳性",
         "portal hypertensive ascites present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d8130bcbee808503af05d2a012017050a47ff66b769de6c170e3acc53de7b7ca"
+      }
     },
     {
       "id": "MG:GI_10_4",
@@ -1284,7 +1594,12 @@
       "synonyms": [
         "蜘蛛痣阳性",
         "spider angiomas present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a32f6c0b717a53bc66e59683c1f6dcbb6ca89302f4287c1c8506cf5b9a213c47"
+      }
     },
     {
       "id": "MG:GI_10_5",
@@ -1296,7 +1611,12 @@
       "synonyms": [
         "脾肿大阳性",
         "splenomegaly present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d75624ea680d4db849e63f8720d8d2819943f4776dac293691057065a3d544ac"
+      }
     },
     {
       "id": "MG:GI_11_1",
@@ -1310,7 +1630,12 @@
         "asterixis present",
         "flapping tremor",
         "扑翼震颤"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "29e3d1e78079b1d41f51a9a5efe620b4ba8fe40c8270107e54f9f28e111c5600"
+      }
     },
     {
       "id": "MG:GI_11_2",
@@ -1322,7 +1647,12 @@
       "synonyms": [
         "睡眠觉醒倒错阳性",
         "sleep wake reversal present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f28f54786fbf490958b8fbddd05f82c77162f80114d81d532e95a01c7aad092f"
+      }
     },
     {
       "id": "MG:GI_11_3",
@@ -1334,7 +1664,12 @@
       "synonyms": [
         "肝臭阳性",
         "fetor hepaticus present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d3a08f49337ba81075647c515c23105ccd35a3829f5a39e7b3249ab67ff84c82"
+      }
     },
     {
       "id": "MG:GI_11_4",
@@ -1346,7 +1681,12 @@
       "synonyms": [
         "肝病伴意识波动阳性",
         "fluctuating awareness with liver disease present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7334f266440a815b4e6e4323eac6168bb7dce57110e8d2f55de2b369d5d94fba"
+      }
     },
     {
       "id": "MG:GI_11_5",
@@ -1358,7 +1698,12 @@
       "synonyms": [
         "脑电三相波阳性",
         "triphasic eeg waves present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a32cfeeecf967d624247d238b469ef6986d123a843574a85888905a21c4e505b"
+      }
     },
     {
       "id": "MG:GI_12_1",
@@ -1370,7 +1715,12 @@
       "synonyms": [
         "反酸阳性",
         "acid regurgitation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d870b71440b0cd3b30361c811659550470fa7c2a4133a5613ff14ef8a18387d7"
+      }
     },
     {
       "id": "MG:GI_12_2",
@@ -1382,7 +1732,12 @@
       "synonyms": [
         "餐后烧心阳性",
         "postprandial heartburn present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c119415dc026aa9517eba350e1e66e09baa713d6a63583b1330d57fdce8f1f06"
+      }
     },
     {
       "id": "MG:GI_12_3",
@@ -1394,7 +1749,12 @@
       "synonyms": [
         "卧位烧心阳性",
         "supine heartburn present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "14624b33a0ee41068bcb4069ca1c61103a404cf419de57347696a46276ba7db2"
+      }
     },
     {
       "id": "MG:GI_12_4",
@@ -1406,7 +1766,12 @@
       "synonyms": [
         "食管酸暴露延长阳性",
         "prolonged esophageal acid exposure present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2ce590bb4f5fe2ef1b2a84c67da4eaf2d961acfd09f14fc179e2b08b0a783047"
+      }
     },
     {
       "id": "MG:GI_12_5",
@@ -1418,7 +1783,12 @@
       "synonyms": [
         "远端食管黏膜破损阳性",
         "distal esophageal mucosal breaks present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "062d2957ac13387bf883b7c476d4ef23e77744753b95f27cb23c788a0b117172"
+      }
     },
     {
       "id": "MG:GI_13_1",
@@ -1430,7 +1800,12 @@
       "synonyms": [
         "固体液体吞咽困难阳性",
         "dysphagia to solids and liquids present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "cf53b18d5ed6832f7b78e5a52a5fa2b1a35cc0549b21c5123c553eb17df4c08d"
+      }
     },
     {
       "id": "MG:GI_13_2",
@@ -1442,7 +1817,12 @@
       "synonyms": [
         "食管鸟嘴征阳性",
         "esophageal bird beak present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dce7261800b457b173899524c7022f1fa5b5ec49d52f4f3e2b87f700ebd31cf1"
+      }
     },
     {
       "id": "MG:GI_13_3",
@@ -1454,7 +1834,12 @@
       "synonyms": [
         "食管蠕动缺失阳性",
         "absent esophageal peristalsis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9b949e5b3ab05bc8321e066ebc7dacce046d6253ae6ddd8fcaa6a278bd38cad9"
+      }
     },
     {
       "id": "MG:GI_13_4",
@@ -1466,7 +1851,12 @@
       "synonyms": [
         "食管胃结合部松弛不良阳性",
         "impaired esophagogastric junction relaxation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5e22dd9f6181d34be15573f743bd255a4f483442908e1eb5855eea1e17e38104"
+      }
     },
     {
       "id": "MG:GI_13_5",
@@ -1478,7 +1868,12 @@
       "synonyms": [
         "未消化食物反流阳性",
         "regurgitation of undigested food present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a1d6711873cae4532f8135fac2970f6951701f3e13b592fd6e7aab1e83dc864a"
+      }
     },
     {
       "id": "MG:GI_14_1",
@@ -1490,7 +1885,12 @@
       "synonyms": [
         "腹水中性粒细胞增多阳性",
         "elevated ascitic neutrophils present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e1e4e814c5fb641c65149a5e27c4f17ff91c090f855a24eab6096fcce8b74f8b"
+      }
     },
     {
       "id": "MG:GI_14_2",
@@ -1502,7 +1902,12 @@
       "synonyms": [
         "腹水培养阳性阳性",
         "positive ascites culture present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c0f3fe917343f0653de32aa982827ece4b790f855b0afeef1c2f70dad71b9cf8"
+      }
     },
     {
       "id": "MG:GI_14_3",
@@ -1514,7 +1919,12 @@
       "synonyms": [
         "腹水伴弥漫压痛阳性",
         "ascites with diffuse tenderness present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c270ea56b32cd87ecdfd0c3faa0807f00ef417446995b7959f08fe15b788f206"
+      }
     },
     {
       "id": "MG:GI_14_4",
@@ -1526,7 +1936,12 @@
       "synonyms": [
         "肝硬化伴发热阳性",
         "fever with cirrhosis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1cf7205117753b1e0a7471d0bcf145932fe1d83dacfa3a31298b236837ca8a1f"
+      }
     },
     {
       "id": "MG:GI_14_5",
@@ -1538,7 +1953,12 @@
       "synonyms": [
         "腹膜炎无外科感染源阳性",
         "peritonitis without surgical source present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e3029617f857140d477ea528113f8135fd91bfdd7ead105b0cc439fce5afd52c"
+      }
     }
   ],
   "guidelines": [
@@ -1559,7 +1979,12 @@
         "MG:GI_01_3"
       ],
       "key_points": "合成教学摘要：脂肪酶显著升高、上腹痛放射至背部和胰周脂肪浸润可支持急性胰腺炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核胰腺水肿及胰周液体积聚，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核胰腺水肿及胰周液体积聚，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "d96a09e936d7a607e01e1478ac7af784b835e973746c5b307f15790e1655d377"
+      }
     },
     {
       "id": "GL-V2-GI-02",
@@ -1578,7 +2003,12 @@
         "MG:GI_02_3"
       ],
       "key_points": "合成教学摘要：寒战伴黄疸、胆管扩张和胆总管结石可支持急性胆管炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核胆汁淤积生化异常及右上腹痛，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核胆汁淤积生化异常及右上腹痛，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "99188c2edd773b64f5814fd1c7519757912471fd91dbd069c880b74b21311297"
+      }
     },
     {
       "id": "GL-V2-GI-03",
@@ -1597,7 +2027,12 @@
         "MG:GI_03_3"
       ],
       "key_points": "合成教学摘要：墨菲征阳性、胆囊壁增厚和胆囊周围积液可支持急性胆囊炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核胆囊颈嵌顿结石及胆囊不显影，单项观察不足以确诊。"
+      "differential_pearls": "复核胆囊颈嵌顿结石及胆囊不显影，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "14285525f30de490501d299a5b845c21418d1e025ea4a663fe5452aa2d098b97"
+      }
     },
     {
       "id": "GL-V2-GI-04",
@@ -1616,7 +2051,12 @@
         "MG:GI_04_3"
       ],
       "key_points": "合成教学摘要：转移性右下腹痛、麦氏点压痛和阑尾不可压缩可支持急性阑尾炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核阑尾周围脂肪浸润及腰大肌征阳性，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核阑尾周围脂肪浸润及腰大肌征阳性，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "1ed38a2bdd6d364025d7d861be65730dc6a691637611b4d6fbece63fdf40b1f0"
+      }
     },
     {
       "id": "GL-V2-GI-05",
@@ -1635,7 +2075,12 @@
         "MG:GI_05_3"
       ],
       "key_points": "合成教学摘要：腹痛与体征不相称、肠系膜动脉充盈缺损和肠壁强化减弱可支持急性肠系膜缺血的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核肠壁积气及门静脉积气，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核肠壁积气及门静脉积气，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "fcc20bf4ab3947b56fb5bca50ea0ccbd3bb2eea7f4bf06e7420ba3a839d4800e"
+      }
     },
     {
       "id": "GL-V2-GI-06",
@@ -1654,7 +2099,12 @@
         "MG:GI_06_3"
       ],
       "key_points": "合成教学摘要：停止排气排便、小肠移行点和多发阶梯状气液平可支持小肠梗阻的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核近端小肠扩张及胆汁性呕吐，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核近端小肠扩张及胆汁性呕吐，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "cc0f4f73b14c2df02781dc53dbfba9613ecdff4d0760929b1c57d2e3131a3acf"
+      }
     },
     {
       "id": "GL-V2-GI-07",
@@ -1673,7 +2123,12 @@
         "MG:GI_07_3"
       ],
       "key_points": "合成教学摘要：肠道跳跃病变、肠壁全层炎症和肛周瘘可支持克罗恩病的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核肠黏膜鹅卵石样改变及末段回肠炎，单项观察不足以确诊。"
+      "differential_pearls": "复核肠黏膜鹅卵石样改变及末段回肠炎，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "73152330e0dee78b13a1e9799f0edf16c1b769384d0ac4aff28e14306e6abec0"
+      }
     },
     {
       "id": "GL-V2-GI-08",
@@ -1692,7 +2147,12 @@
         "MG:GI_08_3"
       ],
       "key_points": "合成教学摘要：连续性结肠炎、直肠受累和排便里急后重可支持溃疡性结肠炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核黏液血便及结肠隐窝脓肿，单项观察不足以确诊。"
+      "differential_pearls": "复核黏液血便及结肠隐窝脓肿，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "99c98b29bd19e08d6c53debcc0f47cdbd6e80c91620ba1ec16e3739dfb1b16a8"
+      }
     },
     {
       "id": "GL-V2-GI-09",
@@ -1711,7 +2171,12 @@
         "MG:GI_09_3"
       ],
       "key_points": "合成教学摘要：组织转谷氨酰胺酶抗体升高、十二指肠绒毛萎缩和疱疹样皮炎可支持乳糜泻的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核隐窝增生及上皮内淋巴细胞增多，单项观察不足以确诊。"
+      "differential_pearls": "复核隐窝增生及上皮内淋巴细胞增多，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "b0692ff79d5c83f7296d54dd045e95bab8190e94bc75d06243bca54a4403a2e7"
+      }
     },
     {
       "id": "GL-V2-GI-10",
@@ -1730,7 +2195,12 @@
         "MG:GI_10_3"
       ],
       "key_points": "合成教学摘要：肝表面结节、脐静脉再通和门静脉高压性腹水可支持失代偿期肝硬化的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核蜘蛛痣及脾肿大，单项观察不足以确诊。"
+      "differential_pearls": "复核蜘蛛痣及脾肿大，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "cee0d057d1fd9b2eb3fe2cc2deab1172852682e334220a8bdd37a7935e13891c"
+      }
     },
     {
       "id": "GL-V2-GI-11",
@@ -1749,7 +2219,12 @@
         "MG:GI_11_3"
       ],
       "key_points": "合成教学摘要：扑翼样震颤、睡眠觉醒倒错和肝臭可支持肝性脑病的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核肝病伴意识波动及脑电三相波，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核肝病伴意识波动及脑电三相波，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "1f7a038b967db868d0866d825891b2966c12c7af6f91f2a6c2739caed66ed159"
+      }
     },
     {
       "id": "GL-V2-GI-12",
@@ -1768,7 +2243,12 @@
         "MG:GI_12_3"
       ],
       "key_points": "合成教学摘要：反酸、餐后烧心和卧位烧心可支持胃食管反流病的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核食管酸暴露延长及远端食管黏膜破损，单项观察不足以确诊。"
+      "differential_pearls": "复核食管酸暴露延长及远端食管黏膜破损，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "c6ea7705437e98de62dd3817335f581f24f605eef41aaa6ef158e4016894cd65"
+      }
     },
     {
       "id": "GL-V2-GI-13",
@@ -1787,7 +2267,12 @@
         "MG:GI_13_3"
       ],
       "key_points": "合成教学摘要：固体液体吞咽困难、食管鸟嘴征和食管蠕动缺失可支持贲门失弛缓症的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核食管胃结合部松弛不良及未消化食物反流，单项观察不足以确诊。"
+      "differential_pearls": "复核食管胃结合部松弛不良及未消化食物反流，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "358f14fe3e6945054aa13723df038f6ee30657ce8b1b3843e5afe7acb77da10f"
+      }
     },
     {
       "id": "GL-V2-GI-14",
@@ -1806,7 +2291,12 @@
         "MG:GI_14_3"
       ],
       "key_points": "合成教学摘要：腹水中性粒细胞增多、腹水培养阳性和腹水伴弥漫压痛可支持自发性细菌性腹膜炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核肝硬化伴发热及腹膜炎无外科感染源，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核肝硬化伴发热及腹膜炎无外科感染源，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://gi.org/guidelines/",
+        "content_sha256": "1174347979845f629346fb6d56e709f46ad5c605dff8407dc5178f0c0f66ce06"
+      }
     }
   ]
 }

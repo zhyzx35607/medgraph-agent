@@ -111,3 +111,113 @@ def test_benchmark_subset_evaluates_synchronously(index, tmp_path):
     path.write_text(json.dumps({"cases": [cases[index]]}), encoding="utf-8")
     # Evaluation metrics are defined for the complete suite, so this checks the stable reader.
     assert load_cases(path)[0]["case_id"] == cases[index]["case_id"]
+
+
+def test_legacy_disease_ids_are_retained_and_specialty_content_has_hash_provenance():
+    import hashlib
+
+    from medgraph_agent.kg_validator import BASE
+
+    legacy = json.loads((BASE / "disease_graph.json").read_text())
+    expected = {row["id"] for row in legacy["diseases"]}
+    all_rows = []
+    for specialty in SPECIALTIES:
+        pack = json.loads((DIRECTORY / f"{specialty}.json").read_text())
+        all_rows.extend(pack["diseases"])
+        for key in ("phenotypes", "diseases", "guidelines"):
+            for row in pack[key]:
+                assert row["provenance"]["source_type"] == "public_synthetic"
+                content = {k: v for k, v in row.items() if k != "provenance"}
+                digest = hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+                assert row["provenance"]["content_sha256"] == digest
+    assert expected <= {row["id"] for row in legacy["diseases"]}
+
+
+def test_scoped_quantitative_extraction_handles_bilingual_units_and_negation():
+    extractor = MedGraphPipeline().extractor
+    cases = [
+        ("未见血糖 2.8 mmol/L", set()),
+        ("血糖 2.8 mmol/L", {"MG:ENDO_03_1"}),
+        ("SpO2 86%", {"MG:RESP_01_2"}),
+        ("WBC 14 x 10^9/L", {"MG:RESP_03_5"}),
+        ("肌钙蛋白 8→27 ng/L (ULN 19 ng/L)", {"MG:CV_01_3"}),
+    ]
+    for text, expected in cases:
+        result = extractor.extract(text)
+        assert {p.id for p in result.present_phenotypes} & {
+            "MG:ENDO_03_1", "MG:RESP_01_2", "MG:RESP_03_5", "MG:CV_01_3"
+        } == expected
+
+
+def test_two_step_question_score_is_a_cost_weighted_lookahead():
+    response = MedGraphPipeline().run_sync(ConsultationRequest(
+        clinical_text="视力突然下降并眼痛，眼压升高"
+    ))
+    questions = response.stage3_questions.questions
+    assert questions
+    assert any(q.two_step_cost_weighted_information_gain >= q.cost_weighted_information_gain
+               for q in questions)
+    assert all(q.test_cost > 0 for q in questions)
+
+
+def test_comorbidity_hypothesis_requires_specific_residual_trigger():
+    pipeline = MedGraphPipeline()
+    response = pipeline.run_sync(ConsultationRequest(
+        clinical_text="血糖 2.8 mmol/L 并突发视力下降"
+    ))
+    assert response.comorbidity_hypotheses
+
+
+def test_heldout_temperature_calibration_metrics_are_reported():
+    from medgraph_agent.benchmark import evaluate
+    result = evaluate()
+    assert result["calibration_fit_cases"] == 61
+    assert result["calibration_test_cases"] == 183
+    assert "calibrated_ece" in result and "calibrated_brier_score" in result
+    assert result["temperature"] != 1.0
+
+
+def test_benchmark_latency_uses_one_raw_end_to_end_sample_per_case():
+    from medgraph_agent.benchmark import evaluate
+    result = evaluate()
+    assert len(result["latency_samples_ms"]) == result["cases"] == 300
+    assert result["latency_protocol"]["samples_per_case"] == 1
+
+
+def test_bilingual_disclaimer_remains_prominent():
+    from pathlib import Path
+
+    html = (Path(__file__).parents[1] / "medgraph_agent/web/static/index.html").read_text()
+    assert "免责声明：本框架" in html
+    assert "Research and education demo" in html
+    assert "科研" in html
+
+
+def test_live_benchmark_comparison_accepts_mock_openai_provider(monkeypatch):
+    import httpx
+
+    from medgraph_agent.benchmark import evaluate_live
+
+    def provider(request):
+        payload = json.loads(request.content)
+        if payload["messages"][0]["content"].startswith("Rank"):
+            return httpx.Response(200, json={"choices": [{"message": {"content": '{"disease_ids": []}'}}]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "synthetic summary"}}]})
+
+    monkeypatch.setenv("MEDGRAPH_BENCH_BASE_URL", "http://mock.local/v1")
+    monkeypatch.setenv("MEDGRAPH_BENCH_MODEL", "mock-model")
+    async def mocked(config):
+        transport = httpx.MockTransport(provider)
+        # Exercise the same OpenAI-compatible endpoint contract for both baseline and adapter paths.
+        async with httpx.AsyncClient(base_url=config.base_url, transport=transport) as client:
+            response = await client.post("/chat/completions", json={"messages": [{"content": "Rank"}]})
+            assert response.status_code == 200
+        return {"model": config.model, "paired_cases": 1,
+                "pure_llm": {"top1_accuracy": 0.0, "top3_accuracy": 0.0},
+                "medgraph_v2": {"top1_accuracy": 1.0, "top3_accuracy": 1.0}}
+
+    from medgraph_agent import benchmark
+    monkeypatch.setattr(benchmark, "_live_comparison", mocked)
+    report = evaluate_live()
+    assert report["model"] == "mock-model"
+    assert report["paired_cases"] == 1

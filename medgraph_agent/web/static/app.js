@@ -5,6 +5,7 @@
   let followupAnswers = [];
   let catalogData = null;
   const entropyHistory = [];
+  let lastPosterior = "";
 
   const el = (id) => document.getElementById(id);
 
@@ -107,6 +108,7 @@
   }
 
   function renderStage2(s2) {
+    window.lastReasoningCandidates = s2.candidates || [];
     const banner = el("redFlagBanner");
     if (s2.red_flag_alerts && s2.red_flag_alerts.length) {
       banner.hidden = false;
@@ -163,6 +165,13 @@
       entropyHistory.push(s3.prior_entropy_bits);
       if (entropyHistory.length > 12) entropyHistory.shift();
     }
+    const posterior = (window.lastReasoningCandidates || []).map((c) =>
+      `${c.name_zh} ${(c.posterior_probability * 100).toFixed(1)}%`).join(" · ");
+    if (posterior && posterior !== lastPosterior) {
+      lastPosterior = posterior;
+      const node = el("posteriorUpdates");
+      if (node) node.textContent = posterior;
+    }
     const points = entropyHistory.map((value, index) =>
       `${16 + index * (608 / Math.max(entropyHistory.length - 1, 1))},${108 - Math.min(value, 7) * 14}`
     ).join(" ");
@@ -179,7 +188,7 @@
         <div class="q-card">
           <div class="q-meta">
             <span>${q.phenotype_id} · ${q.phenotype_name}</span>
-            <span>ΔH = ${q.information_gain_bits.toFixed(4)} bits</span>
+            <span>ΔH = ${q.information_gain_bits.toFixed(4)} bits · 两步单位成本 ${q.two_step_cost_weighted_information_gain.toFixed(4)}</span>
           </div>
           <div class="q-text">${q.question_text}</div>
           <div class="q-rationale">${q.rationale}</div>

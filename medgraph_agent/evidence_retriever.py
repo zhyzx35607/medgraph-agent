@@ -106,10 +106,18 @@ class EvidenceGuidelineRetriever:
             tok: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0)
             for tok, freq in df.items()
         }
-        self.token_documents: dict[str, list[tuple[int, int]]] = {}
-        for doc_idx, frequencies in enumerate(self.doc_tf):
+        self.token_documents: dict[str, list[tuple[int, float]]] = {}
+        self.disease_documents: dict[str, list[int]] = {}
+        self.phenotype_documents: dict[str, list[int]] = {}
+        for doc_idx, (guideline, frequencies) in enumerate(zip(self.guidelines, self.doc_tf)):
+            length_factor = self.K1 * (1.0 - self.B + self.B * len(guideline.tokens) / max(self.avgdl, 1.0))
             for token, frequency in frequencies.items():
-                self.token_documents.setdefault(token, []).append((doc_idx, frequency))
+                contribution = self.idf[token] * frequency * (self.K1 + 1.0) / (frequency + length_factor)
+                self.token_documents.setdefault(token, []).append((doc_idx, contribution))
+            for disease_id in guideline.disease_ids:
+                self.disease_documents.setdefault(disease_id, []).append(doc_idx)
+            for phenotype_id in guideline.phenotype_ids:
+                self.phenotype_documents.setdefault(phenotype_id, []).append(doc_idx)
 
     def _bm25(self, query_tokens: list[str], doc_idx: int) -> float:
         tf_map = self.doc_tf[doc_idx]
@@ -144,39 +152,21 @@ class EvidenceGuidelineRetriever:
         query_tokens = tokenize_clinical_text(" ".join(query_parts))
 
         lexical_scores: dict[int, float] = {}
-        query_terms = set(query_tokens)
-        for token in query_terms:
-            idf_val = self.idf.get(token, 0.0)
-            for idx, frequency in self.token_documents.get(token, ()):
-                doc_len = len(self.guidelines[idx].tokens)
-                denominator = frequency + self.K1 * (
-                    1.0 - self.B + self.B * (doc_len / max(self.avgdl, 1.0))
-                )
-                lexical_scores[idx] = lexical_scores.get(idx, 0.0) + (
-                    idf_val * frequency * (self.K1 + 1.0) / denominator
-                )
+        for token in sorted(set(query_tokens)):
+            for idx, contribution in self.token_documents.get(token, ()):
+                lexical_scores[idx] = lexical_scores.get(idx, 0.0) + contribution
 
-        disease_guidelines = {
-            disease_id: [idx for idx, guideline in enumerate(self.guidelines)
-                         if disease_id in guideline.disease_ids]
-            for disease_id in top_disease_weights
-        }
-        phenotype_guidelines = {
-            phenotype_id: [idx for idx, guideline in enumerate(self.guidelines)
-                           if phenotype_id in guideline.phenotype_ids]
-            for phenotype_id in present_ids
-        }
         disease_matches: dict[int, list[str]] = {}
         phenotype_matches: dict[int, list[str]] = {}
-        for disease_id, indices in disease_guidelines.items():
-            for idx in indices:
+        for disease_id in top_disease_weights:
+            for idx in self.disease_documents.get(disease_id, ()):
                 disease_matches.setdefault(idx, []).append(disease_id)
-        for phenotype_id, indices in phenotype_guidelines.items():
-            for idx in indices:
+        for phenotype_id in present_ids:
+            for idx in self.phenotype_documents.get(phenotype_id, ()):
                 phenotype_matches.setdefault(idx, []).append(phenotype_id)
 
         selected_indices = set(lexical_scores) | set(disease_matches) | set(phenotype_matches)
-        scored_cards: list[EvidenceCard] = []
+        scores: list[tuple[float, str, int, float, float]] = []
         for idx in selected_indices:
             g = self.guidelines[idx]
             bm25_raw = lexical_scores.get(idx, 0.0)
@@ -195,18 +185,23 @@ class EvidenceGuidelineRetriever:
             level_mult = EVIDENCE_LEVEL_MULTIPLIER.get(g.evidence_level, 1.0)
             total = (bm25_raw + entity_boost) * level_mult
 
+            scores.append((-round(total, 4), g.id, idx, bm25_raw, entity_boost))
+
+        selected = []
+        for negative_score, _, idx, bm25_raw, entity_boost in sorted(scores)[:top_n]:
+            g = self.guidelines[idx]
             matched_dis_names = [
                 self.reasoner.diseases[did].name_zh
-                for did in matched_dis_ids
+                for did in disease_matches.get(idx, ())
                 if did in self.reasoner.diseases
             ]
             matched_phen_names = [
                 self.reasoner.extractor.entries[pid].name_zh
-                for pid in matched_phen_ids
+                for pid in phenotype_matches.get(idx, ())
                 if pid in self.reasoner.extractor.entries
             ]
 
-            scored_cards.append(
+            selected.append(
                 EvidenceCard(
                     guideline_id=g.id,
                     title=g.title,
@@ -216,16 +211,13 @@ class EvidenceGuidelineRetriever:
                     grade=g.grade,
                     bm25_score=round(bm25_raw, 4),
                     entity_boost=round(entity_boost, 4),
-                    total_score=round(total, 4),
+                    total_score=-negative_score,
                     matched_diseases=matched_dis_names,
                     matched_phenotypes=matched_phen_names,
                     key_points=g.key_points,
                     differential_pearls=g.differential_pearls,
                 )
             )
-
-        scored_cards.sort(key=lambda c: (-c.total_score, c.guideline_id))
-        selected = scored_cards[:top_n]
 
         summary: dict[str, int] = {"Level I": 0, "Level II": 0, "Level III": 0, "Level IV": 0}
         for card in selected:

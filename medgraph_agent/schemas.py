@@ -153,6 +153,7 @@ class DifferentialQuestion(BaseModel):
     information_gain_bits: float
     test_cost: float = 1.0
     cost_weighted_information_gain: float = 0.0
+    two_step_cost_weighted_information_gain: float = 0.0
     discriminative_power: float
     expected_posterior_entropy_bits: float
     positive_likelihood_leader: str

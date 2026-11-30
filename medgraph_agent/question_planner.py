@@ -49,6 +49,10 @@ class InformationGainQuestionPlanner:
             return 1.5
         return 1.0 if "symptom" in category else 1.25
 
+    @staticmethod
+    def _binary_entropy(p: float) -> float:
+        return -p * math.log2(p) - (1 - p) * math.log2(1 - p)
+
     def plan(
         self,
         extraction: Stage1ExtractionResult,
@@ -86,12 +90,47 @@ class InformationGainQuestionPlanner:
 
         scored_questions: list[tuple[float, float, str, DifferentialQuestion]] = []
 
-        for pid in unconfirmed_pids:
-            entry = self.reasoner.extractor.get_entry(pid)
-            if entry is None:
-                continue
+        entries = {pid: self.reasoner.extractor.entries[pid] for pid in unconfirmed_pids
+                   if pid in self.reasoner.extractor.entries}
+        options = {}
+        for pid, entry in entries.items():
+            rates = [self._likelihood(c.disease_id, pid) for c in candidates]
+            options[pid] = (rates, [self._binary_entropy(q) for q in rates],
+                            self._question_cost(entry.category, entry.name_zh))
 
-            likelihoods = [self._likelihood(c.disease_id, pid) for c in candidates]
+        branch_gains = {pid: [0.0, 0.0] for pid in options}
+        branch_weights = {
+            pid: ([p * q for p, q in zip(prior_dist, rates)],
+                  [p * (1 - q) for p, q in zip(prior_dist, rates)])
+            for pid, (rates, _, _) in options.items()
+        }
+        masses = {pid: sum(positive) for pid, (positive, _) in branch_weights.items()}
+        options_list = list(options.items())
+        for i, (first, (_, entropies, cost)) in enumerate(options_list):
+            positive, negative = branch_weights[first]
+            mass = masses[first]
+            for second, (other, other_entropies, other_cost) in options_list[i + 1:]:
+                joint = sum(p * q for p, q in zip(positive, other))
+                other_mass = masses[second]
+                second_after_first = (
+                    (mass, joint, positive),
+                    (1 - mass, other_mass - joint, negative),
+                )
+                for branch, (prob, yes, weights) in enumerate(second_after_first):
+                    gain = (prob * self._binary_entropy(yes / prob)
+                            - sum(p * h for p, h in zip(weights, other_entropies))) / other_cost
+                    branch_gains[first][branch] = max(branch_gains[first][branch], gain)
+                first_after_second = (
+                    (other_mass, joint, branch_weights[second][0]),
+                    (1 - other_mass, mass - joint, branch_weights[second][1]),
+                )
+                for branch, (prob, yes, weights) in enumerate(first_after_second):
+                    gain = (prob * self._binary_entropy(yes / prob)
+                            - sum(p * h for p, h in zip(weights, entropies))) / cost
+                    branch_gains[second][branch] = max(branch_gains[second][branch], gain)
+
+        for pid, entry in entries.items():
+            likelihoods, _, cost = options[pid]
             p_pos = sum(p_d * q for p_d, q in zip(prior_dist, likelihoods))
             p_neg = 1.0 - p_pos
 
@@ -125,9 +164,10 @@ class InformationGainQuestionPlanner:
                 f"若阳性更支持「{pos_leader}」，若阴性更倾向「{neg_leader}」。"
             )
 
-            cost = self._question_cost(entry.category, entry.name_zh)
             cost_weighted_ig = info_gain / cost
-            ranking_score = cost_weighted_ig + red_bonus
+            future_gain = sum(branch_gains[pid])
+            lookahead = cost_weighted_ig + future_gain
+            ranking_score = lookahead + red_bonus
             q_obj = DifferentialQuestion(
                 question_id=f"Q_{pid.replace(':', '_')}",
                 phenotype_id=pid,
@@ -136,6 +176,7 @@ class InformationGainQuestionPlanner:
                 information_gain_bits=round(info_gain, 4),
                 test_cost=cost,
                 cost_weighted_information_gain=round(cost_weighted_ig, 4),
+                two_step_cost_weighted_information_gain=round(lookahead, 4),
                 discriminative_power=round(disc_power, 4),
                 expected_posterior_entropy_bits=round(expected_entropy, 4),
                 positive_likelihood_leader=pos_leader,

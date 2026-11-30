@@ -51,6 +51,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_01_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "17754040b5ee189e9d1ebd09f79f3f86bad0caae46dca5329209494db510373a"
       }
     },
     {
@@ -107,6 +112,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_02_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "86f9ddb77b85be6cceb3d36cab6de71ec5ce834701897fe305c16ff294cd9807"
       }
     },
     {
@@ -158,6 +168,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_03_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "9161366ff6e7bcdac8d141f2d95fe22ae592c116610cd88ad79b4c603ff82947"
       }
     },
     {
@@ -204,6 +219,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_04_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "dee1bd98de4357e7bc094172936062d327111f8abcf6e74a816b5752a37cc920"
       }
     },
     {
@@ -255,6 +275,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_05_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "b328ff02aac8aa50305271f404f5b553939ed2eb3388985c1998648943a6f7ee"
       }
     },
     {
@@ -301,6 +326,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_06_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "9573d416c44afe440671c8bd196f8caad298143e9a4d6e3a2004fca9befed176"
       }
     },
     {
@@ -347,6 +377,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_07_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "59578c7064218cff737a5f94328a9bd9cc80e3bc3be4df411c2191075b8c8b07"
       }
     },
     {
@@ -393,6 +428,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_08_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "b05e8c2b152af5e54ea3bb1061dfe55725687ebbd5ffac564498b7781e989219"
       }
     },
     {
@@ -444,6 +484,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_09_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "08d373acf06c2a1e935df92f51ec2821e234f316e0020711d760eb0351b6dc9a"
       }
     },
     {
@@ -495,6 +540,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_10_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "a6ef3be77a06674125ff7f6be5a61e27a6d312efbddcfa96064e4ee03b470320"
       }
     },
     {
@@ -546,6 +596,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_11_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "9688821a46aeea3e2ff3408acb204c961c7552eaba2f4bc07cb6a5fd16f9fc2b"
       }
     },
     {
@@ -597,6 +652,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_12_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "466326e5e99bc48958c210c512596c522e98fdf2065cacce2d664d340d1b4c19"
       }
     },
     {
@@ -643,6 +703,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_13_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "4bc06a40d82a68f92935c5059c68a74d83d792848062a02a0bd693c5f641e492"
       }
     },
     {
@@ -689,6 +754,11 @@
       },
       "exclusion_penalties": {
         "MG:RESP_14_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "1e4f9d5e206fd0ce7b9f7452fa0e1899ed7fc77f817a322e9f64e4d3ef10d1e7"
       }
     }
   ],
@@ -703,7 +773,12 @@
       "synonyms": [
         "肺动脉充盈缺损阳性",
         "pulmonary arterial filling defect present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7c7cb5f0b8473194292f118a5ca859447ff96f6f353ed7bfdf139caeacaacf68"
+      }
     },
     {
       "id": "MG:RESP_01_2",
@@ -718,7 +793,12 @@
         "血氧饱和度低",
         "oxygen desaturation",
         "low oxygen saturation"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3f46edca42b5360ce51f98ddd4c120321da7c9256cf35bc22d6a22ffb4f06661"
+      }
     },
     {
       "id": "MG:RESP_01_3",
@@ -730,7 +810,12 @@
       "synonyms": [
         "胸膜性胸痛阳性",
         "pleuritic chest pain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1ec6ae81b51cf3e6193097fd767241650dc98c9a9f13e51b19744fe5905ce487"
+      }
     },
     {
       "id": "MG:RESP_01_4",
@@ -742,7 +827,12 @@
       "synonyms": [
         "右心室应变阳性",
         "right ventricular strain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b338ccec5f932ab0d45e192558904dbf679c91d6ca3ae42df8a12b7341afe22a"
+      }
     },
     {
       "id": "MG:RESP_01_5",
@@ -754,7 +844,12 @@
       "synonyms": [
         "肺通气灌注不匹配阳性",
         "ventilation perfusion mismatch present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7ffc83a1af71ef383a97d0a2bfbc032cf408d4f7f17cca2737e8f1ad6aefa73a"
+      }
     },
     {
       "id": "MG:RESP_02_1",
@@ -766,7 +861,12 @@
       "synonyms": [
         "脏层胸膜线阳性",
         "visceral pleural line present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "94e99822c978d14042492583a829bc40face514d2d8b4d0b3dfa07d00520cb2c"
+      }
     },
     {
       "id": "MG:RESP_02_2",
@@ -778,7 +878,12 @@
       "synonyms": [
         "患侧呼吸音消失阳性",
         "unilateral absent breath sounds present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f4239b3db4f955a3c9a210980887d65dac0a4f781862b465040f38c0a3669098"
+      }
     },
     {
       "id": "MG:RESP_02_3",
@@ -790,7 +895,12 @@
       "synonyms": [
         "患侧叩诊过清音阳性",
         "unilateral hyperresonance present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9a785fcfd097835cb241725b47e229cb4e74a0355587c7395c82cc637bc56bca"
+      }
     },
     {
       "id": "MG:RESP_02_4",
@@ -802,7 +912,12 @@
       "synonyms": [
         "肺点征阳性",
         "lung point sign present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "df029d437cd1ea01c54cb7535bf1eb67935ff0a63bacfda518041e5aadd3ddde"
+      }
     },
     {
       "id": "MG:RESP_02_5",
@@ -814,7 +929,12 @@
       "synonyms": [
         "胸膜滑动消失阳性",
         "absent lung sliding present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "87b1983617dd452889a6e00db19b6e3b437cac44c90403aaade860abd0347512"
+      }
     },
     {
       "id": "MG:RESP_03_1",
@@ -828,7 +948,12 @@
         "lobar consolidation present",
         "lobar airspace consolidation",
         "肺叶片状实变"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f85465ed508acc45c321eaea679b0e4e0fd61a3d222221d01a16e99518a51697"
+      }
     },
     {
       "id": "MG:RESP_03_2",
@@ -840,7 +965,12 @@
       "synonyms": [
         "咳脓痰阳性",
         "purulent sputum present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f56c8998735a0dec06d61467d793f235039376621a8bbff249aa75288e198256"
+      }
     },
     {
       "id": "MG:RESP_03_3",
@@ -852,7 +982,12 @@
       "synonyms": [
         "支气管呼吸音阳性",
         "bronchial breath sounds present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d8c306e9bac0a7eb0067f214c6b5ed9d7cf2a9dbfa5737926a64aeaf17c67bcd"
+      }
     },
     {
       "id": "MG:RESP_03_5",
@@ -867,7 +1002,12 @@
         "白细胞升高",
         "leukocytosis on cbc",
         "raised white cell count"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b3bd203d3ddaabf567447e3c376824ac4c697034cf44beb6b4ff799fb4df143e"
+      }
     },
     {
       "id": "MG:RESP_04_1",
@@ -879,7 +1019,12 @@
       "synonyms": [
         "胸膜下蜂窝肺阳性",
         "subpleural honeycombing present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ca459bb49b559fcea6109b377d26191eef1ad2c227be22a597d74d8677df72a3"
+      }
     },
     {
       "id": "MG:RESP_04_2",
@@ -891,7 +1036,12 @@
       "synonyms": [
         "双肺底爆裂音阳性",
         "bibasal velcro crackles present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "274a01feb3436b7eb21e1dc6cc69e2ee50a088c294afc67f972bf61953a67a57"
+      }
     },
     {
       "id": "MG:RESP_04_3",
@@ -903,7 +1053,12 @@
       "synonyms": [
         "牵拉性支气管扩张阳性",
         "traction bronchiectasis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1831fe105726b8e520a4feb346c305e091664cd7e4a1ee947ed567add92f45f1"
+      }
     },
     {
       "id": "MG:RESP_04_4",
@@ -915,7 +1070,12 @@
       "synonyms": [
         "肺弥散量减低阳性",
         "reduced diffusing capacity present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5ed68e455c703cb9180580037bb6312009636b6f113f615352e7e7964a8cacd8"
+      }
     },
     {
       "id": "MG:RESP_04_5",
@@ -927,7 +1087,12 @@
       "synonyms": [
         "肺底网格影阳性",
         "basal reticulation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "aeebdb592f041af5c1a373442e80aad97df8e7e42fa295be3eb5d187d3fb0241"
+      }
     },
     {
       "id": "MG:RESP_05_1",
@@ -939,7 +1104,12 @@
       "synonyms": [
         "印戒征阳性",
         "signet ring sign present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3ec4e11e24abd55c59bec951fd9306cac57a06c8c5d71e0d59963c6ef67610b0"
+      }
     },
     {
       "id": "MG:RESP_05_2",
@@ -951,7 +1121,12 @@
       "synonyms": [
         "支气管不逐级变细阳性",
         "lack of bronchial tapering present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e280b8d82581c5d55279e4329b5eb802c4b373ac85cc2a009172f20090f40191"
+      }
     },
     {
       "id": "MG:RESP_05_3",
@@ -963,7 +1138,12 @@
       "synonyms": [
         "每日大量脓痰阳性",
         "daily copious purulent sputum present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2dc65fa569fa1aed29aaca710cf41b9f8db0a849aff3d81f2f945e149ad5d3ef"
+      }
     },
     {
       "id": "MG:RESP_05_4",
@@ -975,7 +1155,12 @@
       "synonyms": [
         "支气管壁增厚阳性",
         "bronchial wall thickening present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "66ee2ae80bb65562796cf6868739d9ab4c9b76e32135a49be593fb91db6b99e0"
+      }
     },
     {
       "id": "MG:RESP_05_5",
@@ -987,7 +1172,12 @@
       "synonyms": [
         "反复下呼吸道感染阳性",
         "recurrent lower respiratory infections present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9535d12333f0161b01ce71544a45ccdcd99b24690a86db98f6cb81b166cda5ca"
+      }
     },
     {
       "id": "MG:RESP_06_1",
@@ -999,7 +1189,12 @@
       "synonyms": [
         "目击睡眠呼吸暂停阳性",
         "witnessed sleep apnea present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "29b3acb13053a56f139ab5e23db1fd518fe621120d96b932a623556d1d03fef9"
+      }
     },
     {
       "id": "MG:RESP_06_2",
@@ -1011,7 +1206,12 @@
       "synonyms": [
         "习惯性打鼾阳性",
         "habitual snoring present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0436e8e5ac7b6de8477a332645b5a448dc474fa8b3282ba26ddeebd868224423"
+      }
     },
     {
       "id": "MG:RESP_06_3",
@@ -1023,7 +1223,12 @@
       "synonyms": [
         "日间嗜睡阳性",
         "daytime somnolence present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2be3a2c76cec2b275475cee4c8eb38e5e86c5e7b4810a7f885929b9c086c8647"
+      }
     },
     {
       "id": "MG:RESP_06_4",
@@ -1035,7 +1240,12 @@
       "synonyms": [
         "呼吸暂停低通气指数升高阳性",
         "elevated apnea hypopnea index present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dad21a84e393bf0bf89190c1b8b11a942c918bc923201e797dc1265db1c15187"
+      }
     },
     {
       "id": "MG:RESP_06_5",
@@ -1047,7 +1257,12 @@
       "synonyms": [
         "夜间阵发性氧减阳性",
         "intersleep oxygen desaturations present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "81c75e33a7a45c54a59511a019b75f43d82b4351cb410be8524ed159886690e6"
+      }
     },
     {
       "id": "MG:RESP_07_1",
@@ -1059,7 +1274,12 @@
       "synonyms": [
         "鸟类抗原暴露阳性",
         "avian antigen exposure present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "42df7a7ee1654956b0d775681dceeb0ae67d53431a6e55201b4141314a60092c"
+      }
     },
     {
       "id": "MG:RESP_07_2",
@@ -1071,7 +1291,12 @@
       "synonyms": [
         "小叶中心磨玻璃结节阳性",
         "centrilobular ground glass nodules present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "fcf9e8a86cfdab59ff4209d0bab9b334466ad397ccbf26ce06c7b32cd66cb721"
+      }
     },
     {
       "id": "MG:RESP_07_3",
@@ -1083,7 +1308,12 @@
       "synonyms": [
         "呼气相空气潴留阳性",
         "expiratory air trapping present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0d5592f8dca3f31fb86a44880f3662117d0a60e018375e42d073f934ac024148"
+      }
     },
     {
       "id": "MG:RESP_07_4",
@@ -1095,7 +1325,12 @@
       "synonyms": [
         "灌洗液淋巴细胞增多阳性",
         "lavage lymphocytosis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "6e793d5c5acbec1af3b01f991c813e9a0868d7fe2183c96476e4e43f5e5d53d9"
+      }
     },
     {
       "id": "MG:RESP_07_5",
@@ -1107,7 +1342,12 @@
       "synonyms": [
         "三密度模式阳性",
         "three density pattern present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2c4e1b8d6c5403113fe4288408708efab8c1ea3a2f85fb4aa6ffe0743538a5a5"
+      }
     },
     {
       "id": "MG:RESP_08_1",
@@ -1119,7 +1359,12 @@
       "synonyms": [
         "双侧肺门淋巴结肿大阳性",
         "bilateral hilar adenopathy present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "26acfde6022ab3eb0b045d4e1ca7af1e7130d4e0403b1fa87f656b21e99e040f"
+      }
     },
     {
       "id": "MG:RESP_08_2",
@@ -1131,7 +1376,12 @@
       "synonyms": [
         "非干酪性肉芽肿阳性",
         "noncaseating granulomas present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dd3c9399744d5cb359690d5bda6ff8be0212a8b064d4dc830f86fbba631afccb"
+      }
     },
     {
       "id": "MG:RESP_08_3",
@@ -1143,7 +1393,12 @@
       "synonyms": [
         "淋巴周围微结节阳性",
         "perilymphatic micronodules present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a643d88f0be93812b5467510c45ca14395bf7fdbd51b92cbca7c56ef3acedb4d"
+      }
     },
     {
       "id": "MG:RESP_08_4",
@@ -1155,7 +1410,12 @@
       "synonyms": [
         "结节性红斑阳性",
         "erythema nodosum present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "14e12c724959f0f04e99df559afdef9f4e25bc0a46d2b74d80847d90334205a9"
+      }
     },
     {
       "id": "MG:RESP_08_5",
@@ -1167,7 +1427,12 @@
       "synonyms": [
         "踝周炎性肿胀阳性",
         "periankle inflammatory swelling present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9b9912b139efaa73864469efdd070fbfc5108eaa24ae2efc54ed6ecde16e01c8"
+      }
     },
     {
       "id": "MG:RESP_09_1",
@@ -1179,7 +1444,12 @@
       "synonyms": [
         "痰分枝杆菌核酸阳性阳性",
         "positive sputum tuberculosis nucleic acid present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e163f75ccda05f4a59164c330487cf7958baba5d03c1e4fbf53f08ae396609ef"
+      }
     },
     {
       "id": "MG:RESP_09_2",
@@ -1191,7 +1461,12 @@
       "synonyms": [
         "上叶空洞阳性",
         "upper lobe cavity present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "cc80e28ba9a0a4394e3160ae7f04e0fc3f55da1608948cf3a797ccc099d6655a"
+      }
     },
     {
       "id": "MG:RESP_09_3",
@@ -1203,7 +1478,12 @@
       "synonyms": [
         "盗汗阳性",
         "night sweats present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "db832d5c6162f90e8efd593367af0e65fad9bc91d38f55210705b638ea496f82"
+      }
     },
     {
       "id": "MG:RESP_09_4",
@@ -1215,7 +1495,12 @@
       "synonyms": [
         "树芽征阳性",
         "tree in bud pattern present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "777055a1b7a7ecfde022edab1edec476e5c1c9e2cb9a642c4d4b5845f7ac652c"
+      }
     },
     {
       "id": "MG:RESP_09_5",
@@ -1227,7 +1512,12 @@
       "synonyms": [
         "持续咯血阳性",
         "persistent hemoptysis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "359b63b1466dfa480f606770f4cbf74d011baf18073b0c11923d2b1290faccfb"
+      }
     },
     {
       "id": "MG:RESP_10_1",
@@ -1239,7 +1529,12 @@
       "synonyms": [
         "肺空洞气液平阳性",
         "air fluid level in lung cavity present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7681c9ee80afad7a3e1a5eec170ffd0f826e5b5334faed82f11d880632f00fc7"
+      }
     },
     {
       "id": "MG:RESP_10_2",
@@ -1251,7 +1546,12 @@
       "synonyms": [
         "腐臭痰阳性",
         "foul smelling sputum present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2ef871696ce4700764d4761f77eaf5397f00f91fd8e8ce8f447d0174cba07295"
+      }
     },
     {
       "id": "MG:RESP_10_3",
@@ -1263,7 +1563,12 @@
       "synonyms": [
         "肺空洞环形强化阳性",
         "rim enhancing pulmonary cavity present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c18d4a1afb7cbb630595b7955eef0183e77cb7afb8393b5fd7157c6b486d8ca2"
+      }
     },
     {
       "id": "MG:RESP_10_4",
@@ -1275,7 +1580,12 @@
       "synonyms": [
         "误吸病史阳性",
         "aspiration history present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ddb18a10e1d6df4eb58ed7d8e63f7f38622ac2da8d62ce2b91263c53c4f10599"
+      }
     },
     {
       "id": "MG:RESP_10_5",
@@ -1287,7 +1597,12 @@
       "synonyms": [
         "肺实质坏死阳性",
         "necrotic pulmonary parenchyma present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3781a355458d6f638f2a83655260fb633bba36e3c21e094d85a7d330cf94c4ef"
+      }
     },
     {
       "id": "MG:RESP_11_1",
@@ -1299,7 +1614,12 @@
       "synonyms": [
         "肋膈角变钝阳性",
         "blunted costophrenic angle present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5cf56aad496384ed72964761801abb4b344e53a27477ec486ba31518a01ba7ae"
+      }
     },
     {
       "id": "MG:RESP_11_2",
@@ -1311,7 +1631,12 @@
       "synonyms": [
         "胸腔无回声区阳性",
         "anechoic pleural space present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "40e51683da203d86fbedd8d46d989be0413d963b643562e9638e66d005d7003b"
+      }
     },
     {
       "id": "MG:RESP_11_3",
@@ -1323,7 +1648,12 @@
       "synonyms": [
         "石样浊音阳性",
         "stony dull percussion present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1907739841c4a415825d25900b1aa39c0e538663c828fa495a804fc8c8ecbf18"
+      }
     },
     {
       "id": "MG:RESP_11_4",
@@ -1335,7 +1665,12 @@
       "synonyms": [
         "胸片弯月征阳性",
         "pleural meniscus sign present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "192f0a3962a57bfb0db08cf11ab2de340c3b09c3e7e9f89c5f46b33a5a035236"
+      }
     },
     {
       "id": "MG:RESP_11_5",
@@ -1347,7 +1682,12 @@
       "synonyms": [
         "语颤减弱阳性",
         "reduced tactile fremitus present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "58b70a2dd70cd0355c82f8167693e4029fa6f6102eb408f97da7c104e5f268ea"
+      }
     },
     {
       "id": "MG:RESP_12_1",
@@ -1359,7 +1699,12 @@
       "synonyms": [
         "双肺新发浸润阳性",
         "acute bilateral opacities present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "765afcc47446f94f52de499f8d2dc2e2d24270428f087cacc64ce577d9c686a3"
+      }
     },
     {
       "id": "MG:RESP_12_2",
@@ -1371,7 +1716,12 @@
       "synonyms": [
         "氧合指数下降阳性",
         "reduced pf ratio present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "87f8f4bff7540d2d13ac5655e7373a522c85bd06d4cc484de7d238a59b3a4441"
+      }
     },
     {
       "id": "MG:RESP_12_3",
@@ -1383,7 +1733,12 @@
       "synonyms": [
         "非心源性肺水肿阳性",
         "noncardiogenic pulmonary edema present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b7be09dbb649b08ccc3cba628f6586698e42b96805f143a829929ccebf71f917"
+      }
     },
     {
       "id": "MG:RESP_12_4",
@@ -1395,7 +1750,12 @@
       "synonyms": [
         "呼吸系统顺应性降低阳性",
         "reduced respiratory compliance present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d6b6b31d4e8a35d87a36a26f2c28889c96b5bc6f1bf9460e5a846918cfa3bb21"
+      }
     },
     {
       "id": "MG:RESP_12_5",
@@ -1407,7 +1767,12 @@
       "synonyms": [
         "急性重度呼吸困难阳性",
         "acute severe dyspnea present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2e798a326597375109ed4360000f3323d864075fa8834ac9437b8f0a03441ab3"
+      }
     },
     {
       "id": "MG:RESP_13_1",
@@ -1419,7 +1784,12 @@
       "synonyms": [
         "肺动脉第二心音亢进阳性",
         "loud pulmonary component of second sound present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9cf6484d9ab08f39e0b5faba1704e0a8ce3d1e30b7de65beac6b9c500f9d3432"
+      }
     },
     {
       "id": "MG:RESP_13_2",
@@ -1431,7 +1801,12 @@
       "synonyms": [
         "肺血管阻力升高阳性",
         "elevated pulmonary vascular resistance present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7d77b0ad244e7ac3451fa4f97529c03ad7baa19b4be737de9463feb0710ed3da"
+      }
     },
     {
       "id": "MG:RESP_13_3",
@@ -1443,7 +1818,12 @@
       "synonyms": [
         "右室抬举样搏动阳性",
         "right ventricular heave present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "58c6a7de9141371eeda2d24de831f2bbe9b6f55797734ca28b1045d95f8ea0c8"
+      }
     },
     {
       "id": "MG:RESP_13_4",
@@ -1455,7 +1835,12 @@
       "synonyms": [
         "肺动脉主干扩张阳性",
         "dilated main pulmonary artery present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "18ed6a4159fe93af6361870b64ac8edbc9e888daf0aadbd9940d19caa920b2ba"
+      }
     },
     {
       "id": "MG:RESP_13_5",
@@ -1467,7 +1852,12 @@
       "synonyms": [
         "肺动脉楔压正常阳性",
         "normal pulmonary wedge pressure present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e07e061e0548e61b08a945479ba4236ea076626adde3f6df8e608cf16501f0fa"
+      }
     },
     {
       "id": "MG:RESP_14_1",
@@ -1479,7 +1869,12 @@
       "synonyms": [
         "灌洗液嗜酸细胞增多阳性",
         "lavage eosinophilia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "795f19c0bba62f94ad867b5d822d3c9a3cba7e9635c167a06b1f8e1179b23c51"
+      }
     },
     {
       "id": "MG:RESP_14_2",
@@ -1491,7 +1886,12 @@
       "synonyms": [
         "外周肺野浸润阳性",
         "peripheral pulmonary infiltrates present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2c535c6002f8ea9b11819c5faf8dd8551c403cca5b8db7f8e1d5234987e43e8d"
+      }
     },
     {
       "id": "MG:RESP_14_3",
@@ -1503,7 +1903,12 @@
       "synonyms": [
         "外周血嗜酸细胞增多阳性",
         "blood eosinophilia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0df808775b86adb508cef318936a486786e61410ae0815526b0ae6dc689a1c03"
+      }
     },
     {
       "id": "MG:RESP_14_4",
@@ -1515,7 +1920,12 @@
       "synonyms": [
         "游走性肺部浸润阳性",
         "migrating pulmonary opacities present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "310f84e689b4be6f338b9c41e759ebb2bb04b64ab198a748e139fccd6f120d37"
+      }
     },
     {
       "id": "MG:RESP_14_5",
@@ -1527,7 +1937,12 @@
       "synonyms": [
         "肺泡嗜酸细胞浸润阳性",
         "alveolar eosinophilic infiltrate present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ca4cda474faa9f843f4fcf9a4e0eeece1629058cc5886e417408f92bca318745"
+      }
     }
   ],
   "guidelines": [
@@ -1548,7 +1963,12 @@
         "MG:RESP_01_3"
       ],
       "key_points": "合成教学摘要：肺动脉充盈缺损、低氧血症和胸膜性胸痛可支持肺栓塞的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核右心室应变及肺通气灌注不匹配，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核右心室应变及肺通气灌注不匹配，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "c2cbb5afec213dfb98eb0ebce292435b1bf4ae6c34c21a106b7c5b4f71ea2d66"
+      }
     },
     {
       "id": "GL-V2-RESP-02",
@@ -1567,7 +1987,12 @@
         "MG:RESP_02_3"
       ],
       "key_points": "合成教学摘要：脏层胸膜线、患侧呼吸音消失和患侧叩诊过清音可支持气胸的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核肺点征及胸膜滑动消失，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核肺点征及胸膜滑动消失，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "acd7c607ff6d510c017422bf91cf11a089c6d2ad92298b5b1d31536393732b4f"
+      }
     },
     {
       "id": "GL-V2-RESP-03",
@@ -1586,7 +2011,12 @@
         "MG:RESP_03_3"
       ],
       "key_points": "合成教学摘要：肺叶实变、咳脓痰和支气管呼吸音可支持社区获得性肺炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核发热及白细胞增多，单项观察不足以确诊。"
+      "differential_pearls": "复核发热及白细胞增多，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "98605d013de6b6cd96656da1c02f01b724de5e0092198bac71f93117e8fd1155"
+      }
     },
     {
       "id": "GL-V2-RESP-04",
@@ -1605,7 +2035,12 @@
         "MG:RESP_04_3"
       ],
       "key_points": "合成教学摘要：胸膜下蜂窝肺、双肺底爆裂音和牵拉性支气管扩张可支持特发性肺纤维化的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核肺弥散量减低及肺底网格影，单项观察不足以确诊。"
+      "differential_pearls": "复核肺弥散量减低及肺底网格影，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "738eaf9a6d850f22a3a85f372cb5d0dc9e542de998ae20ac85ec6acb26b35c19"
+      }
     },
     {
       "id": "GL-V2-RESP-05",
@@ -1624,7 +2059,12 @@
         "MG:RESP_05_3"
       ],
       "key_points": "合成教学摘要：印戒征、支气管不逐级变细和每日大量脓痰可支持支气管扩张症的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核支气管壁增厚及反复下呼吸道感染，单项观察不足以确诊。"
+      "differential_pearls": "复核支气管壁增厚及反复下呼吸道感染，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "78fced82ff366a058d7c9fc19ab6c157ffb4d11b9ff1be71f093388129809e0e"
+      }
     },
     {
       "id": "GL-V2-RESP-06",
@@ -1643,7 +2083,12 @@
         "MG:RESP_06_3"
       ],
       "key_points": "合成教学摘要：目击睡眠呼吸暂停、习惯性打鼾和日间嗜睡可支持阻塞性睡眠呼吸暂停的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核呼吸暂停低通气指数升高及夜间阵发性氧减，单项观察不足以确诊。"
+      "differential_pearls": "复核呼吸暂停低通气指数升高及夜间阵发性氧减，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "954225a0cd63f5b00553dbfee3ed1e2bc216f6eee4c642371cd19824a2859d13"
+      }
     },
     {
       "id": "GL-V2-RESP-07",
@@ -1662,7 +2107,12 @@
         "MG:RESP_07_3"
       ],
       "key_points": "合成教学摘要：鸟类抗原暴露、小叶中心磨玻璃结节和呼气相空气潴留可支持过敏性肺炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核灌洗液淋巴细胞增多及三密度模式，单项观察不足以确诊。"
+      "differential_pearls": "复核灌洗液淋巴细胞增多及三密度模式，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "b0cc6f9d7173631d440a90cc760717d1d9ea0f717e29a49c1294fd561ef60adf"
+      }
     },
     {
       "id": "GL-V2-RESP-08",
@@ -1681,7 +2131,12 @@
         "MG:RESP_08_3"
       ],
       "key_points": "合成教学摘要：双侧肺门淋巴结肿大、非干酪性肉芽肿和淋巴周围微结节可支持结节病的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核结节性红斑及踝周炎性肿胀，单项观察不足以确诊。"
+      "differential_pearls": "复核结节性红斑及踝周炎性肿胀，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "429b2a02d973e1a90fb49c146529cc798dab528b935dd91c283345b5a7c9c746"
+      }
     },
     {
       "id": "GL-V2-RESP-09",
@@ -1700,7 +2155,12 @@
         "MG:RESP_09_3"
       ],
       "key_points": "合成教学摘要：痰分枝杆菌核酸阳性、上叶空洞和盗汗可支持活动性肺结核的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核树芽征及持续咯血，单项观察不足以确诊。"
+      "differential_pearls": "复核树芽征及持续咯血，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "934be4ebc86b4a9751aad7f5e5d777501d54ee93cc7a223b5ce4de6e2b506075"
+      }
     },
     {
       "id": "GL-V2-RESP-10",
@@ -1719,7 +2179,12 @@
         "MG:RESP_10_3"
       ],
       "key_points": "合成教学摘要：肺空洞气液平、腐臭痰和肺空洞环形强化可支持肺脓肿的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核误吸病史及肺实质坏死，单项观察不足以确诊。"
+      "differential_pearls": "复核误吸病史及肺实质坏死，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "6b1fae6419a77efd5a2e945b95b7dc39144277ee03d5310e6cb7836614fca04b"
+      }
     },
     {
       "id": "GL-V2-RESP-11",
@@ -1738,7 +2203,12 @@
         "MG:RESP_11_3"
       ],
       "key_points": "合成教学摘要：肋膈角变钝、胸腔无回声区和石样浊音可支持胸腔积液的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核胸片弯月征及语颤减弱，单项观察不足以确诊。"
+      "differential_pearls": "复核胸片弯月征及语颤减弱，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "b323f1b72dabfdad1992fe9077b71421136fedfb3295d74ebb6ce7b02f5bd4d9"
+      }
     },
     {
       "id": "GL-V2-RESP-12",
@@ -1757,7 +2227,12 @@
         "MG:RESP_12_3"
       ],
       "key_points": "合成教学摘要：双肺新发浸润、氧合指数下降和非心源性肺水肿可支持急性呼吸窘迫综合征的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核呼吸系统顺应性降低及急性重度呼吸困难，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核呼吸系统顺应性降低及急性重度呼吸困难，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "f55a824ec9d3dae69bc57797014a97c24e33433fee5f930153dad0a8c80a9106"
+      }
     },
     {
       "id": "GL-V2-RESP-13",
@@ -1776,7 +2251,12 @@
         "MG:RESP_13_3"
       ],
       "key_points": "合成教学摘要：肺动脉第二心音亢进、肺血管阻力升高和右室抬举样搏动可支持肺动脉高压的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核肺动脉主干扩张及肺动脉楔压正常，单项观察不足以确诊。"
+      "differential_pearls": "复核肺动脉主干扩张及肺动脉楔压正常，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "3863cbcaa190cb2dcccebcc37fc21838f06e1d62adc1076126f7dade6f3e9a90"
+      }
     },
     {
       "id": "GL-V2-RESP-14",
@@ -1795,7 +2275,12 @@
         "MG:RESP_14_3"
       ],
       "key_points": "合成教学摘要：灌洗液嗜酸细胞增多、外周肺野浸润和外周血嗜酸细胞增多可支持嗜酸性粒细胞性肺炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核游走性肺部浸润及肺泡嗜酸细胞浸润，单项观察不足以确诊。"
+      "differential_pearls": "复核游走性肺部浸润及肺泡嗜酸细胞浸润，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.thoracic.org/statements/",
+        "content_sha256": "4b10630b26e79bdc5c0add48ebaa91b9221d358bfdc3e75fd84c3faabdf0bed9"
+      }
     }
   ]
 }

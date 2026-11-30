@@ -23,18 +23,21 @@ class ComorbidityReasoner:
         if len(reasoning.candidates) < 2:
             return []
         positives = {phenotype.id for phenotype in extraction.present_phenotypes}
+        leader = self.reasoner.diseases[reasoning.candidates[0].disease_id]
+        if not any(self.reasoner.get_ic(pid) >= self.minimum_residual_ic
+                   for pid in positives - leader.phenotypes.keys()):
+            return []
         best: tuple[float, ComorbidityHypothesis] | None = None
         for index, first in enumerate(reasoning.candidates[:5]):
             first_node = self.reasoner.diseases[first.disease_id]
             first_covered = {pid for pid in positives if pid in first_node.phenotypes}
             residual = positives - first_covered
-            residual_score = sum(self.reasoner.get_ic(pid) for pid in residual)
-            if residual_score < self.minimum_residual_ic:
+            if not any(self.reasoner.get_ic(pid) >= self.minimum_residual_ic for pid in residual):
                 continue
             for second in reasoning.candidates[index + 1:8]:
                 second_node = self.reasoner.diseases[second.disease_id]
                 additional = {pid for pid in residual if pid in second_node.phenotypes}
-                if not additional:
+                if not any(self.reasoner.get_ic(pid) >= self.minimum_residual_ic for pid in additional):
                     continue
                 combined = first_covered | additional
                 covered_weight = sum(

@@ -9,7 +9,7 @@
 <body>
   <div class="disclaimer-bar" role="banner">
     <span class="badge-research">RESEARCH DEMO</span>
-    <span>免责声明：MedGraph-Agent 为医疗 AI 工程架构与算法研究演示系统，内置公开教科书级合成表型知识图谱，不构成真实临床诊断或处方建议。</span>
+    <span lang="zh">免责声明：本框架为医疗 AI 工程架构与算法研究演示系统，内置公开教科书级合成表型知识图谱样例，所有推理分数、追问建议与质控提示仅供科研与软件工程参考，不构成真实临床诊断或处方建议。</span><span lang="en">Research and education demo using synthetic textbook-derived examples. Outputs are not clinical diagnoses or prescriptions.</span>
   </div>
 
   <header class="top-header">
@@ -152,6 +152,7 @@
       <article class="panel">
         <div class="panel-header">
           <h3>Stage 3 · 最大信息增益靶向鉴别追问（点击选项实时重算图谱）</h3>
+          <span class="meta-text" id="posteriorUpdates" aria-live="polite"></span>
           <span class="meta-text" id="entropyText">当前竞争熵 H(D): -- bits</span>
         </div>
         <svg id="entropyChart" class="entropy-chart" role="img" aria-label="多轮追问的疾病熵变化曲线" viewBox="0 0 640 120"></svg>

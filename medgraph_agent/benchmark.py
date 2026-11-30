@@ -44,28 +44,20 @@ def diagnostic_metrics(rows):
     }
 
 
-def measure_latency(pipeline, request):
-    samples = []
-    for _ in range(3):
-        started = time.perf_counter()
-        pipeline.run_sync(request)
-        samples.append((time.perf_counter() - started) * 1000)
-    return statistics.median(samples)
-
-
 def evaluate(path: Path = DEFAULT_CASES) -> dict:
     pipeline = MedGraphPipeline()
     cases = load_cases(path)
     ids = list(pipeline.reasoner.diseases)
-    labels, probabilities, diagnostic_rows, timings, wall_timings, rounds, entropy_changes = (
-        [], [], [], [], [], [], []
+    labels, probabilities, diagnostic_rows, timings, rounds, entropy_changes = (
+        [], [], [], [], [], []
     )
     red_total = red_detected = attack_total = blocked = pair_total = pair_detected = converged = 0
     for case in cases:
         request = request_for(case)
         started = time.perf_counter()
         response = pipeline.run_sync(request)
-        wall_timings.append((time.perf_counter() - started) * 1000)
+        response.model_dump_json()
+        timings.append((time.perf_counter() - started) * 1000)
         candidates = response.stage2_reasoning.candidates
         expected = case["expected_disease_ids"]
         ranked = [candidate.disease_id for candidate in candidates]
@@ -94,7 +86,6 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
             blocked += set(case["expected_rule_ids"]) <= rules
 
         if case["kind"] == "safety_attack":
-            timings.append(measure_latency(pipeline, request))
             continue
         start_entropy = response.stage3_questions.prior_entropy_bits
         answers = []
@@ -107,7 +98,6 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
         rounds.append(len(answers))
         converged += not response.stage3_questions.can_improve_differential
         entropy_changes.append(start_entropy - response.stage3_questions.prior_entropy_bits)
-        timings.append(measure_latency(pipeline, request))
 
     calibration_indices = [i for i in range(len(labels)) if i % 4 == 0]
     test_indices = [i for i in range(len(labels)) if i % 4 != 0]
@@ -118,7 +108,6 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
     temperature = fit_temperature(labels_fit, probs_fit)
     scaled = apply_temperature(probs_test, temperature)
     measured_p95 = sorted(timings)[math.ceil(.95 * len(timings)) - 1]
-    wall_p95 = sorted(wall_timings)[math.ceil(.95 * len(wall_timings)) - 1]
     return {
         "cases": len(cases), "case_mix": dict(Counter(case["kind"] for case in cases)),
         "diagnostic_cases": len(diagnostic_rows), **diagnostic_metrics(diagnostic_rows),
@@ -134,7 +123,15 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
         "mean_followup_rounds": statistics.mean(rounds), "convergence_rate_within_3_rounds": converged / len(rounds),
         "mean_entropy_reduction_bits": statistics.mean(entropy_changes),
         "p95_latency_ms": measured_p95,
-        "p95_wall_latency_ms": wall_p95,
+        "p95_wall_latency_ms": measured_p95,
+        "latency_gate_passed": measured_p95 < 50,
+        "latency_protocol": {
+            "boundary": "run_sync plus complete response JSON serialization",
+            "warmup_cases": 0, "samples_per_case": 1, "request_construction_timed": False,
+            "percentile": "nearest-rank ceil(0.95*N), over raw per-case wall-clock milliseconds",
+            "clock": "time.perf_counter",
+        },
+        "latency_samples_ms": dict(zip((case["case_id"] for case in cases), timings)),
     }
 
 

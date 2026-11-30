@@ -35,11 +35,11 @@ jobs:
       - name: Run pytest suite
         run: pytest -v
 
+      - name: Enforce raw end-to-end P95 below 50 ms
+        run: python benchmarks/latency_gate.py
+
       - name: Run synthetic 300-case offline benchmark
         run: medgraph benchmark --suite clinical_300
 
       - name: Verify CLI demo
         run: medgraph demo --case acute_glaucoma --json
-
-      - name: Refresh synthetic benchmark report
-        run: medgraph benchmark --suite clinical_300 --output docs/benchmark-300.json

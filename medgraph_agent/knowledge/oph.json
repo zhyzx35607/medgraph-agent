@@ -56,6 +56,11 @@
       },
       "exclusion_penalties": {
         "HP:0030850": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "7c39bafec06babc7c24a993fc116374e5a439dfd29ce9bfaf72ba583f9cf5f47"
       }
     },
     {
@@ -102,6 +107,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_02_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "5816ff07906724ad614432c4c3965934dccfb587acb55051ff4ebcf6f8cc995c"
       }
     },
     {
@@ -153,6 +163,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_03_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "769a0664c4a5992c7d27979beb04fbe7998f0ddb3367a444b607d7717c489b55"
       }
     },
     {
@@ -204,6 +219,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_04_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "99d69080b2949bacc27aa70586fc3c642d79ec2f753eedef3e223897064175be"
       }
     },
     {
@@ -255,6 +275,11 @@
       },
       "exclusion_penalties": {
         "HP:0012508": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "805081504110d341a74d14d153cd5d64490df1379e786ba2f01f169d45be3c56"
       }
     },
     {
@@ -301,6 +326,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_06_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "87be07e86d0637f3bb8c15bc6b0bfb4b1bf971158a6d19efab502201de269223"
       }
     },
     {
@@ -347,6 +377,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_07_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "19150d2934671479e74a1347266ec108f71686c3ba18c70a6bfa7a0d68196585"
       }
     },
     {
@@ -393,6 +428,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_08_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "a23a7a56120c67df319cabd48e79a4e1f538945e7a845fff6b4cd675ea414412"
       }
     },
     {
@@ -439,6 +479,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_09_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "17e8407ed8c7793e70844a6bd80f945adb0d9924db21e53015197a697a93bbe3"
       }
     },
     {
@@ -490,6 +535,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_10_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "ca6bc85ad0cb4dbee467ef5f88ee29a8f4f19806f1db83379a3f6ddd83a753a0"
       }
     },
     {
@@ -536,6 +586,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_11_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "ce21d9699f9b2265af7c619598d58f142e960f50cbd69f57de4e7375c97330be"
       }
     },
     {
@@ -582,6 +637,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_12_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "7f078a275aa3c5fa0ea9bb89abb6578cb415ac87db1fe4eb28fc62315499b1d7"
       }
     },
     {
@@ -628,6 +688,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_13_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "6ab1e27f79ef62b15a5be46d52c50caa069d5dd02f79eaea4a0b94ba249fc8ab"
       }
     },
     {
@@ -674,6 +739,11 @@
       },
       "exclusion_penalties": {
         "MG:OPH_14_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "f444e24f9bbcf0249984e7bb1c77ade95e69738942d2ddfef327df7033acc640"
       }
     }
   ],
@@ -688,7 +758,12 @@
       "synonyms": [
         "眼睑水肿阳性",
         "eyelid edema present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7b374651794926c98dd8490b56f170f7c44bac27e6bff07815e957fff6848559"
+      }
     },
     {
       "id": "MG:OPH_01_4",
@@ -700,7 +775,12 @@
       "synonyms": [
         "眼眶脂肪浸润阳性",
         "orbital fat stranding present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "78945b002317cdda6fbd63988b3dc42d1938df6ac564533fa2e5c793b7ea8646"
+      }
     },
     {
       "id": "MG:OPH_01_5",
@@ -712,7 +792,12 @@
       "synonyms": [
         "眼球运动受限阳性",
         "restricted ocular motility present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "553c77d9160e00eab4f36052c3c384b96a4e2a54b849e50eaaad83240bde56f9"
+      }
     },
     {
       "id": "MG:OPH_02_1",
@@ -724,7 +809,12 @@
       "synonyms": [
         "内眦下红肿阳性",
         "inferomedial canthal swelling present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "bb290f1760a53d4b7b86d5eae3ac3ef26c5aa2def5ae01e212933f1eef122725"
+      }
     },
     {
       "id": "MG:OPH_02_2",
@@ -736,7 +826,12 @@
       "synonyms": [
         "泪囊区压痛阳性",
         "lacrimal sac tenderness present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f3984a7d5fa9ec6213a6b468a61f3405ac5eebe5b24430ec5d840dd6ea6b3bd8"
+      }
     },
     {
       "id": "MG:OPH_02_3",
@@ -748,7 +843,12 @@
       "synonyms": [
         "泪点返脓阳性",
         "purulent punctal reflux present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "46d9287de0beb039ee08c9136e195e20a213e758d31adc639c2277eae9bbdc84"
+      }
     },
     {
       "id": "MG:OPH_02_4",
@@ -760,7 +860,12 @@
       "synonyms": [
         "泪囊扩张阳性",
         "dilated lacrimal sac present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f66ff13f2250dad7f34f65f6716837b704ea6ce937ce5b913df56261c9ee6ae6"
+      }
     },
     {
       "id": "MG:OPH_03_1",
@@ -772,7 +877,12 @@
       "synonyms": [
         "上睑退缩阳性",
         "upper lid retraction present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "81559724f05a5e6eddc507c5bf2fe100b499f1da85e6c1e232e99bf4391bed6a"
+      }
     },
     {
       "id": "MG:OPH_03_2",
@@ -784,7 +894,12 @@
       "synonyms": [
         "眼外肌肌腹增粗阳性",
         "extraocular muscle belly enlargement present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a98709ecf6b970a9273a9e83ba9a80eaaebbc1b7091fc431ca64cb2ce6cb0277"
+      }
     },
     {
       "id": "MG:OPH_03_3",
@@ -796,7 +911,12 @@
       "synonyms": [
         "眼睑迟落阳性",
         "lid lag present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8b07ee98867630daf07937036e207a2ea75aea4ecdb8721a5117068800f2280f"
+      }
     },
     {
       "id": "MG:OPH_03_4",
@@ -808,7 +928,12 @@
       "synonyms": [
         "眼眶尖拥挤阳性",
         "orbital apex crowding present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "47e77b1d4c8bd4faab415206dfb436628df85a92013f8a9ec27a43721cbbda64"
+      }
     },
     {
       "id": "MG:OPH_03_5",
@@ -820,7 +945,12 @@
       "synonyms": [
         "限制性复视阳性",
         "restrictive diplopia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0f33adb43ebf9e5d67eb2c628c4e3bf50aa2270d86a565d1d948adf701d6c930"
+      }
     },
     {
       "id": "MG:OPH_04_1",
@@ -832,7 +962,12 @@
       "synonyms": [
         "扇形视网膜出血阳性",
         "sectoral retinal hemorrhage present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0db31096342f700e110059618140fde98679dff76c70abf1cd25f65aa845c907"
+      }
     },
     {
       "id": "MG:OPH_04_2",
@@ -844,7 +979,12 @@
       "synonyms": [
         "静脉交叉压迹阳性",
         "arteriovenous nicking present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "cc46fc4a93363d85c9e928f20735b180ec39fdcd52a36bc28549a71b0fe36e7f"
+      }
     },
     {
       "id": "MG:OPH_04_3",
@@ -856,7 +996,12 @@
       "synonyms": [
         "扇区静脉扩张阳性",
         "sectoral venous dilation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4332ae8c6ad9b94e422e7326f3109fdf0685eeb036898cfcac457f36f8f0f3cf"
+      }
     },
     {
       "id": "MG:OPH_04_4",
@@ -868,7 +1013,12 @@
       "synonyms": [
         "黄斑囊样积液阳性",
         "cystoid macular fluid present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dc23bcbf2a21c4027673772631e52f060b5a39e40ced0ac69d920cb02a1cb130"
+      }
     },
     {
       "id": "MG:OPH_04_5",
@@ -880,7 +1030,12 @@
       "synonyms": [
         "扇区毛细血管无灌注阳性",
         "sectoral capillary nonperfusion present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "908cec7bf5e9e832a530ecc95522d07839e2f37bfe2c2aff5e31819176bfcc85"
+      }
     },
     {
       "id": "MG:OPH_05_2",
@@ -892,7 +1047,12 @@
       "synonyms": [
         "黄斑全层缺损阳性",
         "full thickness foveal defect present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0ec40b1d6be7ca17081d97807e5e0e3274b2e6579d0ac85a8b7f7e174ddf2be4"
+      }
     },
     {
       "id": "MG:OPH_05_3",
@@ -904,7 +1064,12 @@
       "synonyms": [
         "垂直视物变形阳性",
         "vertical metamorphopsia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "16cf6d6be9aa2dd28ee7d6d3fb1aee2390d570862160e15af5377235d7f3ce61"
+      }
     },
     {
       "id": "MG:OPH_05_4",
@@ -916,7 +1081,12 @@
       "synonyms": [
         "孔缘囊变阳性",
         "cystic hole margins present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f292bc84d0f033bda2223311e98e5f10660eeb010d89fced5daf8e966911c6a0"
+      }
     },
     {
       "id": "MG:OPH_05_5",
@@ -928,7 +1098,12 @@
       "synonyms": [
         "玻璃体黄斑牵拉阳性",
         "vitreomacular traction present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0e25089508d3ce7007a23d7a128026d32c2e7bc3cfb6d4381720327e9f7e6b3d"
+      }
     },
     {
       "id": "MG:OPH_06_1",
@@ -940,7 +1115,12 @@
       "synonyms": [
         "夜盲阳性",
         "nyctalopia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4f3ac48d3c36d8985e203482bf3453949583ab97093e07580eb29fae96043a57"
+      }
     },
     {
       "id": "MG:OPH_06_2",
@@ -952,7 +1132,12 @@
       "synonyms": [
         "骨细胞样色素沉着阳性",
         "bone spicule pigmentation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "37b683dfa6ebeec1b0866360febfce7b1be2cf79637f11e4ce96a5c902b102aa"
+      }
     },
     {
       "id": "MG:OPH_06_3",
@@ -964,7 +1149,12 @@
       "synonyms": [
         "环形视野缺损阳性",
         "ring scotoma present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2435ec4908ee669d2321d93a76c9e13cec0164b23b34a84da048bee341a18216"
+      }
     },
     {
       "id": "MG:OPH_06_4",
@@ -976,7 +1166,12 @@
       "synonyms": [
         "视网膜小动脉变细阳性",
         "attenuated retinal arterioles present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f435a53f3d7aaf8b373da50fff3aa4fc8e5325cdae124db2e8c01d73698990f1"
+      }
     },
     {
       "id": "MG:OPH_06_5",
@@ -988,7 +1183,12 @@
       "synonyms": [
         "暗适应ERG降低阳性",
         "reduced scotopic erg present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0af1db6031ad7f56c1b104cca6aaeed847b0637ced710507ba09b7265680a66f"
+      }
     },
     {
       "id": "MG:OPH_07_1",
@@ -1000,7 +1200,12 @@
       "synonyms": [
         "角膜下方变陡阳性",
         "inferior corneal steepening present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "03a960f821d7401b79cfda9901cbc3b3b908f70fec9e2ae1469c9a46c1b30293"
+      }
     },
     {
       "id": "MG:OPH_07_2",
@@ -1012,7 +1217,12 @@
       "synonyms": [
         "角膜基质变薄阳性",
         "corneal stromal thinning present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4d716355b595eee2be0ea4dbf32bb43ffb0c3a87e7bc0a23dd078545d9f2fbec"
+      }
     },
     {
       "id": "MG:OPH_07_3",
@@ -1024,7 +1234,12 @@
       "synonyms": [
         "角膜剪刀影阳性",
         "scissoring retinoscopic reflex present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "883a23bb59a0d938400a079976fb6f6378d02458283dcfad46ad55dfa5fe04c6"
+      }
     },
     {
       "id": "MG:OPH_07_4",
@@ -1036,7 +1251,12 @@
       "synonyms": [
         "角膜铁环阳性",
         "fleischer ring present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "26bf9c825fae49731af85d2564289888f8d01c3f720225857c75203d7a8f7f10"
+      }
     },
     {
       "id": "MG:OPH_07_5",
@@ -1048,7 +1268,12 @@
       "synonyms": [
         "角膜基质应力线阳性",
         "vogt striae present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d9b23e1c1b81211b7721754ec8893b91fe9109ffe933833aa512ec211a5486d7"
+      }
     },
     {
       "id": "MG:OPH_08_1",
@@ -1060,7 +1285,12 @@
       "synonyms": [
         "鼻侧三角形纤维血管组织阳性",
         "nasal triangular fibrovascular growth present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "35a6ba6d31244a1008364afe6678306b941b2b177b5345f1fdaa5f2cb26727d8"
+      }
     },
     {
       "id": "MG:OPH_08_2",
@@ -1072,7 +1302,12 @@
       "synonyms": [
         "跨角膜缘结膜组织阳性",
         "conjunctival growth across limbus present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0d0e192f7a17a4a5507739b7d0d74036c307d3967bc224b09e247325c657e888"
+      }
     },
     {
       "id": "MG:OPH_08_3",
@@ -1084,7 +1319,12 @@
       "synonyms": [
         "胬肉诱导散光阳性",
         "pterygium induced astigmatism present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ac0c20a362cffc70ec053ba9a0c12b0ac89bbde478c64c39d5057fbfaf8186c4"
+      }
     },
     {
       "id": "MG:OPH_08_4",
@@ -1096,7 +1336,12 @@
       "synonyms": [
         "胬肉头部充血阳性",
         "hyperemic pterygium head present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7e33f0c80f15d4cc7086fde8611b0c24854b911b8ccc4c1fb7d005ec058f46f6"
+      }
     },
     {
       "id": "MG:OPH_08_5",
@@ -1108,7 +1353,12 @@
       "synonyms": [
         "胬肉前铁线阳性",
         "stockers line present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a13b8255f8bfad14abf331c226c80a8a892959c04b631c1fc6cf9b3964f8bc56"
+      }
     },
     {
       "id": "MG:OPH_09_1",
@@ -1120,7 +1370,12 @@
       "synonyms": [
         "睑板无痛结节阳性",
         "nontender tarsal nodule present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8e2daa3d919dc6b01635e76d5e79088a6364b1cfc1608512798fd059fb5a7669"
+      }
     },
     {
       "id": "MG:OPH_09_2",
@@ -1132,7 +1387,12 @@
       "synonyms": [
         "睑板腺开口阻塞阳性",
         "obstructed meibomian orifice present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7cb65cd5075e45dcee8fbe7b196b6c508411206b0abc20dd3514bb9010036047"
+      }
     },
     {
       "id": "MG:OPH_09_3",
@@ -1144,7 +1404,12 @@
       "synonyms": [
         "睑结膜灰红隆起阳性",
         "gray red tarsal elevation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0dbf4183b3607aa0a180a02142ef8c6c529623814102714092bb97adfdeccbb5"
+      }
     },
     {
       "id": "MG:OPH_09_4",
@@ -1156,7 +1421,12 @@
       "synonyms": [
         "睑板局限增厚阳性",
         "focal tarsal thickening present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8f767f0e914baa0bf9541128a57e05b01fb9978ac820848ce531b4240777c407"
+      }
     },
     {
       "id": "MG:OPH_09_5",
@@ -1168,7 +1438,12 @@
       "synonyms": [
         "眼睑脂质肉芽肿阳性",
         "eyelid lipogranuloma present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5c449522b6b86f9b3e0b330eea9e9d0814071168b28fdaca2412d16114086120"
+      }
     },
     {
       "id": "MG:OPH_10_1",
@@ -1180,7 +1455,12 @@
       "synonyms": [
         "深部钻凿样眼痛阳性",
         "deep boring ocular pain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "841562aca67b3fc476ca896e4e02e6eefbf0361cd3b2608210184d43c9516554"
+      }
     },
     {
       "id": "MG:OPH_10_2",
@@ -1192,7 +1472,12 @@
       "synonyms": [
         "巩膜紫红充血阳性",
         "violaceous scleral injection present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3d0428414c83b7cca52832a39d6a894216d28eda437e1c03cecf19c8a1a5ce4b"
+      }
     },
     {
       "id": "MG:OPH_10_3",
@@ -1204,7 +1489,12 @@
       "synonyms": [
         "深层血管不褪色阳性",
         "nonblanching deep vessels present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "723936d0736d027104e22594946a199106562641e2a3cc8a7e98833aff300039"
+      }
     },
     {
       "id": "MG:OPH_10_4",
@@ -1216,7 +1506,12 @@
       "synonyms": [
         "巩膜压痛阳性",
         "scleral tenderness present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "6b0074c181078e32171ca22e629ebf13745a0b6a76f91ab72130b22d1cf47c21"
+      }
     },
     {
       "id": "MG:OPH_10_5",
@@ -1228,7 +1523,12 @@
       "synonyms": [
         "后巩膜增厚阳性",
         "posterior scleral thickening present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5312a0d5ada4c13b9208f043f57f06db856fe3e6b84f7040ace49dd88a23411c"
+      }
     },
     {
       "id": "MG:OPH_11_1",
@@ -1240,7 +1540,12 @@
       "synonyms": [
         "穿通眼伤病史阳性",
         "prior penetrating eye injury present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "443a649ad220fe0ed694a4b63b9de1060edcef711647b53ef272b237af4ff4b5"
+      }
     },
     {
       "id": "MG:OPH_11_2",
@@ -1252,7 +1557,12 @@
       "synonyms": [
         "双眼肉芽肿性全葡萄膜炎阳性",
         "bilateral granulomatous panuveitis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7d0e1594fccdac7cd5170dd0634e7ecb8c2937aa3541e147bc1ce64f2452b2c4"
+      }
     },
     {
       "id": "MG:OPH_11_3",
@@ -1264,7 +1574,12 @@
       "synonyms": [
         "脉络膜弥漫增厚阳性",
         "diffuse choroidal thickening present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "306d2d12876cbb702fab42c1e087e5f3e97242ccd0ea19200f19f4aa17ffc2f0"
+      }
     },
     {
       "id": "MG:OPH_11_4",
@@ -1276,7 +1591,12 @@
       "synonyms": [
         "达伦福克斯结节阳性",
         "dalen fuchs nodules present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ad7d5abc723509daee27aaa581764eb6ab815cd50d921ca65fd0dbc2e80a8a5f"
+      }
     },
     {
       "id": "MG:OPH_11_5",
@@ -1288,7 +1608,12 @@
       "synonyms": [
         "双眼浆液性视网膜脱离阳性",
         "bilateral serous retinal detachment present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1e7bffcb96b19a24a0638fa033fff32e6646bfc52f61dbb43b863f706362e5a7"
+      }
     },
     {
       "id": "MG:OPH_12_1",
@@ -1300,7 +1625,12 @@
       "synonyms": [
         "长段视神经强化阳性",
         "longitudinal optic nerve enhancement present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b27bc9580750613c4db6d34a927897bd2cb7c8ed7d3101127b981dc68a23baf4"
+      }
     },
     {
       "id": "MG:OPH_12_2",
@@ -1312,7 +1642,12 @@
       "synonyms": [
         "视交叉强化阳性",
         "optic chiasm enhancement present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c3922a635fcdeac3137ac822aaf898ec2dace0d7aa1e00527fa77a0960ca3347"
+      }
     },
     {
       "id": "MG:OPH_12_3",
@@ -1324,7 +1659,12 @@
       "synonyms": [
         "水通道蛋白四抗体阳性阳性",
         "positive aquaporin four antibody present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4be6ffb4d56cd0af0eee1db7ad0440c4e0c7635afbe975564ef07d8669c6ae4c"
+      }
     },
     {
       "id": "MG:OPH_12_4",
@@ -1336,7 +1676,12 @@
       "synonyms": [
         "延髓最后区病灶阳性",
         "area postrema lesion present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "740439b4d3f0b1cd90c4c016000fe924a22270f620b12a3805fc3e79c8087945"
+      }
     },
     {
       "id": "MG:OPH_12_5",
@@ -1348,7 +1693,12 @@
       "synonyms": [
         "双眼重度视功能障碍阳性",
         "severe bilateral visual dysfunction present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0dbd75ad082e005b7c6c3455ba7d24f7533880e44acae8d3142d838fe3c453f2"
+      }
     },
     {
       "id": "MG:OPH_13_1",
@@ -1360,7 +1710,12 @@
       "synonyms": [
         "出生后持续溢泪阳性",
         "epiphora since infancy present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ebbf405a3bbf5998e9473b9108e4523a06b80652332eda7eb579fbdf06b2fb57"
+      }
     },
     {
       "id": "MG:OPH_13_2",
@@ -1372,7 +1727,12 @@
       "synonyms": [
         "荧光素排泄延迟阳性",
         "delayed fluorescein dye clearance present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "870b3057346d1876059db199af9ed6d38f61c86e837e0544e35248b7307f9ed3"
+      }
     },
     {
       "id": "MG:OPH_13_3",
@@ -1384,7 +1744,12 @@
       "synonyms": [
         "眼内眦分泌物阳性",
         "medial canthal discharge present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e97a77704bc808b05a189e66c5823fa9033402308a31bd4342c0c6f0a7121cd4"
+      }
     },
     {
       "id": "MG:OPH_13_4",
@@ -1396,7 +1761,12 @@
       "synonyms": [
         "泪湖增高阳性",
         "elevated tear meniscus present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "267e9b917782d14e399f58547f4bf594d9c8e0daf691375d4135c1f9ee1282e1"
+      }
     },
     {
       "id": "MG:OPH_13_5",
@@ -1408,7 +1778,12 @@
       "synonyms": [
         "婴儿泪囊反流阳性",
         "infantile lacrimal reflux present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c2530c0097db94463e9a06b1e3108192a819f925806abb8bce282a073ea99553"
+      }
     },
     {
       "id": "MG:OPH_14_1",
@@ -1420,7 +1795,12 @@
       "synonyms": [
         "虹膜震颤阳性",
         "iridodonesis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "02a6c23f2673c80948a57d90bc0bf8e4334c23d6e030d3db498f23579005f379"
+      }
     },
     {
       "id": "MG:OPH_14_2",
@@ -1432,7 +1812,12 @@
       "synonyms": [
         "晶状体震颤阳性",
         "phacodonesis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5a66927526f039ba3cb488f98da717b57767b09ab43aaa9fa63260ba64d2e5c7"
+      }
     },
     {
       "id": "MG:OPH_14_3",
@@ -1444,7 +1829,12 @@
       "synonyms": [
         "晶状体赤道可见阳性",
         "visible lens equator present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1584e17ab45bc557b52dd2bc55660d06ee2e92805319a5a6fe4790c74b14677e"
+      }
     },
     {
       "id": "MG:OPH_14_4",
@@ -1456,7 +1846,12 @@
       "synonyms": [
         "晶状体偏心阳性",
         "decentered crystalline lens present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d53393ba65cefc68669128fea9cdbc18a47ddf5ed1b130c461dedfbc866d1579"
+      }
     },
     {
       "id": "MG:OPH_14_5",
@@ -1468,7 +1863,12 @@
       "synonyms": [
         "悬韧带断裂阳性",
         "zonular dialysis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1a3a03ae9cf6842f21d781b8003bce014d447e9020c09a803ba3a3798c5ec58b"
+      }
     }
   ],
   "guidelines": [
@@ -1489,7 +1889,12 @@
         "MG:OPH_01_3"
       ],
       "key_points": "合成教学摘要：眼球转动痛、眼球突出和眼睑水肿可支持眼眶蜂窝织炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核眼眶脂肪浸润及眼球运动受限，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核眼眶脂肪浸润及眼球运动受限，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "5212dfd232b5ae027f0d1a026207ffd1917d2311cf61733df647a5bbb0c2355e"
+      }
     },
     {
       "id": "GL-V2-OPH-02",
@@ -1508,7 +1913,12 @@
         "MG:OPH_02_3"
       ],
       "key_points": "合成教学摘要：内眦下红肿、泪囊区压痛和泪点返脓可支持泪囊炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核泪囊扩张及溢泪，单项观察不足以确诊。"
+      "differential_pearls": "复核泪囊扩张及溢泪，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "fdf75011ef11dfbde6246c57199a8e24b0c4d4c1239e314d563c9a466f9c239f"
+      }
     },
     {
       "id": "GL-V2-OPH-03",
@@ -1527,7 +1937,12 @@
         "MG:OPH_03_3"
       ],
       "key_points": "合成教学摘要：上睑退缩、眼外肌肌腹增粗和眼睑迟落可支持甲状腺相关眼病的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核眼眶尖拥挤及限制性复视，单项观察不足以确诊。"
+      "differential_pearls": "复核眼眶尖拥挤及限制性复视，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "62c02d3679bacdb3ff725848b777c37a227393ae60613c0e1602e34e3c2ecf07"
+      }
     },
     {
       "id": "GL-V2-OPH-04",
@@ -1546,7 +1961,12 @@
         "MG:OPH_04_3"
       ],
       "key_points": "合成教学摘要：扇形视网膜出血、静脉交叉压迹和扇区静脉扩张可支持视网膜分支静脉阻塞的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核黄斑囊样积液及扇区毛细血管无灌注，单项观察不足以确诊。"
+      "differential_pearls": "复核黄斑囊样积液及扇区毛细血管无灌注，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "c7462230ccd6a27354315e1ea98fafd172fd016feb740f43b8cfe147b19878f8"
+      }
     },
     {
       "id": "GL-V2-OPH-05",
@@ -1565,7 +1985,12 @@
         "MG:OPH_05_3"
       ],
       "key_points": "合成教学摘要：中心暗点、黄斑全层缺损和垂直视物变形可支持黄斑裂孔的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核孔缘囊变及玻璃体黄斑牵拉，单项观察不足以确诊。"
+      "differential_pearls": "复核孔缘囊变及玻璃体黄斑牵拉，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "3bd39e39abe8846dc84e65dbdefd1e641af38517d9c910aa672c7019f2d2200a"
+      }
     },
     {
       "id": "GL-V2-OPH-06",
@@ -1584,7 +2009,12 @@
         "MG:OPH_06_3"
       ],
       "key_points": "合成教学摘要：夜盲、骨细胞样色素沉着和环形视野缺损可支持视网膜色素变性的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核视网膜小动脉变细及暗适应ERG降低，单项观察不足以确诊。"
+      "differential_pearls": "复核视网膜小动脉变细及暗适应ERG降低，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "5264616cd12a629629dabf3ba4f6a5ac925ed4020cdf3d3a95eb69896ebc1653"
+      }
     },
     {
       "id": "GL-V2-OPH-07",
@@ -1603,7 +2033,12 @@
         "MG:OPH_07_3"
       ],
       "key_points": "合成教学摘要：角膜下方变陡、角膜基质变薄和角膜剪刀影可支持圆锥角膜的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核角膜铁环及角膜基质应力线，单项观察不足以确诊。"
+      "differential_pearls": "复核角膜铁环及角膜基质应力线，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "2535dc650f4e99eb65c4509c27772d14733e0b9fecca41123220a9e7e627ff27"
+      }
     },
     {
       "id": "GL-V2-OPH-08",
@@ -1622,7 +2057,12 @@
         "MG:OPH_08_3"
       ],
       "key_points": "合成教学摘要：鼻侧三角形纤维血管组织、跨角膜缘结膜组织和胬肉诱导散光可支持翼状胬肉的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核胬肉头部充血及胬肉前铁线，单项观察不足以确诊。"
+      "differential_pearls": "复核胬肉头部充血及胬肉前铁线，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "bc6816f6b86f9f57f500c939d851309303985f601046219b2f1506284c440fff"
+      }
     },
     {
       "id": "GL-V2-OPH-09",
@@ -1641,7 +2081,12 @@
         "MG:OPH_09_3"
       ],
       "key_points": "合成教学摘要：睑板无痛结节、睑板腺开口阻塞和睑结膜灰红隆起可支持眼睑板腺囊肿的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核睑板局限增厚及眼睑脂质肉芽肿，单项观察不足以确诊。"
+      "differential_pearls": "复核睑板局限增厚及眼睑脂质肉芽肿，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "46b9bee200c9e489e328e2ecbcf2e0bfe66be710bfbd191d7b64aef160f4dc81"
+      }
     },
     {
       "id": "GL-V2-OPH-10",
@@ -1660,7 +2105,12 @@
         "MG:OPH_10_3"
       ],
       "key_points": "合成教学摘要：深部钻凿样眼痛、巩膜紫红充血和深层血管不褪色可支持巩膜炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核巩膜压痛及后巩膜增厚，单项观察不足以确诊。"
+      "differential_pearls": "复核巩膜压痛及后巩膜增厚，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "1a1dd057bc953cf947a80e0b567e22db205285b9d35f7c0d2ca0a1b7eed7e73a"
+      }
     },
     {
       "id": "GL-V2-OPH-11",
@@ -1679,7 +2129,12 @@
         "MG:OPH_11_3"
       ],
       "key_points": "合成教学摘要：穿通眼伤病史、双眼肉芽肿性全葡萄膜炎和脉络膜弥漫增厚可支持交感性眼炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核达伦福克斯结节及双眼浆液性视网膜脱离，单项观察不足以确诊。"
+      "differential_pearls": "复核达伦福克斯结节及双眼浆液性视网膜脱离，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "90577d8290043f55f3625d0261f2b7a2566c8b8bf1d1a8d94684d9b49cf7426f"
+      }
     },
     {
       "id": "GL-V2-OPH-12",
@@ -1698,7 +2153,12 @@
         "MG:OPH_12_3"
       ],
       "key_points": "合成教学摘要：长段视神经强化、视交叉强化和水通道蛋白四抗体阳性可支持视神经脊髓炎相关视神经炎的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核延髓最后区病灶及双眼重度视功能障碍，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核延髓最后区病灶及双眼重度视功能障碍，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "55fb95b8b4c1eb50c4c4cf7fcdbac9d66ab9ca2decf9836ccaf995e21f42c4f0"
+      }
     },
     {
       "id": "GL-V2-OPH-13",
@@ -1717,7 +2177,12 @@
         "MG:OPH_13_3"
       ],
       "key_points": "合成教学摘要：出生后持续溢泪、荧光素排泄延迟和眼内眦分泌物可支持先天性鼻泪管阻塞的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核泪湖增高及婴儿泪囊反流，单项观察不足以确诊。"
+      "differential_pearls": "复核泪湖增高及婴儿泪囊反流，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "a1ae71c353d82fa6047409a0e69db96d7f8740b0183b2324c2304994e805b133"
+      }
     },
     {
       "id": "GL-V2-OPH-14",
@@ -1736,7 +2201,12 @@
         "MG:OPH_14_3"
       ],
       "key_points": "合成教学摘要：虹膜震颤、晶状体震颤和晶状体赤道可见可支持晶状体脱位的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核晶状体偏心及悬韧带断裂，单项观察不足以确诊。"
+      "differential_pearls": "复核晶状体偏心及悬韧带断裂，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aao.org/guidelines-browse",
+        "content_sha256": "f4df5a266f9b3cd94869e64bc0ce1b3ed18bf243448d4609e2c6146f8ec96e7b"
+      }
     }
   ]
 }

@@ -56,6 +56,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_01_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "2bac570c0208d0b59d6a40d6d04c844cb1453d2c13bb1bd5c5487a91b3e3c84a"
       }
     },
     {
@@ -102,6 +107,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_02_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "224da51d3525e849d2d0223e796692c7f494cbdf723786c28be39896d080e0ee"
       }
     },
     {
@@ -153,6 +163,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_03_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "f6b01524df5fab2c8af099114bc194989adefd41d17848634f06d4089e6d12b3"
       }
     },
     {
@@ -204,6 +219,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_04_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "717434521d5422288bd1bb7802b08f7e773846c6b3c92d89914cf9592e15d608"
       }
     },
     {
@@ -250,6 +270,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_05_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "316fe08e09610c533b001aa54eb99ded13128b68e1016d245ac91fbf69ecbb0a"
       }
     },
     {
@@ -296,6 +321,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_06_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "be31339dfbf6c885bd6608bab3fe6371658522a46d7c40a2f10e74b83ca45f8f"
       }
     },
     {
@@ -347,6 +377,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_07_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "4e939a6b16645e29b865dc1be69b6e8f5d8b62849ef209dc488c2f3ece751c9e"
       }
     },
     {
@@ -398,6 +433,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_08_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "57b61b0e588e3404d5a4cf64250574a55e3d2219a43e2cddac7b0d05ad901715"
       }
     },
     {
@@ -444,6 +484,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_09_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "bc1b4a5508092944c27841c17e23c85cffe07101698aa37e297a06e279393799"
       }
     },
     {
@@ -490,6 +535,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_10_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "15be6fefd8e1ea7cefc6ec1c2003033f2abe903bcf3af294a9cc9ccd68b97c27"
       }
     },
     {
@@ -541,6 +591,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_11_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "dac5678bdc03c7559c8053338cff64e44e8462c6065180d606b32b1f6b6690d5"
       }
     },
     {
@@ -587,6 +642,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_12_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "75cd64f034d12deb423a42fb2d9a31750ef9c29dca839af5a0db6bc8bed27ea4"
       }
     },
     {
@@ -633,6 +693,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_13_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "60e483b6bbcc2d01648e6b69483a6a71f17cba4031e69e3a6f06be206ce3aa7d"
       }
     },
     {
@@ -679,6 +744,11 @@
       },
       "exclusion_penalties": {
         "MG:NEU_14_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "4f1fa01b0fc2793a1bd8b9e9907de81bdcd81b64049101913dfcecc220a52933"
       }
     }
   ],
@@ -695,7 +765,12 @@
         "thunderclap headache present",
         "霹雳样头痛",
         "thunderclap onset headache"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4e519ca662107452cc79c8bc5a44dfeceac1f0cbe6dff00510963a795c102962"
+      }
     },
     {
       "id": "MG:NEU_01_2",
@@ -707,7 +782,12 @@
       "synonyms": [
         "脑沟高密度阳性",
         "sulcal hyperdensity present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e59ed2874a191031cce0732336e2d1fc2ea76b5aebf5ad52de651f57ee0c1f74"
+      }
     },
     {
       "id": "MG:NEU_01_3",
@@ -719,7 +799,12 @@
       "synonyms": [
         "脑脊液黄变阳性",
         "csf xanthochromia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "12907a0d86199b79037accf1944e7be3870e794eb3ee047fec15714a14796ee6"
+      }
     },
     {
       "id": "MG:NEU_01_4",
@@ -731,7 +816,12 @@
       "synonyms": [
         "颈抵抗阳性",
         "nuchal rigidity present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dcf85fa7acb4592a5ec58343743ba28a4ce234150cd48ef6ad79210907a8a12a"
+      }
     },
     {
       "id": "MG:NEU_01_5",
@@ -743,7 +833,12 @@
       "synonyms": [
         "基底池积血阳性",
         "basal cisternal blood present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7cde62df2e4fea9ac7f20cb53e65b465efe94640ca0b1ea88b768b56d5e5f128"
+      }
     },
     {
       "id": "MG:NEU_02_1",
@@ -755,7 +850,12 @@
       "synonyms": [
         "一过性失语阳性",
         "transient aphasia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9c842e7c4df676829fd73040232672d1145e744ec61e443f0a7b737c56c72d64"
+      }
     },
     {
       "id": "MG:NEU_02_2",
@@ -767,7 +867,12 @@
       "synonyms": [
         "一过性偏瘫阳性",
         "transient hemiparesis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9bd2904e9258601a4897ac10f8e6cd7203bae247ea7a419b2b5594f304d74acf"
+      }
     },
     {
       "id": "MG:NEU_02_3",
@@ -779,7 +884,12 @@
       "synonyms": [
         "局灶症状完全恢复阳性",
         "complete focal deficit resolution present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a1639886ddaed69e1b54d1c7f8c1f73764ce3e23bc92a2fd47a3074ec8a88c1a"
+      }
     },
     {
       "id": "MG:NEU_02_4",
@@ -791,7 +901,12 @@
       "synonyms": [
         "弥散成像无急性梗死阳性",
         "no acute diffusion lesion present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c8bbe2efcba76ca475afe58edfc5a12ca07e7a959d7b154b3610b03321dfea43"
+      }
     },
     {
       "id": "MG:NEU_02_5",
@@ -803,7 +918,12 @@
       "synonyms": [
         "短暂偏身感觉缺失阳性",
         "transient hemisensory loss present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "71d258ca265ebda704738a771649ee11be9d8f2300dd3e4199ebfd71222aee06"
+      }
     },
     {
       "id": "MG:NEU_03_1",
@@ -815,7 +935,12 @@
       "synonyms": [
         "静脉窦充盈缺损阳性",
         "venous sinus filling defect present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5dda94bbb99b19f422bc61915d9e03a26c0362749fe22ad1f4017ea82f6fb51d"
+      }
     },
     {
       "id": "MG:NEU_03_2",
@@ -827,7 +952,12 @@
       "synonyms": [
         "不符合动脉分布的梗死阳性",
         "nonarterial territory infarct present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ae0377bd97c3af12622a7c1d5c4f533460c9c00ebcd8ddd40455dec8fc1c5ff7"
+      }
     },
     {
       "id": "MG:NEU_03_3",
@@ -839,7 +969,12 @@
       "synonyms": [
         "空三角征阳性",
         "empty delta sign present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "7aa2be4c517fd700b8cd7bb5f6a5dd3693ad5e2161d40124d0629916b980406c"
+      }
     },
     {
       "id": "MG:NEU_03_4",
@@ -853,7 +988,12 @@
         "new onset seizure present",
         "首次癫痫发作",
         "first seizure"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dd44d15e57c8e946713da1cdadccee128f9cf77d83a6981be4eb7f2baf0841be"
+      }
     },
     {
       "id": "MG:NEU_03_5",
@@ -865,7 +1005,12 @@
       "synonyms": [
         "头痛进行性加重阳性",
         "progressively worsening headache present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "60548b53b59e0e866b563ba7ec4bbfc4ba48830558e651d493b9a2ba261e7a6c"
+      }
     },
     {
       "id": "MG:NEU_04_1",
@@ -877,7 +1022,12 @@
       "synonyms": [
         "核间性眼肌麻痹阳性",
         "internuclear ophthalmoplegia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0aa67e2add4212664cd4cdf28183ffe1c9fd39fdd7268ab65d97040336b74fd9"
+      }
     },
     {
       "id": "MG:NEU_04_2",
@@ -889,7 +1039,12 @@
       "synonyms": [
         "脱髓鞘空间多发阳性",
         "dissemination in space present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1622bf1244c74f02f4f225965307955ca3da5f8d32fc92fda716cc0cb12551ff"
+      }
     },
     {
       "id": "MG:NEU_04_3",
@@ -901,7 +1056,12 @@
       "synonyms": [
         "脑脊液寡克隆带阳性",
         "csf oligoclonal bands present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "696085d341ba733a16b4288e9a225c2b3649ea102dd639bea78cdb38a17ec8ec"
+      }
     },
     {
       "id": "MG:NEU_04_4",
@@ -913,7 +1073,12 @@
       "synonyms": [
         "道森指征阳性",
         "dawson fingers present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e160c112e29738fd38dccaff8682e63e6befd9232e8aa43602be09fdb2de3128"
+      }
     },
     {
       "id": "MG:NEU_04_5",
@@ -925,7 +1090,12 @@
       "synonyms": [
         "电击感征阳性",
         "lhermitte sign present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "69875edb9300faa1e16a2979e66590a60fe3cadc56aeb793cb9c5eaaf381d215"
+      }
     },
     {
       "id": "MG:NEU_05_1",
@@ -937,7 +1107,12 @@
       "synonyms": [
         "静止性震颤阳性",
         "rest tremor present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d43eb819af1e3eef4df80ddf5a1f6eeed8e39f500295e4ba8c582049ecc4ae5b"
+      }
     },
     {
       "id": "MG:NEU_05_2",
@@ -949,7 +1124,12 @@
       "synonyms": [
         "运动迟缓阳性",
         "bradykinesia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3bbbed734df641eab172ec9eb3188ab0ea0b5ece4bee67ea257bf741f5af936a"
+      }
     },
     {
       "id": "MG:NEU_05_3",
@@ -961,7 +1141,12 @@
       "synonyms": [
         "齿轮样强直阳性",
         "cogwheel rigidity present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5fad8f7f92db7cd88dffbb6efaa4b35298d39c467fd01491a0594ca4499c9591"
+      }
     },
     {
       "id": "MG:NEU_05_4",
@@ -973,7 +1158,12 @@
       "synonyms": [
         "慌张步态阳性",
         "festinating gait present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d8bf460014a3fc6ab7b43c7c238efdcdc13f3a4ba25c996c8c519142b8782c42"
+      }
     },
     {
       "id": "MG:NEU_05_5",
@@ -985,7 +1175,12 @@
       "synonyms": [
         "单侧摆臂减少阳性",
         "unilateral reduced arm swing present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4a850234285eae7386beadebc3405dfab3959df498ec40f1a4b037831f989224"
+      }
     },
     {
       "id": "MG:NEU_06_1",
@@ -997,7 +1192,12 @@
       "synonyms": [
         "舌肌束颤动阳性",
         "tongue fasciculations present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1e184f3271cab51c56191f90e3134223f2a23535ce12a5a502a392b7bec0421e"
+      }
     },
     {
       "id": "MG:NEU_06_2",
@@ -1009,7 +1209,12 @@
       "synonyms": [
         "上下运动神经元体征并存阳性",
         "mixed upper and lower motor neuron signs present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dcc2c5a389880f0033740c097969cd46c622ecee6194c8da8e6d44db38c7d457"
+      }
     },
     {
       "id": "MG:NEU_06_3",
@@ -1021,7 +1226,12 @@
       "synonyms": [
         "广泛活动性失神经阳性",
         "diffuse active denervation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "cbee9fc9d37267f883d25cdba18260beccea46418069d4f55ad30d5df4d5c466"
+      }
     },
     {
       "id": "MG:NEU_06_4",
@@ -1033,7 +1243,12 @@
       "synonyms": [
         "进行性肌肉萎缩阳性",
         "progressive muscle atrophy present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "fd066c645aeae36f202091d5f250223153a1490b8dc775e821e935936c17b527"
+      }
     },
     {
       "id": "MG:NEU_06_5",
@@ -1045,7 +1260,12 @@
       "synonyms": [
         "假性延髓情感阳性",
         "pseudobulbar affect present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0032385a88d63cc668a0253af32252e2f250377c62c73c79bbe4d6858709761b"
+      }
     },
     {
       "id": "MG:NEU_07_1",
@@ -1057,7 +1277,12 @@
       "synonyms": [
         "易疲劳性上睑下垂阳性",
         "fatigable ptosis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9f2475ceee61454d7e2a908ddd6ec8623a4f0400e1e4079ee6b9f845e6cfb4a5"
+      }
     },
     {
       "id": "MG:NEU_07_2",
@@ -1069,7 +1294,12 @@
       "synonyms": [
         "乙酰胆碱受体抗体阳性阳性",
         "positive acetylcholine receptor antibodies present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c55965e68e9a6884e371f7f95d3e6c217b934eecfd63b7ca4b9e90ca291aac82"
+      }
     },
     {
       "id": "MG:NEU_07_3",
@@ -1081,7 +1311,12 @@
       "synonyms": [
         "重复神经刺激递减阳性",
         "decrement on repetitive stimulation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c5cdfeb50cf87915f1f3a8e38124ef482ce0dd083bd845084b98c82728bddab1"
+      }
     },
     {
       "id": "MG:NEU_07_4",
@@ -1093,7 +1328,12 @@
       "synonyms": [
         "日内波动性复视阳性",
         "diurnally fluctuating diplopia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "518931d735f205a2a963ebbad8ac3ebb2cd6edd27ca9686e9331c9ffc4b060db"
+      }
     },
     {
       "id": "MG:NEU_07_5",
@@ -1105,7 +1345,12 @@
       "synonyms": [
         "反复咀嚼后乏力阳性",
         "chewing fatigability present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "06eab28cb5e52fbf0ce66416871229606e63da146617ede25fe84f3aa7f8fe76"
+      }
     },
     {
       "id": "MG:NEU_08_1",
@@ -1117,7 +1362,12 @@
       "synonyms": [
         "上行性对称无力阳性",
         "ascending symmetric weakness present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b586c35a72336dac7c81f2d7e1d34f9cd7a7bd777cee8c5bdbe6d2fff0d9609f"
+      }
     },
     {
       "id": "MG:NEU_08_2",
@@ -1129,7 +1379,12 @@
       "synonyms": [
         "腱反射消失阳性",
         "areflexia present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "72d566a257ec6ec6af852f41930fd216ccb21f8bf15657a3235479ec0cfb348c"
+      }
     },
     {
       "id": "MG:NEU_08_3",
@@ -1141,7 +1396,12 @@
       "synonyms": [
         "脑脊液蛋白细胞分离阳性",
         "albuminocytologic dissociation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3c9d8582934071a32eabc399fb3380a3f427d8404d637bb6e325fb3013e05d75"
+      }
     },
     {
       "id": "MG:NEU_08_4",
@@ -1153,7 +1413,12 @@
       "synonyms": [
         "神经传导阻滞阳性",
         "motor conduction block present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "6a299d18fcd9989d2d4dd2e1658f3724107e4976c635dd0bfed2ddd6fe09145e"
+      }
     },
     {
       "id": "MG:NEU_08_5",
@@ -1165,7 +1430,12 @@
       "synonyms": [
         "感染后肢体无力阳性",
         "postinfectious limb weakness present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5f3bb549017ab32c8e936a410f4c729b7b5bcc6d564019db27a82087c5c984ee"
+      }
     },
     {
       "id": "MG:NEU_09_1",
@@ -1177,7 +1447,12 @@
       "synonyms": [
         "上腹上升感阳性",
         "epigastric rising sensation present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "365878cd4949a8d8e06a34aacd59db296a6d131c2d9481fe3aeb13b7c60d1507"
+      }
     },
     {
       "id": "MG:NEU_09_2",
@@ -1189,7 +1464,12 @@
       "synonyms": [
         "口部自动症阳性",
         "oral automatisms present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2869f34c740870b9fda15767c9f8e22212601ed9516301d97128c91d5e31a610"
+      }
     },
     {
       "id": "MG:NEU_09_3",
@@ -1201,7 +1481,12 @@
       "synonyms": [
         "颞区棘波阳性",
         "temporal spikes present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d92cdfe937babf7494ec530d6879c4f47ca8e92015373c39d048589d53e2de18"
+      }
     },
     {
       "id": "MG:NEU_09_4",
@@ -1213,7 +1498,12 @@
       "synonyms": [
         "海马硬化阳性",
         "hippocampal sclerosis present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8b68e442b11c821df3bbf48fbdfb773d67846c79ab9a1cdb120ab069cd6bb19a"
+      }
     },
     {
       "id": "MG:NEU_09_5",
@@ -1225,7 +1515,12 @@
       "synonyms": [
         "发作性似曾相识阳性",
         "ictal deja vu present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "eb40dbaf073f0f7d5399504e80aa3a51d140b0bd9afac31e9743599e3d97d615"
+      }
     },
     {
       "id": "MG:NEU_10_1",
@@ -1237,7 +1532,12 @@
       "synonyms": [
         "单侧眶周周期性剧痛阳性",
         "cyclic unilateral orbital pain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e62bc64df0a7f4ef2e10154e55de5a51cde2710cf3de4fb50626a8e11c548d49"
+      }
     },
     {
       "id": "MG:NEU_10_2",
@@ -1249,7 +1549,12 @@
       "synonyms": [
         "同侧结膜充血阳性",
         "ipsilateral conjunctival injection present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2bb2e37138ee0470707cc117f6d1a836f9f5b04cfd9a5b6e081b06cfda4b85d7"
+      }
     },
     {
       "id": "MG:NEU_10_3",
@@ -1261,7 +1566,12 @@
       "synonyms": [
         "发作时坐立不安阳性",
         "ictal restlessness present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8239c3c890347cf8c0371b107a7ffcad520effe88b66b944780fe374c7ddaffc"
+      }
     },
     {
       "id": "MG:NEU_10_4",
@@ -1273,7 +1583,12 @@
       "synonyms": [
         "同侧鼻塞阳性",
         "ipsilateral nasal congestion present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "03299e4b3179a193ec18a0e25ee794a3d7e7ecfe06b18ec01e528d0ef723bce4"
+      }
     },
     {
       "id": "MG:NEU_10_5",
@@ -1285,7 +1600,12 @@
       "synonyms": [
         "固定时相头痛阳性",
         "clocklike headache timing present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "fa6065155ac41759b418cdb50bfae1907f6d53e2631d3d51ce9f15d9b6229936"
+      }
     },
     {
       "id": "MG:NEU_11_1",
@@ -1297,7 +1617,12 @@
       "synonyms": [
         "空蝶鞍阳性",
         "empty sella present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c3f31c2fcd22b73c58f5343318b2477ede8cf02fa99bc267e6ac3b7267241a45"
+      }
     },
     {
       "id": "MG:NEU_11_2",
@@ -1309,7 +1634,12 @@
       "synonyms": [
         "搏动性耳鸣阳性",
         "pulsatile tinnitus present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "930f92c91d27f5e32330889e74bbb3d528afdea698fd40ef50e1ffbde0c3e5ed"
+      }
     },
     {
       "id": "MG:NEU_11_3",
@@ -1321,7 +1651,12 @@
       "synonyms": [
         "腰穿开放压升高阳性",
         "elevated lumbar opening pressure present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e8e462f6f6f4eff6771ed3ac45c4df1a93aedb212b84e2365e9edf0a37d383ca"
+      }
     },
     {
       "id": "MG:NEU_11_4",
@@ -1333,7 +1668,12 @@
       "synonyms": [
         "瞬时视物黑蒙阳性",
         "transient visual obscurations present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "870539ffb4e2a33cddc85c1cb1b66e16c0f661c4940dad286c62f959bfd4279f"
+      }
     },
     {
       "id": "MG:NEU_11_5",
@@ -1345,7 +1685,12 @@
       "synonyms": [
         "眼球后壁变平阳性",
         "posterior globe flattening present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "62a4793180a19cf0838befc69b776023c006266dbb7319b4485563436a0989f3"
+      }
     },
     {
       "id": "MG:NEU_12_1",
@@ -1357,7 +1702,12 @@
       "synonyms": [
         "面部电击样痛阳性",
         "electric shock facial pain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "cd0f815f3a73f2c9bd2a98673d501e8a51e796eadf58e3a2be5ccdfa4d7d8d94"
+      }
     },
     {
       "id": "MG:NEU_12_2",
@@ -1369,7 +1719,12 @@
       "synonyms": [
         "刷牙触发面痛阳性",
         "toothbrushing triggered facial pain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2820877cb2ceadacc6a9faa39886e417d0cebc45a1736a920e8fe25a658a31bd"
+      }
     },
     {
       "id": "MG:NEU_12_3",
@@ -1381,7 +1736,12 @@
       "synonyms": [
         "面部痛觉扳机区阳性",
         "facial trigger zone present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a449d047feb155541926cbdfb0ccb10cef3aa5d82f8b83e1b64c41224a6c9aca"
+      }
     },
     {
       "id": "MG:NEU_12_4",
@@ -1393,7 +1753,12 @@
       "synonyms": [
         "阵发性面痛间歇无症状阳性",
         "pain free intervals between facial attacks present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d24e6e8092c8f9f4cddac6b318cd4003a76e0de079c1c1dd5efb6fcecff79761"
+      }
     },
     {
       "id": "MG:NEU_12_5",
@@ -1405,7 +1770,12 @@
       "synonyms": [
         "三叉神经根受压阳性",
         "trigeminal root compression present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f71945f7bff170efb31a87fe32b5152a07e6007e27770513007592cf171e2815"
+      }
     },
     {
       "id": "MG:NEU_13_1",
@@ -1417,7 +1787,12 @@
       "synonyms": [
         "磁性步态阳性",
         "magnetic gait present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "443a04b564b62db9b3484f89e6046a5fbd502ad039d7878d20cff3f1e5a72bf9"
+      }
     },
     {
       "id": "MG:NEU_13_2",
@@ -1429,7 +1804,12 @@
       "synonyms": [
         "脑室扩张不成比例阳性",
         "disproportionate ventriculomegaly present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "10497407639a059c9339240f80b7b84b260c612a2409bc17e3e901d9352e74d6"
+      }
     },
     {
       "id": "MG:NEU_13_3",
@@ -1441,7 +1821,12 @@
       "synonyms": [
         "脑脊液引流后步态改善阳性",
         "gait response to csf drainage present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c7fb10495127e5983d14b0756dc2a2ca8fdc9ac7dadbdabcad16041c1df8c436"
+      }
     },
     {
       "id": "MG:NEU_13_4",
@@ -1453,7 +1838,12 @@
       "synonyms": [
         "高凸面脑沟狭窄阳性",
         "tight high convexity sulci present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8a56daf980c368ded0312e9d844e0c93a281183bea14b3f8dc24ca7f9ac7643c"
+      }
     },
     {
       "id": "MG:NEU_13_5",
@@ -1465,7 +1855,12 @@
       "synonyms": [
         "尿急伴步态障碍阳性",
         "urgency with gait impairment present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "74a84e53309bc81bb751a39d187b97b30158912a72eb4bcd0af538e532c7ab32"
+      }
     },
     {
       "id": "MG:NEU_14_1",
@@ -1477,7 +1872,12 @@
       "synonyms": [
         "躯干感觉平面阳性",
         "truncal sensory level present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c083527efdad4b196cd1092b00ba138f7b2f1558d95e4177447aebad86e38028"
+      }
     },
     {
       "id": "MG:NEU_14_2",
@@ -1489,7 +1889,12 @@
       "synonyms": [
         "脊髓受压影像阳性",
         "cord compression on imaging present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a2dff2dc8cbded392346c057c8183d8d88003f0c5d821456e1521051a840c614"
+      }
     },
     {
       "id": "MG:NEU_14_3",
@@ -1501,7 +1906,12 @@
       "synonyms": [
         "括约肌新发障碍阳性",
         "new sphincter dysfunction present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f50914715d124400abde426b7f6d9c8bd059d4a7d424759266d29f1bb8a1bf52"
+      }
     },
     {
       "id": "MG:NEU_14_4",
@@ -1513,7 +1923,12 @@
       "synonyms": [
         "双下肢锥体束征阳性",
         "bilateral leg pyramidal signs present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "381551d886ac8d6448ab818c9f686601efcfb90457821eb9dfcd324c16268600"
+      }
     },
     {
       "id": "MG:NEU_14_5",
@@ -1525,7 +1940,12 @@
       "synonyms": [
         "节段性脊柱痛阳性",
         "segmental spinal pain present"
-      ]
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "af86c631a6455750d69e00c4757a3e07d1accab2a60c61e59188a4aed40ab200"
+      }
     }
   ],
   "guidelines": [
@@ -1546,7 +1966,12 @@
         "MG:NEU_01_3"
       ],
       "key_points": "合成教学摘要：雷击样头痛、脑沟高密度和脑脊液黄变可支持蛛网膜下腔出血的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核颈抵抗及基底池积血，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核颈抵抗及基底池积血，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "7a4422938cfeee12a8333b59249054c04e1189bf0d82e403f729727dbc81278d"
+      }
     },
     {
       "id": "GL-V2-NEU-02",
@@ -1565,7 +1990,12 @@
         "MG:NEU_02_3"
       ],
       "key_points": "合成教学摘要：一过性失语、一过性偏瘫和局灶症状完全恢复可支持短暂性脑缺血发作的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核弥散成像无急性梗死及短暂偏身感觉缺失，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核弥散成像无急性梗死及短暂偏身感觉缺失，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "a9cf593e27a4454e9e05a99f6d5844a86eb787f6cda2e68f714513da7772cbcc"
+      }
     },
     {
       "id": "GL-V2-NEU-03",
@@ -1584,7 +2014,12 @@
         "MG:NEU_03_3"
       ],
       "key_points": "合成教学摘要：静脉窦充盈缺损、不符合动脉分布的梗死和空三角征可支持脑静脉窦血栓的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核新发癫痫发作及头痛进行性加重，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核新发癫痫发作及头痛进行性加重，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "b271725e3c1477a07845dcdf7ba1a45fd8623ded90673bb3541ab3eec9a8f22e"
+      }
     },
     {
       "id": "GL-V2-NEU-04",
@@ -1603,7 +2038,12 @@
         "MG:NEU_04_3"
       ],
       "key_points": "合成教学摘要：核间性眼肌麻痹、脱髓鞘空间多发和脑脊液寡克隆带可支持多发性硬化的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核道森指征及电击感征，单项观察不足以确诊。"
+      "differential_pearls": "复核道森指征及电击感征，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "6989fd11c678445137f15256a4f9727a24d816ada837b8ef2e34d07ffd6958eb"
+      }
     },
     {
       "id": "GL-V2-NEU-05",
@@ -1622,7 +2062,12 @@
         "MG:NEU_05_3"
       ],
       "key_points": "合成教学摘要：静止性震颤、运动迟缓和齿轮样强直可支持帕金森病的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核慌张步态及单侧摆臂减少，单项观察不足以确诊。"
+      "differential_pearls": "复核慌张步态及单侧摆臂减少，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "18279e5ed490b9cb44809aceb1a4c2914a2932ecfdd306293a2fd6a867c0a5ce"
+      }
     },
     {
       "id": "GL-V2-NEU-06",
@@ -1641,7 +2086,12 @@
         "MG:NEU_06_3"
       ],
       "key_points": "合成教学摘要：舌肌束颤动、上下运动神经元体征并存和广泛活动性失神经可支持肌萎缩侧索硬化的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核进行性肌肉萎缩及假性延髓情感，单项观察不足以确诊。"
+      "differential_pearls": "复核进行性肌肉萎缩及假性延髓情感，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "7e474c9d9c3e36d8ae7b03b2de07906e8fa363eff85771ae0920c282d5c1e3b7"
+      }
     },
     {
       "id": "GL-V2-NEU-07",
@@ -1660,7 +2110,12 @@
         "MG:NEU_07_3"
       ],
       "key_points": "合成教学摘要：易疲劳性上睑下垂、乙酰胆碱受体抗体阳性和重复神经刺激递减可支持重症肌无力的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核日内波动性复视及反复咀嚼后乏力，单项观察不足以确诊。"
+      "differential_pearls": "复核日内波动性复视及反复咀嚼后乏力，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "15b8a55564a540bf29c5461dc9b8702e12f01c2afadc62b7096e07a0a1111ae4"
+      }
     },
     {
       "id": "GL-V2-NEU-08",
@@ -1679,7 +2134,12 @@
         "MG:NEU_08_3"
       ],
       "key_points": "合成教学摘要：上行性对称无力、腱反射消失和脑脊液蛋白细胞分离可支持吉兰巴雷综合征的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核神经传导阻滞及感染后肢体无力，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核神经传导阻滞及感染后肢体无力，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "f9182aeb691bc04a1133555b22c23d346a40fafcb7359d2fded657c1a7eb81e9"
+      }
     },
     {
       "id": "GL-V2-NEU-09",
@@ -1698,7 +2158,12 @@
         "MG:NEU_09_3"
       ],
       "key_points": "合成教学摘要：上腹上升感、口部自动症和颞区棘波可支持颞叶癫痫的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核海马硬化及发作性似曾相识，单项观察不足以确诊。"
+      "differential_pearls": "复核海马硬化及发作性似曾相识，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "371d3c65a2570409608ea6dd82262c75e05a4d76c1427e6d6134e4cdbf39ce99"
+      }
     },
     {
       "id": "GL-V2-NEU-10",
@@ -1717,7 +2182,12 @@
         "MG:NEU_10_3"
       ],
       "key_points": "合成教学摘要：单侧眶周周期性剧痛、同侧结膜充血和发作时坐立不安可支持丛集性头痛的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核同侧鼻塞及固定时相头痛，单项观察不足以确诊。"
+      "differential_pearls": "复核同侧鼻塞及固定时相头痛，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "781eda4482166fcf68dd7cc1c0a820b8b27fcc6be37e924c6109425c6c04ed64"
+      }
     },
     {
       "id": "GL-V2-NEU-11",
@@ -1736,7 +2206,12 @@
         "MG:NEU_11_3"
       ],
       "key_points": "合成教学摘要：空蝶鞍、搏动性耳鸣和腰穿开放压升高可支持特发性颅内压增高的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核瞬时视物黑蒙及眼球后壁变平，单项观察不足以确诊。"
+      "differential_pearls": "复核瞬时视物黑蒙及眼球后壁变平，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "52c4bf8712ca892901297442955508609202f0fafaaac0e78148ff23478f1bfc"
+      }
     },
     {
       "id": "GL-V2-NEU-12",
@@ -1755,7 +2230,12 @@
         "MG:NEU_12_3"
       ],
       "key_points": "合成教学摘要：面部电击样痛、刷牙触发面痛和面部痛觉扳机区可支持三叉神经痛的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核阵发性面痛间歇无症状及三叉神经根受压，单项观察不足以确诊。"
+      "differential_pearls": "复核阵发性面痛间歇无症状及三叉神经根受压，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "1eba672a5bddd4b6c554dd1d5460dbb2048f43bc38e055e235ceb9ac98429f2d"
+      }
     },
     {
       "id": "GL-V2-NEU-13",
@@ -1774,7 +2254,12 @@
         "MG:NEU_13_3"
       ],
       "key_points": "合成教学摘要：磁性步态、脑室扩张不成比例和脑脊液引流后步态改善可支持正常压力脑积水的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核高凸面脑沟狭窄及尿急伴步态障碍，单项观察不足以确诊。"
+      "differential_pearls": "复核高凸面脑沟狭窄及尿急伴步态障碍，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "9554577dffbaae372b8a6fef27b46fa4cfd106da0662d65ada224b78e5904878"
+      }
     },
     {
       "id": "GL-V2-NEU-14",
@@ -1793,7 +2278,12 @@
         "MG:NEU_14_3"
       ],
       "key_points": "合成教学摘要：躯干感觉平面、脊髓受压影像和括约肌新发障碍可支持脊髓压迫的鉴别，需结合表现与检查背景。",
-      "differential_pearls": "复核双下肢锥体束征及节段性脊柱痛，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+      "differential_pearls": "复核双下肢锥体束征及节段性脊柱痛，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.aan.com/Guidelines",
+        "content_sha256": "a60958c4b34d537e74f5c99f5d32796fcb70cf7265dfc6a636c43c6e5b1d5feb"
+      }
     }
   ]
 }

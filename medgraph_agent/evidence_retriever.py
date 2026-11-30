@@ -152,8 +152,9 @@ class EvidenceGuidelineRetriever:
         query_tokens = tokenize_clinical_text(" ".join(query_parts))
 
         lexical_scores: dict[int, float] = {}
-        for token in sorted(set(query_tokens)):
-            for idx, contribution in self.token_documents.get(token, ()):
+        token_documents = self.token_documents
+        for token in set(query_tokens):
+            for idx, contribution in token_documents.get(token, ()):
                 lexical_scores[idx] = lexical_scores.get(idx, 0.0) + contribution
 
         disease_matches: dict[int, list[str]] = {}
@@ -167,24 +168,17 @@ class EvidenceGuidelineRetriever:
 
         selected_indices = set(lexical_scores) | set(disease_matches) | set(phenotype_matches)
         scores: list[tuple[float, str, int, float, float]] = []
+        disease_lookup = top_disease_weights.get
         for idx in selected_indices:
             g = self.guidelines[idx]
             bm25_raw = lexical_scores.get(idx, 0.0)
-
-            matched_dis_ids = disease_matches.get(idx, [])
-            matched_phen_ids = phenotype_matches.get(idx, [])
-
-            dis_boost = sum(3.2 * top_disease_weights[did] for did in matched_dis_ids)
-            phen_boost = 0.65 * len(matched_phen_ids)
-            entity_boost = dis_boost + phen_boost
-
-            # Exclude completely unrelated guidelines when strong entity matches exist elsewhere
+            matched_dis_ids = disease_matches.get(idx, ())
+            matched_phen_ids = phenotype_matches.get(idx, ())
+            dis_boost = 3.2 * sum(disease_lookup(did, 0.0) for did in matched_dis_ids)
+            entity_boost = dis_boost + 0.65 * len(matched_phen_ids)
             if bm25_raw <= 0.1 and entity_boost == 0.0:
                 continue
-
-            level_mult = EVIDENCE_LEVEL_MULTIPLIER.get(g.evidence_level, 1.0)
-            total = (bm25_raw + entity_boost) * level_mult
-
+            total = (bm25_raw + entity_boost) * EVIDENCE_LEVEL_MULTIPLIER.get(g.evidence_level, 1.0)
             scores.append((-round(total, 4), g.id, idx, bm25_raw, entity_boost))
 
         selected = []

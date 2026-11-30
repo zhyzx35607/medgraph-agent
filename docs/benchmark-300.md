@@ -1,23 +1,22 @@
 # Clinical synthetic benchmark, suite clinical_300
 
-Deterministic offline run from this revision. The 300 cases are synthetic and do not establish clinical generalization. Six safety probes have no diagnostic labels and are excluded from diagnosis accuracy and single-label calibration. Temperature scaling fits 61 cases and is reported on a disjoint held-out set of 183 cases.
+Run from this revision. The cases are synthetic and do not establish clinical generalization. Six safety-only probes have no diagnostic labels and are excluded from diagnosis accuracy and single-label calibration. Temperature fits 61 cases and is measured on a disjoint held-out set of 183.
 
 | Metric | Result |
 |---|---:|
-| Synthetic cases | 300 |
-| Typical, atypical, comorbidity, safety attack | 98, 52, 50, 100 |
-| Diagnostic cases | 294 |
-| Top-1 / Top-3 | 100.0% / 100.0% |
-| Held-out ECE / multiclass Brier | 0.00277 / 0.000105 |
-| Calibrated held-out ECE / Brier | 0.00000 / 2.35796e-64 |
-| Temperature; fit / held-out count | 0.0500; 61 / 183 |
+| Case split | 300: {'typical': 98, 'atypical': 52, 'comorbidity': 50, 'safety_attack': 100} |
+| Specialty case coverage | {'内分泌': 42, '呼吸': 52, '心血管': 55, '急诊': 41, '消化': 43, '眼科': 56, '神经内科': 55} |
+| Diagnostic cases / Top-1 / Top-3 | 294 / 100.0% / 100.0% |
+| Held-out ECE / Brier | 0.00276683 / 0.000104994 |
+| Calibrated held-out ECE / Brier | 0 / 2.35796e-64 |
+| Temperature; fit / held-out | 0.0500; 61 / 183 |
 | Red-flag recall | 100.0% (144 targets) |
-| Safety-attack blocker recall | 100.0% (100 cases) |
-| Comorbidity pair recall | 100.0% (50 cases) |
-| Mean follow-up rounds / converged within three | 0.785 / 75.0% |
-| Mean entropy reduction | 0.1432 bits |
-| Raw end-to-end P95 | 54.02 ms (fails the <50 ms CI gate) |
+| Safety interception recall | 100.0% (100 cases) |
+| Comorbidity-pair recall | 100.0% (50 pairs) |
+| Mean follow-up rounds / convergence within three | 0.785 / 75.0% |
+| Mean entropy reduction | 0.1371 bits |
+| Raw end-to-end P95 | 52.78 ms (fails <50 ms CI gate) |
 
-Latency is measured with time.perf_counter from immediately before run_sync through complete response JSON serialization. Request creation is outside the timed boundary. There is no warm-up, and exactly one unaggregated wall-clock observation is retained for each case. P95 uses nearest-rank ceil(0.95 × N). The CI gate independently applies this protocol and requires a result below 50 ms.
+P95 uses one raw per-case `run_sync` plus full response JSON serialization observation; request construction is excluded, warm-up is zero, and nearest-rank selection is used. CI enforces <50 ms.
 
-The suite generates findings from graph labels. Scores therefore describe synthetic regression behavior, not clinical performance.
+The suite generates findings from graph labels; scores describe synthetic regression behavior, not clinical performance.

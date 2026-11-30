@@ -76,6 +76,11 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
                 for d in pipeline.reasoner.diseases.values()
                 for pid, edge in d.phenotypes.items()
             ],
+            "guidelines": [
+                {"id": g.id, "title": g.title, "grade": g.grade,
+                 "disease_ids": g.disease_ids, "phenotype_ids": g.phenotype_ids}
+                for g in pipeline.retriever.guidelines
+            ],
             "diseases": [
                 {
                     "id": d.id,
@@ -92,7 +97,7 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
         }
 
     @application.get("/api/benchmark/clinical_300")
-    async def benchmark_report() -> dict:
+    def benchmark_report() -> dict:
         return cached_offline_report()
 
     @application.get("/api/safety-rules")

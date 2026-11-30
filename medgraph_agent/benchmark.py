@@ -110,6 +110,9 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
     measured_p95 = sorted(timings)[math.ceil(.95 * len(timings)) - 1]
     return {
         "cases": len(cases), "case_mix": dict(Counter(case["kind"] for case in cases)),
+        "specialty_case_counts": dict(sorted(Counter(
+            specialty for case in cases for specialty in case["specialties"]
+        ).items())),
         "diagnostic_cases": len(diagnostic_rows), **diagnostic_metrics(diagnostic_rows),
         "ece": expected_calibration_error(labels_test, probs_test),
         "brier_score": brier_score(labels_test, probs_test),

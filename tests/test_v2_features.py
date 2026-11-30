@@ -196,28 +196,51 @@ def test_bilingual_disclaimer_remains_prominent():
 def test_live_benchmark_comparison_accepts_mock_openai_provider(monkeypatch):
     import httpx
 
-    from medgraph_agent.benchmark import evaluate_live
+    from medgraph_agent import benchmark
+    from medgraph_agent.llm_adapter import OpenAICompatibleAdapter
+
+    case = next(case for case in load_cases() if case["kind"] == "typical")
+    calls = []
 
     def provider(request):
+        assert request.url.path == "/v1/chat/completions"
         payload = json.loads(request.content)
-        if payload["messages"][0]["content"].startswith("Rank"):
-            return httpx.Response(200, json={"choices": [{"message": {"content": '{"disease_ids": []}'}}]})
-        return httpx.Response(200, json={"choices": [{"message": {"content": "synthetic summary"}}]})
+        assert payload["model"] == "mock-model"
+        messages = payload["messages"]
+        if messages[0]["content"].startswith("Rank"):
+            calls.append("rank")
+            content = json.dumps({"disease_ids": case["expected_disease_ids"]})
+        elif "phenotype coding assistant" in messages[-1]["content"]:
+            calls.append("extract")
+            content = '{"phenotypes": []}'
+        else:
+            calls.append("summarize")
+            content = "Synthetic summary"
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
 
     monkeypatch.setenv("MEDGRAPH_BENCH_BASE_URL", "http://mock.local/v1")
     monkeypatch.setenv("MEDGRAPH_BENCH_MODEL", "mock-model")
-    async def mocked(config):
-        transport = httpx.MockTransport(provider)
-        # Exercise the same OpenAI-compatible endpoint contract for both baseline and adapter paths.
-        async with httpx.AsyncClient(base_url=config.base_url, transport=transport) as client:
-            response = await client.post("/chat/completions", json={"messages": [{"content": "Rank"}]})
-            assert response.status_code == 200
-        return {"model": config.model, "paired_cases": 1,
-                "pure_llm": {"top1_accuracy": 0.0, "top3_accuracy": 0.0},
-                "medgraph_v2": {"top1_accuracy": 1.0, "top3_accuracy": 1.0}}
+    monkeypatch.setenv("MEDGRAPH_BENCH_API_KEY", "test-fixture")
+    monkeypatch.setattr(benchmark, "load_cases", lambda: [case])
+    original = OpenAICompatibleAdapter._build_client
 
-    from medgraph_agent import benchmark
-    monkeypatch.setattr(benchmark, "_live_comparison", mocked)
-    report = evaluate_live()
-    assert report["model"] == "mock-model"
-    assert report["paired_cases"] == 1
+    def build_client(adapter):
+        adapter.transport = httpx.MockTransport(provider)
+        return original(adapter)
+
+    monkeypatch.setattr(OpenAICompatibleAdapter, "_build_client", build_client)
+    report = benchmark.evaluate_live()
+    assert report == {"model": "mock-model", "paired_cases": 1,
+                      "pure_llm": {"top1_accuracy": 1.0, "top3_accuracy": 1.0},
+                      "medgraph_v2": {"top1_accuracy": 1.0, "top3_accuracy": 1.0}}
+    assert calls == ["rank", "extract", "summarize"]
+
+
+def test_benchmark_has_complete_seven_specialty_case_coverage():
+    from medgraph_agent.benchmark import evaluate
+
+    result = evaluate()
+    assert result["specialty_case_counts"] == {
+        "内分泌": 42, "呼吸": 52, "心血管": 55, "急诊": 41,
+        "消化": 43, "眼科": 56, "神经内科": 55,
+    }

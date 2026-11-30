@@ -29,7 +29,9 @@ def test_fastapi_health_catalog_and_workbench_html():
 
     r_cat = client.get("/api/catalog")
     assert r_cat.status_code == 200
-    assert len(r_cat.json()["demo_cases"]) == 5
+    catalog = r_cat.json()
+    assert len(catalog["demo_cases"]) == 5
+    assert len(catalog["guidelines"]) >= 80
 
 
 def test_fastapi_consult_rest_endpoint():

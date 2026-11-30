@@ -93,41 +93,49 @@ class InformationGainQuestionPlanner:
         entries = {pid: self.reasoner.extractor.entries[pid] for pid in unconfirmed_pids
                    if pid in self.reasoner.extractor.entries}
         options = {}
+        groups: dict[tuple[float, ...], list[str]] = {}
         for pid, entry in entries.items():
-            rates = [self._likelihood(c.disease_id, pid) for c in candidates]
+            rates = tuple(self._likelihood(c.disease_id, pid) for c in candidates)
+            groups.setdefault(rates, []).append(pid)
             options[pid] = (rates, [self._binary_entropy(q) for q in rates],
                             self._question_cost(entry.category, entry.name_zh))
 
-        branch_gains = {pid: [0.0, 0.0] for pid in options}
-        branch_weights = {
-            pid: ([p * q for p, q in zip(prior_dist, rates)],
-                  [p * (1 - q) for p, q in zip(prior_dist, rates)])
-            for pid, (rates, _, _) in options.items()
-        }
-        masses = {pid: sum(positive) for pid, (positive, _) in branch_weights.items()}
-        options_list = list(options.items())
-        for i, (first, (_, entropies, cost)) in enumerate(options_list):
-            positive, negative = branch_weights[first]
+        # Distinct findings can have identical likelihood vectors. Evaluate each
+        # conditional distribution once; only the cheapest eligible follow-up
+        # with that vector can maximize its branch's cost-weighted gain.
+        vectors = list(groups)
+        cheapest = {rates: sorted(groups[rates], key=lambda pid: options[pid][2])[:2]
+                    for rates in vectors}
+        weights = {rates: tuple(p * q for p, q in zip(prior_dist, rates)) for rates in vectors}
+        masses = {rates: sum(weights[rates]) for rates in vectors}
+        entropies = {rates: options[groups[rates][0]][1] for rates in vectors}
+        unconditional = {rates: sum(p * h for p, h in zip(prior_dist, entropies[rates]))
+                         for rates in vectors}
+
+        def conditional_gain(first, second, joint):
             mass = masses[first]
-            for second, (other, other_entropies, other_cost) in options_list[i + 1:]:
-                joint = sum(p * q for p, q in zip(positive, other))
-                other_mass = masses[second]
-                second_after_first = (
-                    (mass, joint, positive),
-                    (1 - mass, other_mass - joint, negative),
-                )
-                for branch, (prob, yes, weights) in enumerate(second_after_first):
-                    gain = (prob * self._binary_entropy(yes / prob)
-                            - sum(p * h for p, h in zip(weights, other_entropies))) / other_cost
-                    branch_gains[first][branch] = max(branch_gains[first][branch], gain)
-                first_after_second = (
-                    (other_mass, joint, branch_weights[second][0]),
-                    (1 - other_mass, mass - joint, branch_weights[second][1]),
-                )
-                for branch, (prob, yes, weights) in enumerate(first_after_second):
-                    gain = (prob * self._binary_entropy(yes / prob)
-                            - sum(p * h for p, h in zip(weights, entropies))) / cost
-                    branch_gains[second][branch] = max(branch_gains[second][branch], gain)
+            yes_entropy = sum(p * h for p, h in zip(weights[first], entropies[second]))
+            return (
+                max(0.0, mass * self._binary_entropy(joint / mass) - yes_entropy),
+                max(0.0, (1 - mass) * self._binary_entropy((masses[second] - joint) / (1 - mass))
+                    - (unconditional[second] - yes_entropy)),
+            )
+
+        cross_gains = {rates: [0.0, 0.0] for rates in vectors}
+
+        def update(first, second, joint):
+            cost = options[cheapest[second][0]][2]
+            for branch, gain in enumerate(conditional_gain(first, second, joint)):
+                cross_gains[first][branch] = max(cross_gains[first][branch], gain / cost)
+
+        same_gains = {}
+        for i, first in enumerate(vectors):
+            if len(groups[first]) > 1:
+                same_gains[first] = conditional_gain(first, first, sum(p * q for p, q in zip(weights[first], first)))
+            for second in vectors[i + 1:]:
+                joint = sum(p * q for p, q in zip(weights[first], second))
+                update(first, second, joint)
+                update(second, first, joint)
 
         for pid, entry in entries.items():
             likelihoods, _, cost = options[pid]
@@ -165,7 +173,12 @@ class InformationGainQuestionPlanner:
             )
 
             cost_weighted_ig = info_gain / cost
-            future_gain = sum(branch_gains[pid])
+            future_gain = sum(cross_gains[likelihoods])
+            if likelihoods in same_gains:
+                first, second = cheapest[likelihoods]
+                next_cost = options[second if first == pid else first][2]
+                future_gain = sum(max(gain, same / next_cost)
+                                  for gain, same in zip(cross_gains[likelihoods], same_gains[likelihoods]))
             lookahead = cost_weighted_ig + future_gain
             ranking_score = lookahead + red_bonus
             q_obj = DifferentialQuestion(

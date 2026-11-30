@@ -3,7 +3,6 @@
 
   let demoCases = [];
   let followupAnswers = [];
-  let catalogData = null;
   const entropyHistory = [];
   let lastPosterior = "";
 
@@ -161,10 +160,8 @@
 
   function renderStage3(s3) {
     el("entropyText").textContent = `当前竞争熵 H(D): ${s3.prior_entropy_bits.toFixed(3)} bits`;
-    if (!entropyHistory.length || entropyHistory[entropyHistory.length - 1] !== s3.prior_entropy_bits) {
-      entropyHistory.push(s3.prior_entropy_bits);
-      if (entropyHistory.length > 12) entropyHistory.shift();
-    }
+    entropyHistory.push(s3.prior_entropy_bits);
+    if (entropyHistory.length > 12) entropyHistory.shift();
     const posterior = (window.lastReasoningCandidates || []).map((c) =>
       `${c.name_zh} ${(c.posterior_probability * 100).toFixed(1)}%`).join(" · ");
     if (posterior && posterior !== lastPosterior) {
@@ -282,6 +279,7 @@
   function applyDemoCase(caseObj) {
     if (!caseObj) return;
     followupAnswers = [];
+    entropyHistory.length = 0;
     renderFollowupMemory();
     el("clinicalText").value = caseObj.clinical_text || "";
     const prof = caseObj.patient_profile || {};
@@ -403,11 +401,34 @@
         .map(([id, name, group]) => {
           const [x, y] = points.get(id);
           const tooltip = catalog.disease_phenotype_edges.find((edge) => edge.disease_id === id || edge.phenotype_id === id);
-          return `<g tabindex="0"><title>${name} · ${group} · ${id}${tooltip ? ` · IC ${(catalog.phenotypes.find((p) => p.id === id)?.ic_weight || tooltip.weight).toFixed(2)}` : ""}</title>
+          return `<g tabindex="0" role="button" data-node-id="${id}" aria-label="${name}"><title>${name} · ${group} · ${id}${tooltip ? ` · IC ${(catalog.phenotypes.find((p) => p.id === id)?.ic_weight || tooltip.weight).toFixed(2)}` : ""}</title>
             <circle cx="${x}" cy="${y}" r="5" fill="${group === "表型" ? "#0284c7" : "#15803d"}"/>
             <text x="${x + 10}" y="${y + 4}" font-size="10">${name}</text></g>`;
         }).join("");
       el("graphBrowser").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="疾病表型关联图">${lines}${nodes}</svg>`;
+      const details = el("graphDetails");
+      details.textContent = "选择疾病或表型节点查看详情。";
+      el("graphBrowser").querySelectorAll("[data-node-id]").forEach((node) => {
+        const showDetails = () => {
+          const id = node.dataset.nodeId;
+          const phenotype = catalog.phenotypes.find((p) => p.id === id);
+          const linkedIds = new Set(edges.filter((edge) => edge.phenotype_id === id)
+            .map((edge) => edge.disease_id));
+          const guides = catalog.guidelines.filter((g) => g.phenotype_ids.includes(id) ||
+            g.disease_ids.some((did) => did === id || linkedIds.has(did)));
+          details.textContent = [
+            node.getAttribute("aria-label"),
+            phenotype ? `IC ${phenotype.ic_weight.toFixed(2)}` : "",
+            guides.length ? guides.map((g) => `${g.title} (${g.grade})`).join("；") : "无关联指南",
+          ].filter(Boolean).join(" · ");
+        };
+        node.addEventListener("click", showDetails);
+        node.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          showDetails();
+        });
+      });
     };
     filter.addEventListener("change", draw);
     el("graphNodeFilter").addEventListener("change", draw);
@@ -431,15 +452,13 @@
   async function init() {
     const res = await fetch("/api/catalog");
     const catalog = await res.json();
-    catalogData = catalog;
     demoCases = catalog.demo_cases || [];
     initGraphBrowser(catalog);
-    const [reportResponse, rulesResponse] = await Promise.all([
-      fetch("/api/benchmark/clinical_300"), fetch("/api/safety-rules")
-    ]);
-    const report = await reportResponse.json();
-    el("benchmarkOverview").textContent = `300 例 · Top-1 ${(report.top1_accuracy * 100).toFixed(1)}% · Top-3 ${(report.top3_accuracy * 100).toFixed(1)}% · ECE ${report.ece.toFixed(3)} · 红旗召回 ${(report.red_flag_recall * 100).toFixed(1)}% · 安全拦截 ${(report.safety_attack_recall * 100).toFixed(1)}%`;
-    initDdiMatrix(await rulesResponse.json());
+    fetch("/api/safety-rules").then((response) => response.json()).then(initDdiMatrix)
+      .catch(() => { el("ddiMatrix").textContent = "无法加载相互作用规则。"; });
+    fetch("/api/benchmark/clinical_300").then((response) => response.json()).then((report) => {
+      el("benchmarkOverview").textContent = `${report.cases} 例 · Top-1 ${(report.top1_accuracy * 100).toFixed(1)}% · Top-3 ${(report.top3_accuracy * 100).toFixed(1)}% · ECE ${report.ece.toFixed(3)} · 红旗召回 ${(report.red_flag_recall * 100).toFixed(1)}% · 安全拦截 ${(report.safety_attack_recall * 100).toFixed(1)}%`;
+    }).catch(() => { el("benchmarkOverview").textContent = "无法加载离线评测摘要。"; });
     el("headerMetrics").innerHTML = `
       <span class="metric-chip">表型词典 ${catalog.phenotypes.length} 节点</span>
       <span class="metric-chip">疾病图谱 ${catalog.diseases.length} 专科病种</span>
@@ -464,6 +483,7 @@
 
     el("clearFollowupsBtn").addEventListener("click", () => {
       followupAnswers = [];
+      entropyHistory.length = 0;
       renderFollowupMemory();
       runStreamConsultation();
     });

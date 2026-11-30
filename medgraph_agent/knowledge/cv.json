@@ -1,0 +1,2306 @@
+{
+  "version": 2,
+  "specialty": "心血管",
+  "diseases": [
+    {
+      "id": "DIS:CV_V2_01",
+      "name_zh": "ST段抬高型心肌梗死",
+      "name_en": "ST elevation myocardial infarction",
+      "icd10": "I21",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现相邻导联ST段抬高等线索需尽快评估ST段抬高型心肌梗死。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实相邻导联ST段抬高",
+        "复核镜像性ST段压低与心肌肌钙蛋白动态升高"
+      ],
+      "phenotypes": {
+        "MG:CV_01_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_01_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_01_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_01_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_01_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_01_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "b3eaaa42fa9ebc72809ae7d1dd35fc7f5813b011aca2c2dcd6124208f1ad4288"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_02",
+      "name_zh": "高血压急症",
+      "name_en": "Hypertensive emergency",
+      "icd10": "I16.1",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现急性靶器官损害等线索需尽快评估高血压急症。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实急性靶器官损害",
+        "复核重度高血压与急性高血压脑病"
+      ],
+      "phenotypes": {
+        "MG:CV_02_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_02_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_02_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_02_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_02_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_12_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_02_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "5395f7c7ddef3f86e9d3b8a161817fff33c930ab1cbc1ec99b0e39280a708c69"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_03",
+      "name_zh": "主动脉夹层",
+      "name_en": "Aortic dissection",
+      "icd10": "I71.0",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现撕裂样胸背痛等线索需尽快评估主动脉夹层。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实撕裂样胸背痛",
+        "复核主动脉内膜片与双臂血压差"
+      ],
+      "phenotypes": {
+        "MG:CV_03_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_03_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_03_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_03_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_03_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_01_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_03_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "8e6dda1f2a21b27eeee9bd002ff76998a781d379b9bfb00decff9fd334628e5a"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_04",
+      "name_zh": "急性心包炎",
+      "name_en": "Acute pericarditis",
+      "icd10": "I30.9",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实心包摩擦音",
+        "复核前倾胸痛减轻与弥漫性PR段压低"
+      ],
+      "phenotypes": {
+        "MG:CV_04_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_04_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_04_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_04_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_04_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_04_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "e80fa0ac8e9bc4492576e13d86bb2810d91bfca5b49b1494c343c92da8f0021d"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_05",
+      "name_zh": "心脏压塞",
+      "name_en": "Cardiac tamponade",
+      "icd10": "I31.4",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现奇脉等线索需尽快评估心脏压塞。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实奇脉",
+        "复核右室舒张期塌陷与心音低钝"
+      ],
+      "phenotypes": {
+        "MG:CV_05_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_05_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_05_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_05_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_05_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_07_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_05_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "afbc9e0bafbdd65a1edff97be342ea9774cc26b5163eb08df0b4be87cca6ee96"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_06",
+      "name_zh": "感染性心内膜炎",
+      "name_en": "Infective endocarditis",
+      "icd10": "I33.0",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现瓣膜赘生物等线索需尽快评估感染性心内膜炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实瓣膜赘生物",
+        "复核持续菌血症与甲下线状出血"
+      ],
+      "phenotypes": {
+        "MG:CV_06_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_06_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_06_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_06_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_06_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_06_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "2583d1db859ab353670d0993d49be64e5c5f065aa19c5b64551beee5ae75b62e"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_07",
+      "name_zh": "主动脉瓣狭窄",
+      "name_en": "Aortic stenosis",
+      "icd10": "I35.0",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实收缩期杂音向颈部传导",
+        "复核颈动脉迟脉与主动脉瓣跨瓣梯度升高"
+      ],
+      "phenotypes": {
+        "MG:CV_07_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_07_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_07_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_07_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_07_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_01_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_07_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "ea4dcc9016092addb7dfdcdc53dd298ed49076d22783c963de3194da48570ab3"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_08",
+      "name_zh": "肥厚型心肌病",
+      "name_en": "Hypertrophic cardiomyopathy",
+      "icd10": "I42.1",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实不对称室间隔肥厚",
+        "复核二尖瓣收缩期前移与瓦氏动作杂音增强"
+      ],
+      "phenotypes": {
+        "MG:CV_08_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_08_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_08_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_08_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_08_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_07_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_08_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "19aab62d73ee58e311b8eda052f6a3e999acb87c4d289c120fa07634fbba27b2"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_09",
+      "name_zh": "扩张型心肌病",
+      "name_en": "Dilated cardiomyopathy",
+      "icd10": "I42.0",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实左室弥漫扩张",
+        "复核弥漫性低收缩与第三心音"
+      ],
+      "phenotypes": {
+        "MG:CV_09_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_09_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_09_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_09_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_09_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_12_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_09_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "18f1301261f5d096b73664ede80552d4e8f4ee9042061c2dcac63706cd76d5f1"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_10",
+      "name_zh": "室上性心动过速",
+      "name_en": "Supraventricular tachycardia",
+      "icd10": "I47.1",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实规则窄QRS心动过速",
+        "复核心动过速突发突止与逆行P波"
+      ],
+      "phenotypes": {
+        "MG:CV_10_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_10_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_10_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_10_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_10_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_10_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "ee0b095e0a94c50b5f9872d7215f853ef0cfb8e7c57a172a9db5685c58c0aa98"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_11",
+      "name_zh": "完全性房室传导阻滞",
+      "name_en": "Complete heart block",
+      "icd10": "I44.2",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现房室分离等线索需尽快评估完全性房室传导阻滞。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实房室分离",
+        "复核室性逸搏节律与大炮音"
+      ],
+      "phenotypes": {
+        "MG:CV_11_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_11_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_11_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_11_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_11_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_07_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_11_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "04c03734fdba225552947c839ed234aed0d8d750def82e1dde1aff3a14ec9c03"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_12",
+      "name_zh": "下肢深静脉血栓",
+      "name_en": "Lower limb deep vein thrombosis",
+      "icd10": "I82.4",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实深静脉不可压缩",
+        "复核单腿肿胀与小腿周径差"
+      ],
+      "phenotypes": {
+        "MG:CV_12_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_12_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_12_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_12_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_12_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_12_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "f5a3a1e450b204ae6bbcc65dd57aa386b467e7ebc801ffa6c56f330b01e3a408"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_13",
+      "name_zh": "外周动脉病",
+      "name_en": "Peripheral artery disease",
+      "icd10": "I73.9",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实间歇性跛行",
+        "复核踝肱指数降低与足背动脉搏动减弱"
+      ],
+      "phenotypes": {
+        "MG:CV_13_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_13_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_13_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_13_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_13_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_13_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "9778d595597d4b56dbc17b92153b0b4af22883d56993c341ee7983fc6e715e88"
+      }
+    },
+    {
+      "id": "DIS:CV_V2_14",
+      "name_zh": "二尖瓣狭窄",
+      "name_en": "Mitral stenosis",
+      "icd10": "I05.0",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实心尖舒张期隆隆样杂音",
+        "复核二尖瓣开瓣音与二尖瓣交界融合"
+      ],
+      "phenotypes": {
+        "MG:CV_14_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_14_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_14_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_14_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_14_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_14_1": 0.8
+      },
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
+        "content_sha256": "b97eda9efa4aafc4da082db1b1da0575d5b4bce94beffc0db9ea4a85fc712e6d"
+      }
+    }
+  ],
+  "phenotypes": [
+    {
+      "id": "MG:CV_01_1",
+      "name_zh": "相邻导联ST段抬高",
+      "name_en": "contiguous st elevation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了相邻导联ST段抬高？",
+      "synonyms": [
+        "相邻导联ST段抬高阳性",
+        "contiguous st elevation present",
+        "contiguous lead st segment elevation",
+        "相邻导联ST抬高"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b92a445fd9a9536602c42466c8c4b4d2bdad791ea2723ce48f031a0aa7994da8"
+      }
+    },
+    {
+      "id": "MG:CV_01_2",
+      "name_zh": "镜像性ST段压低",
+      "name_en": "reciprocal st depression",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了镜像性ST段压低？",
+      "synonyms": [
+        "镜像性ST段压低阳性",
+        "reciprocal st depression present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "876edac813574d5e87c7412541cf98d918244d38bf1932358cb26ac533916d98"
+      }
+    },
+    {
+      "id": "MG:CV_01_3",
+      "name_zh": "心肌肌钙蛋白动态升高",
+      "name_en": "dynamic cardiac troponin rise",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心肌肌钙蛋白动态升高？",
+      "synonyms": [
+        "心肌肌钙蛋白动态升高阳性",
+        "dynamic cardiac troponin rise present",
+        "肌钙蛋白动态变化",
+        "rising cardiac troponin"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "bc17d416e3ba4c0f07f82e03245e09360258eb8b002dc0fae9fffd5c0c5d997e"
+      }
+    },
+    {
+      "id": "MG:CV_01_4",
+      "name_zh": "压榨性胸骨后痛",
+      "name_en": "crushing retrosternal pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了压榨性胸骨后痛？",
+      "synonyms": [
+        "压榨性胸骨后痛阳性",
+        "crushing retrosternal pain present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0b449b57257f8e5c95192d5c8e3871ffd02c96ffa754e1e81dc2be7eb7cc178c"
+      }
+    },
+    {
+      "id": "MG:CV_01_5",
+      "name_zh": "区域室壁运动异常",
+      "name_en": "regional wall motion abnormality",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了区域室壁运动异常？",
+      "synonyms": [
+        "区域室壁运动异常阳性",
+        "regional wall motion abnormality present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "36fe7ebfe0b62d379a39923fa2e14a664921d798fbbd69e346ede70c04e9331c"
+      }
+    },
+    {
+      "id": "MG:CV_02_1",
+      "name_zh": "急性靶器官损害",
+      "name_en": "acute target organ injury",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了急性靶器官损害？",
+      "synonyms": [
+        "急性靶器官损害阳性",
+        "acute target organ injury present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4d3a69ad99fc2a208d0c2082d72834b2b7671a6decd0b27891078119f947ae93"
+      }
+    },
+    {
+      "id": "MG:CV_02_2",
+      "name_zh": "重度高血压",
+      "name_en": "severe hypertension",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了重度高血压？",
+      "synonyms": [
+        "重度高血压阳性",
+        "severe hypertension present",
+        "血压极高",
+        "marked blood pressure elevation"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "546a187e81182164168a709208c95b95b7e1d00e9c578fe902c41894197fb83c"
+      }
+    },
+    {
+      "id": "MG:CV_02_3",
+      "name_zh": "急性高血压脑病",
+      "name_en": "acute hypertensive encephalopathy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性高血压脑病？",
+      "synonyms": [
+        "急性高血压脑病阳性",
+        "acute hypertensive encephalopathy present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "357d6302835ad2132803ddc839a0b0653dce6f36ed9a9574c77bc36e0f72f617"
+      }
+    },
+    {
+      "id": "MG:CV_02_4",
+      "name_zh": "高血压性急性肺水肿",
+      "name_en": "hypertensive acute pulmonary edema",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高血压性急性肺水肿？",
+      "synonyms": [
+        "高血压性急性肺水肿阳性",
+        "hypertensive acute pulmonary edema present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e4bc4823e9686c36c4f808103275fa879d96e25a68e1f847d9351724eca0ce65"
+      }
+    },
+    {
+      "id": "MG:CV_02_5",
+      "name_zh": "高血压性视盘水肿",
+      "name_en": "hypertensive optic disc edema",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高血压性视盘水肿？",
+      "synonyms": [
+        "高血压性视盘水肿阳性",
+        "hypertensive optic disc edema present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d862f604cda96117c42a928570893433b2197fa97bbada6f6cd1a8c425f0cbbd"
+      }
+    },
+    {
+      "id": "MG:CV_03_1",
+      "name_zh": "撕裂样胸背痛",
+      "name_en": "tearing chest back pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了撕裂样胸背痛？",
+      "synonyms": [
+        "撕裂样胸背痛阳性",
+        "tearing chest back pain present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "285c0d3f24def2f4b3c2544f82b28d975c39592b947e6aa1ed45159a24385faf"
+      }
+    },
+    {
+      "id": "MG:CV_03_2",
+      "name_zh": "主动脉内膜片",
+      "name_en": "aortic intimal flap",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了主动脉内膜片？",
+      "synonyms": [
+        "主动脉内膜片阳性",
+        "aortic intimal flap present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8daebc85959164d82de14dbbab86dde3cc33c8107698600ce849c92f2b47d4f0"
+      }
+    },
+    {
+      "id": "MG:CV_03_3",
+      "name_zh": "双臂血压差",
+      "name_en": "interarm blood pressure difference",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了双臂血压差？",
+      "synonyms": [
+        "双臂血压差阳性",
+        "interarm blood pressure difference present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "be2fc727a9de93421cd2734c41ccf4f10b44c5cc673d450ac7a54030587859ce"
+      }
+    },
+    {
+      "id": "MG:CV_03_4",
+      "name_zh": "脉搏缺失",
+      "name_en": "pulse deficit",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脉搏缺失？",
+      "synonyms": [
+        "脉搏缺失阳性",
+        "pulse deficit present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "17eb12b8f4c021f67bf24159f426ca58d0395e225c2d202b9ab5f4313726abd9"
+      }
+    },
+    {
+      "id": "MG:CV_03_5",
+      "name_zh": "急性主动脉反流杂音",
+      "name_en": "acute aortic regurgitation murmur",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性主动脉反流杂音？",
+      "synonyms": [
+        "急性主动脉反流杂音阳性",
+        "acute aortic regurgitation murmur present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "0e0fe128b994ceaf71e1dc4377654ec40078a87a7067e791e3594308fa1529a3"
+      }
+    },
+    {
+      "id": "MG:CV_04_1",
+      "name_zh": "心包摩擦音",
+      "name_en": "pericardial friction rub",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心包摩擦音？",
+      "synonyms": [
+        "心包摩擦音阳性",
+        "pericardial friction rub present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3372f46309237a69c190dcba5edddacdf1628b7dfd45bee03ab456a011097a70"
+      }
+    },
+    {
+      "id": "MG:CV_04_2",
+      "name_zh": "前倾胸痛减轻",
+      "name_en": "chest pain relieved by leaning forward",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了前倾胸痛减轻？",
+      "synonyms": [
+        "前倾胸痛减轻阳性",
+        "chest pain relieved by leaning forward present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "13d835cc63695bf1344894ac6dcfd8a55b1c21d2492921085d16f4d042feb9fd"
+      }
+    },
+    {
+      "id": "MG:CV_04_3",
+      "name_zh": "弥漫性PR段压低",
+      "name_en": "diffuse pr depression",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥漫性PR段压低？",
+      "synonyms": [
+        "弥漫性PR段压低阳性",
+        "diffuse pr depression present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "3c0554fbb769fa3ea0969ce583984b61c73a5ec3fa1364c6cbd468d4bfeaf4ef"
+      }
+    },
+    {
+      "id": "MG:CV_04_4",
+      "name_zh": "弥漫性凹面ST抬高",
+      "name_en": "diffuse concave st elevation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥漫性凹面ST抬高？",
+      "synonyms": [
+        "弥漫性凹面ST抬高阳性",
+        "diffuse concave st elevation present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "2fe35e988421c4f4d8b3ed5886e5f3b46b27489d5892d322163d2691b4fd096f"
+      }
+    },
+    {
+      "id": "MG:CV_04_5",
+      "name_zh": "新发心包积液",
+      "name_en": "new pericardial effusion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了新发心包积液？",
+      "synonyms": [
+        "新发心包积液阳性",
+        "new pericardial effusion present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e9a773fce7573bc16e9b3c39ba7c082e6574c31a94255a6e0a7bd2edd0c48977"
+      }
+    },
+    {
+      "id": "MG:CV_05_1",
+      "name_zh": "奇脉",
+      "name_en": "pulsus paradoxus",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了奇脉？",
+      "synonyms": [
+        "奇脉阳性",
+        "pulsus paradoxus present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "64c5516d8c1dbe38e484be29c7a2457e2d01b5242960ca55c80485d37b0d3fb2"
+      }
+    },
+    {
+      "id": "MG:CV_05_2",
+      "name_zh": "右室舒张期塌陷",
+      "name_en": "right ventricular diastolic collapse",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了右室舒张期塌陷？",
+      "synonyms": [
+        "右室舒张期塌陷阳性",
+        "right ventricular diastolic collapse present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "ffb7385ebf4189e5face8bd640dc3e8277a7366c7bd00a89eb3725c7ab9be123"
+      }
+    },
+    {
+      "id": "MG:CV_05_3",
+      "name_zh": "心音低钝",
+      "name_en": "muffled heart sounds",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心音低钝？",
+      "synonyms": [
+        "心音低钝阳性",
+        "muffled heart sounds present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8a4c6f8d57107bccf4a4bfa113a4f18e5cb73da26d9717f842ac3c2eaf2f3180"
+      }
+    },
+    {
+      "id": "MG:CV_05_4",
+      "name_zh": "下腔静脉充盈",
+      "name_en": "plethoric inferior vena cava",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了下腔静脉充盈？",
+      "synonyms": [
+        "下腔静脉充盈阳性",
+        "plethoric inferior vena cava present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "802967103a913a64af3fe212ae8d2254c8d46d9b64fd13d252074a8cf8eb6c7c"
+      }
+    },
+    {
+      "id": "MG:CV_05_5",
+      "name_zh": "颈静脉怒张",
+      "name_en": "jugular venous distention",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了颈静脉怒张？",
+      "synonyms": [
+        "颈静脉怒张阳性",
+        "jugular venous distention present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "19ee15f41034391648fc5139b95f1661d073fa75d69bcdd2e5baf7c4366a9595"
+      }
+    },
+    {
+      "id": "MG:CV_06_1",
+      "name_zh": "瓣膜赘生物",
+      "name_en": "valvular vegetation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了瓣膜赘生物？",
+      "synonyms": [
+        "瓣膜赘生物阳性",
+        "valvular vegetation present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "e96e90dccdec049592c9811988738161854a114fc46c010c7db8befd0de9cd50"
+      }
+    },
+    {
+      "id": "MG:CV_06_2",
+      "name_zh": "持续菌血症",
+      "name_en": "persistent bacteremia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了持续菌血症？",
+      "synonyms": [
+        "持续菌血症阳性",
+        "persistent bacteremia present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "74b605d290b42ceb3a0d00765c41a8fefece765b143c7293f0db2317ff847799"
+      }
+    },
+    {
+      "id": "MG:CV_06_3",
+      "name_zh": "甲下线状出血",
+      "name_en": "splinter hemorrhages",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了甲下线状出血？",
+      "synonyms": [
+        "甲下线状出血阳性",
+        "splinter hemorrhages present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b539894e874479e633e6b4fea863582a7d7d538cbcd08c4d28fa31da7e2d177d"
+      }
+    },
+    {
+      "id": "MG:CV_06_4",
+      "name_zh": "贾内韦皮损",
+      "name_en": "janeway lesions",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了贾内韦皮损？",
+      "synonyms": [
+        "贾内韦皮损阳性",
+        "janeway lesions present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "af51346ea055b5dca3c457db19bee376161c98506a456436a3af85c395b01ce5"
+      }
+    },
+    {
+      "id": "MG:CV_06_5",
+      "name_zh": "新发瓣膜反流",
+      "name_en": "new valvular regurgitation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了新发瓣膜反流？",
+      "synonyms": [
+        "新发瓣膜反流阳性",
+        "new valvular regurgitation present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c8bcb811a2bfbab64aa7849626e96472f94d9e2e756357c520c624d91f347dd6"
+      }
+    },
+    {
+      "id": "MG:CV_07_1",
+      "name_zh": "收缩期杂音向颈部传导",
+      "name_en": "systolic murmur radiating to carotids",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了收缩期杂音向颈部传导？",
+      "synonyms": [
+        "收缩期杂音向颈部传导阳性",
+        "systolic murmur radiating to carotids present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4bee3739530780f1f816ef72ec968550cb3f5154988e24fea88e49feda0cad85"
+      }
+    },
+    {
+      "id": "MG:CV_07_2",
+      "name_zh": "颈动脉迟脉",
+      "name_en": "delayed carotid upstroke",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了颈动脉迟脉？",
+      "synonyms": [
+        "颈动脉迟脉阳性",
+        "delayed carotid upstroke present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "acf1852c07de71b4a1fc1d4680eadc9816604e12099497bb3429d8dd2b87f1bb"
+      }
+    },
+    {
+      "id": "MG:CV_07_3",
+      "name_zh": "主动脉瓣跨瓣梯度升高",
+      "name_en": "increased aortic valve gradient",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了主动脉瓣跨瓣梯度升高？",
+      "synonyms": [
+        "主动脉瓣跨瓣梯度升高阳性",
+        "increased aortic valve gradient present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "eb280f81da8b3186a5be2ddcc12671d74432ae47c3b1b718232ca1bd0f8b0ae7"
+      }
+    },
+    {
+      "id": "MG:CV_07_4",
+      "name_zh": "劳力性晕厥",
+      "name_en": "exertional syncope",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了劳力性晕厥？",
+      "synonyms": [
+        "劳力性晕厥阳性",
+        "exertional syncope present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "32f5d8442a3c96f9fff68e2050aaa7f5bdbe832fe9b124096c06417947b90263"
+      }
+    },
+    {
+      "id": "MG:CV_07_5",
+      "name_zh": "主动脉瓣开放受限",
+      "name_en": "restricted aortic leaflet opening",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了主动脉瓣开放受限？",
+      "synonyms": [
+        "主动脉瓣开放受限阳性",
+        "restricted aortic leaflet opening present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "d1e6d61abb38d4e9ee6cc22d26f9744efa0024fe95910711cccb575a165e3d1a"
+      }
+    },
+    {
+      "id": "MG:CV_08_1",
+      "name_zh": "不对称室间隔肥厚",
+      "name_en": "asymmetric septal hypertrophy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了不对称室间隔肥厚？",
+      "synonyms": [
+        "不对称室间隔肥厚阳性",
+        "asymmetric septal hypertrophy present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "96c4e7ee06fbc428be10acd19e144f86aaba587a0fdb2adf26828c6bf1b7c3e3"
+      }
+    },
+    {
+      "id": "MG:CV_08_2",
+      "name_zh": "二尖瓣收缩期前移",
+      "name_en": "systolic anterior motion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二尖瓣收缩期前移？",
+      "synonyms": [
+        "二尖瓣收缩期前移阳性",
+        "systolic anterior motion present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "057ea4612b9c3b2e424f5e1225c4be39eeb5a2ffe9b08fabd9034c61062f3404"
+      }
+    },
+    {
+      "id": "MG:CV_08_3",
+      "name_zh": "瓦氏动作杂音增强",
+      "name_en": "murmur increases with valsalva",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了瓦氏动作杂音增强？",
+      "synonyms": [
+        "瓦氏动作杂音增强阳性",
+        "murmur increases with valsalva present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9e82b65f5cf9ce0600d6aa71f1af12f3b67e2b0a15d71dad1e72cbdff66b4674"
+      }
+    },
+    {
+      "id": "MG:CV_08_4",
+      "name_zh": "动态左室流出道梗阻",
+      "name_en": "dynamic left ventricular outflow obstruction",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了动态左室流出道梗阻？",
+      "synonyms": [
+        "动态左室流出道梗阻阳性",
+        "dynamic left ventricular outflow obstruction present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f3ff3684ff24f6dfe2fdde83369ed2de2113613c9e7710bd74afb42e4c47c9ab"
+      }
+    },
+    {
+      "id": "MG:CV_08_5",
+      "name_zh": "猝死家族史",
+      "name_en": "family history of sudden cardiac death",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了猝死家族史？",
+      "synonyms": [
+        "猝死家族史阳性",
+        "family history of sudden cardiac death present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "9a2a36dca39c0f2fcbb67c6ce2b4b9962826a31c9ce2a86f15052193250db626"
+      }
+    },
+    {
+      "id": "MG:CV_09_1",
+      "name_zh": "左室弥漫扩张",
+      "name_en": "diffuse left ventricular dilation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了左室弥漫扩张？",
+      "synonyms": [
+        "左室弥漫扩张阳性",
+        "diffuse left ventricular dilation present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f89bdf9f76eb8bde0275bc22ac6e00c1b7e751f4edad8c5d84da2c901ac698e4"
+      }
+    },
+    {
+      "id": "MG:CV_09_2",
+      "name_zh": "弥漫性低收缩",
+      "name_en": "global hypokinesis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥漫性低收缩？",
+      "synonyms": [
+        "弥漫性低收缩阳性",
+        "global hypokinesis present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "4213ed3e29f4d4c83e07818884ffa436ef9341d6f13196120e873bd306c51115"
+      }
+    },
+    {
+      "id": "MG:CV_09_3",
+      "name_zh": "第三心音",
+      "name_en": "third heart sound",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了第三心音？",
+      "synonyms": [
+        "第三心音阳性",
+        "third heart sound present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "21e5df868eb8a38bda0e5e70f2906ae5a3fd590ad7668db84b1f615244fdde90"
+      }
+    },
+    {
+      "id": "MG:CV_09_4",
+      "name_zh": "心尖搏动外移",
+      "name_en": "displaced apical impulse",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心尖搏动外移？",
+      "synonyms": [
+        "心尖搏动外移阳性",
+        "displaced apical impulse present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "bd71d4cb004f30930ca53f33d69d656603f325e9498cb6f7cd654b6ea786f2d3"
+      }
+    },
+    {
+      "id": "MG:CV_09_5",
+      "name_zh": "功能性二尖瓣反流",
+      "name_en": "functional mitral regurgitation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了功能性二尖瓣反流？",
+      "synonyms": [
+        "功能性二尖瓣反流阳性",
+        "functional mitral regurgitation present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "97a526aeeb0dfc5a1bb1e95afdda6344a3c28bcb33defb1ca1d3bae8abb90cf5"
+      }
+    },
+    {
+      "id": "MG:CV_10_1",
+      "name_zh": "规则窄QRS心动过速",
+      "name_en": "regular narrow complex tachycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了规则窄QRS心动过速？",
+      "synonyms": [
+        "规则窄QRS心动过速阳性",
+        "regular narrow complex tachycardia present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "fb5776cf30c16c454d1d2be55c2a1f203cb2eae2bc0e328c1eb6f7700f09d0f0"
+      }
+    },
+    {
+      "id": "MG:CV_10_2",
+      "name_zh": "心动过速突发突止",
+      "name_en": "abrupt onset offset tachycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心动过速突发突止？",
+      "synonyms": [
+        "心动过速突发突止阳性",
+        "abrupt onset offset tachycardia present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "73cfe4380c050a533301d390bf6461b5724932b2f3b5d7e6448e89bcf432a220"
+      }
+    },
+    {
+      "id": "MG:CV_10_3",
+      "name_zh": "逆行P波",
+      "name_en": "retrograde p waves",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了逆行P波？",
+      "synonyms": [
+        "逆行P波阳性",
+        "retrograde p waves present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "13ab5f5530b53eafc2ce43693c854d7b0b51d90848b70f9ed48e09186eeb8935"
+      }
+    },
+    {
+      "id": "MG:CV_10_4",
+      "name_zh": "发作时颈部搏动",
+      "name_en": "neck pounding during episodes",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了发作时颈部搏动？",
+      "synonyms": [
+        "发作时颈部搏动阳性",
+        "neck pounding during episodes present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "fd39bcc8a784feedc4e75749919f4993064889c34409d90a689efa2ba2c5ae7e"
+      }
+    },
+    {
+      "id": "MG:CV_10_5",
+      "name_zh": "迷走动作终止心动过速",
+      "name_en": "vagal termination of tachycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了迷走动作终止心动过速？",
+      "synonyms": [
+        "迷走动作终止心动过速阳性",
+        "vagal termination of tachycardia present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "cc63c6355cd8629ade0f9fce6a09b25e5ab64be991f19e487698bb51428d8930"
+      }
+    },
+    {
+      "id": "MG:CV_11_1",
+      "name_zh": "房室分离",
+      "name_en": "atrioventricular dissociation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了房室分离？",
+      "synonyms": [
+        "房室分离阳性",
+        "atrioventricular dissociation present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b16c2617b4edb14da43fac1909c473e1123aec6bc60f67a23aa70a1a07d5d8c9"
+      }
+    },
+    {
+      "id": "MG:CV_11_2",
+      "name_zh": "室性逸搏节律",
+      "name_en": "ventricular escape rhythm",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了室性逸搏节律？",
+      "synonyms": [
+        "室性逸搏节律阳性",
+        "ventricular escape rhythm present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "52677899805a7fa769f37c70c0423a40bdd20e416302cea866b6a31864ec7fbd"
+      }
+    },
+    {
+      "id": "MG:CV_11_3",
+      "name_zh": "大炮音",
+      "name_en": "cannon first heart sounds",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了大炮音？",
+      "synonyms": [
+        "大炮音阳性",
+        "cannon first heart sounds present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "1e480b1fbb3cc64dce7682a14e32530647e7e6a97af552da12ef3186dc19abfe"
+      }
+    },
+    {
+      "id": "MG:CV_11_4",
+      "name_zh": "大炮A波",
+      "name_en": "cannon a waves",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了大炮A波？",
+      "synonyms": [
+        "大炮A波阳性",
+        "cannon a waves present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "5f1e3cbc1c614633ff92618dadd37dd289a015e6aa18f72fb1b6c1d3d8c2a75e"
+      }
+    },
+    {
+      "id": "MG:CV_11_5",
+      "name_zh": "缓慢心率伴晕厥",
+      "name_en": "syncope with bradycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了缓慢心率伴晕厥？",
+      "synonyms": [
+        "缓慢心率伴晕厥阳性",
+        "syncope with bradycardia present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "6f6e41314044523387b2a72aaadc72227e40c5f672e09744c163a51883c4532e"
+      }
+    },
+    {
+      "id": "MG:CV_12_1",
+      "name_zh": "深静脉不可压缩",
+      "name_en": "noncompressible deep vein",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了深静脉不可压缩？",
+      "synonyms": [
+        "深静脉不可压缩阳性",
+        "noncompressible deep vein present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "b7e05fba83f273d33ff519713ac2992c80492e609ce8def99cc0f66e268a3ca1"
+      }
+    },
+    {
+      "id": "MG:CV_12_2",
+      "name_zh": "单腿肿胀",
+      "name_en": "unilateral leg swelling",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了单腿肿胀？",
+      "synonyms": [
+        "单腿肿胀阳性",
+        "unilateral leg swelling present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "cd4775f874721ed2dc8adb53c1808dc04d67f90fba8b1e1d2dfc84018439c7b9"
+      }
+    },
+    {
+      "id": "MG:CV_12_3",
+      "name_zh": "小腿周径差",
+      "name_en": "calf circumference asymmetry",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了小腿周径差？",
+      "synonyms": [
+        "小腿周径差阳性",
+        "calf circumference asymmetry present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8e7ee2993d850211a450d471a34d34675a24643e40ced48c24ffe426c6adc50a"
+      }
+    },
+    {
+      "id": "MG:CV_12_4",
+      "name_zh": "深静脉走行压痛",
+      "name_en": "deep venous tenderness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了深静脉走行压痛？",
+      "synonyms": [
+        "深静脉走行压痛阳性",
+        "deep venous tenderness present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c4e50f55edcb4ead6f2d87c5f0581a444c0d8b9df2c61c7f387e7a19878bebe1"
+      }
+    },
+    {
+      "id": "MG:CV_12_5",
+      "name_zh": "腿部静脉腔内血栓",
+      "name_en": "intraluminal leg vein thrombus",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腿部静脉腔内血栓？",
+      "synonyms": [
+        "腿部静脉腔内血栓阳性",
+        "intraluminal leg vein thrombus present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "a205ed87c3c6305561ac2897d36c8897b3bafd6ad62c7cddd15e8c47c39aa5e9"
+      }
+    },
+    {
+      "id": "MG:CV_13_1",
+      "name_zh": "间歇性跛行",
+      "name_en": "intermittent claudication",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了间歇性跛行？",
+      "synonyms": [
+        "间歇性跛行阳性",
+        "intermittent claudication present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "061a99db61f81399b1514f1b6f49ad705463d6e47d90f2afa568db91ec30c608"
+      }
+    },
+    {
+      "id": "MG:CV_13_2",
+      "name_zh": "踝肱指数降低",
+      "name_en": "reduced ankle brachial index",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了踝肱指数降低？",
+      "synonyms": [
+        "踝肱指数降低阳性",
+        "reduced ankle brachial index present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "8aae074de25785eddf5756a1123fb87c152f9d4580eea5c752532ddb95aad77e"
+      }
+    },
+    {
+      "id": "MG:CV_13_3",
+      "name_zh": "足背动脉搏动减弱",
+      "name_en": "diminished dorsalis pedis pulse",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了足背动脉搏动减弱？",
+      "synonyms": [
+        "足背动脉搏动减弱阳性",
+        "diminished dorsalis pedis pulse present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "af148ffcf593252e9a96921db8e4a34b73970f21d37bb0c661717ae194b50849"
+      }
+    },
+    {
+      "id": "MG:CV_13_4",
+      "name_zh": "下垂性发红",
+      "name_en": "dependent rubor",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了下垂性发红？",
+      "synonyms": [
+        "下垂性发红阳性",
+        "dependent rubor present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "aa1eaaa90edfb55b8d770a68753050f548ced35ad94b498bbd11829e3574934f"
+      }
+    },
+    {
+      "id": "MG:CV_13_5",
+      "name_zh": "抬高后足部苍白",
+      "name_en": "elevation pallor",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了抬高后足部苍白？",
+      "synonyms": [
+        "抬高后足部苍白阳性",
+        "elevation pallor present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "f4a3d52d12a68f2a1c16b79f20dabafe9c54d70ffb62fa2fb2de22aeb6f84c7a"
+      }
+    },
+    {
+      "id": "MG:CV_14_1",
+      "name_zh": "心尖舒张期隆隆样杂音",
+      "name_en": "apical diastolic rumble",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心尖舒张期隆隆样杂音？",
+      "synonyms": [
+        "心尖舒张期隆隆样杂音阳性",
+        "apical diastolic rumble present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "99abd8a93712146f9e611c632ce83808ed343e596018009e636104af5bfadae5"
+      }
+    },
+    {
+      "id": "MG:CV_14_2",
+      "name_zh": "二尖瓣开瓣音",
+      "name_en": "mitral opening snap",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二尖瓣开瓣音？",
+      "synonyms": [
+        "二尖瓣开瓣音阳性",
+        "mitral opening snap present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "19388ab3647c5067298d826f47ac6284e35c208de0e4f77ff9c68d9a24437481"
+      }
+    },
+    {
+      "id": "MG:CV_14_3",
+      "name_zh": "二尖瓣交界融合",
+      "name_en": "mitral commissural fusion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二尖瓣交界融合？",
+      "synonyms": [
+        "二尖瓣交界融合阳性",
+        "mitral commissural fusion present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "dfef4800a1951674146c75ce2d18bd868b974e6c0f746024b269d0c6fe5d98cd"
+      }
+    },
+    {
+      "id": "MG:CV_14_4",
+      "name_zh": "二尖瓣口面积缩小",
+      "name_en": "reduced mitral valve area",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二尖瓣口面积缩小？",
+      "synonyms": [
+        "二尖瓣口面积缩小阳性",
+        "reduced mitral valve area present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "01fe1c80f3f9965eb4aeb102bd3233acdfd6d079434623f8f34daa12944c6051"
+      }
+    },
+    {
+      "id": "MG:CV_14_5",
+      "name_zh": "左心房扩大",
+      "name_en": "left atrial enlargement",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了左心房扩大？",
+      "synonyms": [
+        "左心房扩大阳性",
+        "left atrial enlargement present"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
+        "content_sha256": "c595e493a804345018ec326ff8545846e4321962bfabe9991710bd8af98a3c5c"
+      }
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "GL-V2-CV-01",
+      "title": "ST段抬高型心肌梗死识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_01"
+      ],
+      "phenotype_ids": [
+        "MG:CV_01_1",
+        "MG:CV_01_2",
+        "MG:CV_01_3"
+      ],
+      "key_points": "合成教学摘要：相邻导联ST段抬高、镜像性ST段压低和心肌肌钙蛋白动态升高可支持ST段抬高型心肌梗死的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核压榨性胸骨后痛及区域室壁运动异常，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "744cb3bd24c972bc7ad940ab6ed677335588116668882ae4c1777b33a53bfda5"
+      }
+    },
+    {
+      "id": "GL-V2-CV-02",
+      "title": "高血压急症识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_02"
+      ],
+      "phenotype_ids": [
+        "MG:CV_02_1",
+        "MG:CV_02_2",
+        "MG:CV_02_3"
+      ],
+      "key_points": "合成教学摘要：急性靶器官损害、重度高血压和急性高血压脑病可支持高血压急症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核高血压性急性肺水肿及高血压性视盘水肿，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "aade05504e8da5eeb4f745b964de448a497bbf1f8e4cf0755d41a966dea60fbd"
+      }
+    },
+    {
+      "id": "GL-V2-CV-03",
+      "title": "主动脉夹层识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "phenotype_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3"
+      ],
+      "key_points": "合成教学摘要：撕裂样胸背痛、主动脉内膜片和双臂血压差可支持主动脉夹层的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核脉搏缺失及急性主动脉反流杂音，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "c88a293bf6bff949fadbb4b867ff7e19e2d5694a4abe0acb8bc0afd05fcfdece"
+      }
+    },
+    {
+      "id": "GL-V2-CV-04",
+      "title": "急性心包炎识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_04"
+      ],
+      "phenotype_ids": [
+        "MG:CV_04_1",
+        "MG:CV_04_2",
+        "MG:CV_04_3"
+      ],
+      "key_points": "合成教学摘要：心包摩擦音、前倾胸痛减轻和弥漫性PR段压低可支持急性心包炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核弥漫性凹面ST抬高及新发心包积液，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "4c407f2bf3df75a9e262930b1f17800c3f0b0852de6d5b55458eb0287b1af6fc"
+      }
+    },
+    {
+      "id": "GL-V2-CV-05",
+      "title": "心脏压塞识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_05"
+      ],
+      "phenotype_ids": [
+        "MG:CV_05_1",
+        "MG:CV_05_2",
+        "MG:CV_05_3"
+      ],
+      "key_points": "合成教学摘要：奇脉、右室舒张期塌陷和心音低钝可支持心脏压塞的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核下腔静脉充盈及颈静脉怒张，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "48e5aa0f1e858dd47765dcc8f4c617f9f6d720db1502ce83051b176f26eb28d1"
+      }
+    },
+    {
+      "id": "GL-V2-CV-06",
+      "title": "感染性心内膜炎识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_06"
+      ],
+      "phenotype_ids": [
+        "MG:CV_06_1",
+        "MG:CV_06_2",
+        "MG:CV_06_3"
+      ],
+      "key_points": "合成教学摘要：瓣膜赘生物、持续菌血症和甲下线状出血可支持感染性心内膜炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核贾内韦皮损及新发瓣膜反流，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "85aec324ce724b5f544c4513e9f908b480eefd2f8827ea35b0909be12473434c"
+      }
+    },
+    {
+      "id": "GL-V2-CV-07",
+      "title": "主动脉瓣狭窄识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_07"
+      ],
+      "phenotype_ids": [
+        "MG:CV_07_1",
+        "MG:CV_07_2",
+        "MG:CV_07_3"
+      ],
+      "key_points": "合成教学摘要：收缩期杂音向颈部传导、颈动脉迟脉和主动脉瓣跨瓣梯度升高可支持主动脉瓣狭窄的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核劳力性晕厥及主动脉瓣开放受限，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "8aa4e85d46986bd05a45df6c670ba1963c0e2a972487117d75a4eda92ed45899"
+      }
+    },
+    {
+      "id": "GL-V2-CV-08",
+      "title": "肥厚型心肌病识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_08"
+      ],
+      "phenotype_ids": [
+        "MG:CV_08_1",
+        "MG:CV_08_2",
+        "MG:CV_08_3"
+      ],
+      "key_points": "合成教学摘要：不对称室间隔肥厚、二尖瓣收缩期前移和瓦氏动作杂音增强可支持肥厚型心肌病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核动态左室流出道梗阻及猝死家族史，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "c6c9037edb94e478627daf72843d2d22da92012515c4342797f3c4b4c87a9fa4"
+      }
+    },
+    {
+      "id": "GL-V2-CV-09",
+      "title": "扩张型心肌病识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_09"
+      ],
+      "phenotype_ids": [
+        "MG:CV_09_1",
+        "MG:CV_09_2",
+        "MG:CV_09_3"
+      ],
+      "key_points": "合成教学摘要：左室弥漫扩张、弥漫性低收缩和第三心音可支持扩张型心肌病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核心尖搏动外移及功能性二尖瓣反流，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "5dd0b7ac3370ab1a0202b46a548ae98d5efb85e4545ceac0c99a94858516a1e1"
+      }
+    },
+    {
+      "id": "GL-V2-CV-10",
+      "title": "室上性心动过速识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_10"
+      ],
+      "phenotype_ids": [
+        "MG:CV_10_1",
+        "MG:CV_10_2",
+        "MG:CV_10_3"
+      ],
+      "key_points": "合成教学摘要：规则窄QRS心动过速、心动过速突发突止和逆行P波可支持室上性心动过速的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核发作时颈部搏动及迷走动作终止心动过速，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "98575ecf5d4804e409ce847f47eeb75d91a91a955f8a95dff3b4af4c8fbe8633"
+      }
+    },
+    {
+      "id": "GL-V2-CV-11",
+      "title": "完全性房室传导阻滞识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "phenotype_ids": [
+        "MG:CV_11_1",
+        "MG:CV_11_2",
+        "MG:CV_11_3"
+      ],
+      "key_points": "合成教学摘要：房室分离、室性逸搏节律和大炮音可支持完全性房室传导阻滞的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核大炮A波及缓慢心率伴晕厥，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "e68cae6caeb89d1111d6cceed6457e1baaf89d8cc4f4a6a8f2ba318bc270c6d1"
+      }
+    },
+    {
+      "id": "GL-V2-CV-12",
+      "title": "下肢深静脉血栓识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_12"
+      ],
+      "phenotype_ids": [
+        "MG:CV_12_1",
+        "MG:CV_12_2",
+        "MG:CV_12_3"
+      ],
+      "key_points": "合成教学摘要：深静脉不可压缩、单腿肿胀和小腿周径差可支持下肢深静脉血栓的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核深静脉走行压痛及腿部静脉腔内血栓，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "7547edd840e77742a3f6bb10704d1f1ae7ae2dc47b3e53624741f7c417ac72aa"
+      }
+    },
+    {
+      "id": "GL-V2-CV-13",
+      "title": "外周动脉病识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_13"
+      ],
+      "phenotype_ids": [
+        "MG:CV_13_1",
+        "MG:CV_13_2",
+        "MG:CV_13_3"
+      ],
+      "key_points": "合成教学摘要：间歇性跛行、踝肱指数降低和足背动脉搏动减弱可支持外周动脉病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核下垂性发红及抬高后足部苍白，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "aa6c202529e8c715d70c5fc2f9ded4ce7e57e3b63ee8d1eccd7f6e837bdbb23e"
+      }
+    },
+    {
+      "id": "GL-V2-CV-14",
+      "title": "二尖瓣狭窄识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_14"
+      ],
+      "phenotype_ids": [
+        "MG:CV_14_1",
+        "MG:CV_14_2",
+        "MG:CV_14_3"
+      ],
+      "key_points": "合成教学摘要：心尖舒张期隆隆样杂音、二尖瓣开瓣音和二尖瓣交界融合可支持二尖瓣狭窄的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核二尖瓣口面积缩小及左心房扩大，单项观察不足以确诊。",
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "https://www.escardio.org/Guidelines",
+        "content_sha256": "9fb8d3c0e62dc952e5c1f7882e3580d8b5c11fe329195c985c05681f1858502b"
+      }
+    }
+  ]
+}

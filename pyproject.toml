@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medgraph-agent"
+version = "2.0.0"
+description = "Explainable clinical phenotype knowledge-graph reasoning, information-gain differential questioning, and EMR quality-control agent framework"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "zhyzx35607" }
+]
+keywords = [
+    "medical-ai",
+    "knowledge-graph",
+    "phenotype-ontology",
+    "information-gain",
+    "differential-diagnosis",
+    "evidence-based-medicine",
+    "emr-quality-control",
+    "fastapi"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Medical Science Apps."
+]
+dependencies = [
+    "pydantic>=2.5.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "httpx>=0.26.0",
+    "jsonschema>=4.21"
+]
+
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.4.0"]
+
+[project.scripts]
+medgraph = "medgraph_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["medgraph_agent*"]
+
+[tool.setuptools.package-data]
+"medgraph_agent" = ["data/*.json", "data/*.csv", "web/static/*", "knowledge/*.json", "benchmark_data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 108
+target-version = "py310"

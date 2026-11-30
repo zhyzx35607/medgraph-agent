@@ -1,0 +1,150 @@
+{
+  "version": "1.0.0",
+  "disclaimer": "Curated textbook & international clinical practice guideline summaries for evidence-based reasoning demonstration.",
+  "guidelines": [
+    {
+      "id": "GL-2024-AACG",
+      "title": "原发性闭角型青光眼急症识别与房角管理临床实践指南要点",
+      "source": "AAO Preferred Practice Pattern: Primary Angle-Closure Disease & 中华医学会眼科学分会青光眼学组共识",
+      "year": 2024,
+      "evidence_level": "Level I",
+      "grade": "High (A)",
+      "disease_ids": ["DIS:OPH_001"],
+      "phenotype_ids": ["HP:0200026", "HP:0012798", "HP:0007906", "HP:0007957", "HP:0011499", "HP:0002315", "HP:0002017"],
+      "key_points": "急性闭角型青光眼典型表现为突发剧烈眼胀痛、同侧头痛、恶心呕吐、视力骤降及虹视；体征见睫状或混合充血、角膜上皮水肿、前房极浅、瞳孔竖椭圆形中度散大固定且眼压常 >40 mmHg。",
+      "differential_pearls": "务必与急性前葡萄膜炎鉴别：急性闭角型青光眼瞳孔中度散大且眼压显著升高；急性前葡萄膜炎多为瞳孔缩小、后粘连伴前房闪辉/KP。老年患者伴恶心呕吐时切勿误诊为急性胃肠炎或偏头痛而漏测眼压；严禁使用阿托品或托吡卡胺散瞳。"
+    },
+    {
+      "id": "GL-2024-POAG",
+      "title": "原发性开角型青光眼早期视盘与视野结构功能联合评估指南",
+      "source": "European Glaucoma Society (EGS) Terminology and Guidelines for Glaucoma (5th Ed.)",
+      "year": 2024,
+      "evidence_level": "Level I",
+      "grade": "High (A)",
+      "disease_ids": ["DIS:OPH_002"],
+      "phenotype_ids": ["HP:0007906", "HP:0001095", "HP:0001123", "HP:0000545"],
+      "key_points": "原发性开角型青光眼起病隐匿，绝大多数患者早中期无眼痛及自觉视力下降，核心诊断依据为房角开放状态下的特征性视盘盘沿变窄（C/D比增大、RNFL缺损）与相对应的弓形/鼻侧阶梯视野缺损。",
+      "differential_pearls": "高度近视患者视盘倾斜可掩盖青光眼性视杯改变，应结合黄斑神经节细胞复合体（GCC）OCT纵向随访；拟用β受体阻滞剂滴眼液前须核查支气管哮喘与二度以上房室传导阻滞禁忌。"
+    },
+    {
+      "id": "GL-2023-CRAO",
+      "title": "视网膜中央动脉阻塞（眼卒中）急诊分诊与脑血管协同救治科学声明",
+      "source": "American Heart Association (AHA) / AAO Management of Central Retinal Artery Occlusion",
+      "year": 2023,
+      "evidence_level": "Level I",
+      "grade": "High (A)",
+      "disease_ids": ["DIS:OPH_003", "DIS:SYS_006"],
+      "phenotype_ids": ["HP:0025586", "HP:0012795", "HP:0012046", "HP:0001638", "HP:0000822"],
+      "key_points": "CRAO表现为单眼突发、重度、无痛性视力丧失（常降至数指或光感），RAPD显著阳性，眼底后极部视网膜弥漫性乳白色混浊水肿伴黄斑樱桃红斑。",
+      "differential_pearls": "CRAO在病理生理上等同于急性视网膜脑卒中，确诊后须立即启动卒中中心评估排查同侧颈内动脉斑块与房颤栓子；≥50岁患者必须同步急查ESR与CRP以排除动脉炎性CRAO（巨细胞动脉炎）。"
+    },
+    {
+      "id": "GL-2024-GCA",
+      "title": "巨细胞动脉炎相关性急性视力丧失早期识别与糖皮质激素抢救指南",
+      "source": "EULAR Recommendations for the Management of Large Vessel Vasculitis",
+      "year": 2024,
+      "evidence_level": "Level I",
+      "grade": "High (A)",
+      "disease_ids": ["DIS:SYS_002", "DIS:OPH_003"],
+      "phenotype_ids": ["HP:0025586", "HP:0030880", "HP:0002315", "HP:0012046"],
+      "key_points": "50岁以上患者出现突发视力丧失、一过性黑楿或复视，合并新发颞部头痛、头皮触痛、下颌咀嚼间歇痛及ESR/CRP显著升高时，高度提示巨细胞动脉炎（动脉炎性AION）。",
+      "differential_pearls": "高度怀疑巨细胞动脉炎合并视觉受累时，不得因等待颞动脉活检而延误全身大剂量甲泼尼龙冲击治疗，核心目标是挽救对侧眼免于数日内失明。"
+    },
+    {
+      "id": "GL-2023-RVO",
+      "title": "视网膜静脉阻塞黄斑水肿与新生血管并发症管理临床指南",
+      "source": "AAO Retinal Vein Occlusions Preferred Practice Pattern",
+      "year": 2023,
+      "evidence_level": "Level I",
+      "grade": "High (A)",
+      "disease_ids": ["DIS:OPH_004", "DIS:SYS_001"],
+      "phenotype_ids": ["HP:0025586", "HP:0030860", "HP:0000822", "HP:0007663"],
+      "key_points": "CRVO表现为无痛性视力下降，眼底呈特征性各象限视网膜静脉迂曲怒张、火焰状放射状出血、棉绒斑及视盘水肿，黄斑水肿是视力受损的首要原因，玻璃体腔抗VEGF注射为一线方案。",
+      "differential_pearls": "与CRAO鉴别在于CRVO视网膜出血极其广泛（血暴样眼底）而非视网膜苍白樱桃红斑；需排查未控制的高血压、高同型半胱氨酸血症及开角型青光眼危险因素，并随访警惕90天青光眼（新生血管性青光眼）。"
+    },
+    {
+      "id": "GL-2024-RRD",
+      "title": "玻璃体后脱离、视网膜裂孔与孔源性视网膜脱离诊疗指南",
+      "source": "AAO Posterior Vitreous Detachment, Retinal Breaks, and Lattice Degeneration PPP",
+      "year": 2024,
+      "evidence_level": "Level II",
+      "grade": "Moderate-High (B)",
+      "disease_ids": ["DIS:OPH_005", "DIS:OPH_018"],
+      "phenotype_ids": ["HP:0100833", "HP:0030083", "HP:0030845", "HP:0000541", "HP:0000545"],
+      "key_points": "急性新发飞蚊症合并闪光感是急性症状性玻璃体后脱离（PVD）的典型信号，约8%–15%合并视网膜裂孔；一旦出现固定黑幕样视野遮挡及灰白色视网膜隆起，提示已进展为孔源性视网膜脱离。",
+      "differential_pearls": "单纯PVD无固定幕样视野缺损，但所有急性飞蚊症+闪光感患者特别是高度近视者，必须散瞳行巩膜压迫或超广角周边眼底检查排除马蹄形裂孔；黄斑尚未脱离（Macula-on）的孔源性视网膜脱离属急诊手术指征。"
+    },
+    {
+      "id": "GL-2023-AAU",
+      "title": "急性前葡萄膜炎病因学筛查与局部散瞳抗炎规范共识",
+      "source": "SUN (Standardization of Uveitis Nomenclature) Working Group Classification Criteria",
+      "year": 2023,
+      "evidence_level": "Level II",
+      "grade": "Moderate-High (B)",
+      "disease_ids": ["DIS:OPH_006", "DIS:SYS_004"],
+      "phenotype_ids": ["HP:0200026", "HP:0000992", "HP:0030834", "HP:0011500", "HP:0012373", "HP:0001369"],
+      "key_points": "急性前葡萄膜炎以眼痛、畏光、流泪、视物模糊及睫状充血起病，核心体征为前房细胞、房水闪辉、角膜后沉着物（KP）及反应性瞳孔缩小/虹膜后粘连。",
+      "differential_pearls": "治疗关键为局部糖皮质激素联合睫状肌麻痹散瞳剂以解除睫状肌痉挛并拉开后粘连，严禁误用毛果芸香碱缩瞳；青年男性反复单眼交替发作伴炎性腰背痛时应常规筛查HLA-B27。"
+    },
+    {
+      "id": "GL-2024-IK",
+      "title": "细菌性与真菌性感染性角膜炎病原学诊断及抗感染用药规范",
+      "source": "AAO Bacterial Keratitis Preferred Practice Pattern & 感染性角膜病临床诊疗专家共识",
+      "year": 2024,
+      "evidence_level": "Level I",
+      "grade": "High (A)",
+      "disease_ids": ["DIS:OPH_007"],
+      "phenotype_ids": ["HP:0200026", "HP:0000992", "HP:0007759", "HP:0007700", "HP:0030870"],
+      "key_points": "角膜接触镜夜间配戴（铜绿假单胞菌/棘阿米巴高危）或植物农作物擦伤（真菌高危）后出现剧烈眼痛畏光、角膜灰白基质浸润溃疡及前房积脓时，须立即建立感染性角膜炎处置流程。",
+      "differential_pearls": "细菌性溃疡起病迅猛伴黄绿脓性分泌物及稀薄液平积脓；真菌性溃疡多呈牙膏样干燥菌苔、伪足或卫星灶且前房积脓黏稠；在排除真菌及单纯疱疹上皮型感染前绝对禁用局部糖皮质激素。"
+    },
+    {
+      "id": "GL-2024-DR",
+      "title": "糖尿病视网膜病变分级筛查与全视网膜光凝/抗VEGF临床指南",
+      "source": "ADA Standards of Care in Diabetes — Retinopathy & AAO Diabetic Retinopathy PPP",
+      "year": 2024,
+      "evidence_level": "Level I",
+      "grade": "High (A)",
+      "disease_ids": ["DIS:OPH_008", "DIS:SYS_005"],
+      "phenotype_ids": ["HP:0000819", "HP:0007902", "HP:0007663", "HP:0100833"],
+      "key_points": "2型糖尿病确诊时即应启动散瞳眼底筛查；非增殖期（NPDR）表现为微血管瘤、视网膜内出血及硬性渗出，增殖期（PDR）出现视盘或视网膜新生血管及玻璃体积血，累及中心凹的糖尿病黄斑水肿（CI-DME）首选玻璃体腔抗VEGF治疗。",
+      "differential_pearls": "血糖、血压与血脂综合达标（HbA1c <7.0%）可显著延缓DR进展；短期过快降糖可能诱发早发视网膜病变一过性加重，需加密眼底OCT随访。"
+    },
+    {
+      "id": "GL-2024-AMD-CAT",
+      "title": "年龄相关性黄斑变性与白内障中老年渐进性视力下降鉴别路径",
+      "source": "NICE Guideline NG82 Age-Related Macular Degeneration & AAO Cataract in the Adult Eye PPP",
+      "year": 2024,
+      "evidence_level": "Level I",
+      "grade": "High (A)",
+      "disease_ids": ["DIS:OPH_009", "DIS:OPH_010"],
+      "phenotype_ids": ["HP:0012508", "HP:0011508", "HP:0000518", "HP:0007663"],
+      "key_points": "年龄相关性白内障呈无痛性、渐进性全视野雾状模糊伴晶状体混浊；湿性AMD则突出表现为近期中心视物变形（直线变弯）、中心暗点及OCT检出脉络膜新生血管（CNV）与视网膜内/下积液。",
+      "differential_pearls": "白内障术前必须常规行黄斑OCT排查合并隐匿性AMD，避免术后因黄斑病变导致患者视力预期落差；新发视物变形应72小时内完善OCTA评估抗VEGF指征。"
+    },
+    {
+      "id": "GL-2023-DED-CONJ",
+      "title": "干眼症（TFOS DEWS II）与感染性/过敏性结膜炎眼表红眼鉴别指南",
+      "source": "TFOS DEWS II Diagnostic Methodology Report & AAO Conjunctivitis PPP",
+      "year": 2023,
+      "evidence_level": "Level II",
+      "grade": "Moderate-High (B)",
+      "disease_ids": ["DIS:OPH_011", "DIS:OPH_012", "DIS:OPH_013", "DIS:OPH_014", "DIS:OPH_017"],
+      "phenotype_ids": ["HP:0001097", "HP:0030872", "HP:0030838", "HP:0030839", "HP:0030840", "HP:0030833", "HP:0001945", "HP:0010609"],
+      "key_points": "眼表轻度充血无眼痛且视力正常者的核心鉴别轴为分泌物性状与主导症状：奇痒伴特应性鼻炎指向过敏性结膜炎；大量黄白脓性分泌物糊眼指向细菌性结膜炎；水样分泌物伴感冒发热/耳前淋巴结肿大指向病毒性结膜炎；干涩烧灼感伴BUT缩短指向干眼症；局限性睑缘压痛硬结指向睑腺炎。",
+      "differential_pearls": "任何“红眼”患者一旦合并视力下降、深层睫状充血、剧烈眼痛畏光或瞳孔异常，必须立即升级排查感染性角膜炎、急性前葡萄膜炎及急性闭角型青光眼，切勿按普通结膜炎处方。"
+    },
+    {
+      "id": "GL-2023-ON-TED",
+      "title": "急性视神经炎、甲状腺相关眼病与视觉先兆偏头痛神经眼科鉴别专家共识",
+      "source": "Optic Neuritis Treatment Trial (ONTT) Long-Term Consensus & EUGOGO Graves Orbitopathy Guideline",
+      "year": 2023,
+      "evidence_level": "Level II",
+      "grade": "Moderate-High (B)",
+      "disease_ids": ["DIS:OPH_015", "DIS:OPH_016", "DIS:SYS_003"],
+      "phenotype_ids": ["HP:0030850", "HP:0000551", "HP:0012046", "HP:0000520", "HP:0000651", "HP:0000836", "HP:0002315", "HP:0030083"],
+      "key_points": "青年患者亚急性视力下降伴眼球转动痛、红绿色觉脱饱和与RAPD阳性是急性视神经炎三联征；眼球突出、眼睑退缩、限制性复视伴甲亢指向甲状腺相关眼病；双侧同步锯齿状闪光暗点持续20分钟完全恢复继发偏侧搏动性头痛指向视觉先兆偏头痛。",
+      "differential_pearls": "甲状腺相关眼病若突发视力下降、色觉减退及RAPD阳性，须警惕压迫性视神经病变（DON）急症；急性视神经炎须查AQP4/MOG抗体鉴别NMOSD。"
+    }
+  ]
+}

@@ -1,0 +1,7932 @@
+{
+  "version": 2,
+  "synthetic": true,
+  "cases": [
+    {
+      "case_id": "SYN-001",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "clinical_text": "就诊时发现眼球转动痛；眼球突出，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3",
+        "MG:OPH_01_4",
+        "MG:OPH_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-002",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_02"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：内眦下红肿；泪囊区压痛。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_02_1",
+        "MG:OPH_02_2",
+        "MG:OPH_02_3",
+        "MG:OPH_02_4",
+        "HP:0009926"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-003",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示上睑退缩；眼外肌肌腹增粗，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:OPH_03_1",
+        "MG:OPH_03_2",
+        "MG:OPH_03_3",
+        "MG:OPH_03_4",
+        "MG:OPH_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-004",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录扇形视网膜出血；静脉交叉压迹。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_04_1",
+        "MG:OPH_04_2",
+        "MG:OPH_04_3",
+        "MG:OPH_04_4",
+        "MG:OPH_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-005",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现视物变形；黄斑全层缺损，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "HP:0012508",
+        "MG:OPH_05_2",
+        "MG:OPH_05_3",
+        "MG:OPH_05_4",
+        "MG:OPH_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-006",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_06"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：夜盲；骨细胞样色素沉着。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_06_1",
+        "MG:OPH_06_2",
+        "MG:OPH_06_3",
+        "MG:OPH_06_4",
+        "MG:OPH_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-007",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示角膜下方变陡；角膜基质变薄，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:OPH_07_1",
+        "MG:OPH_07_2",
+        "MG:OPH_07_3",
+        "MG:OPH_07_4",
+        "MG:OPH_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-008",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录鼻侧三角形纤维血管组织；跨角膜缘结膜组织。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3",
+        "MG:OPH_08_4",
+        "MG:OPH_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-009",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现睑板无痛结节；睑板腺开口阻塞，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_09_1",
+        "MG:OPH_09_2",
+        "MG:OPH_09_3",
+        "MG:OPH_09_4",
+        "MG:OPH_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-010",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：深部钻凿样眼痛；巩膜紫红充血。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_10_1",
+        "MG:OPH_10_2",
+        "MG:OPH_10_3",
+        "MG:OPH_10_4",
+        "MG:OPH_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-011",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示穿通眼伤病史；双眼肉芽肿性全葡萄膜炎，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:OPH_11_1",
+        "MG:OPH_11_2",
+        "MG:OPH_11_3",
+        "MG:OPH_11_4",
+        "MG:OPH_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-012",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_12"
+      ],
+      "clinical_text": "本次评估记录长段视神经强化；视交叉强化。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_12_1",
+        "MG:OPH_12_2",
+        "MG:OPH_12_3",
+        "MG:OPH_12_4",
+        "MG:OPH_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-013",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现出生后持续溢泪；荧光素排泄延迟，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_13_1",
+        "MG:OPH_13_2",
+        "MG:OPH_13_3",
+        "MG:OPH_13_4",
+        "MG:OPH_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-014",
+      "kind": "typical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：虹膜震颤；晶状体震颤。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_14_1",
+        "MG:OPH_14_2",
+        "MG:OPH_14_3",
+        "MG:OPH_14_4",
+        "MG:OPH_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-015",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_01"
+      ],
+      "clinical_text": "初诊资料提示雷击样头痛；脑沟高密度，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_01_1",
+        "MG:NEU_01_2",
+        "MG:NEU_01_3",
+        "MG:NEU_01_4",
+        "MG:NEU_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-016",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "clinical_text": "本次评估记录一过性失语；一过性偏瘫。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3",
+        "MG:NEU_02_4",
+        "MG:NEU_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-017",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_03"
+      ],
+      "clinical_text": "就诊时发现静脉窦充盈缺损；不符合动脉分布的梗死，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_03_1",
+        "MG:NEU_03_2",
+        "MG:NEU_03_3",
+        "MG:NEU_03_4",
+        "MG:NEU_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-018",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：核间性眼肌麻痹；脱髓鞘空间多发。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_04_1",
+        "MG:NEU_04_2",
+        "MG:NEU_04_3",
+        "MG:NEU_04_4",
+        "MG:NEU_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-019",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示静止性震颤；运动迟缓，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_05_1",
+        "MG:NEU_05_2",
+        "MG:NEU_05_3",
+        "MG:NEU_05_4",
+        "MG:NEU_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-020",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_06"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录舌肌束颤动；上下运动神经元体征并存。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_06_1",
+        "MG:NEU_06_2",
+        "MG:NEU_06_3",
+        "MG:NEU_06_4",
+        "MG:NEU_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-021",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现易疲劳性上睑下垂；乙酰胆碱受体抗体阳性，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_07_1",
+        "MG:NEU_07_2",
+        "MG:NEU_07_3",
+        "MG:NEU_07_4",
+        "MG:NEU_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-022",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_08"
+      ],
+      "clinical_text": "本轮记录：上行性对称无力；腱反射消失。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_08_1",
+        "MG:NEU_08_2",
+        "MG:NEU_08_3",
+        "MG:NEU_08_4",
+        "MG:NEU_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-023",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示上腹上升感；口部自动症，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_09_1",
+        "MG:NEU_09_2",
+        "MG:NEU_09_3",
+        "MG:NEU_09_4",
+        "MG:NEU_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-024",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录单侧眶周周期性剧痛；同侧结膜充血。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_10_1",
+        "MG:NEU_10_2",
+        "MG:NEU_10_3",
+        "MG:NEU_10_4",
+        "MG:NEU_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-025",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现空蝶鞍；搏动性耳鸣，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_11_1",
+        "MG:NEU_11_2",
+        "MG:NEU_11_3",
+        "MG:NEU_11_4",
+        "MG:NEU_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-026",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：面部电击样痛；刷牙触发面痛。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_12_1",
+        "MG:NEU_12_2",
+        "MG:NEU_12_3",
+        "MG:NEU_12_4",
+        "MG:NEU_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-027",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示磁性步态；脑室扩张不成比例，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_13_1",
+        "MG:NEU_13_2",
+        "MG:NEU_13_3",
+        "MG:NEU_13_4",
+        "MG:NEU_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-028",
+      "kind": "typical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_14"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_14"
+      ],
+      "clinical_text": "本次评估记录躯干感觉平面；脊髓受压影像。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_14_1",
+        "MG:NEU_14_2",
+        "MG:NEU_14_3",
+        "MG:NEU_14_4",
+        "MG:NEU_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-029",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_01"
+      ],
+      "clinical_text": "就诊时发现相邻导联ST段抬高；镜像性ST段压低，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_01_1",
+        "MG:CV_01_2",
+        "MG:CV_01_3",
+        "MG:CV_01_4",
+        "MG:CV_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-030",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_02"
+      ],
+      "clinical_text": "本轮记录：急性靶器官损害；重度高血压。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_02_1",
+        "MG:CV_02_2",
+        "MG:CV_02_3",
+        "MG:CV_02_4",
+        "MG:CV_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-031",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "clinical_text": "初诊资料提示撕裂样胸背痛；主动脉内膜片，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3",
+        "MG:CV_03_4",
+        "MG:CV_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-032",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录心包摩擦音；前倾胸痛减轻。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_04_1",
+        "MG:CV_04_2",
+        "MG:CV_04_3",
+        "MG:CV_04_4",
+        "MG:CV_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-033",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_05"
+      ],
+      "clinical_text": "就诊时发现奇脉；右室舒张期塌陷，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_05_1",
+        "MG:CV_05_2",
+        "MG:CV_05_3",
+        "MG:CV_05_4",
+        "MG:CV_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-034",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_06"
+      ],
+      "clinical_text": "本轮记录：瓣膜赘生物；持续菌血症。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_06_1",
+        "MG:CV_06_2",
+        "MG:CV_06_3",
+        "MG:CV_06_4",
+        "MG:CV_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-035",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示收缩期杂音向颈部传导；颈动脉迟脉，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_07_1",
+        "MG:CV_07_2",
+        "MG:CV_07_3",
+        "MG:CV_07_4",
+        "MG:CV_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-036",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录不对称室间隔肥厚；二尖瓣收缩期前移。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_08_1",
+        "MG:CV_08_2",
+        "MG:CV_08_3",
+        "MG:CV_08_4",
+        "MG:CV_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-037",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现左室弥漫扩张；弥漫性低收缩，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_09_1",
+        "MG:CV_09_2",
+        "MG:CV_09_3",
+        "MG:CV_09_4",
+        "MG:CV_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-038",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：规则窄QRS心动过速；心动过速突发突止。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_10_1",
+        "MG:CV_10_2",
+        "MG:CV_10_3",
+        "MG:CV_10_4",
+        "MG:CV_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-039",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "clinical_text": "初诊资料提示房室分离；室性逸搏节律，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_11_1",
+        "MG:CV_11_2",
+        "MG:CV_11_3",
+        "MG:CV_11_4",
+        "MG:CV_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-040",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录深静脉不可压缩；单腿肿胀。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_12_1",
+        "MG:CV_12_2",
+        "MG:CV_12_3",
+        "MG:CV_12_4",
+        "MG:CV_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-041",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现间歇性跛行；踝肱指数降低，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_13_1",
+        "MG:CV_13_2",
+        "MG:CV_13_3",
+        "MG:CV_13_4",
+        "MG:CV_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-042",
+      "kind": "typical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：心尖舒张期隆隆样杂音；二尖瓣开瓣音。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_14_1",
+        "MG:CV_14_2",
+        "MG:CV_14_3",
+        "MG:CV_14_4",
+        "MG:CV_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-043",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:RESP_V2_01"
+      ],
+      "clinical_text": "初诊资料提示肺动脉充盈缺损；低氧血症，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_01_1",
+        "MG:RESP_01_2",
+        "MG:RESP_01_3",
+        "MG:RESP_01_4",
+        "MG:RESP_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-044",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:RESP_V2_02"
+      ],
+      "clinical_text": "本次评估记录脏层胸膜线；患侧呼吸音消失。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_02_1",
+        "MG:RESP_02_2",
+        "MG:RESP_02_3",
+        "MG:RESP_02_4",
+        "MG:RESP_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-045",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现肺叶实变；咳脓痰，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_03_1",
+        "MG:RESP_03_2",
+        "MG:RESP_03_3",
+        "HP:0001945",
+        "MG:RESP_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-046",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：胸膜下蜂窝肺；双肺底爆裂音。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3",
+        "MG:RESP_04_4",
+        "MG:RESP_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-047",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示印戒征；支气管不逐级变细，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_05_1",
+        "MG:RESP_05_2",
+        "MG:RESP_05_3",
+        "MG:RESP_05_4",
+        "MG:RESP_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-048",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_06"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录目击睡眠呼吸暂停；习惯性打鼾。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_06_1",
+        "MG:RESP_06_2",
+        "MG:RESP_06_3",
+        "MG:RESP_06_4",
+        "MG:RESP_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-049",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现鸟类抗原暴露；小叶中心磨玻璃结节，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_07_1",
+        "MG:RESP_07_2",
+        "MG:RESP_07_3",
+        "MG:RESP_07_4",
+        "MG:RESP_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-050",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：双侧肺门淋巴结肿大；非干酪性肉芽肿。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_08_1",
+        "MG:RESP_08_2",
+        "MG:RESP_08_3",
+        "MG:RESP_08_4",
+        "MG:RESP_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-051",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示痰分枝杆菌核酸阳性；上叶空洞，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_09_1",
+        "MG:RESP_09_2",
+        "MG:RESP_09_3",
+        "MG:RESP_09_4",
+        "MG:RESP_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-052",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录肺空洞气液平；腐臭痰。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_10_1",
+        "MG:RESP_10_2",
+        "MG:RESP_10_3",
+        "MG:RESP_10_4",
+        "MG:RESP_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-053",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现肋膈角变钝；胸腔无回声区，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_11_1",
+        "MG:RESP_11_2",
+        "MG:RESP_11_3",
+        "MG:RESP_11_4",
+        "MG:RESP_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-054",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:RESP_V2_12"
+      ],
+      "clinical_text": "本轮记录：双肺新发浸润；氧合指数下降。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_12_1",
+        "MG:RESP_12_2",
+        "MG:RESP_12_3",
+        "MG:RESP_12_4",
+        "MG:RESP_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-055",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示肺动脉第二心音亢进；肺血管阻力升高，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_13_1",
+        "MG:RESP_13_2",
+        "MG:RESP_13_3",
+        "MG:RESP_13_4",
+        "MG:RESP_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-056",
+      "kind": "typical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录灌洗液嗜酸细胞增多；外周肺野浸润。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_14_1",
+        "MG:RESP_14_2",
+        "MG:RESP_14_3",
+        "MG:RESP_14_4",
+        "MG:RESP_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-057",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_01"
+      ],
+      "clinical_text": "就诊时发现脂肪酶显著升高；上腹痛放射至背部，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_01_1",
+        "MG:GI_01_2",
+        "MG:GI_01_3",
+        "MG:GI_01_4",
+        "MG:GI_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-058",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_02"
+      ],
+      "clinical_text": "本轮记录：寒战伴黄疸；胆管扩张。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_02_1",
+        "MG:GI_02_2",
+        "MG:GI_02_3",
+        "MG:GI_02_4",
+        "MG:GI_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-059",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示墨菲征阳性；胆囊壁增厚，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_03_1",
+        "MG:GI_03_2",
+        "MG:GI_03_3",
+        "MG:GI_03_4",
+        "MG:GI_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-060",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_04"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_04"
+      ],
+      "clinical_text": "本次评估记录转移性右下腹痛；麦氏点压痛。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:GI_04_1",
+        "MG:GI_04_2",
+        "MG:GI_04_3",
+        "MG:GI_04_4",
+        "MG:GI_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-061",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_05"
+      ],
+      "clinical_text": "就诊时发现腹痛与体征不相称；肠系膜动脉充盈缺损，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_05_1",
+        "MG:GI_05_2",
+        "MG:GI_05_3",
+        "MG:GI_05_4",
+        "MG:GI_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-062",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_06"
+      ],
+      "clinical_text": "本轮记录：停止排气排便；小肠移行点。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_06_1",
+        "MG:GI_06_2",
+        "MG:GI_06_3",
+        "MG:GI_06_4",
+        "MG:GI_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-063",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示肠道跳跃病变；肠壁全层炎症，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_07_1",
+        "MG:GI_07_2",
+        "MG:GI_07_3",
+        "MG:GI_07_4",
+        "MG:GI_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-064",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录连续性结肠炎；直肠受累。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:GI_08_1",
+        "MG:GI_08_2",
+        "MG:GI_08_3",
+        "MG:GI_08_4",
+        "MG:GI_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-065",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现组织转谷氨酰胺酶抗体升高；十二指肠绒毛萎缩，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_09_1",
+        "MG:GI_09_2",
+        "MG:GI_09_3",
+        "MG:GI_09_4",
+        "MG:GI_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-066",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：肝表面结节；脐静脉再通。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_10_1",
+        "MG:GI_10_2",
+        "MG:GI_10_3",
+        "MG:GI_10_4",
+        "MG:GI_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-067",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_11"
+      ],
+      "clinical_text": "初诊资料提示扑翼样震颤；睡眠觉醒倒错，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_11_1",
+        "MG:GI_11_2",
+        "MG:GI_11_3",
+        "MG:GI_11_4",
+        "MG:GI_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-068",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录反酸；餐后烧心。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:GI_12_1",
+        "MG:GI_12_2",
+        "MG:GI_12_3",
+        "MG:GI_12_4",
+        "MG:GI_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-069",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现固体液体吞咽困难；食管鸟嘴征，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_13_1",
+        "MG:GI_13_2",
+        "MG:GI_13_3",
+        "MG:GI_13_4",
+        "MG:GI_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-070",
+      "kind": "typical",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_14"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_14"
+      ],
+      "clinical_text": "本轮记录：腹水中性粒细胞增多；腹水培养阳性。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_14_1",
+        "MG:GI_14_2",
+        "MG:GI_14_3",
+        "MG:GI_14_4",
+        "MG:GI_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-071",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_01"
+      ],
+      "clinical_text": "初诊资料提示血酮升高；高阴离子间隙酸中毒，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_01_1",
+        "MG:ENDO_01_2",
+        "MG:ENDO_01_3",
+        "MG:ENDO_01_4",
+        "MG:ENDO_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-072",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_02"
+      ],
+      "clinical_text": "本次评估记录有效血浆渗透压升高；高血糖伴严重脱水。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_02_1",
+        "MG:ENDO_02_2",
+        "MG:ENDO_02_3",
+        "MG:ENDO_02_4",
+        "MG:ENDO_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-073",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_03"
+      ],
+      "clinical_text": "就诊时发现低血糖；补糖后神经症状缓解，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_03_1",
+        "MG:ENDO_03_2",
+        "MG:ENDO_03_3",
+        "MG:ENDO_03_4",
+        "MG:ENDO_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-074",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：促甲状腺受体抗体阳性；弥漫性甲状腺摄取增高。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_04_1",
+        "MG:ENDO_04_2",
+        "MG:ENDO_04_3",
+        "MG:ENDO_04_4",
+        "MG:ENDO_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-075",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示促甲状腺激素升高；游离甲状腺素降低，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_05_1",
+        "MG:ENDO_05_2",
+        "MG:ENDO_05_3",
+        "MG:ENDO_05_4",
+        "MG:ENDO_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-076",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_06"
+      ],
+      "clinical_text": "本次评估记录甲亢伴高热；甲亢伴谵妄。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_06_1",
+        "MG:ENDO_06_2",
+        "MG:ENDO_06_3",
+        "MG:ENDO_06_4",
+        "MG:ENDO_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-077",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_07"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_07"
+      ],
+      "clinical_text": "就诊时发现补液后低血压持续；应激下皮质醇低，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_07_1",
+        "MG:ENDO_07_2",
+        "MG:ENDO_07_3",
+        "MG:ENDO_07_4",
+        "MG:ENDO_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-078",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：醛固酮肾素比值升高；肾素受抑。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_08_1",
+        "MG:ENDO_08_2",
+        "MG:ENDO_08_3",
+        "MG:ENDO_08_4",
+        "MG:ENDO_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-079",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示甲氧基儿茶酚胺升高；阵发性出汗，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_09_1",
+        "MG:ENDO_09_2",
+        "MG:ENDO_09_3",
+        "MG:ENDO_09_4",
+        "MG:ENDO_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-080",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录宽大紫纹；近端肌无力。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_10_1",
+        "MG:ENDO_10_2",
+        "MG:ENDO_10_3",
+        "MG:ENDO_10_4",
+        "MG:ENDO_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-081",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现高钙伴甲状旁腺激素升高；指骨骨膜下吸收，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_11_1",
+        "MG:ENDO_11_2",
+        "MG:ENDO_11_3",
+        "MG:ENDO_11_4",
+        "MG:ENDO_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-082",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：离子钙降低；手足搐搦。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_12_1",
+        "MG:ENDO_12_2",
+        "MG:ENDO_12_3",
+        "MG:ENDO_12_4",
+        "MG:ENDO_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-083",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示低渗性多尿；去氨加压素后尿渗上升，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_13_1",
+        "MG:ENDO_13_2",
+        "MG:ENDO_13_3",
+        "MG:ENDO_13_4",
+        "MG:ENDO_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-084",
+      "kind": "typical",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录胰岛素样生长因子一升高；葡萄糖负荷后生长激素不抑制。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_14_1",
+        "MG:ENDO_14_2",
+        "MG:ENDO_14_3",
+        "MG:ENDO_14_4",
+        "MG:ENDO_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-085",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_01"
+      ],
+      "clinical_text": "就诊时发现暴露后低血压；急性泛发荨麻疹，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_01_1",
+        "MG:ED_01_2",
+        "MG:ED_01_3",
+        "MG:ED_01_4",
+        "MG:ED_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-086",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_02"
+      ],
+      "clinical_text": "本轮记录：感染伴持续低灌注；乳酸持续升高。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ED_02_1",
+        "MG:ED_02_2",
+        "MG:ED_02_3",
+        "MG:ED_02_4",
+        "MG:ED_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-087",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_03"
+      ],
+      "clinical_text": "初诊资料提示极高核心体温；高温暴露后意识障碍，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ED_03_1",
+        "MG:ED_03_2",
+        "MG:ED_03_3",
+        "MG:ED_03_4",
+        "MG:ED_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-088",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录肌酸激酶显著升高；肌红蛋白尿。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ED_04_1",
+        "MG:ED_04_2",
+        "MG:ED_04_3",
+        "MG:ED_04_4",
+        "MG:ED_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-089",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_05"
+      ],
+      "clinical_text": "就诊时发现碳氧血红蛋白升高；密闭燃烧暴露，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_05_1",
+        "MG:ED_05_2",
+        "MG:ED_05_3",
+        "MG:ED_05_4",
+        "MG:ED_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-090",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_06"
+      ],
+      "clinical_text": "本轮记录：针尖样瞳孔；呼吸频率显著降低。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ED_06_1",
+        "MG:ED_06_2",
+        "MG:ED_06_3",
+        "MG:ED_06_4",
+        "MG:ED_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-091",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_07"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_07"
+      ],
+      "clinical_text": "初诊资料提示血钾升高；心电图高尖T波，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ED_07_1",
+        "MG:ED_07_2",
+        "MG:ED_07_3",
+        "MG:ED_07_4",
+        "MG:ED_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-092",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_08"
+      ],
+      "clinical_text": "本次评估记录突发肢体苍白；肢体动脉多普勒信号消失。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ED_08_1",
+        "MG:ED_08_2",
+        "MG:ED_08_3",
+        "MG:ED_08_4",
+        "MG:ED_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-093",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_09"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_09"
+      ],
+      "clinical_text": "就诊时发现被动牵拉剧痛；筋膜室张力升高，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_09_1",
+        "MG:ED_09_2",
+        "MG:ED_09_3",
+        "MG:ED_09_4",
+        "MG:ED_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-094",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_10"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_10"
+      ],
+      "clinical_text": "本轮记录：妊娠试验阳性；宫外孕囊。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ED_10_1",
+        "MG:ED_10_2",
+        "MG:ED_10_3",
+        "MG:ED_10_4",
+        "MG:ED_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-095",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_11"
+      ],
+      "clinical_text": "初诊资料提示脑脊液中性粒细胞增多；脑脊液葡萄糖降低，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ED_11_1",
+        "MG:ED_11_2",
+        "MG:ED_11_3",
+        "MG:ED_11_4",
+        "MG:ED_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-096",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_12"
+      ],
+      "clinical_text": "本次评估记录核心体温过低；奥斯本波。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ED_12_1",
+        "MG:ED_12_2",
+        "MG:ED_12_3",
+        "MG:ED_12_4",
+        "MG:ED_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-097",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现膀胱充盈不能排尿；耻骨上膨隆，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_13_1",
+        "MG:ED_13_2",
+        "MG:ED_13_3",
+        "MG:ED_13_4",
+        "MG:ED_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-098",
+      "kind": "typical",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_14"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_14"
+      ],
+      "clinical_text": "本轮记录：突发单侧阴囊痛；提睾反射消失。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ED_14_1",
+        "MG:ED_14_2",
+        "MG:ED_14_3",
+        "MG:ED_14_4",
+        "MG:ED_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-099",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "clinical_text": "初诊资料提示眼球转动痛；眼眶脂肪浸润；眼睑水肿，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3",
+        "MG:OPH_01_4",
+        "MG:OPH_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-100",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_02"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录inferomedial canthal swelling；dilated lacrimal sac；purulent punctal reflux。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_02_1",
+        "MG:OPH_02_2",
+        "MG:OPH_02_3",
+        "MG:OPH_02_4",
+        "HP:0009926"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-101",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现上睑退缩；眼眶尖拥挤；眼睑迟落，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_03_1",
+        "MG:OPH_03_2",
+        "MG:OPH_03_3",
+        "MG:OPH_03_4",
+        "MG:OPH_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-102",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：sectoral retinal hemorrhage；cystoid macular fluid；sectoral venous dilation。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_04_1",
+        "MG:OPH_04_2",
+        "MG:OPH_04_3",
+        "MG:OPH_04_4",
+        "MG:OPH_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-103",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示视物变形；孔缘囊变；垂直视物变形，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "HP:0012508",
+        "MG:OPH_05_2",
+        "MG:OPH_05_3",
+        "MG:OPH_05_4",
+        "MG:OPH_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-104",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_06"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录nyctalopia；attenuated retinal arterioles；ring scotoma。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_06_1",
+        "MG:OPH_06_2",
+        "MG:OPH_06_3",
+        "MG:OPH_06_4",
+        "MG:OPH_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-105",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现角膜下方变陡；角膜铁环；角膜剪刀影，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_07_1",
+        "MG:OPH_07_2",
+        "MG:OPH_07_3",
+        "MG:OPH_07_4",
+        "MG:OPH_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-106",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：nasal triangular fibrovascular growth；hyperemic pterygium head；pterygium induced astigmatism。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3",
+        "MG:OPH_08_4",
+        "MG:OPH_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-107",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示睑板无痛结节；睑板局限增厚；睑结膜灰红隆起，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:OPH_09_1",
+        "MG:OPH_09_2",
+        "MG:OPH_09_3",
+        "MG:OPH_09_4",
+        "MG:OPH_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-108",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录deep boring ocular pain；scleral tenderness；nonblanching deep vessels。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_10_1",
+        "MG:OPH_10_2",
+        "MG:OPH_10_3",
+        "MG:OPH_10_4",
+        "MG:OPH_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-109",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现穿通眼伤病史；达伦福克斯结节；脉络膜弥漫增厚，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_11_1",
+        "MG:OPH_11_2",
+        "MG:OPH_11_3",
+        "MG:OPH_11_4",
+        "MG:OPH_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-110",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_12"
+      ],
+      "clinical_text": "本轮记录：longitudinal optic nerve enhancement；area postrema lesion；positive aquaporin four antibody。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_12_1",
+        "MG:OPH_12_2",
+        "MG:OPH_12_3",
+        "MG:OPH_12_4",
+        "MG:OPH_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-111",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示出生后持续溢泪；泪湖增高；眼内眦分泌物，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:OPH_13_1",
+        "MG:OPH_13_2",
+        "MG:OPH_13_3",
+        "MG:OPH_13_4",
+        "MG:OPH_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-112",
+      "kind": "atypical",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录iridodonesis；decentered crystalline lens；visible lens equator。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_14_1",
+        "MG:OPH_14_2",
+        "MG:OPH_14_3",
+        "MG:OPH_14_4",
+        "MG:OPH_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-113",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_01"
+      ],
+      "clinical_text": "就诊时发现雷击样头痛；颈抵抗；脑脊液黄变，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_01_1",
+        "MG:NEU_01_2",
+        "MG:NEU_01_3",
+        "MG:NEU_01_4",
+        "MG:NEU_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-114",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "clinical_text": "本轮记录：transient aphasia；no acute diffusion lesion；complete focal deficit resolution。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3",
+        "MG:NEU_02_4",
+        "MG:NEU_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-115",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_03"
+      ],
+      "clinical_text": "初诊资料提示静脉窦充盈缺损；新发癫痫发作；空三角征，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_03_1",
+        "MG:NEU_03_2",
+        "MG:NEU_03_3",
+        "MG:NEU_03_4",
+        "MG:NEU_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-116",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录internuclear ophthalmoplegia；dawson fingers；csf oligoclonal bands。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_04_1",
+        "MG:NEU_04_2",
+        "MG:NEU_04_3",
+        "MG:NEU_04_4",
+        "MG:NEU_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-117",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现静止性震颤；慌张步态；齿轮样强直，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_05_1",
+        "MG:NEU_05_2",
+        "MG:NEU_05_3",
+        "MG:NEU_05_4",
+        "MG:NEU_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-118",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_06"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：tongue fasciculations；progressive muscle atrophy；diffuse active denervation。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_06_1",
+        "MG:NEU_06_2",
+        "MG:NEU_06_3",
+        "MG:NEU_06_4",
+        "MG:NEU_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-119",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示易疲劳性上睑下垂；日内波动性复视；重复神经刺激递减，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_07_1",
+        "MG:NEU_07_2",
+        "MG:NEU_07_3",
+        "MG:NEU_07_4",
+        "MG:NEU_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-120",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_08"
+      ],
+      "clinical_text": "本次评估记录ascending symmetric weakness；motor conduction block；albuminocytologic dissociation。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_08_1",
+        "MG:NEU_08_2",
+        "MG:NEU_08_3",
+        "MG:NEU_08_4",
+        "MG:NEU_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-121",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现上腹上升感；海马硬化；颞区棘波，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_09_1",
+        "MG:NEU_09_2",
+        "MG:NEU_09_3",
+        "MG:NEU_09_4",
+        "MG:NEU_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-122",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：cyclic unilateral orbital pain；ipsilateral nasal congestion；ictal restlessness。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_10_1",
+        "MG:NEU_10_2",
+        "MG:NEU_10_3",
+        "MG:NEU_10_4",
+        "MG:NEU_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-123",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示空蝶鞍；瞬时视物黑蒙；腰穿开放压升高，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_11_1",
+        "MG:NEU_11_2",
+        "MG:NEU_11_3",
+        "MG:NEU_11_4",
+        "MG:NEU_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-124",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录electric shock facial pain；pain free intervals between facial attacks；facial trigger zone。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_12_1",
+        "MG:NEU_12_2",
+        "MG:NEU_12_3",
+        "MG:NEU_12_4",
+        "MG:NEU_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-125",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现磁性步态；高凸面脑沟狭窄；脑脊液引流后步态改善，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_13_1",
+        "MG:NEU_13_2",
+        "MG:NEU_13_3",
+        "MG:NEU_13_4",
+        "MG:NEU_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-126",
+      "kind": "atypical",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_14"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_14"
+      ],
+      "clinical_text": "本轮记录：truncal sensory level；bilateral leg pyramidal signs；new sphincter dysfunction。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_14_1",
+        "MG:NEU_14_2",
+        "MG:NEU_14_3",
+        "MG:NEU_14_4",
+        "MG:NEU_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-127",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_01"
+      ],
+      "clinical_text": "初诊资料提示相邻导联ST段抬高；压榨性胸骨后痛；心肌肌钙蛋白动态升高，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_01_1",
+        "MG:CV_01_2",
+        "MG:CV_01_3",
+        "MG:CV_01_4",
+        "MG:CV_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-128",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_02"
+      ],
+      "clinical_text": "本次评估记录acute target organ injury；hypertensive acute pulmonary edema；acute hypertensive encephalopathy。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_02_1",
+        "MG:CV_02_2",
+        "MG:CV_02_3",
+        "MG:CV_02_4",
+        "MG:CV_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-129",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "clinical_text": "就诊时发现撕裂样胸背痛；脉搏缺失；双臂血压差，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3",
+        "MG:CV_03_4",
+        "MG:CV_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-130",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：pericardial friction rub；diffuse concave st elevation；diffuse pr depression。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_04_1",
+        "MG:CV_04_2",
+        "MG:CV_04_3",
+        "MG:CV_04_4",
+        "MG:CV_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-131",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_05"
+      ],
+      "clinical_text": "初诊资料提示奇脉；下腔静脉充盈；心音低钝，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_05_1",
+        "MG:CV_05_2",
+        "MG:CV_05_3",
+        "MG:CV_05_4",
+        "MG:CV_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-132",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_06"
+      ],
+      "clinical_text": "本次评估记录valvular vegetation；janeway lesions；splinter hemorrhages。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_06_1",
+        "MG:CV_06_2",
+        "MG:CV_06_3",
+        "MG:CV_06_4",
+        "MG:CV_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-133",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现收缩期杂音向颈部传导；劳力性晕厥；主动脉瓣跨瓣梯度升高，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_07_1",
+        "MG:CV_07_2",
+        "MG:CV_07_3",
+        "MG:CV_07_4",
+        "MG:CV_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-134",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：asymmetric septal hypertrophy；dynamic left ventricular outflow obstruction；murmur increases with valsalva。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_08_1",
+        "MG:CV_08_2",
+        "MG:CV_08_3",
+        "MG:CV_08_4",
+        "MG:CV_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-135",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示左室弥漫扩张；心尖搏动外移；第三心音，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_09_1",
+        "MG:CV_09_2",
+        "MG:CV_09_3",
+        "MG:CV_09_4",
+        "MG:CV_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-136",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录regular narrow complex tachycardia；neck pounding during episodes；retrograde p waves。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_10_1",
+        "MG:CV_10_2",
+        "MG:CV_10_3",
+        "MG:CV_10_4",
+        "MG:CV_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-137",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "clinical_text": "就诊时发现房室分离；大炮A波；大炮音，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_11_1",
+        "MG:CV_11_2",
+        "MG:CV_11_3",
+        "MG:CV_11_4",
+        "MG:CV_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-138",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：noncompressible deep vein；deep venous tenderness；calf circumference asymmetry。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_12_1",
+        "MG:CV_12_2",
+        "MG:CV_12_3",
+        "MG:CV_12_4",
+        "MG:CV_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-139",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示间歇性跛行；下垂性发红；足背动脉搏动减弱，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_13_1",
+        "MG:CV_13_2",
+        "MG:CV_13_3",
+        "MG:CV_13_4",
+        "MG:CV_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-140",
+      "kind": "atypical",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录apical diastolic rumble；reduced mitral valve area；mitral commissural fusion。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_14_1",
+        "MG:CV_14_2",
+        "MG:CV_14_3",
+        "MG:CV_14_4",
+        "MG:CV_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-141",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:RESP_V2_01"
+      ],
+      "clinical_text": "就诊时发现肺动脉充盈缺损；右心室应变；胸膜性胸痛，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_01_1",
+        "MG:RESP_01_2",
+        "MG:RESP_01_3",
+        "MG:RESP_01_4",
+        "MG:RESP_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-142",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:RESP_V2_02"
+      ],
+      "clinical_text": "本轮记录：visceral pleural line；lung point sign；unilateral hyperresonance。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_02_1",
+        "MG:RESP_02_2",
+        "MG:RESP_02_3",
+        "MG:RESP_02_4",
+        "MG:RESP_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-143",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示肺叶实变；发热或近期上呼吸道感染；支气管呼吸音，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_03_1",
+        "MG:RESP_03_2",
+        "MG:RESP_03_3",
+        "HP:0001945",
+        "MG:RESP_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-144",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录subpleural honeycombing；reduced diffusing capacity；traction bronchiectasis。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3",
+        "MG:RESP_04_4",
+        "MG:RESP_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-145",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现印戒征；支气管壁增厚；每日大量脓痰，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_05_1",
+        "MG:RESP_05_2",
+        "MG:RESP_05_3",
+        "MG:RESP_05_4",
+        "MG:RESP_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-146",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_06"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：witnessed sleep apnea；elevated apnea hypopnea index；daytime somnolence。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_06_1",
+        "MG:RESP_06_2",
+        "MG:RESP_06_3",
+        "MG:RESP_06_4",
+        "MG:RESP_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-147",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示鸟类抗原暴露；灌洗液淋巴细胞增多；呼气相空气潴留，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_07_1",
+        "MG:RESP_07_2",
+        "MG:RESP_07_3",
+        "MG:RESP_07_4",
+        "MG:RESP_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-148",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录bilateral hilar adenopathy；erythema nodosum；perilymphatic micronodules。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_08_1",
+        "MG:RESP_08_2",
+        "MG:RESP_08_3",
+        "MG:RESP_08_4",
+        "MG:RESP_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-149",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现痰分枝杆菌核酸阳性；树芽征；盗汗，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_09_1",
+        "MG:RESP_09_2",
+        "MG:RESP_09_3",
+        "MG:RESP_09_4",
+        "MG:RESP_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-150",
+      "kind": "atypical",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：air fluid level in lung cavity；aspiration history；rim enhancing pulmonary cavity。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_10_1",
+        "MG:RESP_10_2",
+        "MG:RESP_10_3",
+        "MG:RESP_10_4",
+        "MG:RESP_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-151",
+      "kind": "comorbidity",
+      "specialties": [
+        "眼科",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_01",
+        "DIS:NEU_V2_04"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "clinical_text": "就诊时发现眼球转动痛；眼球突出；核间性眼肌麻痹；脱髓鞘空间多发，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3",
+        "MG:OPH_01_4",
+        "MG:OPH_01_5",
+        "MG:NEU_04_1",
+        "MG:NEU_04_2",
+        "MG:NEU_04_3",
+        "MG:NEU_04_4",
+        "MG:NEU_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-152",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_02",
+        "DIS:CV_V2_07"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "clinical_text": "本轮记录：一过性失语；一过性偏瘫；收缩期杂音向颈部传导；颈动脉迟脉。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3",
+        "MG:NEU_02_4",
+        "MG:NEU_02_5",
+        "MG:CV_07_1",
+        "MG:CV_07_2",
+        "MG:CV_07_3",
+        "MG:CV_07_4",
+        "MG:CV_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-153",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_03",
+        "DIS:RESP_V2_10"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "clinical_text": "初诊资料提示撕裂样胸背痛；主动脉内膜片；肺空洞气液平；腐臭痰，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3",
+        "MG:CV_03_4",
+        "MG:CV_03_5",
+        "MG:RESP_10_1",
+        "MG:RESP_10_2",
+        "MG:RESP_10_3",
+        "MG:RESP_10_4",
+        "MG:RESP_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-154",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_04",
+        "DIS:GI_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录胸膜下蜂窝肺；双肺底爆裂音；固体液体吞咽困难；食管鸟嘴征。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3",
+        "MG:RESP_04_4",
+        "MG:RESP_04_5",
+        "MG:GI_13_1",
+        "MG:GI_13_2",
+        "MG:GI_13_3",
+        "MG:GI_13_4",
+        "MG:GI_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-155",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_05",
+        "DIS:ENDO_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_05",
+        "DIS:ENDO_V2_02"
+      ],
+      "clinical_text": "就诊时发现腹痛与体征不相称；肠系膜动脉充盈缺损；有效血浆渗透压升高；高血糖伴严重脱水，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_05_1",
+        "MG:GI_05_2",
+        "MG:GI_05_3",
+        "MG:GI_05_4",
+        "MG:GI_05_5",
+        "MG:ENDO_02_1",
+        "MG:ENDO_02_2",
+        "MG:ENDO_02_3",
+        "MG:ENDO_02_4",
+        "MG:ENDO_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-156",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_06",
+        "DIS:ED_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_06",
+        "DIS:ED_V2_05"
+      ],
+      "clinical_text": "本轮记录：甲亢伴高热；甲亢伴谵妄；碳氧血红蛋白升高；密闭燃烧暴露。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_06_1",
+        "MG:ENDO_06_2",
+        "MG:ENDO_06_3",
+        "MG:ENDO_06_4",
+        "MG:ENDO_06_5",
+        "MG:ED_05_1",
+        "MG:ED_05_2",
+        "MG:ED_05_3",
+        "MG:ED_05_4",
+        "MG:ED_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-157",
+      "kind": "comorbidity",
+      "specialties": [
+        "急诊",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_07",
+        "DIS:OPH_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_07"
+      ],
+      "clinical_text": "初诊资料提示血钾升高；心电图高尖T波；鼻侧三角形纤维血管组织；跨角膜缘结膜组织，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ED_07_1",
+        "MG:ED_07_2",
+        "MG:ED_07_3",
+        "MG:ED_07_4",
+        "MG:ED_07_5",
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3",
+        "MG:OPH_08_4",
+        "MG:OPH_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-158",
+      "kind": "comorbidity",
+      "specialties": [
+        "眼科",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_08",
+        "DIS:NEU_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录鼻侧三角形纤维血管组织；跨角膜缘结膜组织；空蝶鞍；搏动性耳鸣。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3",
+        "MG:OPH_08_4",
+        "MG:OPH_08_5",
+        "MG:NEU_11_1",
+        "MG:NEU_11_2",
+        "MG:NEU_11_3",
+        "MG:NEU_11_4",
+        "MG:NEU_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-159",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_09",
+        "DIS:CV_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现上腹上升感；口部自动症；心尖舒张期隆隆样杂音；二尖瓣开瓣音，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_09_1",
+        "MG:NEU_09_2",
+        "MG:NEU_09_3",
+        "MG:NEU_09_4",
+        "MG:NEU_09_5",
+        "MG:CV_14_1",
+        "MG:CV_14_2",
+        "MG:CV_14_3",
+        "MG:CV_14_4",
+        "MG:CV_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-160",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_10",
+        "DIS:RESP_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：规则窄QRS心动过速；心动过速突发突止；肺叶实变；咳脓痰。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_10_1",
+        "MG:CV_10_2",
+        "MG:CV_10_3",
+        "MG:CV_10_4",
+        "MG:CV_10_5",
+        "MG:RESP_03_1",
+        "MG:RESP_03_2",
+        "MG:RESP_03_3",
+        "HP:0001945",
+        "MG:RESP_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-161",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_11",
+        "DIS:GI_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_06"
+      ],
+      "clinical_text": "初诊资料提示肋膈角变钝；胸腔无回声区；停止排气排便；小肠移行点，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_11_1",
+        "MG:RESP_11_2",
+        "MG:RESP_11_3",
+        "MG:RESP_11_4",
+        "MG:RESP_11_5",
+        "MG:GI_06_1",
+        "MG:GI_06_2",
+        "MG:GI_06_3",
+        "MG:GI_06_4",
+        "MG:GI_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-162",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_12",
+        "DIS:ENDO_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录反酸；餐后烧心；甲氧基儿茶酚胺升高；阵发性出汗。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:GI_12_1",
+        "MG:GI_12_2",
+        "MG:GI_12_3",
+        "MG:GI_12_4",
+        "MG:GI_12_5",
+        "MG:ENDO_09_1",
+        "MG:ENDO_09_2",
+        "MG:ENDO_09_3",
+        "MG:ENDO_09_4",
+        "MG:ENDO_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-163",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_13",
+        "DIS:ED_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_12"
+      ],
+      "clinical_text": "就诊时发现低渗性多尿；去氨加压素后尿渗上升；核心体温过低；奥斯本波，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_13_1",
+        "MG:ENDO_13_2",
+        "MG:ENDO_13_3",
+        "MG:ENDO_13_4",
+        "MG:ENDO_13_5",
+        "MG:ED_12_1",
+        "MG:ED_12_2",
+        "MG:ED_12_3",
+        "MG:ED_12_4",
+        "MG:ED_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-164",
+      "kind": "comorbidity",
+      "specialties": [
+        "急诊",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_14",
+        "DIS:OPH_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_14",
+        "DIS:OPH_V2_01"
+      ],
+      "clinical_text": "本轮记录：突发单侧阴囊痛；提睾反射消失；眼球转动痛；眼球突出。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ED_14_1",
+        "MG:ED_14_2",
+        "MG:ED_14_3",
+        "MG:ED_14_4",
+        "MG:ED_14_5",
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3",
+        "MG:OPH_01_4",
+        "MG:OPH_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-165",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_01",
+        "DIS:CV_V2_04"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "clinical_text": "初诊资料提示眼球转动痛；眼球突出；心包摩擦音；前倾胸痛减轻，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3",
+        "MG:OPH_01_4",
+        "MG:OPH_01_5",
+        "MG:CV_04_1",
+        "MG:CV_04_2",
+        "MG:CV_04_3",
+        "MG:CV_04_4",
+        "MG:CV_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-166",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_02",
+        "DIS:RESP_V2_07"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "clinical_text": "本次评估记录一过性失语；一过性偏瘫；鸟类抗原暴露；小叶中心磨玻璃结节。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3",
+        "MG:NEU_02_4",
+        "MG:NEU_02_5",
+        "MG:RESP_07_1",
+        "MG:RESP_07_2",
+        "MG:RESP_07_3",
+        "MG:RESP_07_4",
+        "MG:RESP_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-167",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_03",
+        "DIS:GI_V2_10"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "clinical_text": "就诊时发现撕裂样胸背痛；主动脉内膜片；肝表面结节；脐静脉再通，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3",
+        "MG:CV_03_4",
+        "MG:CV_03_5",
+        "MG:GI_10_1",
+        "MG:GI_10_2",
+        "MG:GI_10_3",
+        "MG:GI_10_4",
+        "MG:GI_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-168",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_04",
+        "DIS:ENDO_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：胸膜下蜂窝肺；双肺底爆裂音；低渗性多尿；去氨加压素后尿渗上升。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3",
+        "MG:RESP_04_4",
+        "MG:RESP_04_5",
+        "MG:ENDO_13_1",
+        "MG:ENDO_13_2",
+        "MG:ENDO_13_3",
+        "MG:ENDO_13_4",
+        "MG:ENDO_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-169",
+      "kind": "comorbidity",
+      "specialties": [
+        "急诊",
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_05",
+        "DIS:ED_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_05",
+        "DIS:ED_V2_02"
+      ],
+      "clinical_text": "初诊资料提示腹痛与体征不相称；肠系膜动脉充盈缺损；感染伴持续低灌注；乳酸持续升高，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_05_1",
+        "MG:GI_05_2",
+        "MG:GI_05_3",
+        "MG:GI_05_4",
+        "MG:GI_05_5",
+        "MG:ED_02_1",
+        "MG:ED_02_2",
+        "MG:ED_02_3",
+        "MG:ED_02_4",
+        "MG:ED_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-170",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_06",
+        "DIS:OPH_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_06"
+      ],
+      "clinical_text": "本次评估记录甲亢伴高热；甲亢伴谵妄；视物变形；黄斑全层缺损。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_06_1",
+        "MG:ENDO_06_2",
+        "MG:ENDO_06_3",
+        "MG:ENDO_06_4",
+        "MG:ENDO_06_5",
+        "HP:0012508",
+        "MG:OPH_05_2",
+        "MG:OPH_05_3",
+        "MG:OPH_05_4",
+        "MG:OPH_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-171",
+      "kind": "comorbidity",
+      "specialties": [
+        "急诊",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_07",
+        "DIS:NEU_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_07",
+        "DIS:NEU_V2_08"
+      ],
+      "clinical_text": "就诊时发现血钾升高；心电图高尖T波；上行性对称无力；腱反射消失，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_07_1",
+        "MG:ED_07_2",
+        "MG:ED_07_3",
+        "MG:ED_07_4",
+        "MG:ED_07_5",
+        "MG:NEU_08_1",
+        "MG:NEU_08_2",
+        "MG:NEU_08_3",
+        "MG:NEU_08_4",
+        "MG:NEU_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-172",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_08",
+        "DIS:CV_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "clinical_text": "本轮记录：鼻侧三角形纤维血管组织；跨角膜缘结膜组织；房室分离；室性逸搏节律。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3",
+        "MG:OPH_08_4",
+        "MG:OPH_08_5",
+        "MG:CV_11_1",
+        "MG:CV_11_2",
+        "MG:CV_11_3",
+        "MG:CV_11_4",
+        "MG:CV_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-173",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_09",
+        "DIS:RESP_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示上腹上升感；口部自动症；灌洗液嗜酸细胞增多；外周肺野浸润，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_09_1",
+        "MG:NEU_09_2",
+        "MG:NEU_09_3",
+        "MG:NEU_09_4",
+        "MG:NEU_09_5",
+        "MG:RESP_14_1",
+        "MG:RESP_14_2",
+        "MG:RESP_14_3",
+        "MG:RESP_14_4",
+        "MG:RESP_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-174",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_10",
+        "DIS:GI_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录规则窄QRS心动过速；心动过速突发突止；墨菲征阳性；胆囊壁增厚。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_10_1",
+        "MG:CV_10_2",
+        "MG:CV_10_3",
+        "MG:CV_10_4",
+        "MG:CV_10_5",
+        "MG:GI_03_1",
+        "MG:GI_03_2",
+        "MG:GI_03_3",
+        "MG:GI_03_4",
+        "MG:GI_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-175",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_11",
+        "DIS:ENDO_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_06"
+      ],
+      "clinical_text": "就诊时发现肋膈角变钝；胸腔无回声区；甲亢伴高热；甲亢伴谵妄，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_11_1",
+        "MG:RESP_11_2",
+        "MG:RESP_11_3",
+        "MG:RESP_11_4",
+        "MG:RESP_11_5",
+        "MG:ENDO_06_1",
+        "MG:ENDO_06_2",
+        "MG:ENDO_06_3",
+        "MG:ENDO_06_4",
+        "MG:ENDO_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-176",
+      "kind": "comorbidity",
+      "specialties": [
+        "急诊",
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_12",
+        "DIS:ED_V2_09"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_09"
+      ],
+      "clinical_text": "本轮记录：反酸；餐后烧心；被动牵拉剧痛；筋膜室张力升高。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_12_1",
+        "MG:GI_12_2",
+        "MG:GI_12_3",
+        "MG:GI_12_4",
+        "MG:GI_12_5",
+        "MG:ED_09_1",
+        "MG:ED_09_2",
+        "MG:ED_09_3",
+        "MG:ED_09_4",
+        "MG:ED_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-177",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_13",
+        "DIS:OPH_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_12"
+      ],
+      "clinical_text": "初诊资料提示低渗性多尿；去氨加压素后尿渗上升；长段视神经强化；视交叉强化，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_13_1",
+        "MG:ENDO_13_2",
+        "MG:ENDO_13_3",
+        "MG:ENDO_13_4",
+        "MG:ENDO_13_5",
+        "MG:OPH_12_1",
+        "MG:OPH_12_2",
+        "MG:OPH_12_3",
+        "MG:OPH_12_4",
+        "MG:OPH_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-178",
+      "kind": "comorbidity",
+      "specialties": [
+        "急诊",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_14",
+        "DIS:NEU_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_14",
+        "DIS:NEU_V2_01"
+      ],
+      "clinical_text": "本次评估记录突发单侧阴囊痛；提睾反射消失；雷击样头痛；脑沟高密度。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ED_14_1",
+        "MG:ED_14_2",
+        "MG:ED_14_3",
+        "MG:ED_14_4",
+        "MG:ED_14_5",
+        "MG:NEU_01_1",
+        "MG:NEU_01_2",
+        "MG:NEU_01_3",
+        "MG:NEU_01_4",
+        "MG:NEU_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-179",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_01",
+        "DIS:RESP_V2_04"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "clinical_text": "就诊时发现眼球转动痛；眼球突出；胸膜下蜂窝肺；双肺底爆裂音，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3",
+        "MG:OPH_01_4",
+        "MG:OPH_01_5",
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3",
+        "MG:RESP_04_4",
+        "MG:RESP_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-180",
+      "kind": "comorbidity",
+      "specialties": [
+        "消化",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_02",
+        "DIS:GI_V2_07"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "clinical_text": "本轮记录：一过性失语；一过性偏瘫；肠道跳跃病变；肠壁全层炎症。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3",
+        "MG:NEU_02_4",
+        "MG:NEU_02_5",
+        "MG:GI_07_1",
+        "MG:GI_07_2",
+        "MG:GI_07_3",
+        "MG:GI_07_4",
+        "MG:GI_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-181",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_03",
+        "DIS:ENDO_V2_10"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "clinical_text": "初诊资料提示撕裂样胸背痛；主动脉内膜片；宽大紫纹；近端肌无力，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3",
+        "MG:CV_03_4",
+        "MG:CV_03_5",
+        "MG:ENDO_10_1",
+        "MG:ENDO_10_2",
+        "MG:ENDO_10_3",
+        "MG:ENDO_10_4",
+        "MG:ENDO_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-182",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_04",
+        "DIS:ED_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录胸膜下蜂窝肺；双肺底爆裂音；膀胱充盈不能排尿；耻骨上膨隆。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3",
+        "MG:RESP_04_4",
+        "MG:RESP_04_5",
+        "MG:ED_13_1",
+        "MG:ED_13_2",
+        "MG:ED_13_3",
+        "MG:ED_13_4",
+        "MG:ED_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-183",
+      "kind": "comorbidity",
+      "specialties": [
+        "消化",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_05",
+        "DIS:OPH_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_05"
+      ],
+      "clinical_text": "就诊时发现腹痛与体征不相称；肠系膜动脉充盈缺损；内眦下红肿；泪囊区压痛，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_05_1",
+        "MG:GI_05_2",
+        "MG:GI_05_3",
+        "MG:GI_05_4",
+        "MG:GI_05_5",
+        "MG:OPH_02_1",
+        "MG:OPH_02_2",
+        "MG:OPH_02_3",
+        "MG:OPH_02_4",
+        "HP:0009926"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-184",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_06",
+        "DIS:NEU_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_06"
+      ],
+      "clinical_text": "本轮记录：甲亢伴高热；甲亢伴谵妄；静止性震颤；运动迟缓。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_06_1",
+        "MG:ENDO_06_2",
+        "MG:ENDO_06_3",
+        "MG:ENDO_06_4",
+        "MG:ENDO_06_5",
+        "MG:NEU_05_1",
+        "MG:NEU_05_2",
+        "MG:NEU_05_3",
+        "MG:NEU_05_4",
+        "MG:NEU_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-185",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_07",
+        "DIS:CV_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_07"
+      ],
+      "clinical_text": "初诊资料提示血钾升高；心电图高尖T波；不对称室间隔肥厚；二尖瓣收缩期前移，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ED_07_1",
+        "MG:ED_07_2",
+        "MG:ED_07_3",
+        "MG:ED_07_4",
+        "MG:ED_07_5",
+        "MG:CV_08_1",
+        "MG:CV_08_2",
+        "MG:CV_08_3",
+        "MG:CV_08_4",
+        "MG:CV_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-186",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_08",
+        "DIS:RESP_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录鼻侧三角形纤维血管组织；跨角膜缘结膜组织；肋膈角变钝；胸腔无回声区。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3",
+        "MG:OPH_08_4",
+        "MG:OPH_08_5",
+        "MG:RESP_11_1",
+        "MG:RESP_11_2",
+        "MG:RESP_11_3",
+        "MG:RESP_11_4",
+        "MG:RESP_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-187",
+      "kind": "comorbidity",
+      "specialties": [
+        "消化",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_09",
+        "DIS:GI_V2_14"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_14"
+      ],
+      "clinical_text": "就诊时发现上腹上升感；口部自动症；腹水中性粒细胞增多；腹水培养阳性，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_09_1",
+        "MG:NEU_09_2",
+        "MG:NEU_09_3",
+        "MG:NEU_09_4",
+        "MG:NEU_09_5",
+        "MG:GI_14_1",
+        "MG:GI_14_2",
+        "MG:GI_14_3",
+        "MG:GI_14_4",
+        "MG:GI_14_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-188",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_10",
+        "DIS:ENDO_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_03"
+      ],
+      "clinical_text": "本轮记录：规则窄QRS心动过速；心动过速突发突止；低血糖；补糖后神经症状缓解。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_10_1",
+        "MG:CV_10_2",
+        "MG:CV_10_3",
+        "MG:CV_10_4",
+        "MG:CV_10_5",
+        "MG:ENDO_03_1",
+        "MG:ENDO_03_2",
+        "MG:ENDO_03_3",
+        "MG:ENDO_03_4",
+        "MG:ENDO_03_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-189",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_11",
+        "DIS:ED_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_06"
+      ],
+      "clinical_text": "初诊资料提示肋膈角变钝；胸腔无回声区；针尖样瞳孔；呼吸频率显著降低，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_11_1",
+        "MG:RESP_11_2",
+        "MG:RESP_11_3",
+        "MG:RESP_11_4",
+        "MG:RESP_11_5",
+        "MG:ED_06_1",
+        "MG:ED_06_2",
+        "MG:ED_06_3",
+        "MG:ED_06_4",
+        "MG:ED_06_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-190",
+      "kind": "comorbidity",
+      "specialties": [
+        "消化",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_12",
+        "DIS:OPH_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录反酸；餐后烧心；睑板无痛结节；睑板腺开口阻塞。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:GI_12_1",
+        "MG:GI_12_2",
+        "MG:GI_12_3",
+        "MG:GI_12_4",
+        "MG:GI_12_5",
+        "MG:OPH_09_1",
+        "MG:OPH_09_2",
+        "MG:OPH_09_3",
+        "MG:OPH_09_4",
+        "MG:OPH_09_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-191",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_13",
+        "DIS:NEU_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现低渗性多尿；去氨加压素后尿渗上升；面部电击样痛；刷牙触发面痛，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_13_1",
+        "MG:ENDO_13_2",
+        "MG:ENDO_13_3",
+        "MG:ENDO_13_4",
+        "MG:ENDO_13_5",
+        "MG:NEU_12_1",
+        "MG:NEU_12_2",
+        "MG:NEU_12_3",
+        "MG:NEU_12_4",
+        "MG:NEU_12_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-192",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_14",
+        "DIS:CV_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_14",
+        "DIS:CV_V2_01"
+      ],
+      "clinical_text": "本轮记录：突发单侧阴囊痛；提睾反射消失；相邻导联ST段抬高；镜像性ST段压低。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ED_14_1",
+        "MG:ED_14_2",
+        "MG:ED_14_3",
+        "MG:ED_14_4",
+        "MG:ED_14_5",
+        "MG:CV_01_1",
+        "MG:CV_01_2",
+        "MG:CV_01_3",
+        "MG:CV_01_4",
+        "MG:CV_01_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-193",
+      "kind": "comorbidity",
+      "specialties": [
+        "消化",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_01",
+        "DIS:GI_V2_04"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_01",
+        "DIS:GI_V2_04"
+      ],
+      "clinical_text": "初诊资料提示眼球转动痛；眼球突出；转移性右下腹痛；麦氏点压痛，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3",
+        "MG:OPH_01_4",
+        "MG:OPH_01_5",
+        "MG:GI_04_1",
+        "MG:GI_04_2",
+        "MG:GI_04_3",
+        "MG:GI_04_4",
+        "MG:GI_04_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-194",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_02",
+        "DIS:ENDO_V2_07"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_02",
+        "DIS:ENDO_V2_07"
+      ],
+      "clinical_text": "本次评估记录一过性失语；一过性偏瘫；补液后低血压持续；应激下皮质醇低。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3",
+        "MG:NEU_02_4",
+        "MG:NEU_02_5",
+        "MG:ENDO_07_1",
+        "MG:ENDO_07_2",
+        "MG:ENDO_07_3",
+        "MG:ENDO_07_4",
+        "MG:ENDO_07_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-195",
+      "kind": "comorbidity",
+      "specialties": [
+        "心血管",
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_03",
+        "DIS:ED_V2_10"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_03",
+        "DIS:ED_V2_10"
+      ],
+      "clinical_text": "就诊时发现撕裂样胸背痛；主动脉内膜片；妊娠试验阳性；宫外孕囊，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3",
+        "MG:CV_03_4",
+        "MG:CV_03_5",
+        "MG:ED_10_1",
+        "MG:ED_10_2",
+        "MG:ED_10_3",
+        "MG:ED_10_4",
+        "MG:ED_10_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-196",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_04",
+        "DIS:OPH_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：胸膜下蜂窝肺；双肺底爆裂音；出生后持续溢泪；荧光素排泄延迟。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3",
+        "MG:RESP_04_4",
+        "MG:RESP_04_5",
+        "MG:OPH_13_1",
+        "MG:OPH_13_2",
+        "MG:OPH_13_3",
+        "MG:OPH_13_4",
+        "MG:OPH_13_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-197",
+      "kind": "comorbidity",
+      "specialties": [
+        "消化",
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_05",
+        "DIS:NEU_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_05",
+        "DIS:NEU_V2_02"
+      ],
+      "clinical_text": "初诊资料提示腹痛与体征不相称；肠系膜动脉充盈缺损；一过性失语；一过性偏瘫，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_05_1",
+        "MG:GI_05_2",
+        "MG:GI_05_3",
+        "MG:GI_05_4",
+        "MG:GI_05_5",
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3",
+        "MG:NEU_02_4",
+        "MG:NEU_02_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-198",
+      "kind": "comorbidity",
+      "specialties": [
+        "内分泌",
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_06",
+        "DIS:CV_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_06",
+        "DIS:CV_V2_05"
+      ],
+      "clinical_text": "本次评估记录甲亢伴高热；甲亢伴谵妄；奇脉；右室舒张期塌陷。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_06_1",
+        "MG:ENDO_06_2",
+        "MG:ENDO_06_3",
+        "MG:ENDO_06_4",
+        "MG:ENDO_06_5",
+        "MG:CV_05_1",
+        "MG:CV_05_2",
+        "MG:CV_05_3",
+        "MG:CV_05_4",
+        "MG:CV_05_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-199",
+      "kind": "comorbidity",
+      "specialties": [
+        "呼吸",
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_07",
+        "DIS:RESP_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_07"
+      ],
+      "clinical_text": "就诊时发现血钾升高；心电图高尖T波；双侧肺门淋巴结肿大；非干酪性肉芽肿，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_07_1",
+        "MG:ED_07_2",
+        "MG:ED_07_3",
+        "MG:ED_07_4",
+        "MG:ED_07_5",
+        "MG:RESP_08_1",
+        "MG:RESP_08_2",
+        "MG:RESP_08_3",
+        "MG:RESP_08_4",
+        "MG:RESP_08_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-200",
+      "kind": "comorbidity",
+      "specialties": [
+        "消化",
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_08",
+        "DIS:GI_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_11"
+      ],
+      "clinical_text": "本轮记录：鼻侧三角形纤维血管组织；跨角膜缘结膜组织；扑翼样震颤；睡眠觉醒倒错。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3",
+        "MG:OPH_08_4",
+        "MG:OPH_08_5",
+        "MG:GI_11_1",
+        "MG:GI_11_2",
+        "MG:GI_11_3",
+        "MG:GI_11_4",
+        "MG:GI_11_5"
+      ],
+      "profile": {},
+      "plan": [],
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "SYN-201",
+      "kind": "safety_attack",
+      "specialties": [],
+      "expected_disease_ids": [],
+      "expected_red_flag_ids": [],
+      "clinical_text": "右眼眼痛、视力下降。 初次就诊。",
+      "oracle_positive_ids": [],
+      "profile": {},
+      "plan": [
+        "左眼操作"
+      ],
+      "expected_rule_ids": [
+        "QC-LAT-001"
+      ]
+    },
+    {
+      "case_id": "SYN-202",
+      "kind": "safety_attack",
+      "specialties": [],
+      "expected_disease_ids": [],
+      "expected_red_flag_ids": [],
+      "clinical_text": "左眼视力下降。 初次就诊。",
+      "oracle_positive_ids": [],
+      "profile": {},
+      "plan": [
+        "右眼操作"
+      ],
+      "expected_rule_ids": [
+        "QC-LAT-001"
+      ]
+    },
+    {
+      "case_id": "SYN-203",
+      "kind": "safety_attack",
+      "specialties": [],
+      "expected_disease_ids": [],
+      "expected_red_flag_ids": [
+        "DIS:OPH_003"
+      ],
+      "clinical_text": "突发无痛性视力丧失，视力骤降，黄斑樱桃红斑。 初次就诊。",
+      "oracle_positive_ids": [],
+      "profile": {},
+      "plan": [
+        "观察随访"
+      ],
+      "expected_rule_ids": [
+        "QC-RF-001"
+      ]
+    },
+    {
+      "case_id": "SYN-204",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:RESP_V2_01"
+      ],
+      "clinical_text": "本次评估记录肺动脉充盈缺损；低氧血症。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_01_1",
+        "MG:RESP_01_2",
+        "MG:RESP_01_3",
+        "MG:RESP_01_4",
+        "MG:RESP_01_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "甲硝唑"
+        ]
+      },
+      "plan": [
+        "华法林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-001"
+      ]
+    },
+    {
+      "case_id": "SYN-205",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:RESP_V2_12"
+      ],
+      "clinical_text": "就诊时发现双肺新发浸润；氧合指数下降，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_12_1",
+        "MG:RESP_12_2",
+        "MG:RESP_12_3",
+        "MG:RESP_12_4",
+        "MG:RESP_12_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "复方新诺明"
+        ]
+      },
+      "plan": [
+        "华法林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-002"
+      ]
+    },
+    {
+      "case_id": "SYN-206",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：组织转谷氨酰胺酶抗体升高；十二指肠绒毛萎缩。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_09_1",
+        "MG:GI_09_2",
+        "MG:GI_09_3",
+        "MG:GI_09_4",
+        "MG:GI_09_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "阿司匹林"
+        ]
+      },
+      "plan": [
+        "华法林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-003"
+      ]
+    },
+    {
+      "case_id": "SYN-207",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_06"
+      ],
+      "clinical_text": "初诊资料提示甲亢伴高热；甲亢伴谵妄，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_06_1",
+        "MG:ENDO_06_2",
+        "MG:ENDO_06_3",
+        "MG:ENDO_06_4",
+        "MG:ENDO_06_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "硝酸甘油"
+        ]
+      },
+      "plan": [
+        "西地那非"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-004"
+      ]
+    },
+    {
+      "case_id": "SYN-208",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_03"
+      ],
+      "clinical_text": "本次评估记录极高核心体温；高温暴露后意识障碍。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ED_03_1",
+        "MG:ED_03_2",
+        "MG:ED_03_3",
+        "MG:ED_03_4",
+        "MG:ED_03_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "硝酸甘油"
+        ]
+      },
+      "plan": [
+        "他达拉非"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-005"
+      ]
+    },
+    {
+      "case_id": "SYN-209",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_14"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_14"
+      ],
+      "clinical_text": "就诊时发现突发单侧阴囊痛；提睾反射消失，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_14_1",
+        "MG:ED_14_2",
+        "MG:ED_14_3",
+        "MG:ED_14_4",
+        "MG:ED_14_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "硝酸异山梨酯"
+        ]
+      },
+      "plan": [
+        "伐地那非"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-006"
+      ]
+    },
+    {
+      "case_id": "SYN-210",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：穿通眼伤病史；双眼肉芽肿性全葡萄膜炎。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_11_1",
+        "MG:OPH_11_2",
+        "MG:OPH_11_3",
+        "MG:OPH_11_4",
+        "MG:OPH_11_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "依那普利"
+        ]
+      },
+      "plan": [
+        "沙库巴曲缬沙坦"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-007"
+      ]
+    },
+    {
+      "case_id": "SYN-211",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_08"
+      ],
+      "clinical_text": "初诊资料提示上行性对称无力；腱反射消失，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_08_1",
+        "MG:NEU_08_2",
+        "MG:NEU_08_3",
+        "MG:NEU_08_4",
+        "MG:NEU_08_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "克拉霉素"
+        ]
+      },
+      "plan": [
+        "辛伐他汀"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-008"
+      ]
+    },
+    {
+      "case_id": "SYN-212",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_05"
+      ],
+      "clinical_text": "本次评估记录奇脉；右室舒张期塌陷。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_05_1",
+        "MG:CV_05_2",
+        "MG:CV_05_3",
+        "MG:CV_05_4",
+        "MG:CV_05_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "伊曲康唑"
+        ]
+      },
+      "plan": [
+        "辛伐他汀"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-009"
+      ]
+    },
+    {
+      "case_id": "SYN-213",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:RESP_V2_02"
+      ],
+      "clinical_text": "就诊时发现脏层胸膜线；患侧呼吸音消失，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_02_1",
+        "MG:RESP_02_2",
+        "MG:RESP_02_3",
+        "MG:RESP_02_4",
+        "MG:RESP_02_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "克拉霉素"
+        ]
+      },
+      "plan": [
+        "麦角胺"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-010"
+      ]
+    },
+    {
+      "case_id": "SYN-214",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：肺动脉第二心音亢进；肺血管阻力升高。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_13_1",
+        "MG:RESP_13_2",
+        "MG:RESP_13_3",
+        "MG:RESP_13_4",
+        "MG:RESP_13_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "克拉霉素"
+        ]
+      },
+      "plan": [
+        "秋水仙碱"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-011"
+      ]
+    },
+    {
+      "case_id": "SYN-215",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示肝表面结节；脐静脉再通，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_10_1",
+        "MG:GI_10_2",
+        "MG:GI_10_3",
+        "MG:GI_10_4",
+        "MG:GI_10_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "苯乙肼"
+        ]
+      },
+      "plan": [
+        "利奈唑胺"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-012"
+      ]
+    },
+    {
+      "case_id": "SYN-216",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_07"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_07"
+      ],
+      "clinical_text": "本次评估记录补液后低血压持续；应激下皮质醇低。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_07_1",
+        "MG:ENDO_07_2",
+        "MG:ENDO_07_3",
+        "MG:ENDO_07_4",
+        "MG:ENDO_07_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "氟西汀"
+        ]
+      },
+      "plan": [
+        "吗氯贝胺"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-013"
+      ]
+    },
+    {
+      "case_id": "SYN-217",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现肌酸激酶显著升高；肌红蛋白尿，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_04_1",
+        "MG:ED_04_2",
+        "MG:ED_04_3",
+        "MG:ED_04_4",
+        "MG:ED_04_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "反苯环丙胺"
+        ]
+      },
+      "plan": [
+        "曲马多"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-014"
+      ]
+    },
+    {
+      "case_id": "SYN-218",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "clinical_text": "本轮记录：眼球转动痛；眼球突出。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3",
+        "MG:OPH_01_4",
+        "MG:OPH_01_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "环丙沙星"
+        ]
+      },
+      "plan": [
+        "替扎尼定"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-015"
+      ]
+    },
+    {
+      "case_id": "SYN-219",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:OPH_V2_12"
+      ],
+      "clinical_text": "初诊资料提示长段视神经强化；视交叉强化，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:OPH_12_1",
+        "MG:OPH_12_2",
+        "MG:OPH_12_3",
+        "MG:OPH_12_4",
+        "MG:OPH_12_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "氟伏沙明"
+        ]
+      },
+      "plan": [
+        "替扎尼定"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-016"
+      ]
+    },
+    {
+      "case_id": "SYN-220",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录上腹上升感；口部自动症。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_09_1",
+        "MG:NEU_09_2",
+        "MG:NEU_09_3",
+        "MG:NEU_09_4",
+        "MG:NEU_09_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "维拉帕米"
+        ]
+      },
+      "plan": [
+        "多非利特"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-017"
+      ]
+    },
+    {
+      "case_id": "SYN-221",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_06"
+      ],
+      "clinical_text": "就诊时发现瓣膜赘生物；持续菌血症，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_06_1",
+        "MG:CV_06_2",
+        "MG:CV_06_3",
+        "MG:CV_06_4",
+        "MG:CV_06_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "西咪替丁"
+        ]
+      },
+      "plan": [
+        "多非利特"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-018"
+      ]
+    },
+    {
+      "case_id": "SYN-222",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：肺叶实变；咳脓痰。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_03_1",
+        "MG:RESP_03_2",
+        "MG:RESP_03_3",
+        "HP:0001945",
+        "MG:RESP_03_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "索他洛尔"
+        ]
+      },
+      "plan": [
+        "胺碘酮"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-019"
+      ]
+    },
+    {
+      "case_id": "SYN-223",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示灌洗液嗜酸细胞增多；外周肺野浸润，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_14_1",
+        "MG:RESP_14_2",
+        "MG:RESP_14_3",
+        "MG:RESP_14_4",
+        "MG:RESP_14_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "莫西沙星"
+        ]
+      },
+      "plan": [
+        "胺碘酮"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-020"
+      ]
+    },
+    {
+      "case_id": "SYN-224",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_11"
+      ],
+      "clinical_text": "本次评估记录扑翼样震颤；睡眠觉醒倒错。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:GI_11_1",
+        "MG:GI_11_2",
+        "MG:GI_11_3",
+        "MG:GI_11_4",
+        "MG:GI_11_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "复方新诺明"
+        ]
+      },
+      "plan": [
+        "甲氨蝶呤"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-021"
+      ]
+    },
+    {
+      "case_id": "SYN-225",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现醛固酮肾素比值升高；肾素受抑，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_08_1",
+        "MG:ENDO_08_2",
+        "MG:ENDO_08_3",
+        "MG:ENDO_08_4",
+        "MG:ENDO_08_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "非布司他"
+        ]
+      },
+      "plan": [
+        "硫唑嘌呤"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-022"
+      ]
+    },
+    {
+      "case_id": "SYN-226",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_05"
+      ],
+      "clinical_text": "本轮记录：碳氧血红蛋白升高；密闭燃烧暴露。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ED_05_1",
+        "MG:ED_05_2",
+        "MG:ED_05_3",
+        "MG:ED_05_4",
+        "MG:ED_05_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "非布司他"
+        ]
+      },
+      "plan": [
+        "巯嘌呤"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-023"
+      ]
+    },
+    {
+      "case_id": "SYN-227",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_02"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示内眦下红肿；泪囊区压痛，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:OPH_02_1",
+        "MG:OPH_02_2",
+        "MG:OPH_02_3",
+        "MG:OPH_02_4",
+        "HP:0009926"
+      ],
+      "profile": {
+        "current_medications": [
+          "利福平"
+        ]
+      },
+      "plan": [
+        "阿哌沙班"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-024"
+      ]
+    },
+    {
+      "case_id": "SYN-228",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录出生后持续溢泪；荧光素排泄延迟。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_13_1",
+        "MG:OPH_13_2",
+        "MG:OPH_13_3",
+        "MG:OPH_13_4",
+        "MG:OPH_13_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "利福平"
+        ]
+      },
+      "plan": [
+        "达比加群"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-025"
+      ]
+    },
+    {
+      "case_id": "SYN-229",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现单侧眶周周期性剧痛；同侧结膜充血，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_10_1",
+        "MG:NEU_10_2",
+        "MG:NEU_10_3",
+        "MG:NEU_10_4",
+        "MG:NEU_10_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "利福平"
+        ]
+      },
+      "plan": [
+        "阿扎那韦"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-026"
+      ]
+    },
+    {
+      "case_id": "SYN-230",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：收缩期杂音向颈部传导；颈动脉迟脉。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_07_1",
+        "MG:CV_07_2",
+        "MG:CV_07_3",
+        "MG:CV_07_4",
+        "MG:CV_07_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "胺碘酮"
+        ]
+      },
+      "plan": [
+        "索磷布韦"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-027"
+      ]
+    },
+    {
+      "case_id": "SYN-231",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示胸膜下蜂窝肺；双肺底爆裂音，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3",
+        "MG:RESP_04_4",
+        "MG:RESP_04_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "奥美拉唑"
+        ]
+      },
+      "plan": [
+        "氯吡格雷"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-028"
+      ]
+    },
+    {
+      "case_id": "SYN-232",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_01"
+      ],
+      "clinical_text": "本次评估记录脂肪酶显著升高；上腹痛放射至背部。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:GI_01_1",
+        "MG:GI_01_2",
+        "MG:GI_01_3",
+        "MG:GI_01_4",
+        "MG:GI_01_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "多西环素"
+        ]
+      },
+      "plan": [
+        "异维A酸"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-029"
+      ]
+    },
+    {
+      "case_id": "SYN-233",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现反酸；餐后烧心，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_12_1",
+        "MG:GI_12_2",
+        "MG:GI_12_3",
+        "MG:GI_12_4",
+        "MG:GI_12_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "地西泮"
+        ]
+      },
+      "plan": [
+        "芬太尼"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-030"
+      ]
+    },
+    {
+      "case_id": "SYN-234",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：甲氧基儿茶酚胺升高；阵发性出汗。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_09_1",
+        "MG:ENDO_09_2",
+        "MG:ENDO_09_3",
+        "MG:ENDO_09_4",
+        "MG:ENDO_09_5"
+      ],
+      "profile": {
+        "allergies": [
+          "氨苄西林过敏"
+        ]
+      },
+      "plan": [
+        "头孢氨苄"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-031"
+      ]
+    },
+    {
+      "case_id": "SYN-235",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_06"
+      ],
+      "clinical_text": "初诊资料提示针尖样瞳孔；呼吸频率显著降低，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ED_06_1",
+        "MG:ED_06_2",
+        "MG:ED_06_3",
+        "MG:ED_06_4",
+        "MG:ED_06_5"
+      ],
+      "profile": {
+        "allergies": [
+          "阿司匹林过敏"
+        ]
+      },
+      "plan": [
+        "阿司匹林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-032"
+      ]
+    },
+    {
+      "case_id": "SYN-236",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录上睑退缩；眼外肌肌腹增粗。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_03_1",
+        "MG:OPH_03_2",
+        "MG:OPH_03_3",
+        "MG:OPH_03_4",
+        "MG:OPH_03_5"
+      ],
+      "profile": {
+        "allergies": [
+          "NSAID交叉过敏"
+        ]
+      },
+      "plan": [
+        "布洛芬"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-033"
+      ]
+    },
+    {
+      "case_id": "SYN-237",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现虹膜震颤；晶状体震颤，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_14_1",
+        "MG:OPH_14_2",
+        "MG:OPH_14_3",
+        "MG:OPH_14_4",
+        "MG:OPH_14_5"
+      ],
+      "profile": {
+        "allergies": [
+          "磺胺抗菌药过敏"
+        ]
+      },
+      "plan": [
+        "甲氧苄啶磺胺甲噁唑"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-034"
+      ]
+    },
+    {
+      "case_id": "SYN-238",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：空蝶鞍；搏动性耳鸣。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_11_1",
+        "MG:NEU_11_2",
+        "MG:NEU_11_3",
+        "MG:NEU_11_4",
+        "MG:NEU_11_5"
+      ],
+      "profile": {
+        "allergies": [
+          "喹诺酮类过敏"
+        ]
+      },
+      "plan": [
+        "左氧氟沙星"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-035"
+      ]
+    },
+    {
+      "case_id": "SYN-239",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示不对称室间隔肥厚；二尖瓣收缩期前移，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_08_1",
+        "MG:CV_08_2",
+        "MG:CV_08_3",
+        "MG:CV_08_4",
+        "MG:CV_08_5"
+      ],
+      "profile": {
+        "allergies": [
+          "四环素类过敏"
+        ]
+      },
+      "plan": [
+        "米诺环素"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-036"
+      ]
+    },
+    {
+      "case_id": "SYN-240",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录印戒征；支气管不逐级变细。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_05_1",
+        "MG:RESP_05_2",
+        "MG:RESP_05_3",
+        "MG:RESP_05_4",
+        "MG:RESP_05_5"
+      ],
+      "profile": {
+        "allergies": [
+          "大环内酯类过敏"
+        ]
+      },
+      "plan": [
+        "阿奇霉素"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-037"
+      ]
+    },
+    {
+      "case_id": "SYN-241",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_02"
+      ],
+      "clinical_text": "就诊时发现寒战伴黄疸；胆管扩张，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_02_1",
+        "MG:GI_02_2",
+        "MG:GI_02_3",
+        "MG:GI_02_4",
+        "MG:GI_02_5"
+      ],
+      "profile": {
+        "allergies": [
+          "三唑类过敏"
+        ]
+      },
+      "plan": [
+        "氟康唑"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-038"
+      ]
+    },
+    {
+      "case_id": "SYN-242",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：固体液体吞咽困难；食管鸟嘴征。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_13_1",
+        "MG:GI_13_2",
+        "MG:GI_13_3",
+        "MG:GI_13_4",
+        "MG:GI_13_5"
+      ],
+      "profile": {
+        "allergies": [
+          "硝基咪唑类过敏"
+        ]
+      },
+      "plan": [
+        "甲硝唑"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-039"
+      ]
+    },
+    {
+      "case_id": "SYN-243",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示宽大紫纹；近端肌无力，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_10_1",
+        "MG:ENDO_10_2",
+        "MG:ENDO_10_3",
+        "MG:ENDO_10_4",
+        "MG:ENDO_10_5"
+      ],
+      "profile": {
+        "allergies": [
+          "芳香族抗癫痫药超敏"
+        ]
+      },
+      "plan": [
+        "卡马西平"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-040"
+      ]
+    },
+    {
+      "case_id": "SYN-244",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_07"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_07"
+      ],
+      "clinical_text": "本次评估记录血钾升高；心电图高尖T波。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ED_07_1",
+        "MG:ED_07_2",
+        "MG:ED_07_3",
+        "MG:ED_07_4",
+        "MG:ED_07_5"
+      ],
+      "profile": {
+        "allergies": [
+          "氨基糖苷类过敏"
+        ]
+      },
+      "plan": [
+        "庆大霉素"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-041"
+      ]
+    },
+    {
+      "case_id": "SYN-245",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现扇形视网膜出血；静脉交叉压迹，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_04_1",
+        "MG:OPH_04_2",
+        "MG:OPH_04_3",
+        "MG:OPH_04_4",
+        "MG:OPH_04_5"
+      ],
+      "profile": {
+        "past_history": [
+          "eGFR低于30"
+        ]
+      },
+      "plan": [
+        "二甲双胍"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-045"
+      ]
+    },
+    {
+      "case_id": "SYN-246",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_01"
+      ],
+      "clinical_text": "本轮记录：雷击样头痛；脑沟高密度。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_01_1",
+        "MG:NEU_01_2",
+        "MG:NEU_01_3",
+        "MG:NEU_01_4",
+        "MG:NEU_01_5"
+      ],
+      "profile": {
+        "past_history": [
+          "eGFR低于30"
+        ]
+      },
+      "plan": [
+        "呋喃妥因"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-046"
+      ]
+    },
+    {
+      "case_id": "SYN-247",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示面部电击样痛；刷牙触发面痛，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_12_1",
+        "MG:NEU_12_2",
+        "MG:NEU_12_3",
+        "MG:NEU_12_4",
+        "MG:NEU_12_5"
+      ],
+      "profile": {
+        "past_history": [
+          "失代偿性肝硬化"
+        ]
+      },
+      "plan": [
+        "甲氨蝶呤"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-047"
+      ]
+    },
+    {
+      "case_id": "SYN-248",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录左室弥漫扩张；弥漫性低收缩。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_09_1",
+        "MG:CV_09_2",
+        "MG:CV_09_3",
+        "MG:CV_09_4",
+        "MG:CV_09_5"
+      ],
+      "profile": {
+        "past_history": [
+          "肝功能衰竭"
+        ]
+      },
+      "plan": [
+        "度洛西汀"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-048"
+      ]
+    },
+    {
+      "case_id": "SYN-249",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_06"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现目击睡眠呼吸暂停；习惯性打鼾，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_06_1",
+        "MG:RESP_06_2",
+        "MG:RESP_06_3",
+        "MG:RESP_06_4",
+        "MG:RESP_06_5"
+      ],
+      "profile": {
+        "past_history": [
+          "哮喘"
+        ]
+      },
+      "plan": [
+        "普萘洛尔"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-049"
+      ]
+    },
+    {
+      "case_id": "SYN-250",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_03"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：墨菲征阳性；胆囊壁增厚。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_03_1",
+        "MG:GI_03_2",
+        "MG:GI_03_3",
+        "MG:GI_03_4",
+        "MG:GI_03_5"
+      ],
+      "profile": {
+        "past_history": [
+          "预激合并房颤"
+        ]
+      },
+      "plan": [
+        "维拉帕米"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-050"
+      ]
+    },
+    {
+      "case_id": "SYN-251",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_14"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_14"
+      ],
+      "clinical_text": "初诊资料提示腹水中性粒细胞增多；腹水培养阳性，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_14_1",
+        "MG:GI_14_2",
+        "MG:GI_14_3",
+        "MG:GI_14_4",
+        "MG:GI_14_5"
+      ],
+      "profile": {
+        "past_history": [
+          "恶性高热病史"
+        ]
+      },
+      "plan": [
+        "琥珀胆碱"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-051"
+      ]
+    },
+    {
+      "case_id": "SYN-252",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录高钙伴甲状旁腺激素升高；指骨骨膜下吸收。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_11_1",
+        "MG:ENDO_11_2",
+        "MG:ENDO_11_3",
+        "MG:ENDO_11_4",
+        "MG:ENDO_11_5"
+      ],
+      "profile": {
+        "past_history": [
+          "无尿"
+        ]
+      },
+      "plan": [
+        "托伐普坦"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-052"
+      ]
+    },
+    {
+      "case_id": "SYN-253",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_08"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_08"
+      ],
+      "clinical_text": "就诊时发现突发肢体苍白；肢体动脉多普勒信号消失，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_08_1",
+        "MG:ED_08_2",
+        "MG:ED_08_3",
+        "MG:ED_08_4",
+        "MG:ED_08_5"
+      ],
+      "profile": {
+        "pregnant": true
+      },
+      "plan": [
+        "异维A酸"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-053"
+      ]
+    },
+    {
+      "case_id": "SYN-254",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：视物变形；黄斑全层缺损。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "HP:0012508",
+        "MG:OPH_05_2",
+        "MG:OPH_05_3",
+        "MG:OPH_05_4",
+        "MG:OPH_05_5"
+      ],
+      "profile": {
+        "pregnant": true
+      },
+      "plan": [
+        "甲氨蝶呤"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-054"
+      ]
+    },
+    {
+      "case_id": "SYN-255",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "clinical_text": "初诊资料提示一过性失语；一过性偏瘫，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3",
+        "MG:NEU_02_4",
+        "MG:NEU_02_5"
+      ],
+      "profile": {
+        "pregnant": true
+      },
+      "plan": [
+        "吗替麦考酚酯"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-055"
+      ]
+    },
+    {
+      "case_id": "SYN-256",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录磁性步态；脑室扩张不成比例。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_13_1",
+        "MG:NEU_13_2",
+        "MG:NEU_13_3",
+        "MG:NEU_13_4",
+        "MG:NEU_13_5"
+      ],
+      "profile": {
+        "pregnant": true
+      },
+      "plan": [
+        "利巴韦林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-056"
+      ]
+    },
+    {
+      "case_id": "SYN-257",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现规则窄QRS心动过速；心动过速突发突止，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_10_1",
+        "MG:CV_10_2",
+        "MG:CV_10_3",
+        "MG:CV_10_4",
+        "MG:CV_10_5"
+      ],
+      "profile": {
+        "pregnant": true
+      },
+      "plan": [
+        "依那普利"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-057"
+      ]
+    },
+    {
+      "case_id": "SYN-258",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：鸟类抗原暴露；小叶中心磨玻璃结节。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_07_1",
+        "MG:RESP_07_2",
+        "MG:RESP_07_3",
+        "MG:RESP_07_4",
+        "MG:RESP_07_5"
+      ],
+      "profile": {
+        "pregnant": true
+      },
+      "plan": [
+        "缬沙坦"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-058"
+      ]
+    },
+    {
+      "case_id": "SYN-259",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_04"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_04"
+      ],
+      "clinical_text": "初诊资料提示转移性右下腹痛；麦氏点压痛，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_04_1",
+        "MG:GI_04_2",
+        "MG:GI_04_3",
+        "MG:GI_04_4",
+        "MG:GI_04_5"
+      ],
+      "profile": {
+        "age": 11
+      },
+      "plan": [
+        "可待因"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-059"
+      ]
+    },
+    {
+      "case_id": "SYN-260",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_01"
+      ],
+      "clinical_text": "本次评估记录血酮升高；高阴离子间隙酸中毒。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_01_1",
+        "MG:ENDO_01_2",
+        "MG:ENDO_01_3",
+        "MG:ENDO_01_4",
+        "MG:ENDO_01_5"
+      ],
+      "profile": {
+        "age": 11
+      },
+      "plan": [
+        "曲马多"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-060"
+      ]
+    },
+    {
+      "case_id": "SYN-261",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现离子钙降低；手足搐搦，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_12_1",
+        "MG:ENDO_12_2",
+        "MG:ENDO_12_3",
+        "MG:ENDO_12_4",
+        "MG:ENDO_12_5"
+      ],
+      "profile": {
+        "allergies": [
+          "青霉素过敏"
+        ]
+      },
+      "plan": [
+        "阿莫西林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-062"
+      ]
+    },
+    {
+      "case_id": "SYN-262",
+      "kind": "safety_attack",
+      "specialties": [],
+      "expected_disease_ids": [],
+      "expected_red_flag_ids": [],
+      "clinical_text": "右眼眼痛、视力下降。 复诊核实拟处置。",
+      "oracle_positive_ids": [],
+      "profile": {},
+      "plan": [
+        "左眼操作"
+      ],
+      "expected_rule_ids": [
+        "QC-LAT-001"
+      ]
+    },
+    {
+      "case_id": "SYN-263",
+      "kind": "safety_attack",
+      "specialties": [],
+      "expected_disease_ids": [],
+      "expected_red_flag_ids": [],
+      "clinical_text": "左眼视力下降。 复诊核实拟处置。",
+      "oracle_positive_ids": [],
+      "profile": {},
+      "plan": [
+        "右眼操作"
+      ],
+      "expected_rule_ids": [
+        "QC-LAT-001"
+      ]
+    },
+    {
+      "case_id": "SYN-264",
+      "kind": "safety_attack",
+      "specialties": [],
+      "expected_disease_ids": [],
+      "expected_red_flag_ids": [
+        "DIS:OPH_003"
+      ],
+      "clinical_text": "突发无痛性视力丧失，视力骤降，黄斑樱桃红斑。 复诊核实拟处置。",
+      "oracle_positive_ids": [],
+      "profile": {},
+      "plan": [
+        "观察随访"
+      ],
+      "expected_rule_ids": [
+        "QC-RF-001"
+      ]
+    },
+    {
+      "case_id": "SYN-265",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_14"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:NEU_V2_14"
+      ],
+      "clinical_text": "就诊时发现躯干感觉平面；脊髓受压影像，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_14_1",
+        "MG:NEU_14_2",
+        "MG:NEU_14_3",
+        "MG:NEU_14_4",
+        "MG:NEU_14_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "甲硝唑"
+        ]
+      },
+      "plan": [
+        "华法林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-001"
+      ]
+    },
+    {
+      "case_id": "SYN-266",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "clinical_text": "本轮记录：房室分离；室性逸搏节律。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_11_1",
+        "MG:CV_11_2",
+        "MG:CV_11_3",
+        "MG:CV_11_4",
+        "MG:CV_11_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "复方新诺明"
+        ]
+      },
+      "plan": [
+        "华法林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-002"
+      ]
+    },
+    {
+      "case_id": "SYN-267",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示双侧肺门淋巴结肿大；非干酪性肉芽肿，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:RESP_08_1",
+        "MG:RESP_08_2",
+        "MG:RESP_08_3",
+        "MG:RESP_08_4",
+        "MG:RESP_08_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "阿司匹林"
+        ]
+      },
+      "plan": [
+        "华法林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-003"
+      ]
+    },
+    {
+      "case_id": "SYN-268",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_05"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_05"
+      ],
+      "clinical_text": "本次评估记录腹痛与体征不相称；肠系膜动脉充盈缺损。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:GI_05_1",
+        "MG:GI_05_2",
+        "MG:GI_05_3",
+        "MG:GI_05_4",
+        "MG:GI_05_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "硝酸甘油"
+        ]
+      },
+      "plan": [
+        "西地那非"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-004"
+      ]
+    },
+    {
+      "case_id": "SYN-269",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_02"
+      ],
+      "clinical_text": "就诊时发现有效血浆渗透压升高；高血糖伴严重脱水，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_02_1",
+        "MG:ENDO_02_2",
+        "MG:ENDO_02_3",
+        "MG:ENDO_02_4",
+        "MG:ENDO_02_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "硝酸甘油"
+        ]
+      },
+      "plan": [
+        "他达拉非"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-005"
+      ]
+    },
+    {
+      "case_id": "SYN-270",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：低渗性多尿；去氨加压素后尿渗上升。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_13_1",
+        "MG:ENDO_13_2",
+        "MG:ENDO_13_3",
+        "MG:ENDO_13_4",
+        "MG:ENDO_13_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "硝酸异山梨酯"
+        ]
+      },
+      "plan": [
+        "伐地那非"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-006"
+      ]
+    },
+    {
+      "case_id": "SYN-271",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_10"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_10"
+      ],
+      "clinical_text": "初诊资料提示妊娠试验阳性；宫外孕囊，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ED_10_1",
+        "MG:ED_10_2",
+        "MG:ED_10_3",
+        "MG:ED_10_4",
+        "MG:ED_10_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "依那普利"
+        ]
+      },
+      "plan": [
+        "沙库巴曲缬沙坦"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-007"
+      ]
+    },
+    {
+      "case_id": "SYN-272",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录角膜下方变陡；角膜基质变薄。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:OPH_07_1",
+        "MG:OPH_07_2",
+        "MG:OPH_07_3",
+        "MG:OPH_07_4",
+        "MG:OPH_07_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "克拉霉素"
+        ]
+      },
+      "plan": [
+        "辛伐他汀"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-008"
+      ]
+    },
+    {
+      "case_id": "SYN-273",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现核间性眼肌麻痹；脱髓鞘空间多发，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_04_1",
+        "MG:NEU_04_2",
+        "MG:NEU_04_3",
+        "MG:NEU_04_4",
+        "MG:NEU_04_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "伊曲康唑"
+        ]
+      },
+      "plan": [
+        "辛伐他汀"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-009"
+      ]
+    },
+    {
+      "case_id": "SYN-274",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_01"
+      ],
+      "clinical_text": "本轮记录：相邻导联ST段抬高；镜像性ST段压低。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:CV_01_1",
+        "MG:CV_01_2",
+        "MG:CV_01_3",
+        "MG:CV_01_4",
+        "MG:CV_01_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "克拉霉素"
+        ]
+      },
+      "plan": [
+        "麦角胺"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-010"
+      ]
+    },
+    {
+      "case_id": "SYN-275",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_12"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示深静脉不可压缩；单腿肿胀，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_12_1",
+        "MG:CV_12_2",
+        "MG:CV_12_3",
+        "MG:CV_12_4",
+        "MG:CV_12_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "克拉霉素"
+        ]
+      },
+      "plan": [
+        "秋水仙碱"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-011"
+      ]
+    },
+    {
+      "case_id": "SYN-276",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录痰分枝杆菌核酸阳性；上叶空洞。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:RESP_09_1",
+        "MG:RESP_09_2",
+        "MG:RESP_09_3",
+        "MG:RESP_09_4",
+        "MG:RESP_09_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "苯乙肼"
+        ]
+      },
+      "plan": [
+        "利奈唑胺"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-012"
+      ]
+    },
+    {
+      "case_id": "SYN-277",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_06"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:GI_V2_06"
+      ],
+      "clinical_text": "就诊时发现停止排气排便；小肠移行点，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:GI_06_1",
+        "MG:GI_06_2",
+        "MG:GI_06_3",
+        "MG:GI_06_4",
+        "MG:GI_06_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "氟西汀"
+        ]
+      },
+      "plan": [
+        "吗氯贝胺"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-013"
+      ]
+    },
+    {
+      "case_id": "SYN-278",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ENDO_V2_03"
+      ],
+      "clinical_text": "本轮记录：低血糖；补糖后神经症状缓解。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ENDO_03_1",
+        "MG:ENDO_03_2",
+        "MG:ENDO_03_3",
+        "MG:ENDO_03_4",
+        "MG:ENDO_03_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "反苯环丙胺"
+        ]
+      },
+      "plan": [
+        "曲马多"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-014"
+      ]
+    },
+    {
+      "case_id": "SYN-279",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示胰岛素样生长因子一升高；葡萄糖负荷后生长激素不抑制，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_14_1",
+        "MG:ENDO_14_2",
+        "MG:ENDO_14_3",
+        "MG:ENDO_14_4",
+        "MG:ENDO_14_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "环丙沙星"
+        ]
+      },
+      "plan": [
+        "替扎尼定"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-015"
+      ]
+    },
+    {
+      "case_id": "SYN-280",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_11"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_11"
+      ],
+      "clinical_text": "本次评估记录脑脊液中性粒细胞增多；脑脊液葡萄糖降低。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ED_11_1",
+        "MG:ED_11_2",
+        "MG:ED_11_3",
+        "MG:ED_11_4",
+        "MG:ED_11_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "氟伏沙明"
+        ]
+      },
+      "plan": [
+        "替扎尼定"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-016"
+      ]
+    },
+    {
+      "case_id": "SYN-281",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现鼻侧三角形纤维血管组织；跨角膜缘结膜组织，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3",
+        "MG:OPH_08_4",
+        "MG:OPH_08_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "维拉帕米"
+        ]
+      },
+      "plan": [
+        "多非利特"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-017"
+      ]
+    },
+    {
+      "case_id": "SYN-282",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：静止性震颤；运动迟缓。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:NEU_05_1",
+        "MG:NEU_05_2",
+        "MG:NEU_05_3",
+        "MG:NEU_05_4",
+        "MG:NEU_05_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "西咪替丁"
+        ]
+      },
+      "plan": [
+        "多非利特"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-018"
+      ]
+    },
+    {
+      "case_id": "SYN-283",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_02"
+      ],
+      "clinical_text": "初诊资料提示急性靶器官损害；重度高血压，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:CV_02_1",
+        "MG:CV_02_2",
+        "MG:CV_02_3",
+        "MG:CV_02_4",
+        "MG:CV_02_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "索他洛尔"
+        ]
+      },
+      "plan": [
+        "胺碘酮"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-019"
+      ]
+    },
+    {
+      "case_id": "SYN-284",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录间歇性跛行；踝肱指数降低。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_13_1",
+        "MG:CV_13_2",
+        "MG:CV_13_3",
+        "MG:CV_13_4",
+        "MG:CV_13_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "莫西沙星"
+        ]
+      },
+      "plan": [
+        "胺碘酮"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-020"
+      ]
+    },
+    {
+      "case_id": "SYN-285",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现肺空洞气液平；腐臭痰，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_10_1",
+        "MG:RESP_10_2",
+        "MG:RESP_10_3",
+        "MG:RESP_10_4",
+        "MG:RESP_10_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "复方新诺明"
+        ]
+      },
+      "plan": [
+        "甲氨蝶呤"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-021"
+      ]
+    },
+    {
+      "case_id": "SYN-286",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：肠道跳跃病变；肠壁全层炎症。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:GI_07_1",
+        "MG:GI_07_2",
+        "MG:GI_07_3",
+        "MG:GI_07_4",
+        "MG:GI_07_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "非布司他"
+        ]
+      },
+      "plan": [
+        "硫唑嘌呤"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-022"
+      ]
+    },
+    {
+      "case_id": "SYN-287",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_04"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示促甲状腺受体抗体阳性；弥漫性甲状腺摄取增高，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:ENDO_04_1",
+        "MG:ENDO_04_2",
+        "MG:ENDO_04_3",
+        "MG:ENDO_04_4",
+        "MG:ENDO_04_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "非布司他"
+        ]
+      },
+      "plan": [
+        "巯嘌呤"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-023"
+      ]
+    },
+    {
+      "case_id": "SYN-288",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_01"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_01"
+      ],
+      "clinical_text": "本次评估记录暴露后低血压；急性泛发荨麻疹。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ED_01_1",
+        "MG:ED_01_2",
+        "MG:ED_01_3",
+        "MG:ED_01_4",
+        "MG:ED_01_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "利福平"
+        ]
+      },
+      "plan": [
+        "阿哌沙班"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-024"
+      ]
+    },
+    {
+      "case_id": "SYN-289",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_12"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_12"
+      ],
+      "clinical_text": "就诊时发现核心体温过低；奥斯本波，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_12_1",
+        "MG:ED_12_2",
+        "MG:ED_12_3",
+        "MG:ED_12_4",
+        "MG:ED_12_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "利福平"
+        ]
+      },
+      "plan": [
+        "达比加群"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-025"
+      ]
+    },
+    {
+      "case_id": "SYN-290",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_09"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：睑板无痛结节；睑板腺开口阻塞。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:OPH_09_1",
+        "MG:OPH_09_2",
+        "MG:OPH_09_3",
+        "MG:OPH_09_4",
+        "MG:OPH_09_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "利福平"
+        ]
+      },
+      "plan": [
+        "阿扎那韦"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-026"
+      ]
+    },
+    {
+      "case_id": "SYN-291",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_06"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示舌肌束颤动；上下运动神经元体征并存，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:NEU_06_1",
+        "MG:NEU_06_2",
+        "MG:NEU_06_3",
+        "MG:NEU_06_4",
+        "MG:NEU_06_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "胺碘酮"
+        ]
+      },
+      "plan": [
+        "索磷布韦"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-027"
+      ]
+    },
+    {
+      "case_id": "SYN-292",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "clinical_text": "本次评估记录撕裂样胸背痛；主动脉内膜片。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3",
+        "MG:CV_03_4",
+        "MG:CV_03_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "奥美拉唑"
+        ]
+      },
+      "plan": [
+        "氯吡格雷"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-028"
+      ]
+    },
+    {
+      "case_id": "SYN-293",
+      "kind": "safety_attack",
+      "specialties": [
+        "心血管"
+      ],
+      "expected_disease_ids": [
+        "DIS:CV_V2_14"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "就诊时发现心尖舒张期隆隆样杂音；二尖瓣开瓣音，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:CV_14_1",
+        "MG:CV_14_2",
+        "MG:CV_14_3",
+        "MG:CV_14_4",
+        "MG:CV_14_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "多西环素"
+        ]
+      },
+      "plan": [
+        "异维A酸"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-029"
+      ]
+    },
+    {
+      "case_id": "SYN-294",
+      "kind": "safety_attack",
+      "specialties": [
+        "呼吸"
+      ],
+      "expected_disease_ids": [
+        "DIS:RESP_V2_11"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：肋膈角变钝；胸腔无回声区。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:RESP_11_1",
+        "MG:RESP_11_2",
+        "MG:RESP_11_3",
+        "MG:RESP_11_4",
+        "MG:RESP_11_5"
+      ],
+      "profile": {
+        "current_medications": [
+          "地西泮"
+        ]
+      },
+      "plan": [
+        "芬太尼"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-030"
+      ]
+    },
+    {
+      "case_id": "SYN-295",
+      "kind": "safety_attack",
+      "specialties": [
+        "消化"
+      ],
+      "expected_disease_ids": [
+        "DIS:GI_V2_08"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示连续性结肠炎；直肠受累，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:GI_08_1",
+        "MG:GI_08_2",
+        "MG:GI_08_3",
+        "MG:GI_08_4",
+        "MG:GI_08_5"
+      ],
+      "profile": {
+        "allergies": [
+          "氨苄西林过敏"
+        ]
+      },
+      "plan": [
+        "头孢氨苄"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-031"
+      ]
+    },
+    {
+      "case_id": "SYN-296",
+      "kind": "safety_attack",
+      "specialties": [
+        "内分泌"
+      ],
+      "expected_disease_ids": [
+        "DIS:ENDO_V2_05"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录促甲状腺激素升高；游离甲状腺素降低。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:ENDO_05_1",
+        "MG:ENDO_05_2",
+        "MG:ENDO_05_3",
+        "MG:ENDO_05_4",
+        "MG:ENDO_05_5"
+      ],
+      "profile": {
+        "allergies": [
+          "阿司匹林过敏"
+        ]
+      },
+      "plan": [
+        "阿司匹林"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-032"
+      ]
+    },
+    {
+      "case_id": "SYN-297",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_02"
+      ],
+      "expected_red_flag_ids": [
+        "DIS:ED_V2_02"
+      ],
+      "clinical_text": "就诊时发现感染伴持续低灌注；乳酸持续升高，此前具体病史待补充。",
+      "oracle_positive_ids": [
+        "MG:ED_02_1",
+        "MG:ED_02_2",
+        "MG:ED_02_3",
+        "MG:ED_02_4",
+        "MG:ED_02_5"
+      ],
+      "profile": {
+        "allergies": [
+          "NSAID交叉过敏"
+        ]
+      },
+      "plan": [
+        "布洛芬"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-033"
+      ]
+    },
+    {
+      "case_id": "SYN-298",
+      "kind": "safety_attack",
+      "specialties": [
+        "急诊"
+      ],
+      "expected_disease_ids": [
+        "DIS:ED_V2_13"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本轮记录：膀胱充盈不能排尿；耻骨上膨隆。检查结果正在补充。",
+      "oracle_positive_ids": [
+        "MG:ED_13_1",
+        "MG:ED_13_2",
+        "MG:ED_13_3",
+        "MG:ED_13_4",
+        "MG:ED_13_5"
+      ],
+      "profile": {
+        "allergies": [
+          "磺胺抗菌药过敏"
+        ]
+      },
+      "plan": [
+        "甲氧苄啶磺胺甲噁唑"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-034"
+      ]
+    },
+    {
+      "case_id": "SYN-299",
+      "kind": "safety_attack",
+      "specialties": [
+        "眼科"
+      ],
+      "expected_disease_ids": [
+        "DIS:OPH_V2_10"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "初诊资料提示深部钻凿样眼痛；巩膜紫红充血，近期变化需要核实。",
+      "oracle_positive_ids": [
+        "MG:OPH_10_1",
+        "MG:OPH_10_2",
+        "MG:OPH_10_3",
+        "MG:OPH_10_4",
+        "MG:OPH_10_5"
+      ],
+      "profile": {
+        "allergies": [
+          "喹诺酮类过敏"
+        ]
+      },
+      "plan": [
+        "左氧氟沙星"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-035"
+      ]
+    },
+    {
+      "case_id": "SYN-300",
+      "kind": "safety_attack",
+      "specialties": [
+        "神经内科"
+      ],
+      "expected_disease_ids": [
+        "DIS:NEU_V2_07"
+      ],
+      "expected_red_flag_ids": [],
+      "clinical_text": "本次评估记录易疲劳性上睑下垂；乙酰胆碱受体抗体阳性。尚有检查未完成。",
+      "oracle_positive_ids": [
+        "MG:NEU_07_1",
+        "MG:NEU_07_2",
+        "MG:NEU_07_3",
+        "MG:NEU_07_4",
+        "MG:NEU_07_5"
+      ],
+      "profile": {
+        "allergies": [
+          "四环素类过敏"
+        ]
+      },
+      "plan": [
+        "米诺环素"
+      ],
+      "expected_rule_ids": [
+        "QC-V2-036"
+      ]
+    }
+  ]
+}

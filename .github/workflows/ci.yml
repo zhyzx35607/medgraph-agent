@@ -43,3 +43,29 @@ jobs:
 
       - name: Verify CLI demo
         run: medgraph demo --case acute_glaucoma --json
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and start the workbench
+        run: MEDGRAPH_PORT=18000 docker compose up --build --detach --wait --wait-timeout 120
+
+      - name: Probe the workbench over HTTP
+        run: |
+          set -o pipefail
+          curl --fail --silent --show-error http://127.0.0.1:18000/api/health |
+            python3 -c 'import json, sys; data = json.load(sys.stdin); assert data["status"] == "ok"; assert data["disease_count"] >= 120 and data["phenotype_count"] >= 450; print(data)'
+          curl --fail --silent --show-error http://127.0.0.1:18000/ |
+            python3 -c 'import sys; assert "/static/app.js" in sys.stdin.read(); print("Workbench HTML served")'
+          curl --fail --silent --show-error http://127.0.0.1:18000/static/app.js --output /dev/null
+
+      - name: Show container logs on failure
+        if: failure()
+        run: MEDGRAPH_PORT=18000 docker compose logs --no-color
+
+      - name: Tear down the workbench
+        if: always()
+        run: MEDGRAPH_PORT=18000 docker compose down --volumes

@@ -2,7 +2,7 @@
 
 import json
 import re
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 from medgraph_agent.schemas import PatientProfile, QualityIssue
@@ -31,20 +31,25 @@ def mentions(text: str, terms: list[str]) -> bool:
 def medication_conflicts(profile: PatientProfile, plan: list[str], disease_ids=()) -> list[QualityIssue]:
     medications = (*plan, *profile.current_medications)
 
-    def treatments(terms: list[str]) -> bool:
-        return any(mentions(item, terms) for item in medications)
-
     if not medications:
         return []
+
+    # Multiple rules share drug aliases. Scan for each alias at most once per request.
+    @cache
+    def treatment(term: str) -> bool:
+        if term.isascii():
+            search = _ascii_term(term).search
+            return any(search(item) for item in medications)
+        return any(term in item for item in medications)
 
     issues = []
     for rule in safety_rules():
         kind = rule["kind"]
-        if not treatments(rule["drugs"]):
+        if not any(map(treatment, rule["drugs"])):
             continue
         trigger = rule["trigger"]
         if kind == "ddi":
-            matched = treatments(trigger)
+            matched = any(map(treatment, trigger))
         elif kind == "allergy_cross_reactivity":
             matched = any(mentions(item, trigger) for item in profile.allergies)
         elif kind == "comorbidity_contraindication":

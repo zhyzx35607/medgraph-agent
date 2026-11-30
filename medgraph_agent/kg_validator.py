@@ -16,7 +16,7 @@ from medgraph_agent.safety import safety_rules
 BASE = Path(__file__).resolve().parent / "data"
 
 
-def validate_knowledge() -> list[str]:
+def validate_knowledge_with_counts() -> tuple[list[str], dict[str, tuple[int, int]]]:
     errors: list[str] = []
     phenotypes = json.loads((BASE / "phenotypes.json").read_text(encoding="utf-8"))["phenotypes"]
     diseases = json.loads((BASE / "disease_graph.json").read_text(encoding="utf-8"))["diseases"]
@@ -27,7 +27,7 @@ def validate_knowledge() -> list[str]:
     for code, pack in zip(SPECIALTIES, packs):
         errors.extend(f"{code}/{error.json_path}: {error.message}" for error in validator.iter_errors(pack))
     if errors:
-        return errors
+        return errors, {}
     # Every synthetic specialty datum declares its stable source family and content hash.
     for code, pack in zip(SPECIALTIES, packs):
         for field, base_rows in (("phenotypes", phenotypes), ("diseases", diseases), ("guidelines", guidelines)):
@@ -107,10 +107,13 @@ def validate_knowledge() -> list[str]:
             errors.append(f"unknown disease in {rule['id']}")
         seen_rules.add(condition)
         rule_ids.add(rule["id"])
-    for label, actual, minimum in (
-        ("phenotypes", len(pids), 450), ("diseases", len(dids), 120),
-        ("guidelines", len(gids), 80), ("safety rules", len(rule_ids), 60),
-    ):
+    counts = {
+        "diseases": (len(dids), 120),
+        "phenotypes": (len(pids), 450),
+        "guidelines": (len(gids), 80),
+        "safety rules": (len(rule_ids), 60),
+    }
+    for label, (actual, minimum) in counts.items():
         if actual < minimum:
             errors.append(f"expected at least {minimum} {label}, found {actual}")
 
@@ -131,7 +134,11 @@ def validate_knowledge() -> list[str]:
         ]
         if len(distinctive) < 2:
             errors.append(f"{disease['id']} has fewer than two high-specificity features")
-    return errors
+    return errors, counts
+
+
+def validate_knowledge() -> list[str]:
+    return validate_knowledge_with_counts()[0]
 
 
 def validate_or_raise() -> None:

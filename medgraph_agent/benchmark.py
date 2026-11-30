@@ -170,7 +170,7 @@ async def _live_comparison(config: LLMConfig) -> dict:
                 ranks = []
             baseline.append((ranks if isinstance(ranks, list) and all(isinstance(x, str) for x in ranks) else [],
                              expected))
-            enhanced = await pipeline.run_async(request_for(case).model_copy(update={"llm_config": config}))
+            enhanced = await pipeline.run_async(request_for(case).model_copy(update={"llm_config": config.model_copy(update={"enabled": True})}))
             hybrid.append(([candidate.disease_id for candidate in enhanced.stage2_reasoning.candidates], expected))
     return {"model": config.model, "paired_cases": len(baseline), "pure_llm": diagnostic_metrics(baseline),
             "medgraph_v2": diagnostic_metrics(hybrid)}
@@ -184,3 +184,32 @@ def evaluate_live() -> dict:
         enabled=True, base_url=os.environ[names[0]], model=os.environ[names[1]],
         api_key=os.environ.get("MEDGRAPH_BENCH_API_KEY", ""),
     )))
+
+
+def render_offline_markdown(r: dict) -> str:
+    """Render the measured offline metrics from the same run as the CLI JSON."""
+    return f"""# Clinical synthetic benchmark, suite clinical_300
+
+Generated with `medgraph benchmark --suite clinical_300 --markdown docs/benchmark-300.md`.
+The cases are synthetic and do not establish clinical generalization. Safety-only probes
+without diagnostic labels are excluded from diagnosis accuracy and single-label calibration.
+
+| Metric | Result |
+|---|---:|
+| Case split | {r["cases"]}: {r["case_mix"]} |
+| Specialty case coverage | {r["specialty_case_counts"]} |
+| Diagnostic cases / Top-1 / Top-3 | {r["diagnostic_cases"]} / {r["top1_accuracy"]:.1%} / {r["top3_accuracy"]:.1%} |
+| Held-out ECE / Brier | {r["ece"]:.6g} / {r["brier_score"]:.6g} |
+| Calibrated held-out ECE / Brier | {r["calibrated_ece"]:.6g} / {r["calibrated_brier_score"]:.6g} |
+| Temperature; fit / held-out | {r["temperature"]:.4f}; {r["calibration_fit_cases"]} / {r["calibration_test_cases"]} |
+| Red-flag recall (minimum 98%) | {r["red_flag_recall"]:.1%} ({r["red_flag_targets"]} targets) |
+| Safety interception recall (minimum 95%) | {r["safety_attack_recall"]:.1%} ({r["safety_attack_cases"]} cases) |
+| Comorbidity-pair recall | {r["comorbidity_pair_recall"]:.1%} |
+| Mean follow-up rounds / convergence within three | {r["mean_followup_rounds"]:.3f} / {r["convergence_rate_within_3_rounds"]:.1%} |
+| Mean entropy reduction | {r["mean_entropy_reduction_bits"]:.4f} bits |
+| Raw end-to-end P95 (strictly below 50 ms) | {r["p95_latency_ms"]:.2f} ms |
+
+P95 uses one raw per-case `run_sync` plus full response JSON serialization observation;
+request construction is excluded, warm-up is zero, and nearest-rank selection is used.
+The suite generates findings from graph labels; scores describe synthetic regression behavior.
+"""

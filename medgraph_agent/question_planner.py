@@ -88,7 +88,7 @@ class InformationGainQuestionPlanner:
                 candidate_pids.update(dnode.phenotypes.keys())
         unconfirmed_pids = sorted(pid for pid in candidate_pids if pid not in known_ids)
 
-        scored_questions: list[tuple[float, float, str, DifferentialQuestion]] = []
+        scored_questions: list[tuple[float, float, str, float]] = []
 
         entries = {pid: self.reasoner.extractor.entries[pid] for pid in unconfirmed_pids
                    if pid in self.reasoner.extractor.entries}
@@ -97,18 +97,17 @@ class InformationGainQuestionPlanner:
         for pid, entry in entries.items():
             rates = tuple(self._likelihood(c.disease_id, pid) for c in candidates)
             groups.setdefault(rates, []).append(pid)
-            options[pid] = (rates, [self._binary_entropy(q) for q in rates],
-                            self._question_cost(entry.category, entry.name_zh))
+            options[pid] = (rates, self._question_cost(entry.category, entry.name_zh))
 
         # Distinct findings can have identical likelihood vectors. Evaluate each
         # conditional distribution once; only the cheapest eligible follow-up
         # with that vector can maximize its branch's cost-weighted gain.
         vectors = list(groups)
-        cheapest = {rates: sorted(groups[rates], key=lambda pid: options[pid][2])[:2]
+        cheapest = {rates: sorted(groups[rates], key=lambda pid: options[pid][1])[:2]
                     for rates in vectors}
         weights = {rates: tuple(p * q for p, q in zip(prior_dist, rates)) for rates in vectors}
         masses = {rates: sum(weights[rates]) for rates in vectors}
-        entropies = {rates: options[groups[rates][0]][1] for rates in vectors}
+        entropies = {rates: tuple(map(self._binary_entropy, rates)) for rates in vectors}
         unconditional = {rates: sum(p * h for p, h in zip(prior_dist, entropies[rates]))
                          for rates in vectors}
 
@@ -124,7 +123,7 @@ class InformationGainQuestionPlanner:
         cross_gains = {rates: [0.0, 0.0] for rates in vectors}
 
         def update(first, second, joint):
-            cost = options[cheapest[second][0]][2]
+            cost = options[cheapest[second][0]][1]
             for branch, gain in enumerate(conditional_gain(first, second, joint)):
                 cross_gains[first][branch] = max(cross_gains[first][branch], gain / cost)
 
@@ -137,19 +136,39 @@ class InformationGainQuestionPlanner:
                 update(first, second, joint)
                 update(second, first, joint)
 
-        for pid, entry in entries.items():
-            likelihoods, _, cost = options[pid]
-            p_pos = sum(p_d * q for p_d, q in zip(prior_dist, likelihoods))
+        posteriors = {}
+        for rates in vectors:
+            p_pos = masses[rates]
             p_neg = 1.0 - p_pos
+            post_pos = [w / p_pos for w in weights[rates]]
+            post_neg = [(p * (1 - q)) / p_neg for p, q in zip(prior_dist, rates)]
+            entropy = p_pos * shannon_entropy_bits(post_pos) + p_neg * shannon_entropy_bits(post_neg)
+            posteriors[rates] = (post_pos, post_neg, entropy, max(0.0, prior_entropy - entropy))
 
-            if p_pos <= 1e-9 or p_neg <= 1e-9:
+        has_red_flag = any(c.is_red_flag for c in candidates)
+        for pid, entry in entries.items():
+            likelihoods, cost = options[pid]
+            info_gain = posteriors[likelihoods][3]
+            cost_weighted_ig = info_gain / cost
+            future_gain = sum(cross_gains[likelihoods])
+            if likelihoods in same_gains:
+                first, second = cheapest[likelihoods]
+                next_cost = options[second if first == pid else first][1]
+                future_gain = sum(max(gain, same / next_cost)
+                                  for gain, same in zip(cross_gains[likelihoods], same_gains[likelihoods]))
+            lookahead = cost_weighted_ig + future_gain
+            red_bonus = 0.04 if entry.is_red_flag_signal and has_red_flag else 0.0
+            scored_questions.append((lookahead + red_bonus, info_gain, pid, lookahead))
+
+        scored_questions.sort(key=lambda item: (-item[0], -item[1], item[2]))
+        top_questions = []
+        for _, info_gain, pid, lookahead in scored_questions[:max_questions]:
+            if info_gain < 1e-4:
                 continue
-
-            post_pos = [(p_d * q) / p_pos for p_d, q in zip(prior_dist, likelihoods)]
-            post_neg = [(p_d * (1.0 - q)) / p_neg for p_d, q in zip(prior_dist, likelihoods)]
-
-            expected_entropy = p_pos * shannon_entropy_bits(post_pos) + p_neg * shannon_entropy_bits(post_neg)
-            info_gain = max(0.0, prior_entropy - expected_entropy)
+            entry = entries[pid]
+            likelihoods, cost = options[pid]
+            post_pos, post_neg, expected_entropy, _ = posteriors[likelihoods]
+            cost_weighted_ig = info_gain / cost
             disc_power = max(likelihoods) - min(likelihoods)
 
             # Identify which disease leads if phenotype is present vs. excluded
@@ -163,24 +182,12 @@ class InformationGainQuestionPlanner:
                 c.name_zh for c, q in zip(candidates, likelihoods) if q >= 0.45
             ] or [pos_leader]
 
-            # Urgent red-flag tie-breaker bonus only when IG is comparable
-            red_bonus = 0.04 if (entry.is_red_flag_signal and any(c.is_red_flag for c in candidates)) else 0.0
-
             question_text = entry.question_prompt or f"患者是否存在「{entry.name_zh}」表现？"
             rationale = (
                 f"预期信息增益 ΔH={info_gain:.3f} bits（区分度 {disc_power:.2f}）："
                 f"若阳性更支持「{pos_leader}」，若阴性更倾向「{neg_leader}」。"
             )
 
-            cost_weighted_ig = info_gain / cost
-            future_gain = sum(cross_gains[likelihoods])
-            if likelihoods in same_gains:
-                first, second = cheapest[likelihoods]
-                next_cost = options[second if first == pid else first][2]
-                future_gain = sum(max(gain, same / next_cost)
-                                  for gain, same in zip(cross_gains[likelihoods], same_gains[likelihoods]))
-            lookahead = cost_weighted_ig + future_gain
-            ranking_score = lookahead + red_bonus
             q_obj = DifferentialQuestion(
                 question_id=f"Q_{pid.replace(':', '_')}",
                 phenotype_id=pid,
@@ -214,10 +221,7 @@ class InformationGainQuestionPlanner:
                     ),
                 ],
             )
-            scored_questions.append((ranking_score, info_gain, pid, q_obj))
-
-        scored_questions.sort(key=lambda item: (-item[0], -item[1], item[2]))
-        top_questions = [item[3] for item in scored_questions[:max_questions] if item[1] >= 1e-4]
+            top_questions.append(q_obj)
 
         # Can still improve differential if top candidate is not overwhelmingly dominant or significant IG exists
         top_prob = prior_dist[0]

@@ -19,3 +19,13 @@ The request contains clinical text, a structured demographic/history profile, op
 - `medgraph validate-kg` validates JSON Schema, graph references, terminology collisions, safety-rule consistency, information-content monotonicity, and disease feature coverage.
 - `medgraph benchmark --suite clinical_300` evaluates the bundled 300 synthetic cases offline.
 - `medgraph benchmark --suite clinical_300 --live-llm` optionally compares an OpenAI-compatible model. Set `MEDGRAPH_BENCH_BASE_URL`, `MEDGRAPH_BENCH_MODEL`, and optionally `MEDGRAPH_BENCH_API_KEY` in the environment.
+
+To regenerate the offline metrics table from a local run:
+
+```sh
+medgraph benchmark --suite clinical_300 --markdown docs/benchmark-300.md
+```
+
+The opt-in comparison has a provider-stub smoke test. It covers all 294 labeled
+cases, checks requests from both arms, and verifies that both sets of metrics
+appear in the CLI JSON without contacting an external provider.

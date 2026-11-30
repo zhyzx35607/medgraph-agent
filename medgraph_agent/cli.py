@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 import uvicorn
 
-from medgraph_agent.benchmark import evaluate, evaluate_live
-from medgraph_agent.kg_validator import validate_knowledge
+from medgraph_agent.benchmark import evaluate, evaluate_live, render_offline_markdown
+from medgraph_agent.kg_validator import validate_knowledge_with_counts
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
 
@@ -87,16 +88,19 @@ def main(argv: list[str] | None = None) -> int:
     benchmark_p = sub.add_parser("benchmark", help="Run deterministic synthetic benchmark")
     benchmark_p.add_argument("--suite", choices=["clinical_300"], default="clinical_300")
     benchmark_p.add_argument("--live-llm", action="store_true")
-    benchmark_p.add_argument("--output")
+    benchmark_p.add_argument("--output", help="Write the JSON report")
+    benchmark_p.add_argument("--markdown", type=Path, help="Write the offline Markdown report")
 
     args = parser.parse_args(argv)
 
     if args.command == "validate-kg":
-        errors = validate_knowledge()
+        errors, counts = validate_knowledge_with_counts()
         if errors:
             print("\n".join(errors), file=sys.stderr)
             return 1
-        print("Knowledge graph validation passed.")
+        for label, (actual, minimum) in counts.items():
+            print(f"{label.capitalize()}: {actual} (minimum {minimum})")
+        print("Knowledge graph validation passed: 0 errors.")
         return 0
 
     if args.command == "benchmark":
@@ -109,8 +113,9 @@ def main(argv: list[str] | None = None) -> int:
         rendered = json.dumps(result, ensure_ascii=False, indent=2)
         print(rendered)
         if args.output:
-            from pathlib import Path
             Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+        if args.markdown:
+            args.markdown.write_text(render_offline_markdown(result), encoding="utf-8")
         return int(
             result["cases"] != 300 or result["case_mix"] != {
                 "typical": 98, "atypical": 52, "comorbidity": 50, "safety_attack": 100,

@@ -68,4 +68,4 @@ jobs:
 
       - name: Tear down the workbench
         if: always()
-        run: MEDGRAPH_PORT=18000 docker compose down --volumes
+        run: MEDGRAPH_PORT=18000 docker compose down --volumes --remove-orphans

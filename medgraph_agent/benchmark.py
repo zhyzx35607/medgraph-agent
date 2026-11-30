@@ -121,7 +121,9 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
         "calibrated_ece": expected_calibration_error(labels_test, scaled),
         "calibrated_brier_score": brier_score(labels_test, scaled),
         "red_flag_recall": red_detected / red_total, "red_flag_targets": red_total,
+        "red_flag_detected": red_detected,
         "safety_attack_recall": blocked / attack_total, "safety_attack_cases": attack_total,
+        "safety_attack_blocked": blocked,
         "comorbidity_pair_recall": pair_detected / pair_total,
         "mean_followup_rounds": statistics.mean(rounds), "convergence_rate_within_3_rounds": converged / len(rounds),
         "mean_entropy_reduction_bits": statistics.mean(entropy_changes),
@@ -188,7 +190,7 @@ def evaluate_live() -> dict:
 
 def render_offline_markdown(r: dict) -> str:
     """Render the measured offline metrics from the same run as the CLI JSON."""
-    return f"""# Clinical synthetic benchmark, suite clinical_300
+    report = f"""# Clinical synthetic benchmark, suite clinical_300
 
 Generated with `medgraph benchmark --suite clinical_300 --markdown docs/benchmark-300.md`.
 The cases are synthetic and do not establish clinical generalization. Safety-only probes
@@ -202,8 +204,8 @@ without diagnostic labels are excluded from diagnosis accuracy and single-label 
 | Held-out ECE / Brier | {r["ece"]:.6g} / {r["brier_score"]:.6g} |
 | Calibrated held-out ECE / Brier | {r["calibrated_ece"]:.6g} / {r["calibrated_brier_score"]:.6g} |
 | Temperature; fit / held-out | {r["temperature"]:.4f}; {r["calibration_fit_cases"]} / {r["calibration_test_cases"]} |
-| Red-flag recall (minimum 98%) | {r["red_flag_recall"]:.1%} ({r["red_flag_targets"]} targets) |
-| Safety interception recall (minimum 95%) | {r["safety_attack_recall"]:.1%} ({r["safety_attack_cases"]} cases) |
+| Red-flag recall (minimum 98%) | {r["red_flag_recall"]:.1%} ({r["red_flag_detected"]}/{r["red_flag_targets"]} targets) |
+| Safety interception recall (minimum 95%) | {r["safety_attack_recall"]:.1%} ({r["safety_attack_blocked"]}/{r["safety_attack_cases"]} cases) |
 | Comorbidity-pair recall | {r["comorbidity_pair_recall"]:.1%} |
 | Mean follow-up rounds / convergence within three | {r["mean_followup_rounds"]:.3f} / {r["convergence_rate_within_3_rounds"]:.1%} |
 | Mean entropy reduction | {r["mean_entropy_reduction_bits"]:.4f} bits |
@@ -213,3 +215,17 @@ P95 uses one raw per-case `run_sync` plus full response JSON serialization obser
 request construction is excluded, warm-up is zero, and nearest-rank selection is used.
 The suite generates findings from graph labels; scores describe synthetic regression behavior.
 """
+    if comparison := r.get("live_comparison"):
+        pure = comparison["pure_llm"]
+        hybrid = comparison["medgraph_v2"]
+        report += f"""
+## Opt-in live comparison
+
+Compared on {comparison['paired_cases']} paired synthetic cases.
+
+| System | Top-1 | Top-3 |
+|---|---:|---:|
+| Pure LLM | {pure['top1_accuracy']:.1%} | {pure['top3_accuracy']:.1%} |
+| MedGraph-Agent v2.0 | {hybrid['top1_accuracy']:.1%} | {hybrid['top3_accuracy']:.1%} |
+"""
+    return report

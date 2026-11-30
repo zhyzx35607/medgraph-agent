@@ -38,10 +38,6 @@ class AhoCorasick:
                 self.failure[child] = target
                 self.suffix[child] = target if self.output[target] else self.suffix[target]
                 queue.append(child)
-        self.output_links = [0] * len(self.transitions)
-        for node in range(len(self.transitions)):
-            fallback = self.failure[node]
-            self.output_links[node] = fallback if self.direct_outputs[fallback] else self.output_links[fallback]
 
     def matches(self, text: str) -> Iterator[tuple[int, int, str]]:
         node = 0
@@ -51,8 +47,8 @@ class AhoCorasick:
             node = self.transitions[node].get(char, 0)
             for term in self.direct_outputs[node]:
                 yield end - len(term), end, term
-            suffix = self.output_links[node]
+            suffix = self.suffix[node]
             while suffix:
                 for term in self.direct_outputs[suffix]:
                     yield end - len(term), end, term
-                suffix = self.output_links[suffix]
+                suffix = self.suffix[suffix]

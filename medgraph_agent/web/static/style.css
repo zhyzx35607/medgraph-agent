@@ -564,3 +564,19 @@ select:focus {
 .entropy-chart { width: 100%; max-height: 9rem; }
 .entropy-chart text { fill: #64748b; font-size: 12px; }
 .ddi-matrix, .benchmark-overview { margin-top: .75rem; padding: .8rem; border-radius: .65rem; background: #f1f5f9; }
+.ddi-matrix { overflow-x: auto; }
+.ddi-matrix table { border-collapse: collapse; }
+.ddi-matrix th, .ddi-matrix td { border: 1px solid #cbd5e1; padding: .4rem .6rem; }
+
+.benchmark-overview dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .35rem 1rem;
+  margin: 0;
+}
+
+.benchmark-overview dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

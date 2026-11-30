@@ -47,6 +47,11 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -55,7 +60,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "b3eaaa42fa9ebc72809ae7d1dd35fc7f5813b011aca2c2dcd6124208f1ad4288"
+        "content_sha256": "27148e23256ac4433135f3ce5d558ed36bb6ff737eb8b0ccb485f1be784d952d"
       }
     },
     {
@@ -159,6 +164,11 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -167,7 +177,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "8e6dda1f2a21b27eeee9bd002ff76998a781d379b9bfb00decff9fd334628e5a"
+        "content_sha256": "b1f87070816039f7b087e3195ca31a3d1042e2899c7553331dbea127e02881d2"
       }
     },
     {
@@ -215,6 +225,11 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -223,7 +238,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "e80fa0ac8e9bc4492576e13d86bb2810d91bfca5b49b1494c343c92da8f0021d"
+        "content_sha256": "28d364ae1d79f8fb5fa88ad8e612872bd2a8b7c8f66578c70de14aec9fc6041d"
       }
     },
     {
@@ -271,6 +286,11 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -279,7 +299,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "afbc9e0bafbdd65a1edff97be342ea9774cc26b5163eb08df0b4be87cca6ee96"
+        "content_sha256": "5ebfe2b4bfa2de664e5f1601668f44986b4d3b40df73715a911ec7347691ed36"
       }
     },
     {
@@ -383,6 +403,16 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -391,7 +421,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "ea4dcc9016092addb7dfdcdc53dd298ed49076d22783c963de3194da48570ab3"
+        "content_sha256": "9f35e6e520e7e3d98850fcd75375624ce1664ee6e6264fa0dd475ecde419602d"
       }
     },
     {
@@ -439,6 +469,16 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -447,7 +487,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "19aab62d73ee58e311b8eda052f6a3e999acb87c4d289c120fa07634fbba27b2"
+        "content_sha256": "6ce22b0f128d324774a504b51705791935695123ccf861a9341b61543c20bc8c"
       }
     },
     {
@@ -495,6 +535,11 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -503,7 +548,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "18f1301261f5d096b73664ede80552d4e8f4ee9042061c2dcac63706cd76d5f1"
+        "content_sha256": "58652abc7e54ef67bd892d5dd8d2911a198670ee2f53d6c6743864bb6af0bfac"
       }
     },
     {
@@ -755,6 +800,11 @@
           "weight": 0.53,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -763,7 +813,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "b97eda9efa4aafc4da082db1b1da0575d5b4bce94beffc0db9ea4a85fc712e6d"
+        "content_sha256": "d73dcfca2109b33f05309c897c6dc9e959f6b35eee21a4f31baf370875db0e6f"
       }
     }
   ],
@@ -1962,6 +2012,23 @@
         "source_type": "public_synthetic",
         "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
         "content_sha256": "c595e493a804345018ec326ff8545846e4321962bfabe9991710bd8af98a3c5c"
+      }
+    },
+    {
+      "id": "HP:0100749",
+      "name_zh": "胸痛",
+      "name_en": "Chest pain",
+      "category": "symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否有胸痛？",
+      "synonyms": [
+        "胸部疼痛",
+        "chest discomfort"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology HP:0100749 and public medical textbook symptom summaries",
+        "content_sha256": "84d58adef6bd5e4b5942ac6c6eba95d317e24868fd7b06b1a78b4f5b4c11b7b3"
       }
     }
   ],

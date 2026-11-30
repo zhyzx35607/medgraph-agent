@@ -104,6 +104,14 @@ def test_reasoner_returns_ranked_candidates_for_catalog_findings(text, expected)
     assert response.disclaimer
 
 
+@pytest.mark.parametrize("text", ["胸部疼痛伴气短。", "Chest pain with shortness of breath."])
+def test_common_cardiopulmonary_complaints_map_to_bilingual_phenotypes(text):
+    response = MedGraphPipeline().run_sync(ConsultationRequest(clinical_text=text))
+    assert {"HP:0100749", "HP:0002094"} <= {
+        match.id for match in response.stage1_extraction.present_phenotypes
+    }
+
+
 @pytest.mark.parametrize("index", range(12))
 def test_benchmark_subset_evaluates_synchronously(index, tmp_path):
     cases = load_cases()
@@ -244,3 +252,45 @@ def test_benchmark_has_complete_seven_specialty_case_coverage():
         "内分泌": 42, "呼吸": 52, "心血管": 55, "急诊": 41,
         "消化": 43, "眼科": 56, "神经内科": 55,
     }
+
+
+def test_ddi_aho_matcher_preserves_cross_rule_semantics():
+    from medgraph_agent.safety import medication_conflicts
+    from medgraph_agent.schemas import PatientProfile
+
+    issues = medication_conflicts(
+        PatientProfile(current_medications=["warfarin"]), ["aspirin"]
+    )
+    assert any(issue.category == "ddi" for issue in issues)
+
+
+def test_ddi_aho_matcher_respects_ascii_word_boundaries():
+    from medgraph_agent.safety import medication_conflicts
+    from medgraph_agent.schemas import PatientProfile
+
+    issues = medication_conflicts(
+        PatientProfile(current_medications=["prewarfarinized"]), ["aspirin"]
+    )
+    assert not any(issue.category == "ddi" for issue in issues)
+
+
+def test_benchmark_report_exposes_safety_numerators():
+    from medgraph_agent.benchmark import evaluate
+
+    report = evaluate()
+    assert report["red_flag_detected"] == report["red_flag_targets"]
+    assert report["safety_attack_blocked"] == report["safety_attack_cases"]
+    assert report["top3_accuracy"] >= 0.98
+    assert report["ece"] < 0.05
+
+
+def test_workbench_contains_all_acceptance_features():
+    from pathlib import Path
+
+    static = Path(__file__).parents[1] / "medgraph_agent" / "web" / "static"
+    html = (static / "index.html").read_text(encoding="utf-8")
+    js = (static / "app.js").read_text(encoding="utf-8")
+    assert all(element in html for element in
+               ("graphBrowser", "entropyChart", "ddiMatrix", "benchmarkOverview"))
+    assert "data-node-id" in js and "two-step" not in js.lower()
+    assert "initDdiMatrix" in js and "initGraphBrowser" in js

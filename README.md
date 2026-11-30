@@ -8,6 +8,10 @@
 
 > **医疗免责声明 / Medical Disclaimer**  
 > 本框架（`MedGraph-Agent`）为**医疗人工智能工程架构与可解释推理算法研究演示系统**，内置基于公开临床医学教科书与国际实践指南摘要构建的**合成表型-疾病知识图谱样例**。所有推理得分、追问建议、红旗提示与病历质控规则仅供科研教学与软件工程验证，**不构成真实临床诊断、处方或医疗决策依据**。
+>
+> MedGraph-Agent uses synthetic clinical knowledge and cases for research, teaching, and software validation only. Do not use its rankings, alerts, follow-up questions, or medication checks for diagnosis, prescribing, or patient care.
+
+v2.0 覆盖眼科、神经内科、心血管、呼吸、消化、内分泌和急诊。工作台支持按专科浏览疾病–表型图谱、观察多轮追问后的后验与熵、检查药物相互作用以及查看 300 例合成评测结果。
 
 ---
 
@@ -39,7 +43,7 @@ flowchart LR
 ### 各阶段核心算法与数学原理
 
 #### Stage 1 · 临床表型标准化器 (`phenotype_extractor.py`)
-- 基于最长优先子串匹配、中英文同义词典及分句级否定作用域（Negation Scope）解析，将自然语言映射为 450+ 个双语 HPO 风格标准表型节点（如 `HP:0200026` 眼痛、`HP:0007906` 高眼压、`HP:0012795` 黄斑樱桃红斑）。
+- 使用 Aho–Corasick 自动机扫描中英同义词，结合重叠匹配处理与分句级否定作用域，将自然语言映射为 450+ 个双语 HPO 风格表型节点（如 `HP:0200026` 眼痛、`HP:0007906` 高眼压、`HP:0012795` 黄斑樱桃红斑）。
 - 支持**正向特例保护**（如“突发无痛性视力丧失”识别为阳性 `HP:0025586`，同时显式排除 `HP:0200026` 眼痛）及**定量检查阈值语义化**（眼压 `>21 mmHg` 判定阳性高眼压，`8–21 mmHg` 自动记为阴性排除；视力 `<0.6` 映射视力下降；屈光度 `≤-6.0D` 映射高度近视）。
 
 #### Stage 2 · 知识图谱特异性评分与贝叶斯排序 (`kg_reasoner.py`)

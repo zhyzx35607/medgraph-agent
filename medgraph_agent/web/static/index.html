@@ -42,7 +42,7 @@
       </div>
 
       <div class="field-group">
-        <label for="clinicalText">主诉 / 现病史 / 裂隙灯与眼底体征</label>
+        <label for="clinicalText">主诉 / 现病史 / 检查所见</label>
         <textarea id="clinicalText" rows="5" placeholder="输入自然语言临床描述，支持显式阴性（如：否认眼痛、无高眼压）及数值（如：眼压48mmHg）..."></textarea>
       </div>
 
@@ -68,6 +68,10 @@
           <input type="text" id="patientHistory" placeholder="如：支气管哮喘, 高血压" />
         </div>
       </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="patientPregnant" /> 妊娠
+      </label>
 
       <div class="field-group">
         <label for="proposedPlan">拟定医嘱/处置方案（每行一条，用于 Stage 5 质控核验）</label>
@@ -99,6 +103,7 @@
         <button type="button" id="runStreamBtn" class="btn-primary">启动五阶段 SSE 透视推理</button>
         <button type="button" id="runSyncBtn" class="btn-secondary">快速同步推理</button>
       </div>
+      <div class="meta-text" id="consultationStatus" role="status"></div>
 
       <!-- Stage Timeline Stepper -->
       <div class="stage-stepper" id="stageStepper">
@@ -137,6 +142,7 @@
             <span class="meta-text" id="otherProbText">未建模假说: --</span>
           </div>
           <div id="diseaseRanking" class="ranking-list empty-hint">等待图谱评分...</div>
+          <div id="comorbidityHypotheses" class="meta-text" aria-live="polite"></div>
         </article>
       </div>
 
@@ -146,6 +152,9 @@
           <label>专科筛选 <select id="specialtyFilter"><option value="">全部专科</option></select></label>
           <label>节点筛选 <select id="graphNodeFilter"><option value="all">疾病与表型</option><option value="disease">疾病</option><option value="phenotype">表型</option></select></label>
         </div>
+        <button type="button" id="graphPrevious">上一页</button>
+        <span id="graphPage" aria-live="polite"></span>
+        <button type="button" id="graphNext">下一页</button>
         <div id="graphBrowser" class="graph-browser" aria-label="疾病与表型关联图"></div>
         <div id="graphDetails" role="status">选择疾病或表型节点查看详情。</div>
       </article>

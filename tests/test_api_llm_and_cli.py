@@ -1,5 +1,6 @@
 """End-to-end tests: FastAPI REST/SSE, OpenAI MockTransport adapter, and CLI commands."""
 
+import importlib
 import json
 
 import httpx
@@ -9,6 +10,8 @@ from fastapi.testclient import TestClient
 from medgraph_agent.cli import main as cli_main
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, LLMConfig
+
+web_app = importlib.import_module("medgraph_agent.web.app")
 from medgraph_agent.web.app import create_app
 
 
@@ -25,13 +28,23 @@ def test_fastapi_health_catalog_and_workbench_html():
     health = r_health.json()
     assert health["status"] == "ok"
     assert health["disease_count"] >= 120
-    assert health["phenotype_count"] >= 45
+    assert health["phenotype_count"] >= 450
 
     r_cat = client.get("/api/catalog")
     assert r_cat.status_code == 200
     catalog = r_cat.json()
     assert len(catalog["demo_cases"]) == 5
     assert len(catalog["guidelines"]) >= 80
+
+
+def test_workbench_startup_rejects_invalid_knowledge(monkeypatch):
+    # The app refuses to finish startup unless its graph validation guard succeeds.
+    monkeypatch.setattr(
+        web_app, "validate_or_raise",
+        lambda: (_ for _ in ()).throw(ValueError("broken synthetic reference")),
+    )
+    with pytest.raises(ValueError, match="broken synthetic reference"):
+        web_app.create_app()
 
 
 def test_fastapi_consult_rest_endpoint():

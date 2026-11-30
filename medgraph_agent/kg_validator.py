@@ -5,13 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import defaultdict
+from itertools import product
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
 from medgraph_agent.kg_reasoner import KnowledgeGraphReasoner
 from medgraph_agent.knowledge import DIRECTORY, SPECIALTIES
-from medgraph_agent.safety import safety_rules
 
 BASE = Path(__file__).resolve().parent / "data"
 
@@ -93,20 +93,32 @@ def validate_knowledge_with_counts() -> tuple[list[str], dict[str, tuple[int, in
                       for did in guideline.get("disease_ids", []) if did not in dids)
         errors.extend(f"{guideline['id']} references unknown phenotype {pid}"
                       for pid in guideline.get("phenotype_ids", []) if pid not in pids)
-    seen_rules = set()
+    seen_conditions: dict[tuple[str, tuple[str, ...]], str] = {}
     rule_ids = set()
-    for rule in safety_rules():
+    rules = json.loads((DIRECTORY / "safety.json").read_text(encoding="utf-8"))
+    safety_schema = {"type": "array", "items": {"$ref": "#/$defs/safety_rule"}, "$defs": schema["$defs"]}
+    errors.extend(f"safety/{error.json_path}: {error.message}"
+                  for error in Draft202012Validator(safety_schema).iter_errors(rules))
+    if errors:
+        return errors, {}
+    for rule in rules:
         kind, trigger, drugs = rule["kind"], rule["trigger"], rule["drugs"]
-        operands = (tuple(sorted(drugs)), tuple(sorted(trigger)))
-        condition = (kind, tuple(sorted(operands)) if kind == "ddi" else operands)
-        if not drugs or not trigger or condition in seen_rules or rule["id"] in rule_ids:
-            errors.append(f"empty or conflicting rule {rule['id']}")
-        if kind == "ddi" and set(drugs).intersection(trigger):
-            errors.append(f"self-interaction in {rule['id']}")
+        rule_id = rule["id"]
+        if rule_id in rule_ids:
+            errors.append(f"duplicate safety rule ID {rule_id}")
+        for drug, operand in product(drugs, trigger):
+            terms = (drug.casefold().strip(), operand.casefold().strip())
+            if kind == "ddi":
+                terms = tuple(sorted(terms))
+                if terms[0] == terms[1]:
+                    errors.append(f"self-interaction in {rule_id}")
+            condition = (kind, terms)
+            previous_rule = seen_conditions.setdefault(condition, rule_id)
+            if previous_rule != rule_id:
+                errors.append(f"overlapping safety condition in {previous_rule} and {rule_id}: {terms}")
         if kind == "disease_drug_contraindication" and not set(trigger) <= dids:
-            errors.append(f"unknown disease in {rule['id']}")
-        seen_rules.add(condition)
-        rule_ids.add(rule["id"])
+            errors.append(f"unknown disease in {rule_id}")
+        rule_ids.add(rule_id)
     counts = {
         "diseases": (len(dids), 120),
         "phenotypes": (len(pids), 450),
@@ -127,13 +139,17 @@ def validate_knowledge_with_counts() -> tuple[list[str], dict[str, tuple[int, in
         if len(weights) != 1 or not 0 < weight < previous:
             errors.append(f"IC monotonicity failed at document frequency {frequency}")
         previous = weight
+    by_signature: dict[frozenset[str], str] = {}
     for disease in diseases:
-        distinctive = [
+        distinctive = frozenset(
             pid for pid, edge in disease["phenotypes"].items()
             if edge["weight"] >= 0.5 and reasoner.get_ic(pid) >= 1
-        ]
+        )
         if len(distinctive) < 2:
             errors.append(f"{disease['id']} has fewer than two high-specificity features")
+        other = by_signature.setdefault(distinctive, disease["id"])
+        if other != disease["id"]:
+            errors.append(f"{disease['id']} and {other} have identical high-specificity feature sets")
     return errors, counts
 
 

@@ -23,11 +23,11 @@ from medgraph_agent.schemas import (
 DEFAULT_PHENOTYPES_PATH = Path(__file__).resolve().parent / "data" / "phenotypes.json"
 
 # Clause splitters break negation propagation across independent clinical statements
-CLAUSE_SPLIT_RE = re.compile(r"[，,。；;！!？?\n\r]+|(?=(?:但|惟|唯|查体|裂隙灯|眼底|伴随|伴有|并见|同时有))")
+CLAUSE_SPLIT_RE = re.compile(r"[，,。；;！!？?\n\r]+|\.(?=\s|$)|(?=(?:但|惟|唯|查体|裂隙灯|眼底|并见|同时有)|(?<!不)伴[随有])")
 
 # Explicit negation cues in Chinese & English clinical notes
 NEGATION_PREFIX_RE = re.compile(
-    r"(否认|未见|未发现|未诉|未出现|排除|无明显|不伴|不伴有|没有|无|denies|no\s+evidence\s+of|without|no\b)",
+    r"(否认|未见|未发现|未诉|未出现|排除|无明显|不伴[随有]?|没有|无|denies|no\s+evidence\s+of|without|no\b)",
     re.IGNORECASE,
 )
 
@@ -55,6 +55,21 @@ SERIAL_TROPONIN_RE = re.compile(
     r"(?:肌钙蛋白|troponin)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:→|->|升至)\s*"
     r"(\d+(?:\.\d+)?)\s*ng/L\s*[(（](?:参考上限|ULN)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*ng/L[)）]",
     re.IGNORECASE,
+)
+
+
+_BILATERAL_RE = re.compile(r"(双眼|双侧|两眼|\bOU\b|\bbilateral\b)", re.IGNORECASE)
+_RIGHT_RE = re.compile(r"(右眼|右侧|\bOD\b|\bright\s+eye\b)", re.IGNORECASE)
+_LEFT_RE = re.compile(r"(左眼|左侧|\bOS\b|\bleft\s+eye\b)", re.IGNORECASE)
+_HYPERACUTE_RE = re.compile(r"(突发|骤然|骤降|瞬间|数分钟|(?<!\d)[1-4]\s*小时|\bsudden\b|\babrupt\b)", re.IGNORECASE)
+_SUBACUTE_RE = re.compile(r"(亚急性|(?<!\d)[1-3]\s*周|\bsubacute\b)", re.IGNORECASE)
+_ACUTE_RE = re.compile(r"(急性|半天|(?<!\d)[1-7]\s*[天日]|数日|\bacute\b)", re.IGNORECASE)
+_CHRONIC_RE = re.compile(r"(渐进性|慢性|数年|\d+\s*(?:个月|月|年)|\bchronic\b|\bgradual\b)", re.IGNORECASE)
+_COLLOQUIAL_RULES = (
+        (re.compile(r"(不痛|无痛性|无眼痛|\bpainless\b)", re.IGNORECASE), "HP:0200026"),
+        (re.compile(r"(不痒|无眼痒)", re.IGNORECASE), "HP:0030838"),
+        (re.compile(r"(眼不红|不红|无充血)", re.IGNORECASE), "HP:0030833"),
+        (re.compile(r"(不畏光|不怕光)", re.IGNORECASE), "HP:0000992"),
 )
 
 
@@ -108,11 +123,13 @@ class ClinicalPhenotypeExtractor:
 
     def _matches(self, clause: str) -> Iterable[tuple[int, int, str, str, str]]:
         # Case conversion can expand Unicode characters. Preserve source offsets.
-        parts = [char.lower() for char in clause]
-        lowered = "".join(parts)
-        offsets = range(len(clause)) if len(lowered) == len(clause) else [
-            index for index, part in enumerate(parts) for _ in part
-        ]
+        # Per-character lowering preserves the original handling of contextual Greek sigma.
+        lowered = clause.lower() if "Σ" not in clause else "".join(map(str.lower, clause))
+        offsets = range(len(clause))
+        if len(lowered) != len(clause):
+            parts = [char.lower() for char in clause]
+            lowered = "".join(parts)
+            offsets = [index for index, part in enumerate(parts) for _ in part]
         longest_at_start: dict[int, tuple[int, str]] = {}
         for start, end, term in self.matcher.matches(lowered):
             if term.isascii() and (
@@ -136,11 +153,11 @@ class ClinicalPhenotypeExtractor:
 
     @staticmethod
     def detect_laterality(text: str) -> Laterality:
-        has_bi = bool(re.search(r"(双眼|双侧|两眼|\bOU\b|\bbilateral\b)", text, re.IGNORECASE))
+        has_bi = bool(_BILATERAL_RE.search(text))
         if has_bi:
             return "bilateral"
-        has_right = bool(re.search(r"(右眼|右侧|\bOD\b|\bright\s+eye\b)", text, re.IGNORECASE))
-        has_left = bool(re.search(r"(左眼|左侧|\bOS\b|\bleft\s+eye\b)", text, re.IGNORECASE))
+        has_right = bool(_RIGHT_RE.search(text))
+        has_left = bool(_LEFT_RE.search(text))
         if has_right and has_left:
             return "bilateral"
         if has_right:
@@ -154,13 +171,13 @@ class ClinicalPhenotypeExtractor:
         durations = DURATION_RE.findall(text)
         duration_str = durations[0].strip() if durations else ""
 
-        if re.search(r"(突发|骤然|骤降|瞬间|数分钟|1小时|2小时|3小时|4小时|\bsudden\b|\babrupt\b)", text, re.IGNORECASE):
+        if _HYPERACUTE_RE.search(text):
             return "hyperacute", duration_str
-        if re.search(r"(亚急性|[1-3]\s*周|\bsubacute\b)", text, re.IGNORECASE):
+        if _SUBACUTE_RE.search(text):
             return "subacute", duration_str
-        if re.search(r"(急性|半天|[1-7]\s*[天日]|数日|\bacute\b)", text, re.IGNORECASE):
+        if _ACUTE_RE.search(text):
             return "acute", duration_str
-        if re.search(r"(渐进性|慢性|数年|\d+\s*(?:个月|月|年)|\bchronic\b|\bgradual\b)", text, re.IGNORECASE):
+        if _CHRONIC_RE.search(text):
             return "chronic", duration_str
         return "unspecified", duration_str
 
@@ -197,14 +214,8 @@ class ClinicalPhenotypeExtractor:
         resolved: dict[str, ExtractedPhenotype],
     ) -> None:
         """Captures compact colloquial negated forms like '不痛不痒', '眼不红', '无痛性'."""
-        colloquial_rules = [
-            (r"(不痛|无痛性|无眼痛|\bpainless\b)", "HP:0200026"),
-            (r"(不痒|无眼痒)", "HP:0030838"),
-            (r"(眼不红|不红|无充血)", "HP:0030833"),
-            (r"(不畏光|不怕光)", "HP:0000992"),
-        ]
-        for pattern, pid in colloquial_rules:
-            m = re.search(pattern, clause, re.IGNORECASE)
+        for pattern, pid in _COLLOQUIAL_RULES:
+            m = pattern.search(clause)
             if m and pid in self.entries:
                 entry = self.entries[pid]
                 resolved[pid] = ExtractedPhenotype(
@@ -343,7 +354,13 @@ class ClinicalPhenotypeExtractor:
                     is_red_flag_signal=entry.is_red_flag_signal,
                 )
 
-    def _apply_vital_and_lab_rules(self, clause, onset, duration, resolved):
+    def _apply_vital_and_lab_rules(
+        self,
+        clause: str,
+        onset: OnsetModifier,
+        duration: str,
+        resolved: dict[str, ExtractedPhenotype],
+    ) -> None:
         matches = [
             (match, pid)
             for pattern, op, threshold, pid in NUMERIC_FINDINGS

@@ -254,6 +254,7 @@ class MedGraphPipeline:
                 "disclaimer": result.disclaimer,
                 "stage_timings_ms": result.stage_timings_ms,
                 "llm_clinical_brief": result.llm_clinical_brief,
+                "comorbidity_hypotheses": result.comorbidity_hypotheses,
                 "result": result.model_dump(),
             },
         )

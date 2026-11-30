@@ -4,7 +4,11 @@
   let demoCases = [];
   let followupAnswers = [];
   const entropyHistory = [];
-  let lastPosterior = "";
+  let reasoningCandidates = [];
+  let activeConsultation;
+  let lastCase = "";
+  const markupEscapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const escapeText = (value) => String(value).replace(/[&<>"']/g, (char) => markupEscapes[char]);
 
   const el = (id) => document.getElementById(id);
 
@@ -25,7 +29,8 @@
         sex: el("patientSex").value,
         allergies: splitCsv(el("patientAllergies").value),
         past_history: splitCsv(el("patientHistory").value),
-        current_medications: []
+        current_medications: splitCsv(el("medicationList").value),
+        pregnant: el("patientPregnant").checked
       },
       followup_answers: followupAnswers,
       proposed_plan: el("proposedPlan").value
@@ -75,7 +80,7 @@
     tags.innerHTML = followupAnswers
       .map((a) => {
         const cls = a.status === "present" ? "present" : "excluded";
-        return `<span class="tag ${cls}">${a.phenotype_id}: ${a.note || a.status}</span>`;
+        return `<span class="tag ${cls}">${escapeText(a.phenotype_id)}: ${escapeText(a.note || a.status)}</span>`;
       })
       .join("");
   }
@@ -91,7 +96,7 @@
       presEl.innerHTML = s1.present_phenotypes
         .map(
           (p) =>
-            `<span class="tag present ${p.is_red_flag_signal ? "red-signal" : ""}">+${p.name_zh} <small>${p.id}</small></span>`
+            `<span class="tag present ${p.is_red_flag_signal ? "red-signal" : ""}">+${escapeText(p.name_zh)} <small>${escapeText(p.id)}</small></span>`
         )
         .join("");
     }
@@ -101,22 +106,22 @@
       exclEl.innerHTML = "<span class='empty-hint'>无显式阴性排除项</span>";
     } else {
       exclEl.innerHTML = s1.excluded_phenotypes
-        .map((p) => `<span class="tag excluded">-${p.name_zh} <small>${p.id}</small></span>`)
+        .map((p) => `<span class="tag excluded">-${escapeText(p.name_zh)} <small>${escapeText(p.id)}</small></span>`)
         .join("");
     }
   }
 
   function renderStage2(s2) {
-    window.lastReasoningCandidates = s2.candidates || [];
+    reasoningCandidates = s2.candidates || [];
     const banner = el("redFlagBanner");
     if (s2.red_flag_alerts && s2.red_flag_alerts.length) {
       banner.hidden = false;
       banner.innerHTML = s2.red_flag_alerts
         .map(
           (rf) => `
-          <div class="red-flag-title">🚨 红旗重症预警 [${rf.severity.toUpperCase()}] · ${rf.disease_name}（后验 ${(rf.posterior_probability * 100).toFixed(1)}%）</div>
-          <div>${rf.reason}</div>
-          <div><small><strong>立即建议评估：</strong>${rf.immediate_actions.join(" / ")}</small></div>
+          <div class="red-flag-title">🚨 红旗重症预警 [${rf.severity.toUpperCase()}] · ${escapeText(rf.disease_name)}（后验 ${(rf.posterior_probability * 100).toFixed(1)}%）</div>
+          <div>${escapeText(rf.reason)}</div>
+          <div><small><strong>立即建议评估：</strong>${escapeText(rf.immediate_actions.join(" / "))}</small></div>
         `
         )
         .join("<hr/>");
@@ -139,7 +144,7 @@
         return `
           <div class="disease-card">
             <div class="disease-head">
-              <span class="disease-name">#${c.rank} ${c.name_zh} <small>(${c.icd10})</small></span>
+              <span class="disease-name">#${c.rank} ${escapeText(c.name_zh)} <small>(${escapeText(c.icd10)})</small></span>
               <span class="disease-prob">${(c.posterior_probability * 100).toFixed(1)}%</span>
             </div>
             <div class="bar-track" title="绿色: 阳性IC加分 | 蓝色: 核心协同加分">
@@ -160,20 +165,26 @@
 
   function renderStage3(s3) {
     el("entropyText").textContent = `当前竞争熵 H(D): ${s3.prior_entropy_bits.toFixed(3)} bits`;
-    entropyHistory.push(s3.prior_entropy_bits);
-    if (entropyHistory.length > 12) entropyHistory.shift();
-    const posterior = (window.lastReasoningCandidates || []).map((c) =>
+    entropyHistory[followupAnswers.length] = s3.prior_entropy_bits;
+    const posterior = reasoningCandidates.map((c) =>
       `${c.name_zh} ${(c.posterior_probability * 100).toFixed(1)}%`).join(" · ");
-    if (posterior && posterior !== lastPosterior) {
-      lastPosterior = posterior;
-      const node = el("posteriorUpdates");
-      if (node) node.textContent = posterior;
-    }
-    const points = entropyHistory.map((value, index) =>
-      `${16 + index * (608 / Math.max(entropyHistory.length - 1, 1))},${108 - Math.min(value, 7) * 14}`
-    ).join(" ");
-    el("entropyChart").innerHTML = `<polyline points="${points}" fill="none" stroke="#15803d" stroke-width="3"></polyline>
-      <text x="8" y="15">H(D), bits</text>`;
+    el("posteriorUpdates").textContent = posterior;
+    const ceiling = Math.max(1, Math.ceil(Math.max(...entropyHistory.filter(Number.isFinite))));
+    const points = entropyHistory.map((value, index) => ({
+      x: 44 + index * (576 / Math.max(entropyHistory.length - 1, 1)),
+      y: 94 - value / ceiling * 72,
+      value,
+      round: index
+    }));
+    el("entropyChart").innerHTML = `
+      <path d="M44 22V94H620" fill="none" stroke="#94a3b8"></path>
+      <text x="2" y="24">${ceiling} bit</text><text x="20" y="96">0</text>
+      <polyline points="${points.filter(Boolean).map(({ x, y }) => `${x},${y}`).join(" ")}" fill="none" stroke="#15803d" stroke-width="3"></polyline>
+      ${points.map(({ x, y, value, round }) => `
+        <circle cx="${x}" cy="${y}" r="4" fill="#15803d"><title>第 ${round} 轮 · ${value.toFixed(3)} bits</title></circle>`).join("")}
+      <text x="44" y="113">第 0 轮</text>
+      ${points.length > 1 ? `<text x="620" y="113" text-anchor="end">第 ${entropyHistory.length - 1} 轮</text>` : ""}
+    `;
     const qEl = el("questionCards");
     if (!s3.questions || !s3.questions.length) {
       qEl.innerHTML = "<span class='empty-hint'>当前候选已充分收敛或无剩余可追问表型。</span>";
@@ -184,16 +195,16 @@
         (q) => `
         <div class="q-card">
           <div class="q-meta">
-            <span>${q.phenotype_id} · ${q.phenotype_name}</span>
+            <span>${escapeText(q.phenotype_id)} · ${escapeText(q.phenotype_name)}</span>
             <span>ΔH = ${q.information_gain_bits.toFixed(4)} bits · 两步单位成本 ${q.two_step_cost_weighted_information_gain.toFixed(4)}</span>
           </div>
-          <div class="q-text">${q.question_text}</div>
-          <div class="q-rationale">${q.rationale}</div>
+          <div class="q-text">${escapeText(q.question_text)}</div>
+          <div class="q-rationale">${escapeText(q.rationale)}</div>
           <div class="q-options">
             ${q.options
               .map(
                 (opt) =>
-                  `<button type="button" class="q-opt-btn" data-pid="${q.phenotype_id}" data-status="${opt.status}" data-pname="${q.phenotype_name}">${opt.label} <small>(${opt.impact_hint})</small></button>`
+                  `<button type="button" class="q-opt-btn" data-pid="${escapeText(q.phenotype_id)}" data-status="${escapeText(opt.status)}" data-pname="${escapeText(q.phenotype_name)}">${escapeText(opt.label)} <small>(${escapeText(opt.impact_hint)})</small></button>`
               )
               .join("")}
           </div>
@@ -210,7 +221,7 @@
         followupAnswers = followupAnswers.filter((item) => item.phenotype_id !== pid);
         followupAnswers.push({ phenotype_id: pid, status, note: pname });
         renderFollowupMemory();
-        runStreamConsultation();
+        runConsultation("stream", true);
       });
     });
   }
@@ -226,13 +237,13 @@
         (ev) => `
         <div class="ev-card">
           <div class="ev-top">
-            <span class="ev-title">${ev.title}</span>
-            <span class="ev-level">${ev.evidence_level} · ${ev.grade}</span>
+            <span class="ev-title">${escapeText(ev.title)}</span>
+            <span class="ev-level">${escapeText(ev.evidence_level)} · ${escapeText(ev.grade)}</span>
           </div>
-          <div class="ev-source">${ev.guideline_id} | ${ev.source} (${ev.year}) · 相关度 ${ev.total_score.toFixed(2)}</div>
+          <div class="ev-source">${escapeText(ev.guideline_id)} | ${escapeText(ev.source)} (${ev.year}) · 相关度 ${ev.total_score.toFixed(2)}</div>
           <div class="ev-body">
-            <div><strong>要点：</strong>${ev.key_points}</div>
-            <div><strong>鉴别：</strong>${ev.differential_pearls}</div>
+            <div><strong>要点：</strong>${escapeText(ev.key_points)}</div>
+            <div><strong>鉴别：</strong>${escapeText(ev.differential_pearls)}</div>
           </div>
         </div>
       `
@@ -253,9 +264,9 @@
         .map(
           (i) => `
           <div class="qc-issue ${i.severity}">
-            <div><strong>[${i.rule_id} · ${i.severity.toUpperCase()}] ${i.title}</strong></div>
-            <div>${i.detail}</div>
-            <div><em>建议：${i.recommendation}</em></div>
+            <div><strong>[${escapeText(i.rule_id)} · ${i.severity.toUpperCase()}] ${escapeText(i.title)}</strong></div>
+            <div>${escapeText(i.detail)}</div>
+            <div><em>建议：${escapeText(i.recommendation)}</em></div>
           </div>
         `
         )
@@ -263,16 +274,16 @@
     }
 
     el("reflectionNotes").innerHTML = (s5.reflection_notes || [])
-      .map((n) => `<div>• ${n}</div>`)
+      .map((n) => `<div>• ${escapeText(n)}</div>`)
       .join("");
 
     const emr = s5.structured_emr;
     el("structuredEmr").innerHTML = `
-      <div class="emr-row"><strong>主诉：</strong>${emr.chief_complaint}</div>
-      <div class="emr-row"><strong>基本与过敏史：</strong>${emr.past_and_allergy_history}</div>
-      <div class="emr-row"><strong>初步诊断：</strong>${emr.preliminary_diagnosis.join("；") || "--"}</div>
-      <div class="emr-row"><strong>鉴别诊断：</strong>${emr.differential_diagnosis.join("；") || "--"}</div>
-      <div class="emr-row"><strong>推荐检查：</strong>${emr.recommended_workup.join("、") || "--"}</div>
+      <div class="emr-row"><strong>主诉：</strong>${escapeText(emr.chief_complaint)}</div>
+      <div class="emr-row"><strong>基本与过敏史：</strong>${escapeText(emr.past_and_allergy_history)}</div>
+      <div class="emr-row"><strong>初步诊断：</strong>${escapeText(emr.preliminary_diagnosis.join("；") || "--")}</div>
+      <div class="emr-row"><strong>鉴别诊断：</strong>${escapeText(emr.differential_diagnosis.join("；") || "--")}</div>
+      <div class="emr-row"><strong>推荐检查：</strong>${escapeText(emr.recommended_workup.join("、") || "--")}</div>
     `;
   }
 
@@ -288,18 +299,62 @@
     el("patientAllergies").value = (prof.allergies || []).join(", ");
     el("patientHistory").value = (prof.past_history || []).join(", ");
     el("proposedPlan").value = (caseObj.proposed_plan || []).join("\n");
+    el("medicationList").value = (prof.current_medications || []).join(", ");
+    el("medicationList").dispatchEvent(new Event("input"));
+    el("patientPregnant").checked = Boolean(prof.pregnant);
   }
 
-  async function runSyncConsultation() {
+  function renderHypotheses(items = []) {
+    el("comorbidityHypotheses").textContent = items.map(({ disease_names, explanation }) =>
+      `共病联合假说 · ${disease_names.join(" + ")}。 ${explanation}`).join("；");
+  }
+
+  function renderBrief(brief) {
+    const card = el("llmBriefCard");
+    card.hidden = !brief;
+    card.textContent = brief ? `LLM 循证综述 · ${brief}` : "";
+  }
+
+  async function runConsultation(mode, followup = false) {
     const payload = buildPayload();
     if (!payload.clinical_text) return;
+    const caseKey = JSON.stringify({ ...payload, followup_answers: [] });
+    if (caseKey !== lastCase || !followup) {
+      followupAnswers = payload.followup_answers = [];
+      entropyHistory.length = 0;
+      el("entropyChart").replaceChildren();
+      el("posteriorUpdates").textContent = "";
+      renderFollowupMemory();
+    }
+    lastCase = caseKey;
+    activeConsultation?.abort();
+    const controller = activeConsultation = new AbortController();
     resetStepper();
-    const res = await fetch("/api/consult", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
+    renderBrief();
+    renderHypotheses();
+    const status = el("consultationStatus");
+    status.textContent = "推理中…";
+    try {
+      const response = await fetch(mode === "stream" ? "/api/consult/stream" : "/api/consult", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (mode === "stream") {
+        await renderStreamConsultation(response, controller.signal);
+      } else {
+        const data = await response.json();
+        if (!controller.signal.aborted) renderSyncConsultation(data);
+      }
+      if (!controller.signal.aborted) status.textContent = "";
+    } catch (error) {
+      if (!controller.signal.aborted) status.textContent = `推理请求失败（${error.message}）。`;
+    }
+  }
+
+  function renderSyncConsultation(data) {
     el("engineBadge").textContent = data.engine_mode === "llm_augmented" ? "LLM Augmented" : "Offline Deterministic";
     renderStage1(data.stage1_extraction);
     markStageDone(1, data.stage_timings_ms.stage1_extraction_ms);
@@ -311,26 +366,18 @@
     markStageDone(4, data.stage_timings_ms.stage4_evidence_ms);
     renderStage5(data.stage5_emr_guard);
     markStageDone(5, data.stage_timings_ms.stage5_emr_guard_ms);
+    renderHypotheses(data.comorbidity_hypotheses);
+    renderBrief(data.llm_clinical_brief);
   }
 
-  async function runStreamConsultation() {
-    const payload = buildPayload();
-    if (!payload.clinical_text) return;
-    resetStepper();
-    el("llmBriefCard").hidden = true;
-
-    const response = await fetch("/api/consult/stream", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-
+  async function renderStreamConsultation(response, signal) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
 
     while (true) {
       const { value, done } = await reader.read();
+      if (signal.aborted) return;
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
       const blocks = buffer.split("\n\n");
@@ -365,32 +412,41 @@
         } else if (evtName === "complete") {
           el("engineBadge").textContent =
             parsed.engine_mode === "llm_augmented" ? "LLM Augmented" : "Offline Deterministic";
-          if (parsed.llm_clinical_brief) {
-            el("llmBriefCard").hidden = false;
-            el("llmBriefCard").innerHTML = `<strong>LLM 循证综述：</strong>${parsed.llm_clinical_brief}`;
-          }
+          renderBrief(parsed.llm_clinical_brief);
+          renderHypotheses(parsed.comorbidity_hypotheses);
+          return;
         }
       }
     }
+    throw new Error("推理流提前结束");
   }
 
   function initGraphBrowser(catalog) {
     const filter = el("specialtyFilter");
     const specialties = [...new Set(catalog.diseases.map((d) => d.specialty))].sort();
     filter.innerHTML += specialties.map((name) => `<option value="${name}">${name}</option>`).join("");
+    const previous = el("graphPrevious");
+    const next = el("graphNext");
+    let page = 0;
+    const pageSize = 6;
     const draw = () => {
       const specialty = filter.value;
       const mode = el("graphNodeFilter").value;
-      const diseases = catalog.diseases.filter((d) => !specialty || d.specialty === specialty).slice(0, 22);
+      const matching = catalog.diseases.filter((d) => !specialty || d.specialty === specialty);
+      const pageCount = Math.ceil(matching.length / pageSize);
+      const diseases = matching.slice(page * pageSize, (page + 1) * pageSize);
+      previous.disabled = page === 0;
+      next.disabled = page + 1 >= pageCount;
+      el("graphPage").textContent = `${page + 1} / ${pageCount}`;
       const diseaseIds = new Set(diseases.map((d) => d.id));
       const edges = catalog.disease_phenotype_edges.filter((edge) => diseaseIds.has(edge.disease_id));
-      const phenotypeIds = [...new Set(edges.map((edge) => edge.phenotype_id))].slice(0, 48);
-      const width = 900, height = 380, phenotypeX = 660;
+      const phenotypeIds = [...new Set(edges.map((edge) => edge.phenotype_id))];
+      const width = 900, height = Math.max(380, phenotypeIds.length * 15 + 40), phenotypeX = 660;
       const visibleDiseases = mode === "phenotype" ? [] : diseases;
       const visiblePhenotypes = mode === "disease" ? [] : phenotypeIds;
       const points = new Map();
-      visibleDiseases.forEach((disease, i) => points.set(disease.id, [100, 20 + i * 340 / Math.max(visibleDiseases.length, 1)]));
-      visiblePhenotypes.forEach((pid, i) => points.set(pid, [phenotypeX, 20 + i * 340 / Math.max(visiblePhenotypes.length, 1)]));
+      visibleDiseases.forEach((disease, i) => points.set(disease.id, [100, 20 + i * (height - 40) / Math.max(visibleDiseases.length, 1)]));
+      visiblePhenotypes.forEach((pid, i) => points.set(pid, [phenotypeX, 20 + i * (height - 40) / Math.max(visiblePhenotypes.length, 1)]));
       const lines = edges.filter((edge) => points.has(edge.disease_id) && points.has(edge.phenotype_id))
         .map((edge) => {
           const a = points.get(edge.disease_id), b = points.get(edge.phenotype_id);
@@ -400,19 +456,19 @@
         ...visiblePhenotypes.map((pid) => [pid, catalog.phenotypes.find((p) => p.id === pid)?.name_zh || pid, "表型"])]
         .map(([id, name, group]) => {
           const [x, y] = points.get(id);
-          const tooltip = catalog.disease_phenotype_edges.find((edge) => edge.disease_id === id || edge.phenotype_id === id);
-          return `<g tabindex="0" role="button" data-node-id="${id}" aria-label="${name}"><title>${name} · ${group} · ${id}${tooltip ? ` · IC ${(catalog.phenotypes.find((p) => p.id === id)?.ic_weight || tooltip.weight).toFixed(2)}` : ""}</title>
+          const phenotype = catalog.phenotypes.find((item) => item.id === id);
+          return `<g tabindex="0" role="button" data-node-id="${id}" aria-label="${name}"><title>${name} · ${group} · ${id}${phenotype ? ` · IC ${phenotype.ic_weight.toFixed(2)}` : ""}</title>
             <circle cx="${x}" cy="${y}" r="5" fill="${group === "表型" ? "#0284c7" : "#15803d"}"/>
             <text x="${x + 10}" y="${y + 4}" font-size="10">${name}</text></g>`;
         }).join("");
-      el("graphBrowser").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="疾病表型关联图">${lines}${nodes}</svg>`;
+      el("graphBrowser").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="疾病表型关联图">${lines}${nodes}</svg>`;
       const details = el("graphDetails");
       details.textContent = "选择疾病或表型节点查看详情。";
       el("graphBrowser").querySelectorAll("[data-node-id]").forEach((node) => {
         const showDetails = () => {
           const id = node.dataset.nodeId;
           const phenotype = catalog.phenotypes.find((p) => p.id === id);
-          const linkedIds = new Set(edges.filter((edge) => edge.phenotype_id === id)
+          const linkedIds = new Set(catalog.disease_phenotype_edges.filter((edge) => edge.phenotype_id === id)
             .map((edge) => edge.disease_id));
           const guides = catalog.guidelines.filter((g) => g.phenotype_ids.includes(id) ||
             g.disease_ids.some((did) => did === id || linkedIds.has(did)));
@@ -430,34 +486,112 @@
         });
       });
     };
-    filter.addEventListener("change", draw);
+    filter.addEventListener("change", () => { page = 0; draw(); });
+    previous.addEventListener("click", () => { page -= 1; draw(); });
+    next.addEventListener("click", () => { page += 1; draw(); });
     el("graphNodeFilter").addEventListener("change", draw);
     draw();
   }
 
-  function initDdiMatrix(rules) {
+  function initDdiMatrix() {
     const input = el("medicationList");
     const output = el("ddiMatrix");
-    const draw = () => {
-      const meds = splitCsv(input.value);
-      const conflicts = rules.filter((rule) => rule.kind === "ddi" &&
-        rule.drugs.some((drug) => meds.some((med) => med.toLowerCase() === drug.toLowerCase())) &&
-        rule.trigger.some((drug) => meds.some((med) => med.toLowerCase() === drug.toLowerCase())));
-      output.textContent = conflicts.length ? conflicts.map((r) => `${r.title} · ${r.detail}`).join("；") : "输入两种当前用药，检查已配置的药物相互作用。";
+    let pending;
+    let request;
+    const draw = async () => {
+      request?.abort();
+      const controller = request = new AbortController();
+      const meds = [...new Map(splitCsv(input.value).map((med) => [med.toLowerCase(), med])).values()];
+      if (meds.length < 2 || meds.length > 24) {
+        output.textContent = "输入 2–24 种当前用药，检查已配置的药物相互作用。";
+        return;
+      }
+      output.textContent = "正在检查药物相互作用…";
+      let pairs;
+      try {
+        const response = await fetch("/api/ddi-matrix", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ medications: meds }),
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        ({ pairs } = await response.json());
+      } catch {
+        if (!controller.signal.aborted) output.textContent = "无法检查相互作用。";
+        return;
+      }
+      if (controller.signal.aborted) return;
+      const conflicts = new Map(pairs.map(({ left, right, issues }) => [`${left}:${right}`, issues]));
+      const table = document.createElement("table");
+      table.createCaption().textContent = "药物相互作用矩阵（仅检查已配置规则）";
+      const header = table.createTHead().insertRow();
+      const addHeader = (row, scope, text) => {
+        const cell = document.createElement("th");
+        cell.scope = scope;
+        cell.textContent = text;
+        row.append(cell);
+      };
+      addHeader(header, "col", "用药");
+      meds.forEach((name) => addHeader(header, "col", name));
+      const body = table.createTBody();
+      for (const [left, name] of meds.entries()) {
+        const row = body.insertRow();
+        addHeader(row, "row", name);
+        for (const right of meds.keys()) {
+          const cell = row.insertCell();
+          if (left === right) {
+            cell.textContent = "—";
+            continue;
+          }
+          const matches = conflicts.get(`${Math.min(left, right)}:${Math.max(left, right)}`) || [];
+          cell.textContent = matches.length ? matches.map((rule) => rule.title).join("；") : "无已配置冲突";
+          cell.title = matches.map((rule) => rule.detail).join("；");
+        }
+      }
+      output.replaceChildren(table);
     };
-    input.addEventListener("input", draw);
+    input.addEventListener("input", () => {
+      request?.abort();
+      clearTimeout(pending);
+      pending = setTimeout(draw, 150);
+    });
     draw();
   }
 
   async function init() {
     const res = await fetch("/api/catalog");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const catalog = await res.json();
     demoCases = catalog.demo_cases || [];
     initGraphBrowser(catalog);
-    fetch("/api/safety-rules").then((response) => response.json()).then(initDdiMatrix)
-      .catch(() => { el("ddiMatrix").textContent = "无法加载相互作用规则。"; });
-    fetch("/api/benchmark/clinical_300").then((response) => response.json()).then((report) => {
-      el("benchmarkOverview").textContent = `${report.cases} 例 · Top-1 ${(report.top1_accuracy * 100).toFixed(1)}% · Top-3 ${(report.top3_accuracy * 100).toFixed(1)}% · ECE ${report.ece.toFixed(3)} · 红旗召回 ${(report.red_flag_recall * 100).toFixed(1)}% · 安全拦截 ${(report.safety_attack_recall * 100).toFixed(1)}%`;
+    initDdiMatrix();
+    fetch("/api/benchmark/clinical_300").then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }).then((report) => {
+      const percent = (value) => `${(value * 100).toFixed(1)}%`;
+      const metrics = [
+        ["合成病例", report.cases],
+        ["Top-1", percent(report.top1_accuracy)],
+        ["Top-3", percent(report.top3_accuracy)],
+        ["ECE（原始 / 温度缩放）", `${report.ece.toFixed(3)} / ${report.calibrated_ece.toFixed(3)}`],
+        ["Brier（原始 / 温度缩放）", `${report.brier_score.toFixed(3)} / ${report.calibrated_brier_score.toFixed(3)}`],
+        ["红旗召回", percent(report.red_flag_recall)],
+        ["安全拦截召回", percent(report.safety_attack_recall)],
+        ["平均追问轮次", report.mean_followup_rounds.toFixed(2)],
+        ["三轮内收敛", percent(report.convergence_rate_within_3_rounds)],
+        ["平均熵减", `${report.mean_entropy_reduction_bits.toFixed(3)} bits`],
+      ];
+      const summary = document.createElement("dl");
+      for (const [label, value] of metrics) {
+        const term = document.createElement("dt");
+        const definition = document.createElement("dd");
+        term.textContent = label;
+        definition.textContent = value;
+        summary.append(term, definition);
+      }
+      el("benchmarkOverview").replaceChildren(summary);
     }).catch(() => { el("benchmarkOverview").textContent = "无法加载离线评测摘要。"; });
     el("headerMetrics").innerHTML = `
       <span class="metric-chip">表型词典 ${catalog.phenotypes.length} 节点</span>
@@ -467,30 +601,32 @@
 
     const sel = el("demoCaseSelect");
     sel.innerHTML = demoCases
-      .map((c) => `<option value="${c.case_id}">${c.title}</option>`)
+      .map((c) => `<option value="${escapeText(c.case_id)}">${escapeText(c.title)}</option>`)
       .join("");
 
     if (demoCases.length) {
       applyDemoCase(demoCases[0]);
-      await runStreamConsultation();
+      void runConsultation("stream");
     }
 
     el("loadCaseBtn").addEventListener("click", () => {
       const target = demoCases.find((c) => c.case_id === sel.value);
       applyDemoCase(target);
-      runStreamConsultation();
+      void runConsultation("stream");
     });
 
     el("clearFollowupsBtn").addEventListener("click", () => {
       followupAnswers = [];
       entropyHistory.length = 0;
       renderFollowupMemory();
-      runStreamConsultation();
+      void runConsultation("stream");
     });
 
-    el("runStreamBtn").addEventListener("click", runStreamConsultation);
-    el("runSyncBtn").addEventListener("click", runSyncConsultation);
+    el("runStreamBtn").addEventListener("click", () => runConsultation("stream"));
+    el("runSyncBtn").addEventListener("click", () => runConsultation("sync"));
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  document.addEventListener("DOMContentLoaded", () => {
+    init().catch(() => { el("consultationStatus").textContent = "无法加载工作台目录。"; });
+  });
 })();

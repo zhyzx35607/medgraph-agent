@@ -47,6 +47,16 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -55,7 +65,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "17754040b5ee189e9d1ebd09f79f3f86bad0caae46dca5329209494db510373a"
+        "content_sha256": "d28b7e724dff8265cf3f2f4cadb9e56103ccf92774ac57b772308d3197b2006c"
       }
     },
     {
@@ -108,6 +118,16 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -116,7 +136,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "86f9ddb77b85be6cceb3d36cab6de71ec5ce834701897fe305c16ff294cd9807"
+        "content_sha256": "e42dceca03a8ed1967d3f31e7f8a6f3d1f2459399d5b12d58710dc65cd736b92"
       }
     },
     {
@@ -164,6 +184,16 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -172,7 +202,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "9161366ff6e7bcdac8d141f2d95fe22ae592c116610cd88ad79b4c603ff82947"
+        "content_sha256": "155843cd8c2929e6eba6f43e80a4887a223fc99aebc7b94d5c0d6a68ab586ada"
       }
     },
     {
@@ -215,6 +245,11 @@
           "weight": 0.53,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -223,7 +258,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "dee1bd98de4357e7bc094172936062d327111f8abcf6e74a816b5752a37cc920"
+        "content_sha256": "dd251aa48e847f3278342bf22e7ab30164c0e30d1ae5f7716a0e18067d2546af"
       }
     },
     {
@@ -271,6 +306,11 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -279,7 +319,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "b328ff02aac8aa50305271f404f5b553939ed2eb3388985c1998648943a6f7ee"
+        "content_sha256": "b7fcc4a8820ba96d7bb016ae94c2a500a46b3d306e0cac2c7c87394d1aeebaf5"
       }
     },
     {
@@ -373,6 +413,11 @@
           "weight": 0.53,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -381,7 +426,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "59578c7064218cff737a5f94328a9bd9cc80e3bc3be4df411c2191075b8c8b07"
+        "content_sha256": "ac7ad407f02b642640777a6c09e7afdd5c60c74019021c218273967ae6ac38e6"
       }
     },
     {
@@ -424,6 +469,11 @@
           "weight": 0.53,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -432,7 +482,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "b05e8c2b152af5e54ea3bb1061dfe55725687ebbd5ffac564498b7781e989219"
+        "content_sha256": "7f3b8c93b9dde47ac28bf8d3cecde73dbe3d015913aa38986d4a527ed625e637"
       }
     },
     {
@@ -592,6 +642,16 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0100749": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -600,7 +660,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "9688821a46aeea3e2ff3408acb204c961c7552eaba2f4bc07cb6a5fd16f9fc2b"
+        "content_sha256": "70dc87b03a4e099a9a116de04a8975a00fbe579e182f56d87f7238ee3354780c"
       }
     },
     {
@@ -648,6 +708,11 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -656,7 +721,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "466326e5e99bc48958c210c512596c522e98fdf2065cacce2d664d340d1b4c19"
+        "content_sha256": "4a962dc99039e77f671845e2f69a57b0a047b760d172dd86ecffcdebd823ac09"
       }
     },
     {
@@ -699,6 +764,11 @@
           "weight": 0.53,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -707,7 +777,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "4bc06a40d82a68f92935c5059c68a74d83d792848062a02a0bd693c5f641e492"
+        "content_sha256": "87ecd5d51cae563a12377ef456c4dfb1c2b3f6ea71cc9c1fea1a6a4d92ce610f"
       }
     },
     {
@@ -750,6 +820,11 @@
           "weight": 0.53,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -758,7 +833,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "1e4f9d5e206fd0ce7b9f7452fa0e1899ed7fc77f817a322e9f64e4d3ef10d1e7"
+        "content_sha256": "f964475baa996404dfe796562d12ae67f488be0dfc011d413d241cb2445c56e4"
       }
     }
   ],
@@ -1942,6 +2017,25 @@
         "source_type": "public_synthetic",
         "source_reference": "Human Phenotype Ontology terminology and open textbook concepts",
         "content_sha256": "ca4cda474faa9f843f4fcf9a4e0eeece1629058cc5886e417408f92bca318745"
+      }
+    },
+    {
+      "id": "HP:0002094",
+      "name_zh": "呼吸困难",
+      "name_en": "Dyspnea",
+      "category": "symptom",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否感到呼吸困难？",
+      "synonyms": [
+        "气促",
+        "气短",
+        "shortness of breath",
+        "breathlessness"
+      ],
+      "provenance": {
+        "source_type": "public_synthetic",
+        "source_reference": "Human Phenotype Ontology HP:0002094 and public medical textbook symptom summaries",
+        "content_sha256": "d588758e646e960149a3228d957f3820a6fc3f6472ad35b11828e894407da215"
       }
     }
   ],

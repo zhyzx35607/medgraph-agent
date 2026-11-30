@@ -44,6 +44,19 @@
         "provenance": {"$ref": "#/$defs/provenance"}
       }
     },
+    "safety_rule": {
+      "type": "object",
+      "required": ["id", "kind", "drugs", "trigger", "severity", "title", "detail"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "kind": {"enum": ["ddi", "allergy_cross_reactivity", "comorbidity_contraindication", "demographic_contraindication", "disease_drug_contraindication"]},
+        "drugs": {"$ref": "#/$defs/terms", "minItems": 1},
+        "trigger": {"$ref": "#/$defs/terms", "minItems": 1},
+        "severity": {"enum": ["blocker", "warning"]},
+        "title": {"$ref": "#/$defs/text"},
+        "detail": {"$ref": "#/$defs/text"}
+      }
+    },
     "guideline": {
       "type": "object",
       "required": ["id", "title", "source", "year", "evidence_level", "grade", "disease_ids", "phenotype_ids", "key_points", "provenance"],

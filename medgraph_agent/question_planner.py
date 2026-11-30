@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from operator import mul
 
 from medgraph_agent.kg_reasoner import KnowledgeGraphReasoner
 from medgraph_agent.schemas import (
@@ -105,15 +106,15 @@ class InformationGainQuestionPlanner:
         vectors = list(groups)
         cheapest = {rates: sorted(groups[rates], key=lambda pid: options[pid][1])[:2]
                     for rates in vectors}
-        weights = {rates: tuple(p * q for p, q in zip(prior_dist, rates)) for rates in vectors}
+        weights = {rates: tuple(map(mul, prior_dist, rates)) for rates in vectors}
         masses = {rates: sum(weights[rates]) for rates in vectors}
         entropies = {rates: tuple(map(self._binary_entropy, rates)) for rates in vectors}
-        unconditional = {rates: sum(p * h for p, h in zip(prior_dist, entropies[rates]))
+        unconditional = {rates: sum(map(mul, prior_dist, entropies[rates]))
                          for rates in vectors}
 
         def conditional_gain(first, second, joint):
             mass = masses[first]
-            yes_entropy = sum(p * h for p, h in zip(weights[first], entropies[second]))
+            yes_entropy = sum(map(mul, weights[first], entropies[second]))
             return (
                 max(0.0, mass * self._binary_entropy(joint / mass) - yes_entropy),
                 max(0.0, (1 - mass) * self._binary_entropy((masses[second] - joint) / (1 - mass))
@@ -121,18 +122,21 @@ class InformationGainQuestionPlanner:
             )
 
         cross_gains = {rates: [0.0, 0.0] for rates in vectors}
+        costs = {rates: options[cheapest[rates][0]][1] for rates in vectors}
 
         def update(first, second, joint):
-            cost = options[cheapest[second][0]][1]
-            for branch, gain in enumerate(conditional_gain(first, second, joint)):
-                cross_gains[first][branch] = max(cross_gains[first][branch], gain / cost)
+            yes, no = conditional_gain(first, second, joint)
+            gains = cross_gains[first]
+            cost = costs[second]
+            gains[0] = max(gains[0], yes / cost)
+            gains[1] = max(gains[1], no / cost)
 
         same_gains = {}
-        for i, first in enumerate(vectors):
+        for index, first in enumerate(vectors):
             if len(groups[first]) > 1:
-                same_gains[first] = conditional_gain(first, first, sum(p * q for p, q in zip(weights[first], first)))
-            for second in vectors[i + 1:]:
-                joint = sum(p * q for p, q in zip(weights[first], second))
+                same_gains[first] = conditional_gain(first, first, sum(map(mul, weights[first], first)))
+            for second in vectors[index + 1:]:
+                joint = sum(map(mul, weights[first], second))
                 update(first, second, joint)
                 update(second, first, joint)
 
@@ -150,12 +154,14 @@ class InformationGainQuestionPlanner:
             likelihoods, cost = options[pid]
             info_gain = posteriors[likelihoods][3]
             cost_weighted_ig = info_gain / cost
-            future_gain = sum(cross_gains[likelihoods])
+            branch_gains = cross_gains[likelihoods]
             if likelihoods in same_gains:
-                first, second = cheapest[likelihoods]
-                next_cost = options[second if first == pid else first][1]
+                cheapest_pid, backup_pid = cheapest[likelihoods]
+                next_cost = options[backup_pid if cheapest_pid == pid else cheapest_pid][1]
                 future_gain = sum(max(gain, same / next_cost)
-                                  for gain, same in zip(cross_gains[likelihoods], same_gains[likelihoods]))
+                                  for gain, same in zip(branch_gains, same_gains[likelihoods]))
+            else:
+                future_gain = sum(branch_gains)
             lookahead = cost_weighted_ig + future_gain
             red_bonus = 0.04 if entry.is_red_flag_signal and has_red_flag else 0.0
             scored_questions.append((lookahead + red_bonus, info_gain, pid, lookahead))

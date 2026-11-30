@@ -9,14 +9,24 @@ import httpx
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from medgraph_agent.benchmark import cached_offline_report
 from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.pipeline import MedGraphPipeline
-from medgraph_agent.safety import safety_rules
-from medgraph_agent.schemas import MEDICAL_DISCLAIMER, ConsultationRequest, ConsultationResponse
+from medgraph_agent.safety import medication_conflicts, safety_rules
+from medgraph_agent.schemas import (
+    MEDICAL_DISCLAIMER,
+    ConsultationRequest,
+    ConsultationResponse,
+    PatientProfile,
+)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+class MedicationMatrixRequest(BaseModel):
+    medications: list[str] = Field(min_length=2, max_length=24)
 
 
 def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
@@ -103,6 +113,20 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     @application.get("/api/safety-rules")
     async def get_safety_rules() -> list[dict]:
         return list(safety_rules())
+
+    @application.post("/api/ddi-matrix")
+    def check_medication_pairs(request: MedicationMatrixRequest) -> dict:
+        medications = request.medications
+        pairs = []
+        for i, first in enumerate(medications):
+            for j, second in enumerate(medications[i + 1:], start=i + 1):
+                issues = [
+                    issue for issue in medication_conflicts(PatientProfile(), [first, second])
+                    if issue.category == "ddi"
+                ]
+                if issues:
+                    pairs.append({"left": i, "right": j, "issues": issues})
+        return {"pairs": pairs, "disclaimer": MEDICAL_DISCLAIMER}
 
     @application.post("/api/consult", response_model=ConsultationResponse)
     async def run_consultation(request: ConsultationRequest) -> ConsultationResponse:

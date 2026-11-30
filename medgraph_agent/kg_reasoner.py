@@ -201,17 +201,18 @@ class KnowledgeGraphReasoner:
                 penalty_val = round(0.42 * edge.weight * ic, 4)
                 exclusion_penalty += penalty_val
                 matched_excluded.append(pid)
-                contributions.append(
-                    ScoreContribution(
-                        phenotype_id=pid,
-                        phenotype_name=self._phenotype_label(pid),
-                        polarity="excluded",
-                        ic_weight=ic,
-                        edge_weight=edge.weight,
-                        delta_score=-penalty_val,
-                        explanation=f"常规阴性扣分：否认常见伴随表型 (权重={edge.weight:.2f})",
+                if collect_details:
+                    contributions.append(
+                        ScoreContribution(
+                            phenotype_id=pid,
+                            phenotype_name=self._phenotype_label(pid),
+                            polarity="excluded",
+                            ic_weight=ic,
+                            edge_weight=edge.weight,
+                            delta_score=-penalty_val,
+                            explanation=f"常规阴性扣分：否认常见伴随表型 (权重={edge.weight:.2f})",
+                        )
                     )
-                )
 
         missing_core = [
             pid for pid, edge in disease.phenotypes.items() if edge.is_core and pid not in present_ids
@@ -276,17 +277,9 @@ class KnowledgeGraphReasoner:
 
         candidates: list[DiseaseCandidate] = []
         red_flag_alerts: list[RedFlagAlert] = []
-        detailed_rows = {}
-        for _, row in scored_items[:top_k]:
-            disease = row[0]
-            detailed_rows[disease.id] = self.score_disease(
-                disease, present_ids, excluded_ids, collect_details=True
-            )
-
         for idx, (post_prob, row) in enumerate(scored_items[:top_k], start=1):
-            row = (row[0], *detailed_rows[row[0].id])
+            disease = row[0]
             (
-                disease,
                 prior_s,
                 pos_s,
                 cov_b,
@@ -296,7 +289,7 @@ class KnowledgeGraphReasoner:
                 m_excl,
                 miss_core,
                 contribs,
-            ) = row
+            ) = self.score_disease(disease, present_ids, excluded_ids, collect_details=True)
 
             candidate = DiseaseCandidate(
                 rank=idx,

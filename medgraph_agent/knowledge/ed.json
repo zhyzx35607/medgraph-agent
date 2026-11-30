@@ -47,6 +47,11 @@
           "weight": 0.45,
           "frequency": "occasional",
           "is_core": false
+        },
+        "HP:0002094": {
+          "weight": 0.4,
+          "frequency": "occasional",
+          "is_core": false
         }
       },
       "exclusion_penalties": {
@@ -55,7 +60,7 @@
       "provenance": {
         "source_type": "public_synthetic",
         "source_reference": "public medical textbook syndrome summaries with ICD-10 coding",
-        "content_sha256": "5d0ed4c55a002a7cc416202ebd1577fd81db49d4d42b7f60f6ef6f482228bdb2"
+        "content_sha256": "c6079164cdf7bfc897a83b6e918c5d609ee2cb6c1844e3f47305e693ce7392fb"
       }
     },
     {

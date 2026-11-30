@@ -20,9 +20,9 @@ def _validate(labels: list[int], probabilities: list[list[float]]) -> None:
 
 
 def _scaled(row: list[float], temperature: float) -> list[float]:
-    logits = [math.log(max(value, 1e-15)) / temperature for value in row]
+    logits = [math.log(max(value, 1e-15)) for value in row]
     peak = max(logits)
-    exp_values = [math.exp(value - peak) for value in logits]
+    exp_values = [math.exp((value - peak) / temperature) for value in logits]
     total = sum(exp_values)
     return [value / total for value in exp_values]
 

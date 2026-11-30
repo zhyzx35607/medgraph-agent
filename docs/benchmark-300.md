@@ -12,12 +12,12 @@ without diagnostic labels are excluded from diagnosis accuracy and single-label 
 | Held-out ECE / Brier | 0.00276683 / 0.000104994 |
 | Calibrated held-out ECE / Brier | 0 / 2.35796e-64 |
 | Temperature; fit / held-out | 0.0500; 61 / 183 |
-| Red-flag recall (minimum 98%) | 100.0% (144 targets) |
-| Safety interception recall (minimum 95%) | 100.0% (100 cases) |
+| Red-flag recall (minimum 98%) | 100.0% (144/144 targets) |
+| Safety interception recall (minimum 95%) | 100.0% (100/100 cases) |
 | Comorbidity-pair recall | 100.0% |
 | Mean follow-up rounds / convergence within three | 0.785 / 75.0% |
 | Mean entropy reduction | 0.1371 bits |
-| Raw end-to-end P95 (strictly below 50 ms) | 52.17 ms |
+| Raw end-to-end P95 (strictly below 50 ms) | 51.70 ms |
 
 P95 uses one raw per-case `run_sync` plus full response JSON serialization observation;
 request construction is excluded, warm-up is zero, and nearest-rank selection is used.

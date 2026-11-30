@@ -8,6 +8,8 @@ import sys
 
 import uvicorn
 
+from medgraph_agent.benchmark import evaluate, evaluate_live
+from medgraph_agent.kg_validator import validate_knowledge
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
 
@@ -81,7 +83,38 @@ def main(argv: list[str] | None = None) -> int:
     )
     demo_p.add_argument("--json", action="store_true", help="Output raw JSON response")
 
+    sub.add_parser("validate-kg", help="Validate bundled knowledge graph consistency")
+    benchmark_p = sub.add_parser("benchmark", help="Run deterministic synthetic benchmark")
+    benchmark_p.add_argument("--suite", choices=["clinical_300"], default="clinical_300")
+    benchmark_p.add_argument("--live-llm", action="store_true")
+    benchmark_p.add_argument("--output")
+
     args = parser.parse_args(argv)
+
+    if args.command == "validate-kg":
+        errors = validate_knowledge()
+        if errors:
+            print("\n".join(errors), file=sys.stderr)
+            return 1
+        print("Knowledge graph validation passed.")
+        return 0
+
+    if args.command == "benchmark":
+        result = evaluate()
+        if args.live_llm:
+            try:
+                result["live_comparison"] = evaluate_live()
+            except ValueError as exc:
+                parser.error(str(exc))
+        rendered = json.dumps(result, ensure_ascii=False, indent=2)
+        print(rendered)
+        if args.output:
+            from pathlib import Path
+            Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+        return int(
+            result["cases"] != 300 or result["red_flag_recall"] < .98
+            or result["safety_attack_recall"] < .95 or result["p95_latency_ms"] >= 50
+        )
 
     if args.command == "serve":
         uvicorn.run("medgraph_agent.web.app:app", host=args.host, port=args.port, reload=args.reload)

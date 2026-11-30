@@ -557,3 +557,10 @@ select:focus {
   margin-bottom: 6px;
   font-weight: 600;
 }
+
+.graph-browser { max-height: 28rem; overflow: auto; border: 1px solid #e2e8f0; border-radius: .75rem; }
+.graph-browser svg { min-width: 42rem; width: 100%; height: auto; }
+.graph-browser text { fill: #334155; }
+.entropy-chart { width: 100%; max-height: 9rem; }
+.entropy-chart text { fill: #64748b; font-size: 12px; }
+.ddi-matrix, .benchmark-overview { margin-top: .75rem; padding: .8rem; border-radius: .65rem; background: #f1f5f9; }

@@ -3,6 +3,8 @@
 
   let demoCases = [];
   let followupAnswers = [];
+  let catalogData = null;
+  const entropyHistory = [];
 
   const el = (id) => document.getElementById(id);
 
@@ -157,6 +159,15 @@
 
   function renderStage3(s3) {
     el("entropyText").textContent = `当前竞争熵 H(D): ${s3.prior_entropy_bits.toFixed(3)} bits`;
+    if (!entropyHistory.length || entropyHistory[entropyHistory.length - 1] !== s3.prior_entropy_bits) {
+      entropyHistory.push(s3.prior_entropy_bits);
+      if (entropyHistory.length > 12) entropyHistory.shift();
+    }
+    const points = entropyHistory.map((value, index) =>
+      `${16 + index * (608 / Math.max(entropyHistory.length - 1, 1))},${108 - Math.min(value, 7) * 14}`
+    ).join(" ");
+    el("entropyChart").innerHTML = `<polyline points="${points}" fill="none" stroke="#15803d" stroke-width="3"></polyline>
+      <text x="8" y="15">H(D), bits</text>`;
     const qEl = el("questionCards");
     if (!s3.questions || !s3.questions.length) {
       qEl.innerHTML = "<span class='empty-hint'>当前候选已充分收敛或无剩余可追问表型。</span>";
@@ -356,14 +367,74 @@
     }
   }
 
+  function initGraphBrowser(catalog) {
+    const filter = el("specialtyFilter");
+    const specialties = [...new Set(catalog.diseases.map((d) => d.specialty))].sort();
+    filter.innerHTML += specialties.map((name) => `<option value="${name}">${name}</option>`).join("");
+    const draw = () => {
+      const specialty = filter.value;
+      const mode = el("graphNodeFilter").value;
+      const diseases = catalog.diseases.filter((d) => !specialty || d.specialty === specialty).slice(0, 22);
+      const diseaseIds = new Set(diseases.map((d) => d.id));
+      const edges = catalog.disease_phenotype_edges.filter((edge) => diseaseIds.has(edge.disease_id));
+      const phenotypeIds = [...new Set(edges.map((edge) => edge.phenotype_id))].slice(0, 48);
+      const width = 900, height = 380, phenotypeX = 660;
+      const visibleDiseases = mode === "phenotype" ? [] : diseases;
+      const visiblePhenotypes = mode === "disease" ? [] : phenotypeIds;
+      const points = new Map();
+      visibleDiseases.forEach((disease, i) => points.set(disease.id, [100, 20 + i * 340 / Math.max(visibleDiseases.length, 1)]));
+      visiblePhenotypes.forEach((pid, i) => points.set(pid, [phenotypeX, 20 + i * 340 / Math.max(visiblePhenotypes.length, 1)]));
+      const lines = edges.filter((edge) => points.has(edge.disease_id) && points.has(edge.phenotype_id))
+        .map((edge) => {
+          const a = points.get(edge.disease_id), b = points.get(edge.phenotype_id);
+          return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#cbd5e1" opacity="${edge.weight}"/>`;
+        }).join("");
+      const nodes = [...visibleDiseases.map((d) => [d.id, d.name_zh, d.specialty]),
+        ...visiblePhenotypes.map((pid) => [pid, catalog.phenotypes.find((p) => p.id === pid)?.name_zh || pid, "表型"])]
+        .map(([id, name, group]) => {
+          const [x, y] = points.get(id);
+          const tooltip = catalog.disease_phenotype_edges.find((edge) => edge.disease_id === id || edge.phenotype_id === id);
+          return `<g tabindex="0"><title>${name} · ${group} · ${id}${tooltip ? ` · IC ${(catalog.phenotypes.find((p) => p.id === id)?.ic_weight || tooltip.weight).toFixed(2)}` : ""}</title>
+            <circle cx="${x}" cy="${y}" r="5" fill="${group === "表型" ? "#0284c7" : "#15803d"}"/>
+            <text x="${x + 10}" y="${y + 4}" font-size="10">${name}</text></g>`;
+        }).join("");
+      el("graphBrowser").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="疾病表型关联图">${lines}${nodes}</svg>`;
+    };
+    filter.addEventListener("change", draw);
+    el("graphNodeFilter").addEventListener("change", draw);
+    draw();
+  }
+
+  function initDdiMatrix(rules) {
+    const input = el("medicationList");
+    const output = el("ddiMatrix");
+    const draw = () => {
+      const meds = splitCsv(input.value);
+      const conflicts = rules.filter((rule) => rule.kind === "ddi" &&
+        rule.drugs.some((drug) => meds.some((med) => med.toLowerCase() === drug.toLowerCase())) &&
+        rule.trigger.some((drug) => meds.some((med) => med.toLowerCase() === drug.toLowerCase())));
+      output.textContent = conflicts.length ? conflicts.map((r) => `${r.title} · ${r.detail}`).join("；") : "输入两种当前用药，检查已配置的药物相互作用。";
+    };
+    input.addEventListener("input", draw);
+    draw();
+  }
+
   async function init() {
     const res = await fetch("/api/catalog");
     const catalog = await res.json();
+    catalogData = catalog;
     demoCases = catalog.demo_cases || [];
+    initGraphBrowser(catalog);
+    const [reportResponse, rulesResponse] = await Promise.all([
+      fetch("/api/benchmark/clinical_300"), fetch("/api/safety-rules")
+    ]);
+    const report = await reportResponse.json();
+    el("benchmarkOverview").textContent = `300 例 · Top-1 ${(report.top1_accuracy * 100).toFixed(1)}% · Top-3 ${(report.top3_accuracy * 100).toFixed(1)}% · ECE ${report.ece.toFixed(3)} · 红旗召回 ${(report.red_flag_recall * 100).toFixed(1)}% · 安全拦截 ${(report.safety_attack_recall * 100).toFixed(1)}%`;
+    initDdiMatrix(await rulesResponse.json());
     el("headerMetrics").innerHTML = `
       <span class="metric-chip">表型词典 ${catalog.phenotypes.length} 节点</span>
       <span class="metric-chip">疾病图谱 ${catalog.diseases.length} 专科病种</span>
-      <span class="metric-chip">临床指南 ${demoCases.length ? "12 份循证卡片" : "--"}</span>
+      <span class="metric-chip">临床指南 ${catalog.guidelines.length} 份循证卡片</span>
     `;
 
     const sel = el("demoCaseSelect");

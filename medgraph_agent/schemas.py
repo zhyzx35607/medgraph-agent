@@ -151,6 +151,8 @@ class DifferentialQuestion(BaseModel):
     phenotype_name: str
     question_text: str
     information_gain_bits: float
+    test_cost: float = 1.0
+    cost_weighted_information_gain: float = 0.0
     discriminative_power: float
     expected_posterior_entropy_bits: float
     positive_likelihood_leader: str
@@ -164,6 +166,7 @@ class Stage3QuestionResult(BaseModel):
     """Output of Stage 3 Maximum Information-Gain Question Planner."""
 
     prior_entropy_bits: float
+    cost_weighted_ig: bool = True
     can_improve_differential: bool
     competing_diseases: list[str] = Field(default_factory=list)
     questions: list[DifferentialQuestion] = Field(default_factory=list)
@@ -206,6 +209,7 @@ class QualityIssue(BaseModel):
         "comorbidity_contraindication",
         "demographic_contraindication",
         "red_flag_omission",
+        "ddi",
     ]
     title: str
     detail: str
@@ -257,6 +261,7 @@ class ConsultationResponse(BaseModel):
     disclaimer: str = MEDICAL_DISCLAIMER
     stage_timings_ms: dict[str, float] = Field(default_factory=dict)
     llm_clinical_brief: str | None = None
+    comorbidity_hypotheses: list[dict] = Field(default_factory=list)
     stage1_extraction: Stage1ExtractionResult
     stage2_reasoning: Stage2ReasoningResult
     stage3_questions: Stage3QuestionResult

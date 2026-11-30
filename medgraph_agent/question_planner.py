@@ -41,6 +41,14 @@ class InformationGainQuestionPlanner:
             return self.BACKGROUND_RATE
         return min(max(edge.weight, 0.08), 0.96)
 
+    @staticmethod
+    def _question_cost(category: str, phenotype_name: str) -> float:
+        if any(term in phenotype_name for term in ("影像", "CT", "MRI", "造影", "穿刺", "活检")):
+            return 4.0
+        if any(term in phenotype_name for term in ("压", "血糖", "血氧", "体温", "白细胞", "肌钙蛋白", "眼压")):
+            return 1.5
+        return 1.0 if "symptom" in category else 1.25
+
     def plan(
         self,
         extraction: Stage1ExtractionResult,
@@ -110,7 +118,6 @@ class InformationGainQuestionPlanner:
 
             # Urgent red-flag tie-breaker bonus only when IG is comparable
             red_bonus = 0.04 if (entry.is_red_flag_signal and any(c.is_red_flag for c in candidates)) else 0.0
-            ranking_score = info_gain + red_bonus
 
             question_text = entry.question_prompt or f"患者是否存在「{entry.name_zh}」表现？"
             rationale = (
@@ -118,12 +125,17 @@ class InformationGainQuestionPlanner:
                 f"若阳性更支持「{pos_leader}」，若阴性更倾向「{neg_leader}」。"
             )
 
+            cost = self._question_cost(entry.category, entry.name_zh)
+            cost_weighted_ig = info_gain / cost
+            ranking_score = cost_weighted_ig + red_bonus
             q_obj = DifferentialQuestion(
                 question_id=f"Q_{pid.replace(':', '_')}",
                 phenotype_id=pid,
                 phenotype_name=entry.name_zh,
                 question_text=question_text,
                 information_gain_bits=round(info_gain, 4),
+                test_cost=cost,
+                cost_weighted_information_gain=round(cost_weighted_ig, 4),
                 discriminative_power=round(disc_power, 4),
                 expected_posterior_entropy_bits=round(expected_entropy, 4),
                 positive_likelihood_leader=pos_leader,
@@ -160,6 +172,7 @@ class InformationGainQuestionPlanner:
 
         return Stage3QuestionResult(
             prior_entropy_bits=round(prior_entropy, 4),
+            cost_weighted_ig=True,
             can_improve_differential=can_improve,
             competing_diseases=[c.name_zh for c in candidates[:3]],
             questions=top_questions,

@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import math
 import re
 from collections import Counter
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from medgraph_agent.kg_reasoner import KnowledgeGraphReasoner
+from medgraph_agent.knowledge import catalog_rows
 from medgraph_agent.schemas import (
     EvidenceCard,
     Stage1ExtractionResult,
@@ -27,7 +28,8 @@ EVIDENCE_LEVEL_MULTIPLIER = {
 }
 
 
-def tokenize_clinical_text(text: str) -> list[str]:
+@lru_cache(maxsize=4096)
+def tokenize_clinical_text(text: str) -> tuple[str, ...]:
     """Bilingual tokenizer combining English/alphanumeric words with Chinese unigrams & bigrams."""
     text_lower = text.lower()
     tokens: list[str] = []
@@ -39,7 +41,7 @@ def tokenize_clinical_text(text: str) -> list[str]:
             chars = list(seg)
             tokens.extend(chars)
             tokens.extend(chars[i] + chars[i + 1] for i in range(len(chars) - 1))
-    return tokens
+    return tuple(tokens)
 
 
 @dataclass(frozen=True)
@@ -69,14 +71,13 @@ class EvidenceGuidelineRetriever:
         guidelines_path: Path | None = None,
     ) -> None:
         self.reasoner = reasoner or KnowledgeGraphReasoner()
-        path = guidelines_path or DEFAULT_GUIDELINES_PATH
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        rows = catalog_rows(guidelines_path or DEFAULT_GUIDELINES_PATH, "guidelines", guidelines_path is None)
 
         self.guidelines: list[GuidelineEntry] = []
         self.doc_tf: list[Counter[str]] = []
         df: Counter[str] = Counter()
 
-        for item in raw["guidelines"]:
+        for item in rows:
             combined = " ".join(
                 [item["title"], item["source"], item["key_points"], item["differential_pearls"]]
             )
@@ -105,6 +106,10 @@ class EvidenceGuidelineRetriever:
             tok: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0)
             for tok, freq in df.items()
         }
+        self.token_documents: dict[str, list[tuple[int, int]]] = {}
+        for doc_idx, frequencies in enumerate(self.doc_tf):
+            for token, frequency in frequencies.items():
+                self.token_documents.setdefault(token, []).append((doc_idx, frequency))
 
     def _bm25(self, query_tokens: list[str], doc_idx: int) -> float:
         tf_map = self.doc_tf[doc_idx]
@@ -138,12 +143,46 @@ class EvidenceGuidelineRetriever:
             query_parts.append(clinical_text)
         query_tokens = tokenize_clinical_text(" ".join(query_parts))
 
-        scored_cards: list[EvidenceCard] = []
-        for idx, g in enumerate(self.guidelines):
-            bm25_raw = self._bm25(query_tokens, idx)
+        lexical_scores: dict[int, float] = {}
+        query_terms = set(query_tokens)
+        for token in query_terms:
+            idf_val = self.idf.get(token, 0.0)
+            for idx, frequency in self.token_documents.get(token, ()):
+                doc_len = len(self.guidelines[idx].tokens)
+                denominator = frequency + self.K1 * (
+                    1.0 - self.B + self.B * (doc_len / max(self.avgdl, 1.0))
+                )
+                lexical_scores[idx] = lexical_scores.get(idx, 0.0) + (
+                    idf_val * frequency * (self.K1 + 1.0) / denominator
+                )
 
-            matched_dis_ids = [did for did in g.disease_ids if did in top_disease_weights]
-            matched_phen_ids = [pid for pid in g.phenotype_ids if pid in present_ids]
+        disease_guidelines = {
+            disease_id: [idx for idx, guideline in enumerate(self.guidelines)
+                         if disease_id in guideline.disease_ids]
+            for disease_id in top_disease_weights
+        }
+        phenotype_guidelines = {
+            phenotype_id: [idx for idx, guideline in enumerate(self.guidelines)
+                           if phenotype_id in guideline.phenotype_ids]
+            for phenotype_id in present_ids
+        }
+        disease_matches: dict[int, list[str]] = {}
+        phenotype_matches: dict[int, list[str]] = {}
+        for disease_id, indices in disease_guidelines.items():
+            for idx in indices:
+                disease_matches.setdefault(idx, []).append(disease_id)
+        for phenotype_id, indices in phenotype_guidelines.items():
+            for idx in indices:
+                phenotype_matches.setdefault(idx, []).append(phenotype_id)
+
+        selected_indices = set(lexical_scores) | set(disease_matches) | set(phenotype_matches)
+        scored_cards: list[EvidenceCard] = []
+        for idx in selected_indices:
+            g = self.guidelines[idx]
+            bm25_raw = lexical_scores.get(idx, 0.0)
+
+            matched_dis_ids = disease_matches.get(idx, [])
+            matched_phen_ids = phenotype_matches.get(idx, [])
 
             dis_boost = sum(3.2 * top_disease_weights[did] for did in matched_dis_ids)
             phen_boost = 0.65 * len(matched_phen_ids)

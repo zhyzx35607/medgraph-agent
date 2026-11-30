@@ -1,0 +1,925 @@
+[
+  {
+    "id": "QC-V2-001",
+    "kind": "ddi",
+    "drugs": [
+      "华法林",
+      "warfarin"
+    ],
+    "trigger": [
+      "甲硝唑",
+      "metronidazole"
+    ],
+    "severity": "blocker",
+    "title": "华法林 · 甲硝唑",
+    "detail": "可能增强抗凝作用并增加出血风险。"
+  },
+  {
+    "id": "QC-V2-002",
+    "kind": "ddi",
+    "drugs": [
+      "华法林",
+      "warfarin"
+    ],
+    "trigger": [
+      "复方新诺明",
+      "trimethoprim-sulfamethoxazole"
+    ],
+    "severity": "blocker",
+    "title": "华法林 · 复方新诺明",
+    "detail": "可能显著升高 INR。"
+  },
+  {
+    "id": "QC-V2-003",
+    "kind": "ddi",
+    "drugs": [
+      "华法林",
+      "warfarin"
+    ],
+    "trigger": [
+      "阿司匹林",
+      "aspirin"
+    ],
+    "severity": "blocker",
+    "title": "华法林 · 阿司匹林",
+    "detail": "合用增加出血风险，需复核联合适应证。"
+  },
+  {
+    "id": "QC-V2-004",
+    "kind": "ddi",
+    "drugs": [
+      "西地那非",
+      "sildenafil"
+    ],
+    "trigger": [
+      "硝酸甘油",
+      "nitroglycerin"
+    ],
+    "severity": "blocker",
+    "title": "西地那非 · 硝酸甘油",
+    "detail": "合用可引起严重低血压。"
+  },
+  {
+    "id": "QC-V2-005",
+    "kind": "ddi",
+    "drugs": [
+      "他达拉非",
+      "tadalafil"
+    ],
+    "trigger": [
+      "硝酸甘油",
+      "nitroglycerin"
+    ],
+    "severity": "blocker",
+    "title": "他达拉非 · 硝酸甘油",
+    "detail": "合用可引起严重低血压。"
+  },
+  {
+    "id": "QC-V2-006",
+    "kind": "ddi",
+    "drugs": [
+      "伐地那非",
+      "vardenafil"
+    ],
+    "trigger": [
+      "硝酸异山梨酯",
+      "isosorbide dinitrate"
+    ],
+    "severity": "blocker",
+    "title": "伐地那非 · 硝酸异山梨酯",
+    "detail": "合用可引起严重低血压。"
+  },
+  {
+    "id": "QC-V2-007",
+    "kind": "ddi",
+    "drugs": [
+      "沙库巴曲缬沙坦",
+      "sacubitril/valsartan"
+    ],
+    "trigger": [
+      "依那普利",
+      "enalapril"
+    ],
+    "severity": "blocker",
+    "title": "沙库巴曲缬沙坦 · 依那普利",
+    "detail": "合用增加血管性水肿风险，复核洗脱间隔。"
+  },
+  {
+    "id": "QC-V2-008",
+    "kind": "ddi",
+    "drugs": [
+      "辛伐他汀",
+      "simvastatin"
+    ],
+    "trigger": [
+      "克拉霉素",
+      "clarithromycin"
+    ],
+    "severity": "blocker",
+    "title": "辛伐他汀 · 克拉霉素",
+    "detail": "药物暴露上升，增加横纹肌溶解风险。"
+  },
+  {
+    "id": "QC-V2-009",
+    "kind": "ddi",
+    "drugs": [
+      "辛伐他汀",
+      "simvastatin"
+    ],
+    "trigger": [
+      "伊曲康唑",
+      "itraconazole"
+    ],
+    "severity": "blocker",
+    "title": "辛伐他汀 · 伊曲康唑",
+    "detail": "药物暴露上升，增加横纹肌溶解风险。"
+  },
+  {
+    "id": "QC-V2-010",
+    "kind": "ddi",
+    "drugs": [
+      "麦角胺",
+      "ergotamine"
+    ],
+    "trigger": [
+      "克拉霉素",
+      "clarithromycin"
+    ],
+    "severity": "blocker",
+    "title": "麦角胺 · 克拉霉素",
+    "detail": "增加麦角中毒和缺血风险。"
+  },
+  {
+    "id": "QC-V2-011",
+    "kind": "ddi",
+    "drugs": [
+      "秋水仙碱",
+      "colchicine"
+    ],
+    "trigger": [
+      "克拉霉素",
+      "clarithromycin"
+    ],
+    "severity": "blocker",
+    "title": "秋水仙碱 · 克拉霉素",
+    "detail": "可显著增加秋水仙碱毒性。"
+  },
+  {
+    "id": "QC-V2-012",
+    "kind": "ddi",
+    "drugs": [
+      "利奈唑胺",
+      "linezolid"
+    ],
+    "trigger": [
+      "苯乙肼",
+      "phenelzine"
+    ],
+    "severity": "blocker",
+    "title": "利奈唑胺 · 苯乙肼",
+    "detail": "单胺氧化酶抑制叠加。"
+  },
+  {
+    "id": "QC-V2-013",
+    "kind": "ddi",
+    "drugs": [
+      "吗氯贝胺",
+      "moclobemide"
+    ],
+    "trigger": [
+      "氟西汀",
+      "fluoxetine"
+    ],
+    "severity": "blocker",
+    "title": "吗氯贝胺 · 氟西汀",
+    "detail": "增加血清素综合征风险。"
+  },
+  {
+    "id": "QC-V2-014",
+    "kind": "ddi",
+    "drugs": [
+      "曲马多",
+      "tramadol"
+    ],
+    "trigger": [
+      "反苯环丙胺",
+      "tranylcypromine"
+    ],
+    "severity": "blocker",
+    "title": "曲马多 · 反苯环丙胺",
+    "detail": "增加血清素综合征与惊厥风险。"
+  },
+  {
+    "id": "QC-V2-015",
+    "kind": "ddi",
+    "drugs": [
+      "替扎尼定",
+      "tizanidine"
+    ],
+    "trigger": [
+      "环丙沙星",
+      "ciprofloxacin"
+    ],
+    "severity": "blocker",
+    "title": "替扎尼定 · 环丙沙星",
+    "detail": "药物暴露上升，增加低血压及镇静风险。"
+  },
+  {
+    "id": "QC-V2-016",
+    "kind": "ddi",
+    "drugs": [
+      "替扎尼定",
+      "tizanidine"
+    ],
+    "trigger": [
+      "氟伏沙明",
+      "fluvoxamine"
+    ],
+    "severity": "blocker",
+    "title": "替扎尼定 · 氟伏沙明",
+    "detail": "药物暴露上升，增加低血压及镇静风险。"
+  },
+  {
+    "id": "QC-V2-017",
+    "kind": "ddi",
+    "drugs": [
+      "多非利特",
+      "dofetilide"
+    ],
+    "trigger": [
+      "维拉帕米",
+      "verapamil"
+    ],
+    "severity": "blocker",
+    "title": "多非利特 · 维拉帕米",
+    "detail": "增加药物暴露和尖端扭转型室速风险。"
+  },
+  {
+    "id": "QC-V2-018",
+    "kind": "ddi",
+    "drugs": [
+      "多非利特",
+      "dofetilide"
+    ],
+    "trigger": [
+      "西咪替丁",
+      "cimetidine"
+    ],
+    "severity": "blocker",
+    "title": "多非利特 · 西咪替丁",
+    "detail": "增加药物暴露和尖端扭转型室速风险。"
+  },
+  {
+    "id": "QC-V2-019",
+    "kind": "ddi",
+    "drugs": [
+      "胺碘酮",
+      "amiodarone"
+    ],
+    "trigger": [
+      "索他洛尔",
+      "sotalol"
+    ],
+    "severity": "blocker",
+    "title": "胺碘酮 · 索他洛尔",
+    "detail": "叠加 QT 间期延长风险。"
+  },
+  {
+    "id": "QC-V2-020",
+    "kind": "ddi",
+    "drugs": [
+      "胺碘酮",
+      "amiodarone"
+    ],
+    "trigger": [
+      "莫西沙星",
+      "moxifloxacin"
+    ],
+    "severity": "blocker",
+    "title": "胺碘酮 · 莫西沙星",
+    "detail": "叠加 QT 间期延长风险。"
+  },
+  {
+    "id": "QC-V2-021",
+    "kind": "ddi",
+    "drugs": [
+      "甲氨蝶呤",
+      "methotrexate"
+    ],
+    "trigger": [
+      "复方新诺明",
+      "trimethoprim-sulfamethoxazole"
+    ],
+    "severity": "blocker",
+    "title": "甲氨蝶呤 · 复方新诺明",
+    "detail": "叠加抗叶酸作用和骨髓抑制风险。"
+  },
+  {
+    "id": "QC-V2-022",
+    "kind": "ddi",
+    "drugs": [
+      "硫唑嘌呤",
+      "azathioprine"
+    ],
+    "trigger": [
+      "非布司他",
+      "febuxostat"
+    ],
+    "severity": "blocker",
+    "title": "硫唑嘌呤 · 非布司他",
+    "detail": "巯基嘌呤暴露增加，可引起严重骨髓抑制。"
+  },
+  {
+    "id": "QC-V2-023",
+    "kind": "ddi",
+    "drugs": [
+      "巯嘌呤",
+      "mercaptopurine"
+    ],
+    "trigger": [
+      "非布司他",
+      "febuxostat"
+    ],
+    "severity": "blocker",
+    "title": "巯嘌呤 · 非布司他",
+    "detail": "巯基嘌呤暴露增加，可引起严重骨髓抑制。"
+  },
+  {
+    "id": "QC-V2-024",
+    "kind": "ddi",
+    "drugs": [
+      "阿哌沙班",
+      "apixaban"
+    ],
+    "trigger": [
+      "利福平",
+      "rifampin"
+    ],
+    "severity": "blocker",
+    "title": "阿哌沙班 · 利福平",
+    "detail": "抗凝药暴露下降。"
+  },
+  {
+    "id": "QC-V2-025",
+    "kind": "ddi",
+    "drugs": [
+      "达比加群",
+      "dabigatran"
+    ],
+    "trigger": [
+      "利福平",
+      "rifampin"
+    ],
+    "severity": "blocker",
+    "title": "达比加群 · 利福平",
+    "detail": "抗凝药暴露下降。"
+  },
+  {
+    "id": "QC-V2-026",
+    "kind": "ddi",
+    "drugs": [
+      "阿扎那韦",
+      "atazanavir"
+    ],
+    "trigger": [
+      "利福平",
+      "rifampin"
+    ],
+    "severity": "blocker",
+    "title": "阿扎那韦 · 利福平",
+    "detail": "抗病毒药暴露下降。"
+  },
+  {
+    "id": "QC-V2-027",
+    "kind": "ddi",
+    "drugs": [
+      "索磷布韦",
+      "sofosbuvir"
+    ],
+    "trigger": [
+      "胺碘酮",
+      "amiodarone"
+    ],
+    "severity": "blocker",
+    "title": "索磷布韦 · 胺碘酮",
+    "detail": "合用与严重症状性心动过缓有关。"
+  },
+  {
+    "id": "QC-V2-028",
+    "kind": "ddi",
+    "drugs": [
+      "氯吡格雷",
+      "clopidogrel"
+    ],
+    "trigger": [
+      "奥美拉唑",
+      "omeprazole"
+    ],
+    "severity": "blocker",
+    "title": "氯吡格雷 · 奥美拉唑",
+    "detail": "可能降低氯吡格雷活化与抗血小板作用。"
+  },
+  {
+    "id": "QC-V2-029",
+    "kind": "ddi",
+    "drugs": [
+      "异维A酸",
+      "isotretinoin"
+    ],
+    "trigger": [
+      "多西环素",
+      "doxycycline"
+    ],
+    "severity": "blocker",
+    "title": "异维A酸 · 多西环素",
+    "detail": "叠加颅内压增高风险。"
+  },
+  {
+    "id": "QC-V2-030",
+    "kind": "ddi",
+    "drugs": [
+      "芬太尼",
+      "fentanyl"
+    ],
+    "trigger": [
+      "地西泮",
+      "diazepam"
+    ],
+    "severity": "blocker",
+    "title": "芬太尼 · 地西泮",
+    "detail": "叠加呼吸抑制及镇静风险。"
+  },
+  {
+    "id": "QC-V2-031",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "头孢氨苄",
+      "cephalexin"
+    ],
+    "trigger": [
+      "氨苄西林过敏",
+      "ampicillin allergy"
+    ],
+    "severity": "blocker",
+    "title": "头孢氨苄 · 氨苄西林过敏",
+    "detail": "相似侧链值得药师复核。"
+  },
+  {
+    "id": "QC-V2-032",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "阿司匹林",
+      "aspirin"
+    ],
+    "trigger": [
+      "阿司匹林过敏",
+      "aspirin allergy"
+    ],
+    "severity": "blocker",
+    "title": "阿司匹林 · 阿司匹林过敏",
+    "detail": "处方含记录中的致敏药。"
+  },
+  {
+    "id": "QC-V2-033",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "布洛芬",
+      "ibuprofen"
+    ],
+    "trigger": [
+      "NSAID交叉过敏",
+      "cross-reactive NSAID hypersensitivity"
+    ],
+    "severity": "blocker",
+    "title": "布洛芬 · NSAID交叉过敏",
+    "detail": "既往交叉型 NSAID 超敏与非选择性 COX 抑制剂冲突。"
+  },
+  {
+    "id": "QC-V2-034",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "甲氧苄啶磺胺甲噁唑",
+      "trimethoprim-sulfamethoxazole"
+    ],
+    "trigger": [
+      "磺胺抗菌药过敏",
+      "sulfonamide antibiotic allergy"
+    ],
+    "severity": "blocker",
+    "title": "甲氧苄啶磺胺甲噁唑 · 磺胺抗菌药过敏",
+    "detail": "此复方含磺胺抗菌药。"
+  },
+  {
+    "id": "QC-V2-035",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "左氧氟沙星",
+      "levofloxacin"
+    ],
+    "trigger": [
+      "喹诺酮类过敏",
+      "quinolone allergy"
+    ],
+    "severity": "blocker",
+    "title": "左氧氟沙星 · 喹诺酮类过敏",
+    "detail": "同类超敏记录需复核具体药物和反应。"
+  },
+  {
+    "id": "QC-V2-036",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "米诺环素",
+      "minocycline"
+    ],
+    "trigger": [
+      "四环素类过敏",
+      "tetracycline allergy"
+    ],
+    "severity": "blocker",
+    "title": "米诺环素 · 四环素类过敏",
+    "detail": "同类超敏记录需复核具体药物和反应。"
+  },
+  {
+    "id": "QC-V2-037",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "阿奇霉素",
+      "azithromycin"
+    ],
+    "trigger": [
+      "大环内酯类过敏",
+      "macrolide allergy"
+    ],
+    "severity": "blocker",
+    "title": "阿奇霉素 · 大环内酯类过敏",
+    "detail": "同类超敏记录需复核具体药物和反应。"
+  },
+  {
+    "id": "QC-V2-038",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "氟康唑",
+      "fluconazole"
+    ],
+    "trigger": [
+      "三唑类过敏",
+      "triazole allergy"
+    ],
+    "severity": "blocker",
+    "title": "氟康唑 · 三唑类过敏",
+    "detail": "需复核既往三唑超敏记录。"
+  },
+  {
+    "id": "QC-V2-039",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "甲硝唑",
+      "metronidazole"
+    ],
+    "trigger": [
+      "硝基咪唑类过敏",
+      "nitroimidazole allergy"
+    ],
+    "severity": "blocker",
+    "title": "甲硝唑 · 硝基咪唑类过敏",
+    "detail": "处方属于记录的超敏类别。"
+  },
+  {
+    "id": "QC-V2-040",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "卡马西平",
+      "carbamazepine"
+    ],
+    "trigger": [
+      "芳香族抗癫痫药超敏",
+      "aromatic anticonvulsant hypersensitivity"
+    ],
+    "severity": "blocker",
+    "title": "卡马西平 · 芳香族抗癫痫药超敏",
+    "detail": "同类严重超敏风险须专科评估。"
+  },
+  {
+    "id": "QC-V2-041",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "庆大霉素",
+      "gentamicin"
+    ],
+    "trigger": [
+      "氨基糖苷类过敏",
+      "aminoglycoside allergy"
+    ],
+    "severity": "blocker",
+    "title": "庆大霉素 · 氨基糖苷类过敏",
+    "detail": "须复核同类超敏记录。"
+  },
+  {
+    "id": "QC-V2-042",
+    "kind": "disease_drug_contraindication",
+    "drugs": [
+      "维拉帕米",
+      "verapamil"
+    ],
+    "trigger": [
+      "DIS:CV_V2_11"
+    ],
+    "severity": "warning",
+    "title": "完全性房室传导阻滞 · 维拉帕米",
+    "detail": "无有效心脏起搏器时存在进一步抑制房室传导的风险，需核查起搏状态。"
+  },
+  {
+    "id": "QC-V2-043",
+    "kind": "disease_drug_contraindication",
+    "drugs": [
+      "阿米卡星",
+      "amikacin"
+    ],
+    "trigger": [
+      "DIS:NEU_V2_07"
+    ],
+    "severity": "warning",
+    "title": "重症肌无力 · 阿米卡星",
+    "detail": "氨基糖苷类可加重神经肌肉传导阻滞。"
+  },
+  {
+    "id": "QC-V2-044",
+    "kind": "disease_drug_contraindication",
+    "drugs": [
+      "洛哌丁胺",
+      "loperamide"
+    ],
+    "trigger": [
+      "DIS:GI_V2_08"
+    ],
+    "severity": "warning",
+    "title": "溃疡性结肠炎 · 洛哌丁胺",
+    "detail": "急性重症表现下需复核中毒性巨结肠风险。"
+  },
+  {
+    "id": "QC-V2-045",
+    "kind": "comorbidity_contraindication",
+    "drugs": [
+      "二甲双胍",
+      "metformin"
+    ],
+    "trigger": [
+      "eGFR低于30",
+      "透析",
+      "dialysis"
+    ],
+    "severity": "blocker",
+    "title": "二甲双胍 · eGFR低于30",
+    "detail": "重度肾功能损害增加乳酸酸中毒风险。"
+  },
+  {
+    "id": "QC-V2-046",
+    "kind": "comorbidity_contraindication",
+    "drugs": [
+      "呋喃妥因",
+      "nitrofurantoin"
+    ],
+    "trigger": [
+      "eGFR低于30",
+      "透析",
+      "dialysis"
+    ],
+    "severity": "blocker",
+    "title": "呋喃妥因 · eGFR低于30",
+    "detail": "严重肾功能损害需复核暴露与疗效。"
+  },
+  {
+    "id": "QC-V2-047",
+    "kind": "comorbidity_contraindication",
+    "drugs": [
+      "甲氨蝶呤",
+      "methotrexate"
+    ],
+    "trigger": [
+      "失代偿性肝硬化",
+      "decompensated cirrhosis"
+    ],
+    "severity": "blocker",
+    "title": "甲氨蝶呤 · 失代偿性肝硬化",
+    "detail": "重度肝功能损害需复核肝毒性风险。"
+  },
+  {
+    "id": "QC-V2-048",
+    "kind": "comorbidity_contraindication",
+    "drugs": [
+      "度洛西汀",
+      "duloxetine"
+    ],
+    "trigger": [
+      "肝功能衰竭",
+      "hepatic failure"
+    ],
+    "severity": "blocker",
+    "title": "度洛西汀 · 肝功能衰竭",
+    "detail": "肝损害可增加药物暴露。"
+  },
+  {
+    "id": "QC-V2-049",
+    "kind": "comorbidity_contraindication",
+    "drugs": [
+      "普萘洛尔",
+      "propranolol"
+    ],
+    "trigger": [
+      "哮喘",
+      "支气管哮喘",
+      "asthma",
+      "bronchial asthma"
+    ],
+    "severity": "blocker",
+    "title": "普萘洛尔 · 支气管哮喘",
+    "detail": "可诱发严重支气管痉挛。"
+  },
+  {
+    "id": "QC-V2-050",
+    "kind": "comorbidity_contraindication",
+    "drugs": [
+      "维拉帕米",
+      "verapamil"
+    ],
+    "trigger": [
+      "预激合并房颤",
+      "pre-excited atrial fibrillation"
+    ],
+    "severity": "blocker",
+    "title": "维拉帕米 · 预激合并房颤",
+    "detail": "房室结阻滞可导致危险的心室率。"
+  },
+  {
+    "id": "QC-V2-051",
+    "kind": "comorbidity_contraindication",
+    "drugs": [
+      "琥珀胆碱",
+      "succinylcholine"
+    ],
+    "trigger": [
+      "恶性高热病史",
+      "malignant hyperthermia"
+    ],
+    "severity": "blocker",
+    "title": "琥珀胆碱 · 恶性高热病史",
+    "detail": "存在诱发恶性高热风险。"
+  },
+  {
+    "id": "QC-V2-052",
+    "kind": "comorbidity_contraindication",
+    "drugs": [
+      "托伐普坦",
+      "tolvaptan"
+    ],
+    "trigger": [
+      "无尿",
+      "anuria"
+    ],
+    "severity": "blocker",
+    "title": "托伐普坦 · 无尿",
+    "detail": "无尿时需复核禁忌。"
+  },
+  {
+    "id": "QC-V2-053",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "异维A酸",
+      "isotretinoin"
+    ],
+    "trigger": [
+      "pregnancy"
+    ],
+    "severity": "blocker",
+    "title": "异维A酸 · pregnancy",
+    "detail": "存在严重致畸风险。"
+  },
+  {
+    "id": "QC-V2-054",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "甲氨蝶呤",
+      "methotrexate"
+    ],
+    "trigger": [
+      "pregnancy"
+    ],
+    "severity": "blocker",
+    "title": "甲氨蝶呤 · pregnancy",
+    "detail": "妊娠期暴露须紧急专科审核。"
+  },
+  {
+    "id": "QC-V2-055",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "吗替麦考酚酯",
+      "mycophenolate mofetil"
+    ],
+    "trigger": [
+      "pregnancy"
+    ],
+    "severity": "blocker",
+    "title": "吗替麦考酚酯 · pregnancy",
+    "detail": "流产和胎儿畸形风险增加。"
+  },
+  {
+    "id": "QC-V2-056",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "利巴韦林",
+      "ribavirin"
+    ],
+    "trigger": [
+      "pregnancy"
+    ],
+    "severity": "blocker",
+    "title": "利巴韦林 · pregnancy",
+    "detail": "存在胚胎毒性与致畸风险。"
+  },
+  {
+    "id": "QC-V2-057",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "依那普利",
+      "enalapril"
+    ],
+    "trigger": [
+      "pregnancy"
+    ],
+    "severity": "blocker",
+    "title": "依那普利 · pregnancy",
+    "detail": "须复核妊娠用药与胎儿肾损害风险。"
+  },
+  {
+    "id": "QC-V2-058",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "缬沙坦",
+      "valsartan"
+    ],
+    "trigger": [
+      "pregnancy"
+    ],
+    "severity": "blocker",
+    "title": "缬沙坦 · pregnancy",
+    "detail": "须复核妊娠用药与胎儿肾损害风险。"
+  },
+  {
+    "id": "QC-V2-059",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "可待因",
+      "codeine"
+    ],
+    "trigger": [
+      "12"
+    ],
+    "severity": "blocker",
+    "title": "可待因 · 12",
+    "detail": "儿童呼吸抑制风险。"
+  },
+  {
+    "id": "QC-V2-060",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "曲马多",
+      "tramadol"
+    ],
+    "trigger": [
+      "12"
+    ],
+    "severity": "blocker",
+    "title": "曲马多 · 12",
+    "detail": "儿童呼吸抑制风险。"
+  },
+  {
+    "id": "QC-V2-061",
+    "kind": "demographic_contraindication",
+    "drugs": [
+      "阿司匹林",
+      "aspirin"
+    ],
+    "trigger": [
+      "16"
+    ],
+    "severity": "warning",
+    "title": "阿司匹林 · 16",
+    "detail": "疑似病毒感染患儿需复核瑞氏综合征风险及适应证。"
+  },
+  {
+    "id": "QC-V2-062",
+    "kind": "allergy_cross_reactivity",
+    "drugs": [
+      "阿莫西林",
+      "氨苄西林",
+      "哌拉西林"
+    ],
+    "trigger": [
+      "青霉素过敏",
+      "penicillin allergy"
+    ],
+    "severity": "blocker",
+    "title": "青霉素过敏 · 青霉素类抗菌药",
+    "detail": "记录青霉素类超敏反应与同类处方冲突，需核对具体药物和既往反应严重度。"
+  }
+]

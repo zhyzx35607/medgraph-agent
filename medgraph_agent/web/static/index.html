@@ -16,7 +16,7 @@
     <div class="brand">
       <div class="brand-logo" aria-hidden="true">MG</div>
       <div>
-        <h1>MedGraph-Agent <span class="version-pill">v0.1.0</span></h1>
+        <h1>MedGraph-Agent <span class="version-pill">v2.0.0</span></h1>
         <p class="subtitle">表型标准化映射 · IC知识图谱排序 · 最大信息增益追问 · 循证指南核验 · 病历冲突质控</p>
       </div>
     </div>
@@ -140,15 +140,34 @@
         </article>
       </div>
 
+      <article class="panel">
+        <div class="panel-header">
+          <h3>七专科疾病－表型图谱</h3>
+          <label>专科筛选 <select id="specialtyFilter"><option value="">全部专科</option></select></label>
+          <label>节点筛选 <select id="graphNodeFilter"><option value="all">疾病与表型</option><option value="disease">疾病</option><option value="phenotype">表型</option></select></label>
+        </div>
+        <div id="graphBrowser" class="graph-browser" aria-label="疾病与表型关联图"></div>
+      </article>
       <!-- Stage 3: Information Gain Interactive Questions -->
       <article class="panel">
         <div class="panel-header">
           <h3>Stage 3 · 最大信息增益靶向鉴别追问（点击选项实时重算图谱）</h3>
           <span class="meta-text" id="entropyText">当前竞争熵 H(D): -- bits</span>
         </div>
+        <svg id="entropyChart" class="entropy-chart" role="img" aria-label="多轮追问的疾病熵变化曲线" viewBox="0 0 640 120"></svg>
         <div id="questionCards" class="question-grid empty-hint">等待生成高区分度追问...</div>
       </article>
 
+      <article class="panel">
+        <div class="panel-header"><h3>药物相互作用安全检查</h3></div>
+        <label for="medicationList">当前用药（逗号分隔）</label>
+        <input id="medicationList" type="text" placeholder="例如：华法林，阿司匹林" />
+        <div id="ddiMatrix" class="ddi-matrix"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-header"><h3>合成 300 例基准概览</h3></div>
+        <div id="benchmarkOverview" class="benchmark-overview">加载离线评测摘要...</div>
+      </article>
       <!-- Stage 4 & Stage 5 Row -->
       <div class="two-col">
         <article class="panel">

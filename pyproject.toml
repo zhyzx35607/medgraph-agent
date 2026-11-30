@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "medgraph-agent"
-version = "0.1.0"
+version = "2.0.0"
 description = "Explainable clinical phenotype knowledge-graph reasoning, information-gain differential questioning, and EMR quality-control agent framework"
 readme = "README.md"
 license = { text = "MIT" }
@@ -38,14 +38,13 @@ dependencies = [
     "pydantic>=2.5.0",
     "fastapi>=0.110.0",
     "uvicorn>=0.27.0",
-    "httpx>=0.26.0"
+    "httpx>=0.26.0",
+    "jsonschema>=4.21"
 ]
 
+
 [project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "ruff>=0.4.0"
-]
+dev = ["pytest>=8.0", "ruff>=0.4.0"]
 
 [project.scripts]
 medgraph = "medgraph_agent.cli:main"
@@ -55,7 +54,7 @@ where = ["."]
 include = ["medgraph_agent*"]
 
 [tool.setuptools.package-data]
-"medgraph_agent" = ["data/*.json", "data/*.csv", "web/static/*"]
+"medgraph_agent" = ["data/*.json", "data/*.csv", "web/static/*", "knowledge/*.json", "benchmark_data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

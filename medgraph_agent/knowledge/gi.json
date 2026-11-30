@@ -1,0 +1,1812 @@
+{
+  "version": 2,
+  "specialty": "消化",
+  "diseases": [
+    {
+      "id": "DIS:GI_V2_01",
+      "name_zh": "急性胰腺炎",
+      "name_en": "Acute pancreatitis",
+      "icd10": "K85",
+      "specialty": "消化",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现脂肪酶显著升高等线索需尽快评估急性胰腺炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实脂肪酶显著升高",
+        "复核上腹痛放射至背部与胰周脂肪浸润"
+      ],
+      "phenotypes": {
+        "MG:GI_01_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_01_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_01_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_01_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_01_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:GI_02_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_01_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_02",
+      "name_zh": "急性胆管炎",
+      "name_en": "Acute cholangitis",
+      "icd10": "K83.0",
+      "specialty": "消化",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现寒战伴黄疸等线索需尽快评估急性胆管炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实寒战伴黄疸",
+        "复核胆管扩张与胆总管结石"
+      ],
+      "phenotypes": {
+        "MG:GI_02_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_02_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_02_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_02_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_02_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_02_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_03",
+      "name_zh": "急性胆囊炎",
+      "name_en": "Acute cholecystitis",
+      "icd10": "K81.0",
+      "specialty": "消化",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实墨菲征阳性",
+        "复核胆囊壁增厚与胆囊周围积液"
+      ],
+      "phenotypes": {
+        "MG:GI_03_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_03_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_03_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_03_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_03_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:GI_02_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_03_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_04",
+      "name_zh": "急性阑尾炎",
+      "name_en": "Acute appendicitis",
+      "icd10": "K35",
+      "specialty": "消化",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现转移性右下腹痛等线索需尽快评估急性阑尾炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实转移性右下腹痛",
+        "复核麦氏点压痛与阑尾不可压缩"
+      ],
+      "phenotypes": {
+        "MG:GI_04_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_04_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_04_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_04_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_04_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_04_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_05",
+      "name_zh": "急性肠系膜缺血",
+      "name_en": "Acute mesenteric ischemia",
+      "icd10": "K55.0",
+      "specialty": "消化",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现腹痛与体征不相称等线索需尽快评估急性肠系膜缺血。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实腹痛与体征不相称",
+        "复核肠系膜动脉充盈缺损与肠壁强化减弱"
+      ],
+      "phenotypes": {
+        "MG:GI_05_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_05_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_05_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_05_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_05_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:GI_06_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_05_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_06",
+      "name_zh": "小肠梗阻",
+      "name_en": "Small bowel obstruction",
+      "icd10": "K56.6",
+      "specialty": "消化",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现停止排气排便等线索需尽快评估小肠梗阻。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实停止排气排便",
+        "复核小肠移行点与多发阶梯状气液平"
+      ],
+      "phenotypes": {
+        "MG:GI_06_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_06_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_06_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_06_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_06_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_06_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_07",
+      "name_zh": "克罗恩病",
+      "name_en": "Crohn disease",
+      "icd10": "K50",
+      "specialty": "消化",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实肠道跳跃病变",
+        "复核肠壁全层炎症与肛周瘘"
+      ],
+      "phenotypes": {
+        "MG:GI_07_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_07_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_07_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_07_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_07_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:GI_08_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_07_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_08",
+      "name_zh": "溃疡性结肠炎",
+      "name_en": "Ulcerative colitis",
+      "icd10": "K51",
+      "specialty": "消化",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实连续性结肠炎",
+        "复核直肠受累与排便里急后重"
+      ],
+      "phenotypes": {
+        "MG:GI_08_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_08_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_08_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_08_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_08_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:GI_07_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_08_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_09",
+      "name_zh": "乳糜泻",
+      "name_en": "Celiac disease",
+      "icd10": "K90.0",
+      "specialty": "消化",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实组织转谷氨酰胺酶抗体升高",
+        "复核十二指肠绒毛萎缩与疱疹样皮炎"
+      ],
+      "phenotypes": {
+        "MG:GI_09_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_09_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_09_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_09_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_09_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_09_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_10",
+      "name_zh": "失代偿期肝硬化",
+      "name_en": "Decompensated cirrhosis",
+      "icd10": "K74.6",
+      "specialty": "消化",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实肝表面结节",
+        "复核脐静脉再通与门静脉高压性腹水"
+      ],
+      "phenotypes": {
+        "MG:GI_10_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_10_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_10_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_10_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_10_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:GI_11_1": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_10_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_11",
+      "name_zh": "肝性脑病",
+      "name_en": "Hepatic encephalopathy",
+      "icd10": "K76.82",
+      "specialty": "消化",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现扑翼样震颤等线索需尽快评估肝性脑病。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实扑翼样震颤",
+        "复核睡眠觉醒倒错与肝臭"
+      ],
+      "phenotypes": {
+        "MG:GI_11_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_11_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_11_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_11_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_11_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:GI_10_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_11_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_12",
+      "name_zh": "胃食管反流病",
+      "name_en": "Gastroesophageal reflux disease",
+      "icd10": "K21",
+      "specialty": "消化",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实反酸",
+        "复核餐后烧心与卧位烧心"
+      ],
+      "phenotypes": {
+        "MG:GI_12_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_12_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_12_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_12_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_12_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_12_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_13",
+      "name_zh": "贲门失弛缓症",
+      "name_en": "Achalasia",
+      "icd10": "K22.0",
+      "specialty": "消化",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实固体液体吞咽困难",
+        "复核食管鸟嘴征与食管蠕动缺失"
+      ],
+      "phenotypes": {
+        "MG:GI_13_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_13_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_13_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_13_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_13_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_13_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:GI_V2_14",
+      "name_zh": "自发性细菌性腹膜炎",
+      "name_en": "Spontaneous bacterial peritonitis",
+      "icd10": "K65.2",
+      "specialty": "消化",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现腹水中性粒细胞增多等线索需尽快评估自发性细菌性腹膜炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实腹水中性粒细胞增多",
+        "复核腹水培养阳性与腹水伴弥漫压痛"
+      ],
+      "phenotypes": {
+        "MG:GI_14_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_14_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:GI_14_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_14_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:GI_14_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:GI_10_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:GI_14_1": 0.8
+      }
+    }
+  ],
+  "phenotypes": [
+    {
+      "id": "MG:GI_01_1",
+      "name_zh": "脂肪酶显著升高",
+      "name_en": "markedly elevated lipase",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了脂肪酶显著升高？",
+      "synonyms": [
+        "脂肪酶显著升高阳性",
+        "markedly elevated lipase present"
+      ]
+    },
+    {
+      "id": "MG:GI_01_2",
+      "name_zh": "上腹痛放射至背部",
+      "name_en": "epigastric pain radiating to back",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了上腹痛放射至背部？",
+      "synonyms": [
+        "上腹痛放射至背部阳性",
+        "epigastric pain radiating to back present"
+      ]
+    },
+    {
+      "id": "MG:GI_01_3",
+      "name_zh": "胰周脂肪浸润",
+      "name_en": "peripancreatic fat stranding",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胰周脂肪浸润？",
+      "synonyms": [
+        "胰周脂肪浸润阳性",
+        "peripancreatic fat stranding present"
+      ]
+    },
+    {
+      "id": "MG:GI_01_4",
+      "name_zh": "胰腺水肿",
+      "name_en": "pancreatic edema",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胰腺水肿？",
+      "synonyms": [
+        "胰腺水肿阳性",
+        "pancreatic edema present"
+      ]
+    },
+    {
+      "id": "MG:GI_01_5",
+      "name_zh": "胰周液体积聚",
+      "name_en": "peripancreatic fluid collection",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胰周液体积聚？",
+      "synonyms": [
+        "胰周液体积聚阳性",
+        "peripancreatic fluid collection present"
+      ]
+    },
+    {
+      "id": "MG:GI_02_1",
+      "name_zh": "寒战伴黄疸",
+      "name_en": "rigors with jaundice",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了寒战伴黄疸？",
+      "synonyms": [
+        "寒战伴黄疸阳性",
+        "rigors with jaundice present"
+      ]
+    },
+    {
+      "id": "MG:GI_02_2",
+      "name_zh": "胆管扩张",
+      "name_en": "bile duct dilation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胆管扩张？",
+      "synonyms": [
+        "胆管扩张阳性",
+        "bile duct dilation present"
+      ]
+    },
+    {
+      "id": "MG:GI_02_3",
+      "name_zh": "胆总管结石",
+      "name_en": "common bile duct stone",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胆总管结石？",
+      "synonyms": [
+        "胆总管结石阳性",
+        "common bile duct stone present"
+      ]
+    },
+    {
+      "id": "MG:GI_02_4",
+      "name_zh": "胆汁淤积生化异常",
+      "name_en": "cholestatic liver tests",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胆汁淤积生化异常？",
+      "synonyms": [
+        "胆汁淤积生化异常阳性",
+        "cholestatic liver tests present"
+      ]
+    },
+    {
+      "id": "MG:GI_02_5",
+      "name_zh": "右上腹痛",
+      "name_en": "right upper quadrant pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了右上腹痛？",
+      "synonyms": [
+        "右上腹痛阳性",
+        "right upper quadrant pain present"
+      ]
+    },
+    {
+      "id": "MG:GI_03_1",
+      "name_zh": "墨菲征阳性",
+      "name_en": "positive murphy sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了墨菲征阳性？",
+      "synonyms": [
+        "墨菲征阳性阳性",
+        "positive murphy sign present"
+      ]
+    },
+    {
+      "id": "MG:GI_03_2",
+      "name_zh": "胆囊壁增厚",
+      "name_en": "gallbladder wall thickening",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胆囊壁增厚？",
+      "synonyms": [
+        "胆囊壁增厚阳性",
+        "gallbladder wall thickening present"
+      ]
+    },
+    {
+      "id": "MG:GI_03_3",
+      "name_zh": "胆囊周围积液",
+      "name_en": "pericholecystic fluid",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胆囊周围积液？",
+      "synonyms": [
+        "胆囊周围积液阳性",
+        "pericholecystic fluid present"
+      ]
+    },
+    {
+      "id": "MG:GI_03_4",
+      "name_zh": "胆囊颈嵌顿结石",
+      "name_en": "impacted gallbladder neck stone",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胆囊颈嵌顿结石？",
+      "synonyms": [
+        "胆囊颈嵌顿结石阳性",
+        "impacted gallbladder neck stone present"
+      ]
+    },
+    {
+      "id": "MG:GI_03_5",
+      "name_zh": "胆囊不显影",
+      "name_en": "nonvisualized gallbladder on hida",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胆囊不显影？",
+      "synonyms": [
+        "胆囊不显影阳性",
+        "nonvisualized gallbladder on hida present"
+      ]
+    },
+    {
+      "id": "MG:GI_04_1",
+      "name_zh": "转移性右下腹痛",
+      "name_en": "migratory right lower quadrant pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了转移性右下腹痛？",
+      "synonyms": [
+        "转移性右下腹痛阳性",
+        "migratory right lower quadrant pain present"
+      ]
+    },
+    {
+      "id": "MG:GI_04_2",
+      "name_zh": "麦氏点压痛",
+      "name_en": "mcburney point tenderness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了麦氏点压痛？",
+      "synonyms": [
+        "麦氏点压痛阳性",
+        "mcburney point tenderness present"
+      ]
+    },
+    {
+      "id": "MG:GI_04_3",
+      "name_zh": "阑尾不可压缩",
+      "name_en": "noncompressible appendix",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了阑尾不可压缩？",
+      "synonyms": [
+        "阑尾不可压缩阳性",
+        "noncompressible appendix present"
+      ]
+    },
+    {
+      "id": "MG:GI_04_4",
+      "name_zh": "阑尾周围脂肪浸润",
+      "name_en": "periappendiceal fat stranding",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了阑尾周围脂肪浸润？",
+      "synonyms": [
+        "阑尾周围脂肪浸润阳性",
+        "periappendiceal fat stranding present"
+      ]
+    },
+    {
+      "id": "MG:GI_04_5",
+      "name_zh": "腰大肌征阳性",
+      "name_en": "positive psoas sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腰大肌征阳性？",
+      "synonyms": [
+        "腰大肌征阳性阳性",
+        "positive psoas sign present"
+      ]
+    },
+    {
+      "id": "MG:GI_05_1",
+      "name_zh": "腹痛与体征不相称",
+      "name_en": "pain out of proportion to abdominal examination",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了腹痛与体征不相称？",
+      "synonyms": [
+        "腹痛与体征不相称阳性",
+        "pain out of proportion to abdominal examination present"
+      ]
+    },
+    {
+      "id": "MG:GI_05_2",
+      "name_zh": "肠系膜动脉充盈缺损",
+      "name_en": "mesenteric arterial filling defect",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肠系膜动脉充盈缺损？",
+      "synonyms": [
+        "肠系膜动脉充盈缺损阳性",
+        "mesenteric arterial filling defect present"
+      ]
+    },
+    {
+      "id": "MG:GI_05_3",
+      "name_zh": "肠壁强化减弱",
+      "name_en": "decreased bowel wall enhancement",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肠壁强化减弱？",
+      "synonyms": [
+        "肠壁强化减弱阳性",
+        "decreased bowel wall enhancement present"
+      ]
+    },
+    {
+      "id": "MG:GI_05_4",
+      "name_zh": "肠壁积气",
+      "name_en": "pneumatosis intestinalis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肠壁积气？",
+      "synonyms": [
+        "肠壁积气阳性",
+        "pneumatosis intestinalis present"
+      ]
+    },
+    {
+      "id": "MG:GI_05_5",
+      "name_zh": "门静脉积气",
+      "name_en": "portal venous gas",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了门静脉积气？",
+      "synonyms": [
+        "门静脉积气阳性",
+        "portal venous gas present"
+      ]
+    },
+    {
+      "id": "MG:GI_06_1",
+      "name_zh": "停止排气排便",
+      "name_en": "obstipation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了停止排气排便？",
+      "synonyms": [
+        "停止排气排便阳性",
+        "obstipation present"
+      ]
+    },
+    {
+      "id": "MG:GI_06_2",
+      "name_zh": "小肠移行点",
+      "name_en": "small bowel transition point",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了小肠移行点？",
+      "synonyms": [
+        "小肠移行点阳性",
+        "small bowel transition point present"
+      ]
+    },
+    {
+      "id": "MG:GI_06_3",
+      "name_zh": "多发阶梯状气液平",
+      "name_en": "multiple step ladder air fluid levels",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了多发阶梯状气液平？",
+      "synonyms": [
+        "多发阶梯状气液平阳性",
+        "multiple step ladder air fluid levels present"
+      ]
+    },
+    {
+      "id": "MG:GI_06_4",
+      "name_zh": "近端小肠扩张",
+      "name_en": "proximal small bowel dilation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了近端小肠扩张？",
+      "synonyms": [
+        "近端小肠扩张阳性",
+        "proximal small bowel dilation present"
+      ]
+    },
+    {
+      "id": "MG:GI_06_5",
+      "name_zh": "胆汁性呕吐",
+      "name_en": "bilious emesis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胆汁性呕吐？",
+      "synonyms": [
+        "胆汁性呕吐阳性",
+        "bilious emesis present"
+      ]
+    },
+    {
+      "id": "MG:GI_07_1",
+      "name_zh": "肠道跳跃病变",
+      "name_en": "skip lesions",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肠道跳跃病变？",
+      "synonyms": [
+        "肠道跳跃病变阳性",
+        "skip lesions present"
+      ]
+    },
+    {
+      "id": "MG:GI_07_2",
+      "name_zh": "肠壁全层炎症",
+      "name_en": "transmural intestinal inflammation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肠壁全层炎症？",
+      "synonyms": [
+        "肠壁全层炎症阳性",
+        "transmural intestinal inflammation present"
+      ]
+    },
+    {
+      "id": "MG:GI_07_3",
+      "name_zh": "肛周瘘",
+      "name_en": "perianal fistula",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肛周瘘？",
+      "synonyms": [
+        "肛周瘘阳性",
+        "perianal fistula present"
+      ]
+    },
+    {
+      "id": "MG:GI_07_4",
+      "name_zh": "肠黏膜鹅卵石样改变",
+      "name_en": "cobblestone mucosa",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肠黏膜鹅卵石样改变？",
+      "synonyms": [
+        "肠黏膜鹅卵石样改变阳性",
+        "cobblestone mucosa present"
+      ]
+    },
+    {
+      "id": "MG:GI_07_5",
+      "name_zh": "末段回肠炎",
+      "name_en": "terminal ileitis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了末段回肠炎？",
+      "synonyms": [
+        "末段回肠炎阳性",
+        "terminal ileitis present"
+      ]
+    },
+    {
+      "id": "MG:GI_08_1",
+      "name_zh": "连续性结肠炎",
+      "name_en": "continuous colitis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了连续性结肠炎？",
+      "synonyms": [
+        "连续性结肠炎阳性",
+        "continuous colitis present"
+      ]
+    },
+    {
+      "id": "MG:GI_08_2",
+      "name_zh": "直肠受累",
+      "name_en": "rectal involvement",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了直肠受累？",
+      "synonyms": [
+        "直肠受累阳性",
+        "rectal involvement present"
+      ]
+    },
+    {
+      "id": "MG:GI_08_3",
+      "name_zh": "排便里急后重",
+      "name_en": "rectal tenesmus",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了排便里急后重？",
+      "synonyms": [
+        "排便里急后重阳性",
+        "rectal tenesmus present"
+      ]
+    },
+    {
+      "id": "MG:GI_08_4",
+      "name_zh": "黏液血便",
+      "name_en": "bloody mucoid stool",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了黏液血便？",
+      "synonyms": [
+        "黏液血便阳性",
+        "bloody mucoid stool present"
+      ]
+    },
+    {
+      "id": "MG:GI_08_5",
+      "name_zh": "结肠隐窝脓肿",
+      "name_en": "colonic crypt abscesses",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了结肠隐窝脓肿？",
+      "synonyms": [
+        "结肠隐窝脓肿阳性",
+        "colonic crypt abscesses present"
+      ]
+    },
+    {
+      "id": "MG:GI_09_1",
+      "name_zh": "组织转谷氨酰胺酶抗体升高",
+      "name_en": "elevated tissue transglutaminase antibodies",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了组织转谷氨酰胺酶抗体升高？",
+      "synonyms": [
+        "组织转谷氨酰胺酶抗体升高阳性",
+        "elevated tissue transglutaminase antibodies present"
+      ]
+    },
+    {
+      "id": "MG:GI_09_2",
+      "name_zh": "十二指肠绒毛萎缩",
+      "name_en": "duodenal villous atrophy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了十二指肠绒毛萎缩？",
+      "synonyms": [
+        "十二指肠绒毛萎缩阳性",
+        "duodenal villous atrophy present"
+      ]
+    },
+    {
+      "id": "MG:GI_09_3",
+      "name_zh": "疱疹样皮炎",
+      "name_en": "dermatitis herpetiformis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了疱疹样皮炎？",
+      "synonyms": [
+        "疱疹样皮炎阳性",
+        "dermatitis herpetiformis present"
+      ]
+    },
+    {
+      "id": "MG:GI_09_4",
+      "name_zh": "隐窝增生",
+      "name_en": "crypt hyperplasia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了隐窝增生？",
+      "synonyms": [
+        "隐窝增生阳性",
+        "crypt hyperplasia present"
+      ]
+    },
+    {
+      "id": "MG:GI_09_5",
+      "name_zh": "上皮内淋巴细胞增多",
+      "name_en": "intraepithelial lymphocytosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了上皮内淋巴细胞增多？",
+      "synonyms": [
+        "上皮内淋巴细胞增多阳性",
+        "intraepithelial lymphocytosis present"
+      ]
+    },
+    {
+      "id": "MG:GI_10_1",
+      "name_zh": "肝表面结节",
+      "name_en": "nodular hepatic contour",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肝表面结节？",
+      "synonyms": [
+        "肝表面结节阳性",
+        "nodular hepatic contour present"
+      ]
+    },
+    {
+      "id": "MG:GI_10_2",
+      "name_zh": "脐静脉再通",
+      "name_en": "recanalized umbilical vein",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脐静脉再通？",
+      "synonyms": [
+        "脐静脉再通阳性",
+        "recanalized umbilical vein present"
+      ]
+    },
+    {
+      "id": "MG:GI_10_3",
+      "name_zh": "门静脉高压性腹水",
+      "name_en": "portal hypertensive ascites",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了门静脉高压性腹水？",
+      "synonyms": [
+        "门静脉高压性腹水阳性",
+        "portal hypertensive ascites present"
+      ]
+    },
+    {
+      "id": "MG:GI_10_4",
+      "name_zh": "蜘蛛痣",
+      "name_en": "spider angiomas",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了蜘蛛痣？",
+      "synonyms": [
+        "蜘蛛痣阳性",
+        "spider angiomas present"
+      ]
+    },
+    {
+      "id": "MG:GI_10_5",
+      "name_zh": "脾肿大",
+      "name_en": "splenomegaly",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脾肿大？",
+      "synonyms": [
+        "脾肿大阳性",
+        "splenomegaly present"
+      ]
+    },
+    {
+      "id": "MG:GI_11_1",
+      "name_zh": "扑翼样震颤",
+      "name_en": "asterixis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了扑翼样震颤？",
+      "synonyms": [
+        "扑翼样震颤阳性",
+        "asterixis present",
+        "flapping tremor",
+        "扑翼震颤"
+      ]
+    },
+    {
+      "id": "MG:GI_11_2",
+      "name_zh": "睡眠觉醒倒错",
+      "name_en": "sleep wake reversal",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了睡眠觉醒倒错？",
+      "synonyms": [
+        "睡眠觉醒倒错阳性",
+        "sleep wake reversal present"
+      ]
+    },
+    {
+      "id": "MG:GI_11_3",
+      "name_zh": "肝臭",
+      "name_en": "fetor hepaticus",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肝臭？",
+      "synonyms": [
+        "肝臭阳性",
+        "fetor hepaticus present"
+      ]
+    },
+    {
+      "id": "MG:GI_11_4",
+      "name_zh": "肝病伴意识波动",
+      "name_en": "fluctuating awareness with liver disease",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肝病伴意识波动？",
+      "synonyms": [
+        "肝病伴意识波动阳性",
+        "fluctuating awareness with liver disease present"
+      ]
+    },
+    {
+      "id": "MG:GI_11_5",
+      "name_zh": "脑电三相波",
+      "name_en": "triphasic eeg waves",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑电三相波？",
+      "synonyms": [
+        "脑电三相波阳性",
+        "triphasic eeg waves present"
+      ]
+    },
+    {
+      "id": "MG:GI_12_1",
+      "name_zh": "反酸",
+      "name_en": "acid regurgitation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了反酸？",
+      "synonyms": [
+        "反酸阳性",
+        "acid regurgitation present"
+      ]
+    },
+    {
+      "id": "MG:GI_12_2",
+      "name_zh": "餐后烧心",
+      "name_en": "postprandial heartburn",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了餐后烧心？",
+      "synonyms": [
+        "餐后烧心阳性",
+        "postprandial heartburn present"
+      ]
+    },
+    {
+      "id": "MG:GI_12_3",
+      "name_zh": "卧位烧心",
+      "name_en": "supine heartburn",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了卧位烧心？",
+      "synonyms": [
+        "卧位烧心阳性",
+        "supine heartburn present"
+      ]
+    },
+    {
+      "id": "MG:GI_12_4",
+      "name_zh": "食管酸暴露延长",
+      "name_en": "prolonged esophageal acid exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了食管酸暴露延长？",
+      "synonyms": [
+        "食管酸暴露延长阳性",
+        "prolonged esophageal acid exposure present"
+      ]
+    },
+    {
+      "id": "MG:GI_12_5",
+      "name_zh": "远端食管黏膜破损",
+      "name_en": "distal esophageal mucosal breaks",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了远端食管黏膜破损？",
+      "synonyms": [
+        "远端食管黏膜破损阳性",
+        "distal esophageal mucosal breaks present"
+      ]
+    },
+    {
+      "id": "MG:GI_13_1",
+      "name_zh": "固体液体吞咽困难",
+      "name_en": "dysphagia to solids and liquids",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了固体液体吞咽困难？",
+      "synonyms": [
+        "固体液体吞咽困难阳性",
+        "dysphagia to solids and liquids present"
+      ]
+    },
+    {
+      "id": "MG:GI_13_2",
+      "name_zh": "食管鸟嘴征",
+      "name_en": "esophageal bird beak",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了食管鸟嘴征？",
+      "synonyms": [
+        "食管鸟嘴征阳性",
+        "esophageal bird beak present"
+      ]
+    },
+    {
+      "id": "MG:GI_13_3",
+      "name_zh": "食管蠕动缺失",
+      "name_en": "absent esophageal peristalsis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了食管蠕动缺失？",
+      "synonyms": [
+        "食管蠕动缺失阳性",
+        "absent esophageal peristalsis present"
+      ]
+    },
+    {
+      "id": "MG:GI_13_4",
+      "name_zh": "食管胃结合部松弛不良",
+      "name_en": "impaired esophagogastric junction relaxation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了食管胃结合部松弛不良？",
+      "synonyms": [
+        "食管胃结合部松弛不良阳性",
+        "impaired esophagogastric junction relaxation present"
+      ]
+    },
+    {
+      "id": "MG:GI_13_5",
+      "name_zh": "未消化食物反流",
+      "name_en": "regurgitation of undigested food",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了未消化食物反流？",
+      "synonyms": [
+        "未消化食物反流阳性",
+        "regurgitation of undigested food present"
+      ]
+    },
+    {
+      "id": "MG:GI_14_1",
+      "name_zh": "腹水中性粒细胞增多",
+      "name_en": "elevated ascitic neutrophils",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了腹水中性粒细胞增多？",
+      "synonyms": [
+        "腹水中性粒细胞增多阳性",
+        "elevated ascitic neutrophils present"
+      ]
+    },
+    {
+      "id": "MG:GI_14_2",
+      "name_zh": "腹水培养阳性",
+      "name_en": "positive ascites culture",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腹水培养阳性？",
+      "synonyms": [
+        "腹水培养阳性阳性",
+        "positive ascites culture present"
+      ]
+    },
+    {
+      "id": "MG:GI_14_3",
+      "name_zh": "腹水伴弥漫压痛",
+      "name_en": "ascites with diffuse tenderness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腹水伴弥漫压痛？",
+      "synonyms": [
+        "腹水伴弥漫压痛阳性",
+        "ascites with diffuse tenderness present"
+      ]
+    },
+    {
+      "id": "MG:GI_14_4",
+      "name_zh": "肝硬化伴发热",
+      "name_en": "fever with cirrhosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肝硬化伴发热？",
+      "synonyms": [
+        "肝硬化伴发热阳性",
+        "fever with cirrhosis present"
+      ]
+    },
+    {
+      "id": "MG:GI_14_5",
+      "name_zh": "腹膜炎无外科感染源",
+      "name_en": "peritonitis without surgical source",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腹膜炎无外科感染源？",
+      "synonyms": [
+        "腹膜炎无外科感染源阳性",
+        "peritonitis without surgical source present"
+      ]
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "GL-V2-GI-01",
+      "title": "急性胰腺炎识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_01"
+      ],
+      "phenotype_ids": [
+        "MG:GI_01_1",
+        "MG:GI_01_2",
+        "MG:GI_01_3"
+      ],
+      "key_points": "合成教学摘要：脂肪酶显著升高、上腹痛放射至背部和胰周脂肪浸润可支持急性胰腺炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核胰腺水肿及胰周液体积聚，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-GI-02",
+      "title": "急性胆管炎识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_02"
+      ],
+      "phenotype_ids": [
+        "MG:GI_02_1",
+        "MG:GI_02_2",
+        "MG:GI_02_3"
+      ],
+      "key_points": "合成教学摘要：寒战伴黄疸、胆管扩张和胆总管结石可支持急性胆管炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核胆汁淤积生化异常及右上腹痛，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-GI-03",
+      "title": "急性胆囊炎识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_03"
+      ],
+      "phenotype_ids": [
+        "MG:GI_03_1",
+        "MG:GI_03_2",
+        "MG:GI_03_3"
+      ],
+      "key_points": "合成教学摘要：墨菲征阳性、胆囊壁增厚和胆囊周围积液可支持急性胆囊炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核胆囊颈嵌顿结石及胆囊不显影，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-GI-04",
+      "title": "急性阑尾炎识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_04"
+      ],
+      "phenotype_ids": [
+        "MG:GI_04_1",
+        "MG:GI_04_2",
+        "MG:GI_04_3"
+      ],
+      "key_points": "合成教学摘要：转移性右下腹痛、麦氏点压痛和阑尾不可压缩可支持急性阑尾炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核阑尾周围脂肪浸润及腰大肌征阳性，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-GI-05",
+      "title": "急性肠系膜缺血识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_05"
+      ],
+      "phenotype_ids": [
+        "MG:GI_05_1",
+        "MG:GI_05_2",
+        "MG:GI_05_3"
+      ],
+      "key_points": "合成教学摘要：腹痛与体征不相称、肠系膜动脉充盈缺损和肠壁强化减弱可支持急性肠系膜缺血的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核肠壁积气及门静脉积气，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-GI-06",
+      "title": "小肠梗阻识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_06"
+      ],
+      "phenotype_ids": [
+        "MG:GI_06_1",
+        "MG:GI_06_2",
+        "MG:GI_06_3"
+      ],
+      "key_points": "合成教学摘要：停止排气排便、小肠移行点和多发阶梯状气液平可支持小肠梗阻的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核近端小肠扩张及胆汁性呕吐，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-GI-07",
+      "title": "克罗恩病识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_07"
+      ],
+      "phenotype_ids": [
+        "MG:GI_07_1",
+        "MG:GI_07_2",
+        "MG:GI_07_3"
+      ],
+      "key_points": "合成教学摘要：肠道跳跃病变、肠壁全层炎症和肛周瘘可支持克罗恩病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核肠黏膜鹅卵石样改变及末段回肠炎，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-GI-08",
+      "title": "溃疡性结肠炎识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_08"
+      ],
+      "phenotype_ids": [
+        "MG:GI_08_1",
+        "MG:GI_08_2",
+        "MG:GI_08_3"
+      ],
+      "key_points": "合成教学摘要：连续性结肠炎、直肠受累和排便里急后重可支持溃疡性结肠炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核黏液血便及结肠隐窝脓肿，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-GI-09",
+      "title": "乳糜泻识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_09"
+      ],
+      "phenotype_ids": [
+        "MG:GI_09_1",
+        "MG:GI_09_2",
+        "MG:GI_09_3"
+      ],
+      "key_points": "合成教学摘要：组织转谷氨酰胺酶抗体升高、十二指肠绒毛萎缩和疱疹样皮炎可支持乳糜泻的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核隐窝增生及上皮内淋巴细胞增多，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-GI-10",
+      "title": "失代偿期肝硬化识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_10"
+      ],
+      "phenotype_ids": [
+        "MG:GI_10_1",
+        "MG:GI_10_2",
+        "MG:GI_10_3"
+      ],
+      "key_points": "合成教学摘要：肝表面结节、脐静脉再通和门静脉高压性腹水可支持失代偿期肝硬化的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核蜘蛛痣及脾肿大，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-GI-11",
+      "title": "肝性脑病识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_11"
+      ],
+      "phenotype_ids": [
+        "MG:GI_11_1",
+        "MG:GI_11_2",
+        "MG:GI_11_3"
+      ],
+      "key_points": "合成教学摘要：扑翼样震颤、睡眠觉醒倒错和肝臭可支持肝性脑病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核肝病伴意识波动及脑电三相波，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-GI-12",
+      "title": "胃食管反流病识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_12"
+      ],
+      "phenotype_ids": [
+        "MG:GI_12_1",
+        "MG:GI_12_2",
+        "MG:GI_12_3"
+      ],
+      "key_points": "合成教学摘要：反酸、餐后烧心和卧位烧心可支持胃食管反流病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核食管酸暴露延长及远端食管黏膜破损，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-GI-13",
+      "title": "贲门失弛缓症识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_13"
+      ],
+      "phenotype_ids": [
+        "MG:GI_13_1",
+        "MG:GI_13_2",
+        "MG:GI_13_3"
+      ],
+      "key_points": "合成教学摘要：固体液体吞咽困难、食管鸟嘴征和食管蠕动缺失可支持贲门失弛缓症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核食管胃结合部松弛不良及未消化食物反流，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-GI-14",
+      "title": "自发性细菌性腹膜炎识别与鉴别要点",
+      "source": "ACG Clinical Guidelines",
+      "source_url": "https://gi.org/guidelines/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:GI_V2_14"
+      ],
+      "phenotype_ids": [
+        "MG:GI_14_1",
+        "MG:GI_14_2",
+        "MG:GI_14_3"
+      ],
+      "key_points": "合成教学摘要：腹水中性粒细胞增多、腹水培养阳性和腹水伴弥漫压痛可支持自发性细菌性腹膜炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核肝硬化伴发热及腹膜炎无外科感染源，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    }
+  ]
+}

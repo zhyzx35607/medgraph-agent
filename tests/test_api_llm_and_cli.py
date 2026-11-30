@@ -24,7 +24,7 @@ def test_fastapi_health_catalog_and_workbench_html():
     assert r_health.status_code == 200
     health = r_health.json()
     assert health["status"] == "ok"
-    assert health["disease_count"] == 24
+    assert health["disease_count"] >= 120
     assert health["phenotype_count"] >= 45
 
     r_cat = client.get("/api/catalog")

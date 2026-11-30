@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from medgraph_agent.aho import AhoCorasick
+from medgraph_agent.knowledge import catalog_rows
 from medgraph_agent.schemas import (
     ExtractedPhenotype,
     FollowUpAnswer,
@@ -30,7 +31,7 @@ NEGATION_PREFIX_RE = re.compile(
 )
 
 # Positive boundary cues that terminate an active negation scope inside the same sub-clause
-POSITIVE_RESET_RE = re.compile(r"(但见|但有|可见|出现|伴有|伴|查体见|呈)")
+POSITIVE_RESET_RE = re.compile(r"(但见|但有|可见|出现|伴有|伴|查体见|呈|\bbut\b|\bhowever\b|\bwith\b)", re.IGNORECASE)
 
 DURATION_RE = re.compile(
     r"(\d+(?:\.\d+)?\s*(?:分钟|小时|天|日|周|个月|月|年)|半小时|半天|数分钟|数小时|数日|数年)"
@@ -54,13 +55,12 @@ class ClinicalPhenotypeExtractor:
     """Maps free-text clinical notes into present and explicitly excluded standard phenotypes."""
 
     def __init__(self, lexicon_path: Path | None = None) -> None:
-        path = lexicon_path or DEFAULT_PHENOTYPES_PATH
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        rows = catalog_rows(lexicon_path or DEFAULT_PHENOTYPES_PATH, "phenotypes", lexicon_path is None)
         self.entries: dict[str, PhenotypeEntry] = {}
         # List of (term_lower, phenotype_id, match_method) sorted longest-first to avoid substring shadowing
         search_terms: list[tuple[str, str, str]] = []
 
-        for item in raw["phenotypes"]:
+        for item in rows:
             entry = PhenotypeEntry(
                 id=item["id"],
                 name_zh=item["name_zh"],
@@ -83,10 +83,33 @@ class ClinicalPhenotypeExtractor:
             if term not in dedup or (dedup[term][1] != "exact" and method == "exact"):
                 dedup[term] = (pid, method)
 
-        self.sorted_terms: list[tuple[str, str, str]] = sorted(
-            [(term, pid, method) for term, (pid, method) in dedup.items()],
-            key=lambda x: (-len(x[0]), x[1]),
-        )
+        self.terms = dedup
+        self.matcher = AhoCorasick(dedup)
+
+    def _matches(self, clause: str) -> Iterable[tuple[int, int, str, str, str]]:
+        # Case conversion can expand Unicode characters. Preserve source offsets.
+        parts = [char.lower() for char in clause]
+        lowered = "".join(parts)
+        offsets = range(len(clause)) if len(lowered) == len(clause) else [
+            index for index, part in enumerate(parts) for _ in part
+        ]
+        longest_at_start: dict[int, tuple[int, str]] = {}
+        for start, end, term in self.matcher.matches(lowered):
+            if term.isascii() and (
+                (start and lowered[start - 1].isalnum()) or (end < len(lowered) and lowered[end].isalnum())
+            ):
+                continue
+            if end > longest_at_start.get(start, (0, ""))[0]:
+                longest_at_start[start] = (end, term)
+
+        occupied_until = 0
+        for start in range(len(lowered)):
+            match = longest_at_start.get(start)
+            if match is not None and start >= occupied_until:
+                end, term = match
+                occupied_until = end
+                pid, method = self.terms[term]
+                yield offsets[start], offsets[end - 1] + 1, term, pid, method
 
     def get_entry(self, phenotype_id: str) -> PhenotypeEntry | None:
         return self.entries.get(phenotype_id)
@@ -113,10 +136,10 @@ class ClinicalPhenotypeExtractor:
 
         if re.search(r"(突发|骤然|骤降|瞬间|数分钟|1小时|2小时|3小时|4小时|\bsudden\b|\babrupt\b)", text, re.IGNORECASE):
             return "hyperacute", duration_str
-        if re.search(r"(急性|半天|[1-7]\s*[天日]|数日|\bacute\b)", text, re.IGNORECASE):
-            return "acute", duration_str
         if re.search(r"(亚急性|[1-3]\s*周|\bsubacute\b)", text, re.IGNORECASE):
             return "subacute", duration_str
+        if re.search(r"(急性|半天|[1-7]\s*[天日]|数日|\bacute\b)", text, re.IGNORECASE):
+            return "acute", duration_str
         if re.search(r"(渐进性|慢性|数年|\d+\s*(?:个月|月|年)|\bchronic\b|\bgradual\b)", text, re.IGNORECASE):
             return "chronic", duration_str
         return "unspecified", duration_str
@@ -197,7 +220,9 @@ class ClinicalPhenotypeExtractor:
             val = float(m.group(1))
             span_lat = self.detect_laterality(m.group(0))
             lat = span_lat if span_lat != "unspecified" else dominant_lat
-            entry = self.entries["HP:0007906"]
+            entry = self.entries.get("HP:0007906")
+            if entry is None:
+                continue
             if val > 21.0:
                 resolved["HP:0007906"] = ExtractedPhenotype(
                     id=entry.id,
@@ -236,7 +261,9 @@ class ClinicalPhenotypeExtractor:
                 raw_va.startswith("0.") and float(raw_va) < 0.6
             )
             if is_low and "HP:0007663" not in resolved:
-                entry = self.entries["HP:0007663"]
+                entry = self.entries.get("HP:0007663")
+                if entry is None:
+                    continue
                 resolved["HP:0007663"] = ExtractedPhenotype(
                     id=entry.id,
                     name_zh=entry.name_zh,
@@ -253,10 +280,12 @@ class ClinicalPhenotypeExtractor:
                 )
 
         # 3. High myopia: <= -6.0 D -> HP:0000545
-        for m in re.finditer(r"-\s*(\d{1,2}(?:\.\d+)?)\s*(?:D|度|屈光度)", text, re.IGNORECASE):
+        for m in re.finditer(r"-\s*(\d{1,3}(?:\.\d+)?)\s*(?:D\b|度|屈光度)", text, re.IGNORECASE):
             val = float(m.group(1))
             if (val >= 600.0 or (val >= 6.0 and not m.group(0).endswith("度"))) and "HP:0000545" not in resolved:
-                entry = self.entries["HP:0000545"]
+                entry = self.entries.get("HP:0000545")
+                if entry is None:
+                    continue
                 resolved["HP:0000545"] = ExtractedPhenotype(
                     id=entry.id,
                     name_zh=entry.name_zh,
@@ -276,7 +305,9 @@ class ClinicalPhenotypeExtractor:
         for m in re.finditer(r"血压\s*(?:高达|为|:|：)?\s*(\d{2,3})\s*/\s*(\d{2,3})\s*mmHg", text, re.IGNORECASE):
             sbp, dbp = int(m.group(1)), int(m.group(2))
             if (sbp >= 140 or dbp >= 90) and "HP:0000822" not in resolved:
-                entry = self.entries["HP:0000822"]
+                entry = self.entries.get("HP:0000822")
+                if entry is None:
+                    continue
                 resolved["HP:0000822"] = ExtractedPhenotype(
                     id=entry.id,
                     name_zh=entry.name_zh,
@@ -307,58 +338,34 @@ class ClinicalPhenotypeExtractor:
         clauses = [c.strip() for c in CLAUSE_SPLIT_RE.split(clinical_text) if c and c.strip()]
 
         for clause in clauses:
-            clause_lower = clause.lower()
             clause_lat = self.detect_laterality(clause)
             effective_lat = clause_lat if clause_lat != "unspecified" else dominant_lat
             clause_onset, clause_dur = self.detect_onset(clause)
             effective_onset = clause_onset if clause_onset != "unspecified" else dominant_onset
             effective_dur = clause_dur or duration_str
 
-            occupied = [False] * len(clause_lower)
+            for idx, end_idx, term, pid, method in self._matches(clause):
+                is_neg = self._is_negated_in_clause(clause, idx, term)
+                polarity: PhenotypePolarity = "excluded" if is_neg else "present"
+                entry = self.entries[pid]
 
-            for term, pid, method in self.sorted_terms:
-                start_search = 0
-                while True:
-                    idx = clause_lower.find(term, start_search)
-                    if idx == -1:
-                        break
-                    end_idx = idx + len(term)
-                    start_search = idx + 1
-
-                    # Enforce word boundaries for ASCII terms
-                    if term.isascii():
-                        before_ok = idx == 0 or not clause_lower[idx - 1].isalnum()
-                        after_ok = end_idx == len(clause_lower) or not clause_lower[end_idx].isalnum()
-                        if not (before_ok and after_ok):
-                            continue
-
-                    if any(occupied[idx:end_idx]):
-                        continue
-
-                    for k in range(idx, end_idx):
-                        occupied[k] = True
-
-                    is_neg = self._is_negated_in_clause(clause, idx, term)
-                    polarity: PhenotypePolarity = "excluded" if is_neg else "present"
-                    entry = self.entries[pid]
-
-                    # Explicit exclusion or new phenotype overrides; if already present, an explicit local negation wins
-                    existing = resolved.get(pid)
-                    if existing is None or (existing.polarity == "present" and polarity == "excluded"):
-                        resolved[pid] = ExtractedPhenotype(
-                            id=pid,
-                            name_zh=entry.name_zh,
-                            name_en=entry.name_en,
-                            category=entry.category,
-                            polarity=polarity,
-                            laterality=effective_lat if entry.category.startswith("ophthalmic") else "unspecified",
-                            onset=effective_onset,
-                            duration_text=effective_dur,
-                            matched_span=clause[idx:end_idx],
-                            match_method=method,  # type: ignore[arg-type]
-                            confidence=1.0 if method == "exact" else 0.94,
-                            is_red_flag_signal=entry.is_red_flag_signal,
-                        )
+                # Explicit exclusion or new phenotype overrides; if already present, an explicit local negation wins
+                existing = resolved.get(pid)
+                if existing is None or (existing.polarity == "present" and polarity == "excluded"):
+                    resolved[pid] = ExtractedPhenotype(
+                        id=pid,
+                        name_zh=entry.name_zh,
+                        name_en=entry.name_en,
+                        category=entry.category,
+                        polarity=polarity,
+                        laterality=effective_lat if entry.category.startswith("ophthalmic") else "unspecified",
+                        onset=effective_onset,
+                        duration_text=effective_dur,
+                        matched_span=clause[idx:end_idx],
+                        match_method=method,  # type: ignore[arg-type]
+                        confidence=1.0 if method == "exact" else 0.94,
+                        is_red_flag_signal=entry.is_red_flag_signal,
+                    )
 
             # Check compact colloquial negations (e.g., "无痛性", "不痛不痒")
             self._apply_colloquial_negations(clause, effective_lat, effective_onset, effective_dur, resolved)
@@ -368,14 +375,10 @@ class ClinicalPhenotypeExtractor:
 
         # Merge structured PatientProfile past_history items
         if patient_profile and patient_profile.past_history:
-            history_blob = "；".join(patient_profile.past_history)
-            history_lower = history_blob.lower()
-            for term, pid, _ in self.sorted_terms:
-                if (
-                    term in history_lower
-                    and pid not in resolved
-                    and not self._is_negated_in_clause(history_blob, history_lower.find(term), term)
-                ):
+            for history in patient_profile.past_history:
+                for start, _, term, pid, _ in self._matches(history):
+                    if pid in resolved or self._is_negated_in_clause(history, start, term):
+                        continue
                     entry = self.entries[pid]
                     resolved[pid] = ExtractedPhenotype(
                         id=pid,

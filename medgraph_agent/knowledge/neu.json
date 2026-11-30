@@ -1,0 +1,1799 @@
+{
+  "version": 2,
+  "specialty": "神经内科",
+  "diseases": [
+    {
+      "id": "DIS:NEU_V2_01",
+      "name_zh": "蛛网膜下腔出血",
+      "name_en": "Subarachnoid hemorrhage",
+      "icd10": "I60",
+      "specialty": "神经内科",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现雷击样头痛等线索需尽快评估蛛网膜下腔出血。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实雷击样头痛",
+        "复核脑沟高密度与脑脊液黄变"
+      ],
+      "phenotypes": {
+        "MG:NEU_01_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_01_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_01_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_01_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_01_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:NEU_03_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:NEU_03_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_01_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_02",
+      "name_zh": "短暂性脑缺血发作",
+      "name_en": "Transient ischemic attack",
+      "icd10": "G45.9",
+      "specialty": "神经内科",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现一过性失语等线索需尽快评估短暂性脑缺血发作。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实一过性失语",
+        "复核一过性偏瘫与局灶症状完全恢复"
+      ],
+      "phenotypes": {
+        "MG:NEU_02_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_02_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_02_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_02_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_02_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_02_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_03",
+      "name_zh": "脑静脉窦血栓",
+      "name_en": "Cerebral venous sinus thrombosis",
+      "icd10": "I67.6",
+      "specialty": "神经内科",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现静脉窦充盈缺损等线索需尽快评估脑静脉窦血栓。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实静脉窦充盈缺损",
+        "复核不符合动脉分布的梗死与空三角征"
+      ],
+      "phenotypes": {
+        "MG:NEU_03_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_03_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_03_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_03_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_03_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:NEU_01_1": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_03_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_04",
+      "name_zh": "多发性硬化",
+      "name_en": "Multiple sclerosis",
+      "icd10": "G35",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实核间性眼肌麻痹",
+        "复核脱髓鞘空间多发与脑脊液寡克隆带"
+      ],
+      "phenotypes": {
+        "MG:NEU_04_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_04_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_04_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_04_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_04_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:NEU_07_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_04_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_05",
+      "name_zh": "帕金森病",
+      "name_en": "Parkinson disease",
+      "icd10": "G20",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实静止性震颤",
+        "复核运动迟缓与齿轮样强直"
+      ],
+      "phenotypes": {
+        "MG:NEU_05_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_05_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_05_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_05_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_05_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_05_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_06",
+      "name_zh": "肌萎缩侧索硬化",
+      "name_en": "Amyotrophic lateral sclerosis",
+      "icd10": "G12.2",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实舌肌束颤动",
+        "复核上下运动神经元体征并存与广泛活动性失神经"
+      ],
+      "phenotypes": {
+        "MG:NEU_06_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_06_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_06_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_06_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_06_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_06_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_07",
+      "name_zh": "重症肌无力",
+      "name_en": "Myasthenia gravis",
+      "icd10": "G70.0",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实易疲劳性上睑下垂",
+        "复核乙酰胆碱受体抗体阳性与重复神经刺激递减"
+      ],
+      "phenotypes": {
+        "MG:NEU_07_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_07_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_07_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_07_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_07_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:OPH_03_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_07_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_08",
+      "name_zh": "吉兰巴雷综合征",
+      "name_en": "Guillain Barre syndrome",
+      "icd10": "G61.0",
+      "specialty": "神经内科",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现上行性对称无力等线索需尽快评估吉兰巴雷综合征。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实上行性对称无力",
+        "复核腱反射消失与脑脊液蛋白细胞分离"
+      ],
+      "phenotypes": {
+        "MG:NEU_08_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_08_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_08_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_08_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_08_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_10_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_08_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_09",
+      "name_zh": "颞叶癫痫",
+      "name_en": "Temporal lobe epilepsy",
+      "icd10": "G40.2",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实上腹上升感",
+        "复核口部自动症与颞区棘波"
+      ],
+      "phenotypes": {
+        "MG:NEU_09_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_09_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_09_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_09_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_09_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_09_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_10",
+      "name_zh": "丛集性头痛",
+      "name_en": "Cluster headache",
+      "icd10": "G44.0",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实单侧眶周周期性剧痛",
+        "复核同侧结膜充血与发作时坐立不安"
+      ],
+      "phenotypes": {
+        "MG:NEU_10_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_10_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_10_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_10_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_10_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_10_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_11",
+      "name_zh": "特发性颅内压增高",
+      "name_en": "Idiopathic intracranial hypertension",
+      "icd10": "G93.2",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实空蝶鞍",
+        "复核搏动性耳鸣与腰穿开放压升高"
+      ],
+      "phenotypes": {
+        "MG:NEU_11_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_11_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_11_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_11_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_11_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0007663": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_11_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_12",
+      "name_zh": "三叉神经痛",
+      "name_en": "Trigeminal neuralgia",
+      "icd10": "G50.0",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实面部电击样痛",
+        "复核刷牙触发面痛与面部痛觉扳机区"
+      ],
+      "phenotypes": {
+        "MG:NEU_12_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_12_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_12_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_12_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_12_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_12_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_13",
+      "name_zh": "正常压力脑积水",
+      "name_en": "Normal pressure hydrocephalus",
+      "icd10": "G91.2",
+      "specialty": "神经内科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实磁性步态",
+        "复核脑室扩张不成比例与脑脊液引流后步态改善"
+      ],
+      "phenotypes": {
+        "MG:NEU_13_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_13_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_13_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_13_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_13_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_13_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:NEU_V2_14",
+      "name_zh": "脊髓压迫",
+      "name_en": "Spinal cord compression",
+      "icd10": "G95.2",
+      "specialty": "神经内科",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现躯干感觉平面等线索需尽快评估脊髓压迫。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实躯干感觉平面",
+        "复核脊髓受压影像与括约肌新发障碍"
+      ],
+      "phenotypes": {
+        "MG:NEU_14_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_14_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:NEU_14_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_14_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:NEU_14_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:NEU_14_1": 0.8
+      }
+    }
+  ],
+  "phenotypes": [
+    {
+      "id": "MG:NEU_01_1",
+      "name_zh": "雷击样头痛",
+      "name_en": "thunderclap headache",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了雷击样头痛？",
+      "synonyms": [
+        "雷击样头痛阳性",
+        "thunderclap headache present",
+        "霹雳样头痛",
+        "thunderclap onset headache"
+      ]
+    },
+    {
+      "id": "MG:NEU_01_2",
+      "name_zh": "脑沟高密度",
+      "name_en": "sulcal hyperdensity",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑沟高密度？",
+      "synonyms": [
+        "脑沟高密度阳性",
+        "sulcal hyperdensity present"
+      ]
+    },
+    {
+      "id": "MG:NEU_01_3",
+      "name_zh": "脑脊液黄变",
+      "name_en": "csf xanthochromia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑脊液黄变？",
+      "synonyms": [
+        "脑脊液黄变阳性",
+        "csf xanthochromia present"
+      ]
+    },
+    {
+      "id": "MG:NEU_01_4",
+      "name_zh": "颈抵抗",
+      "name_en": "nuchal rigidity",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了颈抵抗？",
+      "synonyms": [
+        "颈抵抗阳性",
+        "nuchal rigidity present"
+      ]
+    },
+    {
+      "id": "MG:NEU_01_5",
+      "name_zh": "基底池积血",
+      "name_en": "basal cisternal blood",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了基底池积血？",
+      "synonyms": [
+        "基底池积血阳性",
+        "basal cisternal blood present"
+      ]
+    },
+    {
+      "id": "MG:NEU_02_1",
+      "name_zh": "一过性失语",
+      "name_en": "transient aphasia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了一过性失语？",
+      "synonyms": [
+        "一过性失语阳性",
+        "transient aphasia present"
+      ]
+    },
+    {
+      "id": "MG:NEU_02_2",
+      "name_zh": "一过性偏瘫",
+      "name_en": "transient hemiparesis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了一过性偏瘫？",
+      "synonyms": [
+        "一过性偏瘫阳性",
+        "transient hemiparesis present"
+      ]
+    },
+    {
+      "id": "MG:NEU_02_3",
+      "name_zh": "局灶症状完全恢复",
+      "name_en": "complete focal deficit resolution",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了局灶症状完全恢复？",
+      "synonyms": [
+        "局灶症状完全恢复阳性",
+        "complete focal deficit resolution present"
+      ]
+    },
+    {
+      "id": "MG:NEU_02_4",
+      "name_zh": "弥散成像无急性梗死",
+      "name_en": "no acute diffusion lesion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥散成像无急性梗死？",
+      "synonyms": [
+        "弥散成像无急性梗死阳性",
+        "no acute diffusion lesion present"
+      ]
+    },
+    {
+      "id": "MG:NEU_02_5",
+      "name_zh": "短暂偏身感觉缺失",
+      "name_en": "transient hemisensory loss",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了短暂偏身感觉缺失？",
+      "synonyms": [
+        "短暂偏身感觉缺失阳性",
+        "transient hemisensory loss present"
+      ]
+    },
+    {
+      "id": "MG:NEU_03_1",
+      "name_zh": "静脉窦充盈缺损",
+      "name_en": "venous sinus filling defect",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了静脉窦充盈缺损？",
+      "synonyms": [
+        "静脉窦充盈缺损阳性",
+        "venous sinus filling defect present"
+      ]
+    },
+    {
+      "id": "MG:NEU_03_2",
+      "name_zh": "不符合动脉分布的梗死",
+      "name_en": "nonarterial territory infarct",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了不符合动脉分布的梗死？",
+      "synonyms": [
+        "不符合动脉分布的梗死阳性",
+        "nonarterial territory infarct present"
+      ]
+    },
+    {
+      "id": "MG:NEU_03_3",
+      "name_zh": "空三角征",
+      "name_en": "empty delta sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了空三角征？",
+      "synonyms": [
+        "空三角征阳性",
+        "empty delta sign present"
+      ]
+    },
+    {
+      "id": "MG:NEU_03_4",
+      "name_zh": "新发癫痫发作",
+      "name_en": "new onset seizure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了新发癫痫发作？",
+      "synonyms": [
+        "新发癫痫发作阳性",
+        "new onset seizure present",
+        "首次癫痫发作",
+        "first seizure"
+      ]
+    },
+    {
+      "id": "MG:NEU_03_5",
+      "name_zh": "头痛进行性加重",
+      "name_en": "progressively worsening headache",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了头痛进行性加重？",
+      "synonyms": [
+        "头痛进行性加重阳性",
+        "progressively worsening headache present"
+      ]
+    },
+    {
+      "id": "MG:NEU_04_1",
+      "name_zh": "核间性眼肌麻痹",
+      "name_en": "internuclear ophthalmoplegia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了核间性眼肌麻痹？",
+      "synonyms": [
+        "核间性眼肌麻痹阳性",
+        "internuclear ophthalmoplegia present"
+      ]
+    },
+    {
+      "id": "MG:NEU_04_2",
+      "name_zh": "脱髓鞘空间多发",
+      "name_en": "dissemination in space",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脱髓鞘空间多发？",
+      "synonyms": [
+        "脱髓鞘空间多发阳性",
+        "dissemination in space present"
+      ]
+    },
+    {
+      "id": "MG:NEU_04_3",
+      "name_zh": "脑脊液寡克隆带",
+      "name_en": "csf oligoclonal bands",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑脊液寡克隆带？",
+      "synonyms": [
+        "脑脊液寡克隆带阳性",
+        "csf oligoclonal bands present"
+      ]
+    },
+    {
+      "id": "MG:NEU_04_4",
+      "name_zh": "道森指征",
+      "name_en": "dawson fingers",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了道森指征？",
+      "synonyms": [
+        "道森指征阳性",
+        "dawson fingers present"
+      ]
+    },
+    {
+      "id": "MG:NEU_04_5",
+      "name_zh": "电击感征",
+      "name_en": "lhermitte sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了电击感征？",
+      "synonyms": [
+        "电击感征阳性",
+        "lhermitte sign present"
+      ]
+    },
+    {
+      "id": "MG:NEU_05_1",
+      "name_zh": "静止性震颤",
+      "name_en": "rest tremor",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了静止性震颤？",
+      "synonyms": [
+        "静止性震颤阳性",
+        "rest tremor present"
+      ]
+    },
+    {
+      "id": "MG:NEU_05_2",
+      "name_zh": "运动迟缓",
+      "name_en": "bradykinesia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了运动迟缓？",
+      "synonyms": [
+        "运动迟缓阳性",
+        "bradykinesia present"
+      ]
+    },
+    {
+      "id": "MG:NEU_05_3",
+      "name_zh": "齿轮样强直",
+      "name_en": "cogwheel rigidity",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了齿轮样强直？",
+      "synonyms": [
+        "齿轮样强直阳性",
+        "cogwheel rigidity present"
+      ]
+    },
+    {
+      "id": "MG:NEU_05_4",
+      "name_zh": "慌张步态",
+      "name_en": "festinating gait",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了慌张步态？",
+      "synonyms": [
+        "慌张步态阳性",
+        "festinating gait present"
+      ]
+    },
+    {
+      "id": "MG:NEU_05_5",
+      "name_zh": "单侧摆臂减少",
+      "name_en": "unilateral reduced arm swing",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了单侧摆臂减少？",
+      "synonyms": [
+        "单侧摆臂减少阳性",
+        "unilateral reduced arm swing present"
+      ]
+    },
+    {
+      "id": "MG:NEU_06_1",
+      "name_zh": "舌肌束颤动",
+      "name_en": "tongue fasciculations",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了舌肌束颤动？",
+      "synonyms": [
+        "舌肌束颤动阳性",
+        "tongue fasciculations present"
+      ]
+    },
+    {
+      "id": "MG:NEU_06_2",
+      "name_zh": "上下运动神经元体征并存",
+      "name_en": "mixed upper and lower motor neuron signs",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了上下运动神经元体征并存？",
+      "synonyms": [
+        "上下运动神经元体征并存阳性",
+        "mixed upper and lower motor neuron signs present"
+      ]
+    },
+    {
+      "id": "MG:NEU_06_3",
+      "name_zh": "广泛活动性失神经",
+      "name_en": "diffuse active denervation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了广泛活动性失神经？",
+      "synonyms": [
+        "广泛活动性失神经阳性",
+        "diffuse active denervation present"
+      ]
+    },
+    {
+      "id": "MG:NEU_06_4",
+      "name_zh": "进行性肌肉萎缩",
+      "name_en": "progressive muscle atrophy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了进行性肌肉萎缩？",
+      "synonyms": [
+        "进行性肌肉萎缩阳性",
+        "progressive muscle atrophy present"
+      ]
+    },
+    {
+      "id": "MG:NEU_06_5",
+      "name_zh": "假性延髓情感",
+      "name_en": "pseudobulbar affect",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了假性延髓情感？",
+      "synonyms": [
+        "假性延髓情感阳性",
+        "pseudobulbar affect present"
+      ]
+    },
+    {
+      "id": "MG:NEU_07_1",
+      "name_zh": "易疲劳性上睑下垂",
+      "name_en": "fatigable ptosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了易疲劳性上睑下垂？",
+      "synonyms": [
+        "易疲劳性上睑下垂阳性",
+        "fatigable ptosis present"
+      ]
+    },
+    {
+      "id": "MG:NEU_07_2",
+      "name_zh": "乙酰胆碱受体抗体阳性",
+      "name_en": "positive acetylcholine receptor antibodies",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了乙酰胆碱受体抗体阳性？",
+      "synonyms": [
+        "乙酰胆碱受体抗体阳性阳性",
+        "positive acetylcholine receptor antibodies present"
+      ]
+    },
+    {
+      "id": "MG:NEU_07_3",
+      "name_zh": "重复神经刺激递减",
+      "name_en": "decrement on repetitive stimulation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了重复神经刺激递减？",
+      "synonyms": [
+        "重复神经刺激递减阳性",
+        "decrement on repetitive stimulation present"
+      ]
+    },
+    {
+      "id": "MG:NEU_07_4",
+      "name_zh": "日内波动性复视",
+      "name_en": "diurnally fluctuating diplopia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了日内波动性复视？",
+      "synonyms": [
+        "日内波动性复视阳性",
+        "diurnally fluctuating diplopia present"
+      ]
+    },
+    {
+      "id": "MG:NEU_07_5",
+      "name_zh": "反复咀嚼后乏力",
+      "name_en": "chewing fatigability",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了反复咀嚼后乏力？",
+      "synonyms": [
+        "反复咀嚼后乏力阳性",
+        "chewing fatigability present"
+      ]
+    },
+    {
+      "id": "MG:NEU_08_1",
+      "name_zh": "上行性对称无力",
+      "name_en": "ascending symmetric weakness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了上行性对称无力？",
+      "synonyms": [
+        "上行性对称无力阳性",
+        "ascending symmetric weakness present"
+      ]
+    },
+    {
+      "id": "MG:NEU_08_2",
+      "name_zh": "腱反射消失",
+      "name_en": "areflexia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腱反射消失？",
+      "synonyms": [
+        "腱反射消失阳性",
+        "areflexia present"
+      ]
+    },
+    {
+      "id": "MG:NEU_08_3",
+      "name_zh": "脑脊液蛋白细胞分离",
+      "name_en": "albuminocytologic dissociation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑脊液蛋白细胞分离？",
+      "synonyms": [
+        "脑脊液蛋白细胞分离阳性",
+        "albuminocytologic dissociation present"
+      ]
+    },
+    {
+      "id": "MG:NEU_08_4",
+      "name_zh": "神经传导阻滞",
+      "name_en": "motor conduction block",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了神经传导阻滞？",
+      "synonyms": [
+        "神经传导阻滞阳性",
+        "motor conduction block present"
+      ]
+    },
+    {
+      "id": "MG:NEU_08_5",
+      "name_zh": "感染后肢体无力",
+      "name_en": "postinfectious limb weakness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了感染后肢体无力？",
+      "synonyms": [
+        "感染后肢体无力阳性",
+        "postinfectious limb weakness present"
+      ]
+    },
+    {
+      "id": "MG:NEU_09_1",
+      "name_zh": "上腹上升感",
+      "name_en": "epigastric rising sensation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了上腹上升感？",
+      "synonyms": [
+        "上腹上升感阳性",
+        "epigastric rising sensation present"
+      ]
+    },
+    {
+      "id": "MG:NEU_09_2",
+      "name_zh": "口部自动症",
+      "name_en": "oral automatisms",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了口部自动症？",
+      "synonyms": [
+        "口部自动症阳性",
+        "oral automatisms present"
+      ]
+    },
+    {
+      "id": "MG:NEU_09_3",
+      "name_zh": "颞区棘波",
+      "name_en": "temporal spikes",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了颞区棘波？",
+      "synonyms": [
+        "颞区棘波阳性",
+        "temporal spikes present"
+      ]
+    },
+    {
+      "id": "MG:NEU_09_4",
+      "name_zh": "海马硬化",
+      "name_en": "hippocampal sclerosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了海马硬化？",
+      "synonyms": [
+        "海马硬化阳性",
+        "hippocampal sclerosis present"
+      ]
+    },
+    {
+      "id": "MG:NEU_09_5",
+      "name_zh": "发作性似曾相识",
+      "name_en": "ictal deja vu",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了发作性似曾相识？",
+      "synonyms": [
+        "发作性似曾相识阳性",
+        "ictal deja vu present"
+      ]
+    },
+    {
+      "id": "MG:NEU_10_1",
+      "name_zh": "单侧眶周周期性剧痛",
+      "name_en": "cyclic unilateral orbital pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了单侧眶周周期性剧痛？",
+      "synonyms": [
+        "单侧眶周周期性剧痛阳性",
+        "cyclic unilateral orbital pain present"
+      ]
+    },
+    {
+      "id": "MG:NEU_10_2",
+      "name_zh": "同侧结膜充血",
+      "name_en": "ipsilateral conjunctival injection",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了同侧结膜充血？",
+      "synonyms": [
+        "同侧结膜充血阳性",
+        "ipsilateral conjunctival injection present"
+      ]
+    },
+    {
+      "id": "MG:NEU_10_3",
+      "name_zh": "发作时坐立不安",
+      "name_en": "ictal restlessness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了发作时坐立不安？",
+      "synonyms": [
+        "发作时坐立不安阳性",
+        "ictal restlessness present"
+      ]
+    },
+    {
+      "id": "MG:NEU_10_4",
+      "name_zh": "同侧鼻塞",
+      "name_en": "ipsilateral nasal congestion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了同侧鼻塞？",
+      "synonyms": [
+        "同侧鼻塞阳性",
+        "ipsilateral nasal congestion present"
+      ]
+    },
+    {
+      "id": "MG:NEU_10_5",
+      "name_zh": "固定时相头痛",
+      "name_en": "clocklike headache timing",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了固定时相头痛？",
+      "synonyms": [
+        "固定时相头痛阳性",
+        "clocklike headache timing present"
+      ]
+    },
+    {
+      "id": "MG:NEU_11_1",
+      "name_zh": "空蝶鞍",
+      "name_en": "empty sella",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了空蝶鞍？",
+      "synonyms": [
+        "空蝶鞍阳性",
+        "empty sella present"
+      ]
+    },
+    {
+      "id": "MG:NEU_11_2",
+      "name_zh": "搏动性耳鸣",
+      "name_en": "pulsatile tinnitus",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了搏动性耳鸣？",
+      "synonyms": [
+        "搏动性耳鸣阳性",
+        "pulsatile tinnitus present"
+      ]
+    },
+    {
+      "id": "MG:NEU_11_3",
+      "name_zh": "腰穿开放压升高",
+      "name_en": "elevated lumbar opening pressure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腰穿开放压升高？",
+      "synonyms": [
+        "腰穿开放压升高阳性",
+        "elevated lumbar opening pressure present"
+      ]
+    },
+    {
+      "id": "MG:NEU_11_4",
+      "name_zh": "瞬时视物黑蒙",
+      "name_en": "transient visual obscurations",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了瞬时视物黑蒙？",
+      "synonyms": [
+        "瞬时视物黑蒙阳性",
+        "transient visual obscurations present"
+      ]
+    },
+    {
+      "id": "MG:NEU_11_5",
+      "name_zh": "眼球后壁变平",
+      "name_en": "posterior globe flattening",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼球后壁变平？",
+      "synonyms": [
+        "眼球后壁变平阳性",
+        "posterior globe flattening present"
+      ]
+    },
+    {
+      "id": "MG:NEU_12_1",
+      "name_zh": "面部电击样痛",
+      "name_en": "electric shock facial pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了面部电击样痛？",
+      "synonyms": [
+        "面部电击样痛阳性",
+        "electric shock facial pain present"
+      ]
+    },
+    {
+      "id": "MG:NEU_12_2",
+      "name_zh": "刷牙触发面痛",
+      "name_en": "toothbrushing triggered facial pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了刷牙触发面痛？",
+      "synonyms": [
+        "刷牙触发面痛阳性",
+        "toothbrushing triggered facial pain present"
+      ]
+    },
+    {
+      "id": "MG:NEU_12_3",
+      "name_zh": "面部痛觉扳机区",
+      "name_en": "facial trigger zone",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了面部痛觉扳机区？",
+      "synonyms": [
+        "面部痛觉扳机区阳性",
+        "facial trigger zone present"
+      ]
+    },
+    {
+      "id": "MG:NEU_12_4",
+      "name_zh": "阵发性面痛间歇无症状",
+      "name_en": "pain free intervals between facial attacks",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了阵发性面痛间歇无症状？",
+      "synonyms": [
+        "阵发性面痛间歇无症状阳性",
+        "pain free intervals between facial attacks present"
+      ]
+    },
+    {
+      "id": "MG:NEU_12_5",
+      "name_zh": "三叉神经根受压",
+      "name_en": "trigeminal root compression",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了三叉神经根受压？",
+      "synonyms": [
+        "三叉神经根受压阳性",
+        "trigeminal root compression present"
+      ]
+    },
+    {
+      "id": "MG:NEU_13_1",
+      "name_zh": "磁性步态",
+      "name_en": "magnetic gait",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了磁性步态？",
+      "synonyms": [
+        "磁性步态阳性",
+        "magnetic gait present"
+      ]
+    },
+    {
+      "id": "MG:NEU_13_2",
+      "name_zh": "脑室扩张不成比例",
+      "name_en": "disproportionate ventriculomegaly",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑室扩张不成比例？",
+      "synonyms": [
+        "脑室扩张不成比例阳性",
+        "disproportionate ventriculomegaly present"
+      ]
+    },
+    {
+      "id": "MG:NEU_13_3",
+      "name_zh": "脑脊液引流后步态改善",
+      "name_en": "gait response to csf drainage",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑脊液引流后步态改善？",
+      "synonyms": [
+        "脑脊液引流后步态改善阳性",
+        "gait response to csf drainage present"
+      ]
+    },
+    {
+      "id": "MG:NEU_13_4",
+      "name_zh": "高凸面脑沟狭窄",
+      "name_en": "tight high convexity sulci",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高凸面脑沟狭窄？",
+      "synonyms": [
+        "高凸面脑沟狭窄阳性",
+        "tight high convexity sulci present"
+      ]
+    },
+    {
+      "id": "MG:NEU_13_5",
+      "name_zh": "尿急伴步态障碍",
+      "name_en": "urgency with gait impairment",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了尿急伴步态障碍？",
+      "synonyms": [
+        "尿急伴步态障碍阳性",
+        "urgency with gait impairment present"
+      ]
+    },
+    {
+      "id": "MG:NEU_14_1",
+      "name_zh": "躯干感觉平面",
+      "name_en": "truncal sensory level",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了躯干感觉平面？",
+      "synonyms": [
+        "躯干感觉平面阳性",
+        "truncal sensory level present"
+      ]
+    },
+    {
+      "id": "MG:NEU_14_2",
+      "name_zh": "脊髓受压影像",
+      "name_en": "cord compression on imaging",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脊髓受压影像？",
+      "synonyms": [
+        "脊髓受压影像阳性",
+        "cord compression on imaging present"
+      ]
+    },
+    {
+      "id": "MG:NEU_14_3",
+      "name_zh": "括约肌新发障碍",
+      "name_en": "new sphincter dysfunction",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了括约肌新发障碍？",
+      "synonyms": [
+        "括约肌新发障碍阳性",
+        "new sphincter dysfunction present"
+      ]
+    },
+    {
+      "id": "MG:NEU_14_4",
+      "name_zh": "双下肢锥体束征",
+      "name_en": "bilateral leg pyramidal signs",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了双下肢锥体束征？",
+      "synonyms": [
+        "双下肢锥体束征阳性",
+        "bilateral leg pyramidal signs present"
+      ]
+    },
+    {
+      "id": "MG:NEU_14_5",
+      "name_zh": "节段性脊柱痛",
+      "name_en": "segmental spinal pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了节段性脊柱痛？",
+      "synonyms": [
+        "节段性脊柱痛阳性",
+        "segmental spinal pain present"
+      ]
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "GL-V2-NEU-01",
+      "title": "蛛网膜下腔出血识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_01"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_01_1",
+        "MG:NEU_01_2",
+        "MG:NEU_01_3"
+      ],
+      "key_points": "合成教学摘要：雷击样头痛、脑沟高密度和脑脊液黄变可支持蛛网膜下腔出血的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核颈抵抗及基底池积血，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-NEU-02",
+      "title": "短暂性脑缺血发作识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_02"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_02_1",
+        "MG:NEU_02_2",
+        "MG:NEU_02_3"
+      ],
+      "key_points": "合成教学摘要：一过性失语、一过性偏瘫和局灶症状完全恢复可支持短暂性脑缺血发作的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核弥散成像无急性梗死及短暂偏身感觉缺失，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-NEU-03",
+      "title": "脑静脉窦血栓识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_03"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_03_1",
+        "MG:NEU_03_2",
+        "MG:NEU_03_3"
+      ],
+      "key_points": "合成教学摘要：静脉窦充盈缺损、不符合动脉分布的梗死和空三角征可支持脑静脉窦血栓的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核新发癫痫发作及头痛进行性加重，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-NEU-04",
+      "title": "多发性硬化识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_04"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_04_1",
+        "MG:NEU_04_2",
+        "MG:NEU_04_3"
+      ],
+      "key_points": "合成教学摘要：核间性眼肌麻痹、脱髓鞘空间多发和脑脊液寡克隆带可支持多发性硬化的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核道森指征及电击感征，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-05",
+      "title": "帕金森病识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_05"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_05_1",
+        "MG:NEU_05_2",
+        "MG:NEU_05_3"
+      ],
+      "key_points": "合成教学摘要：静止性震颤、运动迟缓和齿轮样强直可支持帕金森病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核慌张步态及单侧摆臂减少，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-06",
+      "title": "肌萎缩侧索硬化识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_06"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_06_1",
+        "MG:NEU_06_2",
+        "MG:NEU_06_3"
+      ],
+      "key_points": "合成教学摘要：舌肌束颤动、上下运动神经元体征并存和广泛活动性失神经可支持肌萎缩侧索硬化的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核进行性肌肉萎缩及假性延髓情感，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-07",
+      "title": "重症肌无力识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_07"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_07_1",
+        "MG:NEU_07_2",
+        "MG:NEU_07_3"
+      ],
+      "key_points": "合成教学摘要：易疲劳性上睑下垂、乙酰胆碱受体抗体阳性和重复神经刺激递减可支持重症肌无力的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核日内波动性复视及反复咀嚼后乏力，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-08",
+      "title": "吉兰巴雷综合征识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_08"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_08_1",
+        "MG:NEU_08_2",
+        "MG:NEU_08_3"
+      ],
+      "key_points": "合成教学摘要：上行性对称无力、腱反射消失和脑脊液蛋白细胞分离可支持吉兰巴雷综合征的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核神经传导阻滞及感染后肢体无力，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-NEU-09",
+      "title": "颞叶癫痫识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_09"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_09_1",
+        "MG:NEU_09_2",
+        "MG:NEU_09_3"
+      ],
+      "key_points": "合成教学摘要：上腹上升感、口部自动症和颞区棘波可支持颞叶癫痫的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核海马硬化及发作性似曾相识，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-10",
+      "title": "丛集性头痛识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_10"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_10_1",
+        "MG:NEU_10_2",
+        "MG:NEU_10_3"
+      ],
+      "key_points": "合成教学摘要：单侧眶周周期性剧痛、同侧结膜充血和发作时坐立不安可支持丛集性头痛的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核同侧鼻塞及固定时相头痛，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-11",
+      "title": "特发性颅内压增高识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_11"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_11_1",
+        "MG:NEU_11_2",
+        "MG:NEU_11_3"
+      ],
+      "key_points": "合成教学摘要：空蝶鞍、搏动性耳鸣和腰穿开放压升高可支持特发性颅内压增高的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核瞬时视物黑蒙及眼球后壁变平，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-12",
+      "title": "三叉神经痛识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_12"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_12_1",
+        "MG:NEU_12_2",
+        "MG:NEU_12_3"
+      ],
+      "key_points": "合成教学摘要：面部电击样痛、刷牙触发面痛和面部痛觉扳机区可支持三叉神经痛的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核阵发性面痛间歇无症状及三叉神经根受压，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-13",
+      "title": "正常压力脑积水识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_13"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_13_1",
+        "MG:NEU_13_2",
+        "MG:NEU_13_3"
+      ],
+      "key_points": "合成教学摘要：磁性步态、脑室扩张不成比例和脑脊液引流后步态改善可支持正常压力脑积水的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核高凸面脑沟狭窄及尿急伴步态障碍，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-NEU-14",
+      "title": "脊髓压迫识别与鉴别要点",
+      "source": "AAN Clinical Practice Guidelines",
+      "source_url": "https://www.aan.com/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:NEU_V2_14"
+      ],
+      "phenotype_ids": [
+        "MG:NEU_14_1",
+        "MG:NEU_14_2",
+        "MG:NEU_14_3"
+      ],
+      "key_points": "合成教学摘要：躯干感觉平面、脊髓受压影像和括约肌新发障碍可支持脊髓压迫的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核双下肢锥体束征及节段性脊柱痛，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    }
+  ]
+}

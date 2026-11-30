@@ -5,10 +5,12 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import AsyncGenerator
+from functools import lru_cache
 from pathlib import Path
 
 import httpx
 
+from medgraph_agent.comorbidity import ComorbidityReasoner
 from medgraph_agent.emr_guard import EMRQualityGuard
 from medgraph_agent.evidence_retriever import EvidenceGuidelineRetriever
 from medgraph_agent.kg_reasoner import KnowledgeGraphReasoner
@@ -25,6 +27,15 @@ from medgraph_agent.schemas import (
 DEFAULT_DEMO_CASES_PATH = Path(__file__).resolve().parent / "data" / "demo_cases.json"
 
 
+@lru_cache(maxsize=1)
+def shared_knowledge():
+    extractor = ClinicalPhenotypeExtractor()
+    reasoner = KnowledgeGraphReasoner(extractor=extractor)
+    planner = InformationGainQuestionPlanner(reasoner=reasoner)
+    retriever = EvidenceGuidelineRetriever(reasoner=reasoner)
+    return extractor, reasoner, planner, retriever
+
+
 class MedGraphPipeline:
     """Orchestrates Stages 1–5 with deterministic offline mode and optional LLM augmentation."""
 
@@ -36,11 +47,12 @@ class MedGraphPipeline:
         retriever: EvidenceGuidelineRetriever | None = None,
         guard: EMRQualityGuard | None = None,
     ) -> None:
-        self.extractor = extractor or ClinicalPhenotypeExtractor()
-        self.reasoner = reasoner or KnowledgeGraphReasoner(extractor=self.extractor)
-        self.planner = planner or InformationGainQuestionPlanner(reasoner=self.reasoner)
-        self.retriever = retriever or EvidenceGuidelineRetriever(reasoner=self.reasoner)
+        self.extractor = extractor or shared_knowledge()[0]
+        self.reasoner = reasoner or shared_knowledge()[1]
+        self.planner = planner or shared_knowledge()[2]
+        self.retriever = retriever or shared_knowledge()[3]
         self.guard = guard or EMRQualityGuard()
+        self.comorbidity_reasoner = ComorbidityReasoner(self.reasoner)
 
     @staticmethod
     def load_demo_cases(path: Path | None = None) -> list[dict]:
@@ -95,6 +107,9 @@ class MedGraphPipeline:
             stage3_questions=s3,
             stage4_evidence=s4,
             stage5_emr_guard=s5,
+            comorbidity_hypotheses=[
+                hypothesis.__dict__ for hypothesis in self.comorbidity_reasoner.reason(s1, s2)
+            ],
         )
 
     async def run_async(
@@ -174,6 +189,9 @@ class MedGraphPipeline:
             stage3_questions=s3,
             stage4_evidence=s4,
             stage5_emr_guard=s5,
+            comorbidity_hypotheses=[
+                hypothesis.__dict__ for hypothesis in self.comorbidity_reasoner.reason(s1, s2)
+            ],
         )
 
     async def stream_stages(

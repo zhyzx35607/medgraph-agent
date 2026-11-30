@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from medgraph_agent.safety import medication_conflicts
 from medgraph_agent.schemas import (
     PatientProfile,
     QualityIssue,
@@ -270,6 +271,8 @@ class EMRQualityGuard:
                     recommendation=f"优先完成关键评估：{'；'.join(top_rf.immediate_actions)}",
                 )
             )
+
+        issues.extend(medication_conflicts(patient_profile, proposed_plan, top_ids))
 
         # Self-reflection consistency checks
         reflection_notes: list[str] = []

@@ -10,7 +10,10 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from medgraph_agent.benchmark import cached_offline_report
+from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.pipeline import MedGraphPipeline
+from medgraph_agent.safety import safety_rules
 from medgraph_agent.schemas import MEDICAL_DISCLAIMER, ConsultationRequest, ConsultationResponse
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -20,13 +23,14 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
         title="MedGraph-Agent API",
-        version="0.1.0",
+        version="2.0.0",
         description=(
             "Explainable clinical phenotype knowledge-graph reasoning, "
             "information-gain differential questioning, and EMR quality-control API."
         ),
     )
 
+    validate_or_raise()
     pipeline = MedGraphPipeline()
     application.state.pipeline = pipeline
     application.state.llm_transport = llm_transport
@@ -45,10 +49,9 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     async def health_check() -> dict:
         return {
             "status": "ok",
-            "version": "0.1.0",
+            "version": "2.0.0",
             "phenotype_count": len(pipeline.extractor.entries),
             "disease_count": len(pipeline.reasoner.diseases),
-            "guideline_count": len(pipeline.retriever.guidelines),
             "disclaimer": MEDICAL_DISCLAIMER,
         }
 
@@ -68,6 +71,11 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
                 }
                 for e in pipeline.extractor.entries.values()
             ],
+            "disease_phenotype_edges": [
+                {"disease_id": d.id, "phenotype_id": pid, "weight": edge.weight, "is_core": edge.is_core}
+                for d in pipeline.reasoner.diseases.values()
+                for pid, edge in d.phenotypes.items()
+            ],
             "diseases": [
                 {
                     "id": d.id,
@@ -82,6 +90,14 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
                 for d in pipeline.reasoner.diseases.values()
             ],
         }
+
+    @application.get("/api/benchmark/clinical_300")
+    async def benchmark_report() -> dict:
+        return cached_offline_report()
+
+    @application.get("/api/safety-rules")
+    async def get_safety_rules() -> list[dict]:
+        return list(safety_rules())
 
     @application.post("/api/consult", response_model=ConsultationResponse)
     async def run_consultation(request: ConsultationRequest) -> ConsultationResponse:

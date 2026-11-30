@@ -1,0 +1,1801 @@
+{
+  "version": 2,
+  "specialty": "呼吸",
+  "diseases": [
+    {
+      "id": "DIS:RESP_V2_01",
+      "name_zh": "肺栓塞",
+      "name_en": "Pulmonary embolism",
+      "icd10": "I26.9",
+      "specialty": "呼吸",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现肺动脉充盈缺损等线索需尽快评估肺栓塞。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实肺动脉充盈缺损",
+        "复核低氧血症与胸膜性胸痛"
+      ],
+      "phenotypes": {
+        "MG:RESP_01_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_01_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_01_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_01_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_01_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_12_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_01_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_02",
+      "name_zh": "气胸",
+      "name_en": "Pneumothorax",
+      "icd10": "J93.9",
+      "specialty": "呼吸",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现脏层胸膜线等线索需尽快评估气胸。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实脏层胸膜线",
+        "复核患侧呼吸音消失与患侧叩诊过清音"
+      ],
+      "phenotypes": {
+        "MG:RESP_02_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_02_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_02_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_02_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_02_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_02_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_03",
+      "name_zh": "社区获得性肺炎",
+      "name_en": "Community acquired pneumonia",
+      "icd10": "J18.9",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实肺叶实变",
+        "复核咳脓痰与支气管呼吸音"
+      ],
+      "phenotypes": {
+        "MG:RESP_03_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_03_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_03_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_03_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_03_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_04",
+      "name_zh": "特发性肺纤维化",
+      "name_en": "Idiopathic pulmonary fibrosis",
+      "icd10": "J84.1",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实胸膜下蜂窝肺",
+        "复核双肺底爆裂音与牵拉性支气管扩张"
+      ],
+      "phenotypes": {
+        "MG:RESP_04_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_04_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_04_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_04_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_04_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_04_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_05",
+      "name_zh": "支气管扩张症",
+      "name_en": "Bronchiectasis",
+      "icd10": "J47",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实印戒征",
+        "复核支气管不逐级变细与每日大量脓痰"
+      ],
+      "phenotypes": {
+        "MG:RESP_05_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_05_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_05_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_05_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_05_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_03_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_05_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_06",
+      "name_zh": "阻塞性睡眠呼吸暂停",
+      "name_en": "Obstructive sleep apnea",
+      "icd10": "G47.3",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实目击睡眠呼吸暂停",
+        "复核习惯性打鼾与日间嗜睡"
+      ],
+      "phenotypes": {
+        "MG:RESP_06_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_06_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_06_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_06_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_06_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_06_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_07",
+      "name_zh": "过敏性肺炎",
+      "name_en": "Hypersensitivity pneumonitis",
+      "icd10": "J67.9",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实鸟类抗原暴露",
+        "复核小叶中心磨玻璃结节与呼气相空气潴留"
+      ],
+      "phenotypes": {
+        "MG:RESP_07_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_07_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_07_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_07_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_07_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_07_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_08",
+      "name_zh": "结节病",
+      "name_en": "Sarcoidosis",
+      "icd10": "D86.0",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实双侧肺门淋巴结肿大",
+        "复核非干酪性肉芽肿与淋巴周围微结节"
+      ],
+      "phenotypes": {
+        "MG:RESP_08_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_08_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_08_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_08_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_08_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_08_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_09",
+      "name_zh": "活动性肺结核",
+      "name_en": "Active pulmonary tuberculosis",
+      "icd10": "A15",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实痰分枝杆菌核酸阳性",
+        "复核上叶空洞与盗汗"
+      ],
+      "phenotypes": {
+        "MG:RESP_09_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_09_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_09_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_09_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_09_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_03_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_09_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_10",
+      "name_zh": "肺脓肿",
+      "name_en": "Lung abscess",
+      "icd10": "J85.2",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实肺空洞气液平",
+        "复核腐臭痰与肺空洞环形强化"
+      ],
+      "phenotypes": {
+        "MG:RESP_10_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_10_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_10_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_10_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_10_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_10_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_11",
+      "name_zh": "胸腔积液",
+      "name_en": "Pleural effusion",
+      "icd10": "J90",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实肋膈角变钝",
+        "复核胸腔无回声区与石样浊音"
+      ],
+      "phenotypes": {
+        "MG:RESP_11_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_11_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_11_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_11_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_11_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_11_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_12",
+      "name_zh": "急性呼吸窘迫综合征",
+      "name_en": "Acute respiratory distress syndrome",
+      "icd10": "J80",
+      "specialty": "呼吸",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现双肺新发浸润等线索需尽快评估急性呼吸窘迫综合征。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实双肺新发浸润",
+        "复核氧合指数下降与非心源性肺水肿"
+      ],
+      "phenotypes": {
+        "MG:RESP_12_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_12_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_12_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_12_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_12_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_12_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_13",
+      "name_zh": "肺动脉高压",
+      "name_en": "Pulmonary arterial hypertension",
+      "icd10": "I27.0",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实肺动脉第二心音亢进",
+        "复核肺血管阻力升高与右室抬举样搏动"
+      ],
+      "phenotypes": {
+        "MG:RESP_13_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_13_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_13_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_13_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_13_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_13_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:RESP_V2_14",
+      "name_zh": "嗜酸性粒细胞性肺炎",
+      "name_en": "Eosinophilic pneumonia",
+      "icd10": "J82",
+      "specialty": "呼吸",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实灌洗液嗜酸细胞增多",
+        "复核外周肺野浸润与外周血嗜酸细胞增多"
+      ],
+      "phenotypes": {
+        "MG:RESP_14_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_14_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:RESP_14_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_14_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:RESP_14_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:RESP_14_1": 0.8
+      }
+    }
+  ],
+  "phenotypes": [
+    {
+      "id": "MG:RESP_01_1",
+      "name_zh": "肺动脉充盈缺损",
+      "name_en": "pulmonary arterial filling defect",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了肺动脉充盈缺损？",
+      "synonyms": [
+        "肺动脉充盈缺损阳性",
+        "pulmonary arterial filling defect present"
+      ]
+    },
+    {
+      "id": "MG:RESP_01_2",
+      "name_zh": "低氧血症",
+      "name_en": "hypoxemia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了低氧血症？",
+      "synonyms": [
+        "低氧血症阳性",
+        "hypoxemia present",
+        "血氧饱和度低",
+        "oxygen desaturation",
+        "low oxygen saturation"
+      ]
+    },
+    {
+      "id": "MG:RESP_01_3",
+      "name_zh": "胸膜性胸痛",
+      "name_en": "pleuritic chest pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胸膜性胸痛？",
+      "synonyms": [
+        "胸膜性胸痛阳性",
+        "pleuritic chest pain present"
+      ]
+    },
+    {
+      "id": "MG:RESP_01_4",
+      "name_zh": "右心室应变",
+      "name_en": "right ventricular strain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了右心室应变？",
+      "synonyms": [
+        "右心室应变阳性",
+        "right ventricular strain present"
+      ]
+    },
+    {
+      "id": "MG:RESP_01_5",
+      "name_zh": "肺通气灌注不匹配",
+      "name_en": "ventilation perfusion mismatch",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺通气灌注不匹配？",
+      "synonyms": [
+        "肺通气灌注不匹配阳性",
+        "ventilation perfusion mismatch present"
+      ]
+    },
+    {
+      "id": "MG:RESP_02_1",
+      "name_zh": "脏层胸膜线",
+      "name_en": "visceral pleural line",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了脏层胸膜线？",
+      "synonyms": [
+        "脏层胸膜线阳性",
+        "visceral pleural line present"
+      ]
+    },
+    {
+      "id": "MG:RESP_02_2",
+      "name_zh": "患侧呼吸音消失",
+      "name_en": "unilateral absent breath sounds",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了患侧呼吸音消失？",
+      "synonyms": [
+        "患侧呼吸音消失阳性",
+        "unilateral absent breath sounds present"
+      ]
+    },
+    {
+      "id": "MG:RESP_02_3",
+      "name_zh": "患侧叩诊过清音",
+      "name_en": "unilateral hyperresonance",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了患侧叩诊过清音？",
+      "synonyms": [
+        "患侧叩诊过清音阳性",
+        "unilateral hyperresonance present"
+      ]
+    },
+    {
+      "id": "MG:RESP_02_4",
+      "name_zh": "肺点征",
+      "name_en": "lung point sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺点征？",
+      "synonyms": [
+        "肺点征阳性",
+        "lung point sign present"
+      ]
+    },
+    {
+      "id": "MG:RESP_02_5",
+      "name_zh": "胸膜滑动消失",
+      "name_en": "absent lung sliding",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胸膜滑动消失？",
+      "synonyms": [
+        "胸膜滑动消失阳性",
+        "absent lung sliding present"
+      ]
+    },
+    {
+      "id": "MG:RESP_03_1",
+      "name_zh": "肺叶实变",
+      "name_en": "lobar consolidation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺叶实变？",
+      "synonyms": [
+        "肺叶实变阳性",
+        "lobar consolidation present",
+        "lobar airspace consolidation",
+        "肺叶片状实变"
+      ]
+    },
+    {
+      "id": "MG:RESP_03_2",
+      "name_zh": "咳脓痰",
+      "name_en": "purulent sputum",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了咳脓痰？",
+      "synonyms": [
+        "咳脓痰阳性",
+        "purulent sputum present"
+      ]
+    },
+    {
+      "id": "MG:RESP_03_3",
+      "name_zh": "支气管呼吸音",
+      "name_en": "bronchial breath sounds",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了支气管呼吸音？",
+      "synonyms": [
+        "支气管呼吸音阳性",
+        "bronchial breath sounds present"
+      ]
+    },
+    {
+      "id": "MG:RESP_03_5",
+      "name_zh": "白细胞增多",
+      "name_en": "leukocytosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了白细胞增多？",
+      "synonyms": [
+        "白细胞增多阳性",
+        "leukocytosis present",
+        "白细胞升高",
+        "leukocytosis on cbc",
+        "raised white cell count"
+      ]
+    },
+    {
+      "id": "MG:RESP_04_1",
+      "name_zh": "胸膜下蜂窝肺",
+      "name_en": "subpleural honeycombing",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胸膜下蜂窝肺？",
+      "synonyms": [
+        "胸膜下蜂窝肺阳性",
+        "subpleural honeycombing present"
+      ]
+    },
+    {
+      "id": "MG:RESP_04_2",
+      "name_zh": "双肺底爆裂音",
+      "name_en": "bibasal velcro crackles",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了双肺底爆裂音？",
+      "synonyms": [
+        "双肺底爆裂音阳性",
+        "bibasal velcro crackles present"
+      ]
+    },
+    {
+      "id": "MG:RESP_04_3",
+      "name_zh": "牵拉性支气管扩张",
+      "name_en": "traction bronchiectasis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了牵拉性支气管扩张？",
+      "synonyms": [
+        "牵拉性支气管扩张阳性",
+        "traction bronchiectasis present"
+      ]
+    },
+    {
+      "id": "MG:RESP_04_4",
+      "name_zh": "肺弥散量减低",
+      "name_en": "reduced diffusing capacity",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺弥散量减低？",
+      "synonyms": [
+        "肺弥散量减低阳性",
+        "reduced diffusing capacity present"
+      ]
+    },
+    {
+      "id": "MG:RESP_04_5",
+      "name_zh": "肺底网格影",
+      "name_en": "basal reticulation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺底网格影？",
+      "synonyms": [
+        "肺底网格影阳性",
+        "basal reticulation present"
+      ]
+    },
+    {
+      "id": "MG:RESP_05_1",
+      "name_zh": "印戒征",
+      "name_en": "signet ring sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了印戒征？",
+      "synonyms": [
+        "印戒征阳性",
+        "signet ring sign present"
+      ]
+    },
+    {
+      "id": "MG:RESP_05_2",
+      "name_zh": "支气管不逐级变细",
+      "name_en": "lack of bronchial tapering",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了支气管不逐级变细？",
+      "synonyms": [
+        "支气管不逐级变细阳性",
+        "lack of bronchial tapering present"
+      ]
+    },
+    {
+      "id": "MG:RESP_05_3",
+      "name_zh": "每日大量脓痰",
+      "name_en": "daily copious purulent sputum",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了每日大量脓痰？",
+      "synonyms": [
+        "每日大量脓痰阳性",
+        "daily copious purulent sputum present"
+      ]
+    },
+    {
+      "id": "MG:RESP_05_4",
+      "name_zh": "支气管壁增厚",
+      "name_en": "bronchial wall thickening",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了支气管壁增厚？",
+      "synonyms": [
+        "支气管壁增厚阳性",
+        "bronchial wall thickening present"
+      ]
+    },
+    {
+      "id": "MG:RESP_05_5",
+      "name_zh": "反复下呼吸道感染",
+      "name_en": "recurrent lower respiratory infections",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了反复下呼吸道感染？",
+      "synonyms": [
+        "反复下呼吸道感染阳性",
+        "recurrent lower respiratory infections present"
+      ]
+    },
+    {
+      "id": "MG:RESP_06_1",
+      "name_zh": "目击睡眠呼吸暂停",
+      "name_en": "witnessed sleep apnea",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了目击睡眠呼吸暂停？",
+      "synonyms": [
+        "目击睡眠呼吸暂停阳性",
+        "witnessed sleep apnea present"
+      ]
+    },
+    {
+      "id": "MG:RESP_06_2",
+      "name_zh": "习惯性打鼾",
+      "name_en": "habitual snoring",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了习惯性打鼾？",
+      "synonyms": [
+        "习惯性打鼾阳性",
+        "habitual snoring present"
+      ]
+    },
+    {
+      "id": "MG:RESP_06_3",
+      "name_zh": "日间嗜睡",
+      "name_en": "daytime somnolence",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了日间嗜睡？",
+      "synonyms": [
+        "日间嗜睡阳性",
+        "daytime somnolence present"
+      ]
+    },
+    {
+      "id": "MG:RESP_06_4",
+      "name_zh": "呼吸暂停低通气指数升高",
+      "name_en": "elevated apnea hypopnea index",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了呼吸暂停低通气指数升高？",
+      "synonyms": [
+        "呼吸暂停低通气指数升高阳性",
+        "elevated apnea hypopnea index present"
+      ]
+    },
+    {
+      "id": "MG:RESP_06_5",
+      "name_zh": "夜间阵发性氧减",
+      "name_en": "intersleep oxygen desaturations",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了夜间阵发性氧减？",
+      "synonyms": [
+        "夜间阵发性氧减阳性",
+        "intersleep oxygen desaturations present"
+      ]
+    },
+    {
+      "id": "MG:RESP_07_1",
+      "name_zh": "鸟类抗原暴露",
+      "name_en": "avian antigen exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了鸟类抗原暴露？",
+      "synonyms": [
+        "鸟类抗原暴露阳性",
+        "avian antigen exposure present"
+      ]
+    },
+    {
+      "id": "MG:RESP_07_2",
+      "name_zh": "小叶中心磨玻璃结节",
+      "name_en": "centrilobular ground glass nodules",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了小叶中心磨玻璃结节？",
+      "synonyms": [
+        "小叶中心磨玻璃结节阳性",
+        "centrilobular ground glass nodules present"
+      ]
+    },
+    {
+      "id": "MG:RESP_07_3",
+      "name_zh": "呼气相空气潴留",
+      "name_en": "expiratory air trapping",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了呼气相空气潴留？",
+      "synonyms": [
+        "呼气相空气潴留阳性",
+        "expiratory air trapping present"
+      ]
+    },
+    {
+      "id": "MG:RESP_07_4",
+      "name_zh": "灌洗液淋巴细胞增多",
+      "name_en": "lavage lymphocytosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了灌洗液淋巴细胞增多？",
+      "synonyms": [
+        "灌洗液淋巴细胞增多阳性",
+        "lavage lymphocytosis present"
+      ]
+    },
+    {
+      "id": "MG:RESP_07_5",
+      "name_zh": "三密度模式",
+      "name_en": "three density pattern",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了三密度模式？",
+      "synonyms": [
+        "三密度模式阳性",
+        "three density pattern present"
+      ]
+    },
+    {
+      "id": "MG:RESP_08_1",
+      "name_zh": "双侧肺门淋巴结肿大",
+      "name_en": "bilateral hilar adenopathy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了双侧肺门淋巴结肿大？",
+      "synonyms": [
+        "双侧肺门淋巴结肿大阳性",
+        "bilateral hilar adenopathy present"
+      ]
+    },
+    {
+      "id": "MG:RESP_08_2",
+      "name_zh": "非干酪性肉芽肿",
+      "name_en": "noncaseating granulomas",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了非干酪性肉芽肿？",
+      "synonyms": [
+        "非干酪性肉芽肿阳性",
+        "noncaseating granulomas present"
+      ]
+    },
+    {
+      "id": "MG:RESP_08_3",
+      "name_zh": "淋巴周围微结节",
+      "name_en": "perilymphatic micronodules",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了淋巴周围微结节？",
+      "synonyms": [
+        "淋巴周围微结节阳性",
+        "perilymphatic micronodules present"
+      ]
+    },
+    {
+      "id": "MG:RESP_08_4",
+      "name_zh": "结节性红斑",
+      "name_en": "erythema nodosum",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了结节性红斑？",
+      "synonyms": [
+        "结节性红斑阳性",
+        "erythema nodosum present"
+      ]
+    },
+    {
+      "id": "MG:RESP_08_5",
+      "name_zh": "踝周炎性肿胀",
+      "name_en": "periankle inflammatory swelling",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了踝周炎性肿胀？",
+      "synonyms": [
+        "踝周炎性肿胀阳性",
+        "periankle inflammatory swelling present"
+      ]
+    },
+    {
+      "id": "MG:RESP_09_1",
+      "name_zh": "痰分枝杆菌核酸阳性",
+      "name_en": "positive sputum tuberculosis nucleic acid",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了痰分枝杆菌核酸阳性？",
+      "synonyms": [
+        "痰分枝杆菌核酸阳性阳性",
+        "positive sputum tuberculosis nucleic acid present"
+      ]
+    },
+    {
+      "id": "MG:RESP_09_2",
+      "name_zh": "上叶空洞",
+      "name_en": "upper lobe cavity",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了上叶空洞？",
+      "synonyms": [
+        "上叶空洞阳性",
+        "upper lobe cavity present"
+      ]
+    },
+    {
+      "id": "MG:RESP_09_3",
+      "name_zh": "盗汗",
+      "name_en": "night sweats",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了盗汗？",
+      "synonyms": [
+        "盗汗阳性",
+        "night sweats present"
+      ]
+    },
+    {
+      "id": "MG:RESP_09_4",
+      "name_zh": "树芽征",
+      "name_en": "tree in bud pattern",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了树芽征？",
+      "synonyms": [
+        "树芽征阳性",
+        "tree in bud pattern present"
+      ]
+    },
+    {
+      "id": "MG:RESP_09_5",
+      "name_zh": "持续咯血",
+      "name_en": "persistent hemoptysis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了持续咯血？",
+      "synonyms": [
+        "持续咯血阳性",
+        "persistent hemoptysis present"
+      ]
+    },
+    {
+      "id": "MG:RESP_10_1",
+      "name_zh": "肺空洞气液平",
+      "name_en": "air fluid level in lung cavity",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺空洞气液平？",
+      "synonyms": [
+        "肺空洞气液平阳性",
+        "air fluid level in lung cavity present"
+      ]
+    },
+    {
+      "id": "MG:RESP_10_2",
+      "name_zh": "腐臭痰",
+      "name_en": "foul smelling sputum",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腐臭痰？",
+      "synonyms": [
+        "腐臭痰阳性",
+        "foul smelling sputum present"
+      ]
+    },
+    {
+      "id": "MG:RESP_10_3",
+      "name_zh": "肺空洞环形强化",
+      "name_en": "rim enhancing pulmonary cavity",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺空洞环形强化？",
+      "synonyms": [
+        "肺空洞环形强化阳性",
+        "rim enhancing pulmonary cavity present"
+      ]
+    },
+    {
+      "id": "MG:RESP_10_4",
+      "name_zh": "误吸病史",
+      "name_en": "aspiration history",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了误吸病史？",
+      "synonyms": [
+        "误吸病史阳性",
+        "aspiration history present"
+      ]
+    },
+    {
+      "id": "MG:RESP_10_5",
+      "name_zh": "肺实质坏死",
+      "name_en": "necrotic pulmonary parenchyma",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺实质坏死？",
+      "synonyms": [
+        "肺实质坏死阳性",
+        "necrotic pulmonary parenchyma present"
+      ]
+    },
+    {
+      "id": "MG:RESP_11_1",
+      "name_zh": "肋膈角变钝",
+      "name_en": "blunted costophrenic angle",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肋膈角变钝？",
+      "synonyms": [
+        "肋膈角变钝阳性",
+        "blunted costophrenic angle present"
+      ]
+    },
+    {
+      "id": "MG:RESP_11_2",
+      "name_zh": "胸腔无回声区",
+      "name_en": "anechoic pleural space",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胸腔无回声区？",
+      "synonyms": [
+        "胸腔无回声区阳性",
+        "anechoic pleural space present"
+      ]
+    },
+    {
+      "id": "MG:RESP_11_3",
+      "name_zh": "石样浊音",
+      "name_en": "stony dull percussion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了石样浊音？",
+      "synonyms": [
+        "石样浊音阳性",
+        "stony dull percussion present"
+      ]
+    },
+    {
+      "id": "MG:RESP_11_4",
+      "name_zh": "胸片弯月征",
+      "name_en": "pleural meniscus sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胸片弯月征？",
+      "synonyms": [
+        "胸片弯月征阳性",
+        "pleural meniscus sign present"
+      ]
+    },
+    {
+      "id": "MG:RESP_11_5",
+      "name_zh": "语颤减弱",
+      "name_en": "reduced tactile fremitus",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了语颤减弱？",
+      "synonyms": [
+        "语颤减弱阳性",
+        "reduced tactile fremitus present"
+      ]
+    },
+    {
+      "id": "MG:RESP_12_1",
+      "name_zh": "双肺新发浸润",
+      "name_en": "acute bilateral opacities",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了双肺新发浸润？",
+      "synonyms": [
+        "双肺新发浸润阳性",
+        "acute bilateral opacities present"
+      ]
+    },
+    {
+      "id": "MG:RESP_12_2",
+      "name_zh": "氧合指数下降",
+      "name_en": "reduced pf ratio",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了氧合指数下降？",
+      "synonyms": [
+        "氧合指数下降阳性",
+        "reduced pf ratio present"
+      ]
+    },
+    {
+      "id": "MG:RESP_12_3",
+      "name_zh": "非心源性肺水肿",
+      "name_en": "noncardiogenic pulmonary edema",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了非心源性肺水肿？",
+      "synonyms": [
+        "非心源性肺水肿阳性",
+        "noncardiogenic pulmonary edema present"
+      ]
+    },
+    {
+      "id": "MG:RESP_12_4",
+      "name_zh": "呼吸系统顺应性降低",
+      "name_en": "reduced respiratory compliance",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了呼吸系统顺应性降低？",
+      "synonyms": [
+        "呼吸系统顺应性降低阳性",
+        "reduced respiratory compliance present"
+      ]
+    },
+    {
+      "id": "MG:RESP_12_5",
+      "name_zh": "急性重度呼吸困难",
+      "name_en": "acute severe dyspnea",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性重度呼吸困难？",
+      "synonyms": [
+        "急性重度呼吸困难阳性",
+        "acute severe dyspnea present"
+      ]
+    },
+    {
+      "id": "MG:RESP_13_1",
+      "name_zh": "肺动脉第二心音亢进",
+      "name_en": "loud pulmonary component of second sound",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺动脉第二心音亢进？",
+      "synonyms": [
+        "肺动脉第二心音亢进阳性",
+        "loud pulmonary component of second sound present"
+      ]
+    },
+    {
+      "id": "MG:RESP_13_2",
+      "name_zh": "肺血管阻力升高",
+      "name_en": "elevated pulmonary vascular resistance",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺血管阻力升高？",
+      "synonyms": [
+        "肺血管阻力升高阳性",
+        "elevated pulmonary vascular resistance present"
+      ]
+    },
+    {
+      "id": "MG:RESP_13_3",
+      "name_zh": "右室抬举样搏动",
+      "name_en": "right ventricular heave",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了右室抬举样搏动？",
+      "synonyms": [
+        "右室抬举样搏动阳性",
+        "right ventricular heave present"
+      ]
+    },
+    {
+      "id": "MG:RESP_13_4",
+      "name_zh": "肺动脉主干扩张",
+      "name_en": "dilated main pulmonary artery",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺动脉主干扩张？",
+      "synonyms": [
+        "肺动脉主干扩张阳性",
+        "dilated main pulmonary artery present"
+      ]
+    },
+    {
+      "id": "MG:RESP_13_5",
+      "name_zh": "肺动脉楔压正常",
+      "name_en": "normal pulmonary wedge pressure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺动脉楔压正常？",
+      "synonyms": [
+        "肺动脉楔压正常阳性",
+        "normal pulmonary wedge pressure present"
+      ]
+    },
+    {
+      "id": "MG:RESP_14_1",
+      "name_zh": "灌洗液嗜酸细胞增多",
+      "name_en": "lavage eosinophilia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了灌洗液嗜酸细胞增多？",
+      "synonyms": [
+        "灌洗液嗜酸细胞增多阳性",
+        "lavage eosinophilia present"
+      ]
+    },
+    {
+      "id": "MG:RESP_14_2",
+      "name_zh": "外周肺野浸润",
+      "name_en": "peripheral pulmonary infiltrates",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了外周肺野浸润？",
+      "synonyms": [
+        "外周肺野浸润阳性",
+        "peripheral pulmonary infiltrates present"
+      ]
+    },
+    {
+      "id": "MG:RESP_14_3",
+      "name_zh": "外周血嗜酸细胞增多",
+      "name_en": "blood eosinophilia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了外周血嗜酸细胞增多？",
+      "synonyms": [
+        "外周血嗜酸细胞增多阳性",
+        "blood eosinophilia present"
+      ]
+    },
+    {
+      "id": "MG:RESP_14_4",
+      "name_zh": "游走性肺部浸润",
+      "name_en": "migrating pulmonary opacities",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了游走性肺部浸润？",
+      "synonyms": [
+        "游走性肺部浸润阳性",
+        "migrating pulmonary opacities present"
+      ]
+    },
+    {
+      "id": "MG:RESP_14_5",
+      "name_zh": "肺泡嗜酸细胞浸润",
+      "name_en": "alveolar eosinophilic infiltrate",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肺泡嗜酸细胞浸润？",
+      "synonyms": [
+        "肺泡嗜酸细胞浸润阳性",
+        "alveolar eosinophilic infiltrate present"
+      ]
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "GL-V2-RESP-01",
+      "title": "肺栓塞识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_01"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_01_1",
+        "MG:RESP_01_2",
+        "MG:RESP_01_3"
+      ],
+      "key_points": "合成教学摘要：肺动脉充盈缺损、低氧血症和胸膜性胸痛可支持肺栓塞的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核右心室应变及肺通气灌注不匹配，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-RESP-02",
+      "title": "气胸识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_02"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_02_1",
+        "MG:RESP_02_2",
+        "MG:RESP_02_3"
+      ],
+      "key_points": "合成教学摘要：脏层胸膜线、患侧呼吸音消失和患侧叩诊过清音可支持气胸的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核肺点征及胸膜滑动消失，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-RESP-03",
+      "title": "社区获得性肺炎识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_03"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_03_1",
+        "MG:RESP_03_2",
+        "MG:RESP_03_3"
+      ],
+      "key_points": "合成教学摘要：肺叶实变、咳脓痰和支气管呼吸音可支持社区获得性肺炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核发热及白细胞增多，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-04",
+      "title": "特发性肺纤维化识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_04"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_04_1",
+        "MG:RESP_04_2",
+        "MG:RESP_04_3"
+      ],
+      "key_points": "合成教学摘要：胸膜下蜂窝肺、双肺底爆裂音和牵拉性支气管扩张可支持特发性肺纤维化的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核肺弥散量减低及肺底网格影，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-05",
+      "title": "支气管扩张症识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_05"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_05_1",
+        "MG:RESP_05_2",
+        "MG:RESP_05_3"
+      ],
+      "key_points": "合成教学摘要：印戒征、支气管不逐级变细和每日大量脓痰可支持支气管扩张症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核支气管壁增厚及反复下呼吸道感染，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-06",
+      "title": "阻塞性睡眠呼吸暂停识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_06"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_06_1",
+        "MG:RESP_06_2",
+        "MG:RESP_06_3"
+      ],
+      "key_points": "合成教学摘要：目击睡眠呼吸暂停、习惯性打鼾和日间嗜睡可支持阻塞性睡眠呼吸暂停的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核呼吸暂停低通气指数升高及夜间阵发性氧减，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-07",
+      "title": "过敏性肺炎识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_07"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_07_1",
+        "MG:RESP_07_2",
+        "MG:RESP_07_3"
+      ],
+      "key_points": "合成教学摘要：鸟类抗原暴露、小叶中心磨玻璃结节和呼气相空气潴留可支持过敏性肺炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核灌洗液淋巴细胞增多及三密度模式，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-08",
+      "title": "结节病识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_08"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_08_1",
+        "MG:RESP_08_2",
+        "MG:RESP_08_3"
+      ],
+      "key_points": "合成教学摘要：双侧肺门淋巴结肿大、非干酪性肉芽肿和淋巴周围微结节可支持结节病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核结节性红斑及踝周炎性肿胀，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-09",
+      "title": "活动性肺结核识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_09"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_09_1",
+        "MG:RESP_09_2",
+        "MG:RESP_09_3"
+      ],
+      "key_points": "合成教学摘要：痰分枝杆菌核酸阳性、上叶空洞和盗汗可支持活动性肺结核的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核树芽征及持续咯血，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-10",
+      "title": "肺脓肿识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_10"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_10_1",
+        "MG:RESP_10_2",
+        "MG:RESP_10_3"
+      ],
+      "key_points": "合成教学摘要：肺空洞气液平、腐臭痰和肺空洞环形强化可支持肺脓肿的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核误吸病史及肺实质坏死，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-11",
+      "title": "胸腔积液识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_11"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_11_1",
+        "MG:RESP_11_2",
+        "MG:RESP_11_3"
+      ],
+      "key_points": "合成教学摘要：肋膈角变钝、胸腔无回声区和石样浊音可支持胸腔积液的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核胸片弯月征及语颤减弱，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-12",
+      "title": "急性呼吸窘迫综合征识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_12"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_12_1",
+        "MG:RESP_12_2",
+        "MG:RESP_12_3"
+      ],
+      "key_points": "合成教学摘要：双肺新发浸润、氧合指数下降和非心源性肺水肿可支持急性呼吸窘迫综合征的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核呼吸系统顺应性降低及急性重度呼吸困难，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-RESP-13",
+      "title": "肺动脉高压识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_13"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_13_1",
+        "MG:RESP_13_2",
+        "MG:RESP_13_3"
+      ],
+      "key_points": "合成教学摘要：肺动脉第二心音亢进、肺血管阻力升高和右室抬举样搏动可支持肺动脉高压的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核肺动脉主干扩张及肺动脉楔压正常，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-RESP-14",
+      "title": "嗜酸性粒细胞性肺炎识别与鉴别要点",
+      "source": "ATS Clinical Practice Guidelines",
+      "source_url": "https://www.thoracic.org/statements/",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:RESP_V2_14"
+      ],
+      "phenotype_ids": [
+        "MG:RESP_14_1",
+        "MG:RESP_14_2",
+        "MG:RESP_14_3"
+      ],
+      "key_points": "合成教学摘要：灌洗液嗜酸细胞增多、外周肺野浸润和外周血嗜酸细胞增多可支持嗜酸性粒细胞性肺炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核游走性肺部浸润及肺泡嗜酸细胞浸润，单项观察不足以确诊。"
+    }
+  ]
+}

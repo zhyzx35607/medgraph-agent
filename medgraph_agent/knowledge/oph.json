@@ -1,0 +1,1742 @@
+{
+  "version": 2,
+  "specialty": "眼科",
+  "diseases": [
+    {
+      "id": "DIS:OPH_V2_01",
+      "name_zh": "眼眶蜂窝织炎",
+      "name_en": "Orbital cellulitis",
+      "icd10": "H05.0",
+      "specialty": "眼科",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现眼球转动痛等线索需尽快评估眼眶蜂窝织炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实眼球转动痛",
+        "复核眼球突出与眼睑水肿"
+      ],
+      "phenotypes": {
+        "HP:0030850": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "HP:0000520": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_01_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_01_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_01_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0200026": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "HP:0030850": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_02",
+      "name_zh": "泪囊炎",
+      "name_en": "Dacryocystitis",
+      "icd10": "H04.3",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实内眦下红肿",
+        "复核泪囊区压痛与泪点返脓"
+      ],
+      "phenotypes": {
+        "MG:OPH_02_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_02_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_02_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_02_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "HP:0009926": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_02_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_03",
+      "name_zh": "甲状腺相关眼病",
+      "name_en": "Thyroid eye disease",
+      "icd10": "H06.2",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实上睑退缩",
+        "复核眼外肌肌腹增粗与眼睑迟落"
+      ],
+      "phenotypes": {
+        "MG:OPH_03_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_03_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_03_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_03_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_03_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0007663": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_03_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_04",
+      "name_zh": "视网膜分支静脉阻塞",
+      "name_en": "Branch retinal vein occlusion",
+      "icd10": "H34.83",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实扇形视网膜出血",
+        "复核静脉交叉压迹与扇区静脉扩张"
+      ],
+      "phenotypes": {
+        "MG:OPH_04_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_04_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_04_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_04_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_04_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0007663": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_04_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_05",
+      "name_zh": "黄斑裂孔",
+      "name_en": "Macular hole",
+      "icd10": "H35.34",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实中心暗点",
+        "复核黄斑全层缺损与垂直视物变形"
+      ],
+      "phenotypes": {
+        "HP:0012508": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_05_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_05_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_05_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_05_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0007663": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "HP:0012508": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_06",
+      "name_zh": "视网膜色素变性",
+      "name_en": "Retinitis pigmentosa",
+      "icd10": "H35.5",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实夜盲",
+        "复核骨细胞样色素沉着与环形视野缺损"
+      ],
+      "phenotypes": {
+        "MG:OPH_06_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_06_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_06_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_06_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_06_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_06_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_07",
+      "name_zh": "圆锥角膜",
+      "name_en": "Keratoconus",
+      "icd10": "H18.6",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实角膜下方变陡",
+        "复核角膜基质变薄与角膜剪刀影"
+      ],
+      "phenotypes": {
+        "MG:OPH_07_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_07_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_07_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_07_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_07_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_07_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_08",
+      "name_zh": "翼状胬肉",
+      "name_en": "Pterygium",
+      "icd10": "H11.0",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实鼻侧三角形纤维血管组织",
+        "复核跨角膜缘结膜组织与胬肉诱导散光"
+      ],
+      "phenotypes": {
+        "MG:OPH_08_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_08_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_08_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_08_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_08_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_08_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_09",
+      "name_zh": "眼睑板腺囊肿",
+      "name_en": "Chalazion",
+      "icd10": "H00.1",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实睑板无痛结节",
+        "复核睑板腺开口阻塞与睑结膜灰红隆起"
+      ],
+      "phenotypes": {
+        "MG:OPH_09_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_09_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_09_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_09_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_09_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_09_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_10",
+      "name_zh": "巩膜炎",
+      "name_en": "Scleritis",
+      "icd10": "H15.0",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实深部钻凿样眼痛",
+        "复核巩膜紫红充血与深层血管不褪色"
+      ],
+      "phenotypes": {
+        "MG:OPH_10_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_10_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_10_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_10_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_10_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0200026": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_10_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_11",
+      "name_zh": "交感性眼炎",
+      "name_en": "Sympathetic ophthalmia",
+      "icd10": "H44.1",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实穿通眼伤病史",
+        "复核双眼肉芽肿性全葡萄膜炎与脉络膜弥漫增厚"
+      ],
+      "phenotypes": {
+        "MG:OPH_11_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_11_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_11_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_11_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_11_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_11_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_12",
+      "name_zh": "视神经脊髓炎相关视神经炎",
+      "name_en": "NMOSD optic neuritis",
+      "icd10": "G36.0",
+      "specialty": "眼科",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现长段视神经强化等线索需尽快评估视神经脊髓炎相关视神经炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实长段视神经强化",
+        "复核视交叉强化与水通道蛋白四抗体阳性"
+      ],
+      "phenotypes": {
+        "MG:OPH_12_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_12_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_12_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_12_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_12_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_12_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_13",
+      "name_zh": "先天性鼻泪管阻塞",
+      "name_en": "Congenital nasolacrimal duct obstruction",
+      "icd10": "Q10.5",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实出生后持续溢泪",
+        "复核荧光素排泄延迟与眼内眦分泌物"
+      ],
+      "phenotypes": {
+        "MG:OPH_13_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_13_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_13_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_13_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_13_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_13_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:OPH_V2_14",
+      "name_zh": "晶状体脱位",
+      "name_en": "Lens dislocation",
+      "icd10": "H27.1",
+      "specialty": "眼科",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实虹膜震颤",
+        "复核晶状体震颤与晶状体赤道可见"
+      ],
+      "phenotypes": {
+        "MG:OPH_14_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_14_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:OPH_14_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_14_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:OPH_14_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:OPH_14_1": 0.8
+      }
+    }
+  ],
+  "phenotypes": [
+    {
+      "id": "MG:OPH_01_3",
+      "name_zh": "眼睑水肿",
+      "name_en": "eyelid edema",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼睑水肿？",
+      "synonyms": [
+        "眼睑水肿阳性",
+        "eyelid edema present"
+      ]
+    },
+    {
+      "id": "MG:OPH_01_4",
+      "name_zh": "眼眶脂肪浸润",
+      "name_en": "orbital fat stranding",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼眶脂肪浸润？",
+      "synonyms": [
+        "眼眶脂肪浸润阳性",
+        "orbital fat stranding present"
+      ]
+    },
+    {
+      "id": "MG:OPH_01_5",
+      "name_zh": "眼球运动受限",
+      "name_en": "restricted ocular motility",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼球运动受限？",
+      "synonyms": [
+        "眼球运动受限阳性",
+        "restricted ocular motility present"
+      ]
+    },
+    {
+      "id": "MG:OPH_02_1",
+      "name_zh": "内眦下红肿",
+      "name_en": "inferomedial canthal swelling",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了内眦下红肿？",
+      "synonyms": [
+        "内眦下红肿阳性",
+        "inferomedial canthal swelling present"
+      ]
+    },
+    {
+      "id": "MG:OPH_02_2",
+      "name_zh": "泪囊区压痛",
+      "name_en": "lacrimal sac tenderness",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了泪囊区压痛？",
+      "synonyms": [
+        "泪囊区压痛阳性",
+        "lacrimal sac tenderness present"
+      ]
+    },
+    {
+      "id": "MG:OPH_02_3",
+      "name_zh": "泪点返脓",
+      "name_en": "purulent punctal reflux",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了泪点返脓？",
+      "synonyms": [
+        "泪点返脓阳性",
+        "purulent punctal reflux present"
+      ]
+    },
+    {
+      "id": "MG:OPH_02_4",
+      "name_zh": "泪囊扩张",
+      "name_en": "dilated lacrimal sac",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了泪囊扩张？",
+      "synonyms": [
+        "泪囊扩张阳性",
+        "dilated lacrimal sac present"
+      ]
+    },
+    {
+      "id": "MG:OPH_03_1",
+      "name_zh": "上睑退缩",
+      "name_en": "upper lid retraction",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了上睑退缩？",
+      "synonyms": [
+        "上睑退缩阳性",
+        "upper lid retraction present"
+      ]
+    },
+    {
+      "id": "MG:OPH_03_2",
+      "name_zh": "眼外肌肌腹增粗",
+      "name_en": "extraocular muscle belly enlargement",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼外肌肌腹增粗？",
+      "synonyms": [
+        "眼外肌肌腹增粗阳性",
+        "extraocular muscle belly enlargement present"
+      ]
+    },
+    {
+      "id": "MG:OPH_03_3",
+      "name_zh": "眼睑迟落",
+      "name_en": "lid lag",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼睑迟落？",
+      "synonyms": [
+        "眼睑迟落阳性",
+        "lid lag present"
+      ]
+    },
+    {
+      "id": "MG:OPH_03_4",
+      "name_zh": "眼眶尖拥挤",
+      "name_en": "orbital apex crowding",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼眶尖拥挤？",
+      "synonyms": [
+        "眼眶尖拥挤阳性",
+        "orbital apex crowding present"
+      ]
+    },
+    {
+      "id": "MG:OPH_03_5",
+      "name_zh": "限制性复视",
+      "name_en": "restrictive diplopia",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了限制性复视？",
+      "synonyms": [
+        "限制性复视阳性",
+        "restrictive diplopia present"
+      ]
+    },
+    {
+      "id": "MG:OPH_04_1",
+      "name_zh": "扇形视网膜出血",
+      "name_en": "sectoral retinal hemorrhage",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了扇形视网膜出血？",
+      "synonyms": [
+        "扇形视网膜出血阳性",
+        "sectoral retinal hemorrhage present"
+      ]
+    },
+    {
+      "id": "MG:OPH_04_2",
+      "name_zh": "静脉交叉压迹",
+      "name_en": "arteriovenous nicking",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了静脉交叉压迹？",
+      "synonyms": [
+        "静脉交叉压迹阳性",
+        "arteriovenous nicking present"
+      ]
+    },
+    {
+      "id": "MG:OPH_04_3",
+      "name_zh": "扇区静脉扩张",
+      "name_en": "sectoral venous dilation",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了扇区静脉扩张？",
+      "synonyms": [
+        "扇区静脉扩张阳性",
+        "sectoral venous dilation present"
+      ]
+    },
+    {
+      "id": "MG:OPH_04_4",
+      "name_zh": "黄斑囊样积液",
+      "name_en": "cystoid macular fluid",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了黄斑囊样积液？",
+      "synonyms": [
+        "黄斑囊样积液阳性",
+        "cystoid macular fluid present"
+      ]
+    },
+    {
+      "id": "MG:OPH_04_5",
+      "name_zh": "扇区毛细血管无灌注",
+      "name_en": "sectoral capillary nonperfusion",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了扇区毛细血管无灌注？",
+      "synonyms": [
+        "扇区毛细血管无灌注阳性",
+        "sectoral capillary nonperfusion present"
+      ]
+    },
+    {
+      "id": "MG:OPH_05_2",
+      "name_zh": "黄斑全层缺损",
+      "name_en": "full thickness foveal defect",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了黄斑全层缺损？",
+      "synonyms": [
+        "黄斑全层缺损阳性",
+        "full thickness foveal defect present"
+      ]
+    },
+    {
+      "id": "MG:OPH_05_3",
+      "name_zh": "垂直视物变形",
+      "name_en": "vertical metamorphopsia",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了垂直视物变形？",
+      "synonyms": [
+        "垂直视物变形阳性",
+        "vertical metamorphopsia present"
+      ]
+    },
+    {
+      "id": "MG:OPH_05_4",
+      "name_zh": "孔缘囊变",
+      "name_en": "cystic hole margins",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了孔缘囊变？",
+      "synonyms": [
+        "孔缘囊变阳性",
+        "cystic hole margins present"
+      ]
+    },
+    {
+      "id": "MG:OPH_05_5",
+      "name_zh": "玻璃体黄斑牵拉",
+      "name_en": "vitreomacular traction",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了玻璃体黄斑牵拉？",
+      "synonyms": [
+        "玻璃体黄斑牵拉阳性",
+        "vitreomacular traction present"
+      ]
+    },
+    {
+      "id": "MG:OPH_06_1",
+      "name_zh": "夜盲",
+      "name_en": "nyctalopia",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了夜盲？",
+      "synonyms": [
+        "夜盲阳性",
+        "nyctalopia present"
+      ]
+    },
+    {
+      "id": "MG:OPH_06_2",
+      "name_zh": "骨细胞样色素沉着",
+      "name_en": "bone spicule pigmentation",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了骨细胞样色素沉着？",
+      "synonyms": [
+        "骨细胞样色素沉着阳性",
+        "bone spicule pigmentation present"
+      ]
+    },
+    {
+      "id": "MG:OPH_06_3",
+      "name_zh": "环形视野缺损",
+      "name_en": "ring scotoma",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了环形视野缺损？",
+      "synonyms": [
+        "环形视野缺损阳性",
+        "ring scotoma present"
+      ]
+    },
+    {
+      "id": "MG:OPH_06_4",
+      "name_zh": "视网膜小动脉变细",
+      "name_en": "attenuated retinal arterioles",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了视网膜小动脉变细？",
+      "synonyms": [
+        "视网膜小动脉变细阳性",
+        "attenuated retinal arterioles present"
+      ]
+    },
+    {
+      "id": "MG:OPH_06_5",
+      "name_zh": "暗适应ERG降低",
+      "name_en": "reduced scotopic erg",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了暗适应ERG降低？",
+      "synonyms": [
+        "暗适应ERG降低阳性",
+        "reduced scotopic erg present"
+      ]
+    },
+    {
+      "id": "MG:OPH_07_1",
+      "name_zh": "角膜下方变陡",
+      "name_en": "inferior corneal steepening",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了角膜下方变陡？",
+      "synonyms": [
+        "角膜下方变陡阳性",
+        "inferior corneal steepening present"
+      ]
+    },
+    {
+      "id": "MG:OPH_07_2",
+      "name_zh": "角膜基质变薄",
+      "name_en": "corneal stromal thinning",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了角膜基质变薄？",
+      "synonyms": [
+        "角膜基质变薄阳性",
+        "corneal stromal thinning present"
+      ]
+    },
+    {
+      "id": "MG:OPH_07_3",
+      "name_zh": "角膜剪刀影",
+      "name_en": "scissoring retinoscopic reflex",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了角膜剪刀影？",
+      "synonyms": [
+        "角膜剪刀影阳性",
+        "scissoring retinoscopic reflex present"
+      ]
+    },
+    {
+      "id": "MG:OPH_07_4",
+      "name_zh": "角膜铁环",
+      "name_en": "fleischer ring",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了角膜铁环？",
+      "synonyms": [
+        "角膜铁环阳性",
+        "fleischer ring present"
+      ]
+    },
+    {
+      "id": "MG:OPH_07_5",
+      "name_zh": "角膜基质应力线",
+      "name_en": "vogt striae",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了角膜基质应力线？",
+      "synonyms": [
+        "角膜基质应力线阳性",
+        "vogt striae present"
+      ]
+    },
+    {
+      "id": "MG:OPH_08_1",
+      "name_zh": "鼻侧三角形纤维血管组织",
+      "name_en": "nasal triangular fibrovascular growth",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了鼻侧三角形纤维血管组织？",
+      "synonyms": [
+        "鼻侧三角形纤维血管组织阳性",
+        "nasal triangular fibrovascular growth present"
+      ]
+    },
+    {
+      "id": "MG:OPH_08_2",
+      "name_zh": "跨角膜缘结膜组织",
+      "name_en": "conjunctival growth across limbus",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了跨角膜缘结膜组织？",
+      "synonyms": [
+        "跨角膜缘结膜组织阳性",
+        "conjunctival growth across limbus present"
+      ]
+    },
+    {
+      "id": "MG:OPH_08_3",
+      "name_zh": "胬肉诱导散光",
+      "name_en": "pterygium induced astigmatism",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胬肉诱导散光？",
+      "synonyms": [
+        "胬肉诱导散光阳性",
+        "pterygium induced astigmatism present"
+      ]
+    },
+    {
+      "id": "MG:OPH_08_4",
+      "name_zh": "胬肉头部充血",
+      "name_en": "hyperemic pterygium head",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胬肉头部充血？",
+      "synonyms": [
+        "胬肉头部充血阳性",
+        "hyperemic pterygium head present"
+      ]
+    },
+    {
+      "id": "MG:OPH_08_5",
+      "name_zh": "胬肉前铁线",
+      "name_en": "stockers line",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胬肉前铁线？",
+      "synonyms": [
+        "胬肉前铁线阳性",
+        "stockers line present"
+      ]
+    },
+    {
+      "id": "MG:OPH_09_1",
+      "name_zh": "睑板无痛结节",
+      "name_en": "nontender tarsal nodule",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了睑板无痛结节？",
+      "synonyms": [
+        "睑板无痛结节阳性",
+        "nontender tarsal nodule present"
+      ]
+    },
+    {
+      "id": "MG:OPH_09_2",
+      "name_zh": "睑板腺开口阻塞",
+      "name_en": "obstructed meibomian orifice",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了睑板腺开口阻塞？",
+      "synonyms": [
+        "睑板腺开口阻塞阳性",
+        "obstructed meibomian orifice present"
+      ]
+    },
+    {
+      "id": "MG:OPH_09_3",
+      "name_zh": "睑结膜灰红隆起",
+      "name_en": "gray red tarsal elevation",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了睑结膜灰红隆起？",
+      "synonyms": [
+        "睑结膜灰红隆起阳性",
+        "gray red tarsal elevation present"
+      ]
+    },
+    {
+      "id": "MG:OPH_09_4",
+      "name_zh": "睑板局限增厚",
+      "name_en": "focal tarsal thickening",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了睑板局限增厚？",
+      "synonyms": [
+        "睑板局限增厚阳性",
+        "focal tarsal thickening present"
+      ]
+    },
+    {
+      "id": "MG:OPH_09_5",
+      "name_zh": "眼睑脂质肉芽肿",
+      "name_en": "eyelid lipogranuloma",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼睑脂质肉芽肿？",
+      "synonyms": [
+        "眼睑脂质肉芽肿阳性",
+        "eyelid lipogranuloma present"
+      ]
+    },
+    {
+      "id": "MG:OPH_10_1",
+      "name_zh": "深部钻凿样眼痛",
+      "name_en": "deep boring ocular pain",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了深部钻凿样眼痛？",
+      "synonyms": [
+        "深部钻凿样眼痛阳性",
+        "deep boring ocular pain present"
+      ]
+    },
+    {
+      "id": "MG:OPH_10_2",
+      "name_zh": "巩膜紫红充血",
+      "name_en": "violaceous scleral injection",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了巩膜紫红充血？",
+      "synonyms": [
+        "巩膜紫红充血阳性",
+        "violaceous scleral injection present"
+      ]
+    },
+    {
+      "id": "MG:OPH_10_3",
+      "name_zh": "深层血管不褪色",
+      "name_en": "nonblanching deep vessels",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了深层血管不褪色？",
+      "synonyms": [
+        "深层血管不褪色阳性",
+        "nonblanching deep vessels present"
+      ]
+    },
+    {
+      "id": "MG:OPH_10_4",
+      "name_zh": "巩膜压痛",
+      "name_en": "scleral tenderness",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了巩膜压痛？",
+      "synonyms": [
+        "巩膜压痛阳性",
+        "scleral tenderness present"
+      ]
+    },
+    {
+      "id": "MG:OPH_10_5",
+      "name_zh": "后巩膜增厚",
+      "name_en": "posterior scleral thickening",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了后巩膜增厚？",
+      "synonyms": [
+        "后巩膜增厚阳性",
+        "posterior scleral thickening present"
+      ]
+    },
+    {
+      "id": "MG:OPH_11_1",
+      "name_zh": "穿通眼伤病史",
+      "name_en": "prior penetrating eye injury",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了穿通眼伤病史？",
+      "synonyms": [
+        "穿通眼伤病史阳性",
+        "prior penetrating eye injury present"
+      ]
+    },
+    {
+      "id": "MG:OPH_11_2",
+      "name_zh": "双眼肉芽肿性全葡萄膜炎",
+      "name_en": "bilateral granulomatous panuveitis",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了双眼肉芽肿性全葡萄膜炎？",
+      "synonyms": [
+        "双眼肉芽肿性全葡萄膜炎阳性",
+        "bilateral granulomatous panuveitis present"
+      ]
+    },
+    {
+      "id": "MG:OPH_11_3",
+      "name_zh": "脉络膜弥漫增厚",
+      "name_en": "diffuse choroidal thickening",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脉络膜弥漫增厚？",
+      "synonyms": [
+        "脉络膜弥漫增厚阳性",
+        "diffuse choroidal thickening present"
+      ]
+    },
+    {
+      "id": "MG:OPH_11_4",
+      "name_zh": "达伦福克斯结节",
+      "name_en": "dalen fuchs nodules",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了达伦福克斯结节？",
+      "synonyms": [
+        "达伦福克斯结节阳性",
+        "dalen fuchs nodules present"
+      ]
+    },
+    {
+      "id": "MG:OPH_11_5",
+      "name_zh": "双眼浆液性视网膜脱离",
+      "name_en": "bilateral serous retinal detachment",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了双眼浆液性视网膜脱离？",
+      "synonyms": [
+        "双眼浆液性视网膜脱离阳性",
+        "bilateral serous retinal detachment present"
+      ]
+    },
+    {
+      "id": "MG:OPH_12_1",
+      "name_zh": "长段视神经强化",
+      "name_en": "longitudinal optic nerve enhancement",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了长段视神经强化？",
+      "synonyms": [
+        "长段视神经强化阳性",
+        "longitudinal optic nerve enhancement present"
+      ]
+    },
+    {
+      "id": "MG:OPH_12_2",
+      "name_zh": "视交叉强化",
+      "name_en": "optic chiasm enhancement",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了视交叉强化？",
+      "synonyms": [
+        "视交叉强化阳性",
+        "optic chiasm enhancement present"
+      ]
+    },
+    {
+      "id": "MG:OPH_12_3",
+      "name_zh": "水通道蛋白四抗体阳性",
+      "name_en": "positive aquaporin four antibody",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了水通道蛋白四抗体阳性？",
+      "synonyms": [
+        "水通道蛋白四抗体阳性阳性",
+        "positive aquaporin four antibody present"
+      ]
+    },
+    {
+      "id": "MG:OPH_12_4",
+      "name_zh": "延髓最后区病灶",
+      "name_en": "area postrema lesion",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了延髓最后区病灶？",
+      "synonyms": [
+        "延髓最后区病灶阳性",
+        "area postrema lesion present"
+      ]
+    },
+    {
+      "id": "MG:OPH_12_5",
+      "name_zh": "双眼重度视功能障碍",
+      "name_en": "severe bilateral visual dysfunction",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了双眼重度视功能障碍？",
+      "synonyms": [
+        "双眼重度视功能障碍阳性",
+        "severe bilateral visual dysfunction present"
+      ]
+    },
+    {
+      "id": "MG:OPH_13_1",
+      "name_zh": "出生后持续溢泪",
+      "name_en": "epiphora since infancy",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了出生后持续溢泪？",
+      "synonyms": [
+        "出生后持续溢泪阳性",
+        "epiphora since infancy present"
+      ]
+    },
+    {
+      "id": "MG:OPH_13_2",
+      "name_zh": "荧光素排泄延迟",
+      "name_en": "delayed fluorescein dye clearance",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了荧光素排泄延迟？",
+      "synonyms": [
+        "荧光素排泄延迟阳性",
+        "delayed fluorescein dye clearance present"
+      ]
+    },
+    {
+      "id": "MG:OPH_13_3",
+      "name_zh": "眼内眦分泌物",
+      "name_en": "medial canthal discharge",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了眼内眦分泌物？",
+      "synonyms": [
+        "眼内眦分泌物阳性",
+        "medial canthal discharge present"
+      ]
+    },
+    {
+      "id": "MG:OPH_13_4",
+      "name_zh": "泪湖增高",
+      "name_en": "elevated tear meniscus",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了泪湖增高？",
+      "synonyms": [
+        "泪湖增高阳性",
+        "elevated tear meniscus present"
+      ]
+    },
+    {
+      "id": "MG:OPH_13_5",
+      "name_zh": "婴儿泪囊反流",
+      "name_en": "infantile lacrimal reflux",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了婴儿泪囊反流？",
+      "synonyms": [
+        "婴儿泪囊反流阳性",
+        "infantile lacrimal reflux present"
+      ]
+    },
+    {
+      "id": "MG:OPH_14_1",
+      "name_zh": "虹膜震颤",
+      "name_en": "iridodonesis",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了虹膜震颤？",
+      "synonyms": [
+        "虹膜震颤阳性",
+        "iridodonesis present"
+      ]
+    },
+    {
+      "id": "MG:OPH_14_2",
+      "name_zh": "晶状体震颤",
+      "name_en": "phacodonesis",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了晶状体震颤？",
+      "synonyms": [
+        "晶状体震颤阳性",
+        "phacodonesis present"
+      ]
+    },
+    {
+      "id": "MG:OPH_14_3",
+      "name_zh": "晶状体赤道可见",
+      "name_en": "visible lens equator",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了晶状体赤道可见？",
+      "synonyms": [
+        "晶状体赤道可见阳性",
+        "visible lens equator present"
+      ]
+    },
+    {
+      "id": "MG:OPH_14_4",
+      "name_zh": "晶状体偏心",
+      "name_en": "decentered crystalline lens",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了晶状体偏心？",
+      "synonyms": [
+        "晶状体偏心阳性",
+        "decentered crystalline lens present"
+      ]
+    },
+    {
+      "id": "MG:OPH_14_5",
+      "name_zh": "悬韧带断裂",
+      "name_en": "zonular dialysis",
+      "category": "ophthalmic_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了悬韧带断裂？",
+      "synonyms": [
+        "悬韧带断裂阳性",
+        "zonular dialysis present"
+      ]
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "GL-V2-OPH-01",
+      "title": "眼眶蜂窝织炎识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_01"
+      ],
+      "phenotype_ids": [
+        "HP:0030850",
+        "HP:0000520",
+        "MG:OPH_01_3"
+      ],
+      "key_points": "合成教学摘要：眼球转动痛、眼球突出和眼睑水肿可支持眼眶蜂窝织炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核眼眶脂肪浸润及眼球运动受限，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-OPH-02",
+      "title": "泪囊炎识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_02"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_02_1",
+        "MG:OPH_02_2",
+        "MG:OPH_02_3"
+      ],
+      "key_points": "合成教学摘要：内眦下红肿、泪囊区压痛和泪点返脓可支持泪囊炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核泪囊扩张及溢泪，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-03",
+      "title": "甲状腺相关眼病识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_03"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_03_1",
+        "MG:OPH_03_2",
+        "MG:OPH_03_3"
+      ],
+      "key_points": "合成教学摘要：上睑退缩、眼外肌肌腹增粗和眼睑迟落可支持甲状腺相关眼病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核眼眶尖拥挤及限制性复视，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-04",
+      "title": "视网膜分支静脉阻塞识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_04"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_04_1",
+        "MG:OPH_04_2",
+        "MG:OPH_04_3"
+      ],
+      "key_points": "合成教学摘要：扇形视网膜出血、静脉交叉压迹和扇区静脉扩张可支持视网膜分支静脉阻塞的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核黄斑囊样积液及扇区毛细血管无灌注，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-05",
+      "title": "黄斑裂孔识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_05"
+      ],
+      "phenotype_ids": [
+        "HP:0012508",
+        "MG:OPH_05_2",
+        "MG:OPH_05_3"
+      ],
+      "key_points": "合成教学摘要：中心暗点、黄斑全层缺损和垂直视物变形可支持黄斑裂孔的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核孔缘囊变及玻璃体黄斑牵拉，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-06",
+      "title": "视网膜色素变性识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_06"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_06_1",
+        "MG:OPH_06_2",
+        "MG:OPH_06_3"
+      ],
+      "key_points": "合成教学摘要：夜盲、骨细胞样色素沉着和环形视野缺损可支持视网膜色素变性的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核视网膜小动脉变细及暗适应ERG降低，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-07",
+      "title": "圆锥角膜识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_07"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_07_1",
+        "MG:OPH_07_2",
+        "MG:OPH_07_3"
+      ],
+      "key_points": "合成教学摘要：角膜下方变陡、角膜基质变薄和角膜剪刀影可支持圆锥角膜的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核角膜铁环及角膜基质应力线，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-08",
+      "title": "翼状胬肉识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_08"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_08_1",
+        "MG:OPH_08_2",
+        "MG:OPH_08_3"
+      ],
+      "key_points": "合成教学摘要：鼻侧三角形纤维血管组织、跨角膜缘结膜组织和胬肉诱导散光可支持翼状胬肉的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核胬肉头部充血及胬肉前铁线，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-09",
+      "title": "眼睑板腺囊肿识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_09"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_09_1",
+        "MG:OPH_09_2",
+        "MG:OPH_09_3"
+      ],
+      "key_points": "合成教学摘要：睑板无痛结节、睑板腺开口阻塞和睑结膜灰红隆起可支持眼睑板腺囊肿的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核睑板局限增厚及眼睑脂质肉芽肿，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-10",
+      "title": "巩膜炎识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_10"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_10_1",
+        "MG:OPH_10_2",
+        "MG:OPH_10_3"
+      ],
+      "key_points": "合成教学摘要：深部钻凿样眼痛、巩膜紫红充血和深层血管不褪色可支持巩膜炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核巩膜压痛及后巩膜增厚，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-11",
+      "title": "交感性眼炎识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_11"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_11_1",
+        "MG:OPH_11_2",
+        "MG:OPH_11_3"
+      ],
+      "key_points": "合成教学摘要：穿通眼伤病史、双眼肉芽肿性全葡萄膜炎和脉络膜弥漫增厚可支持交感性眼炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核达伦福克斯结节及双眼浆液性视网膜脱离，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-12",
+      "title": "视神经脊髓炎相关视神经炎识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_12"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_12_1",
+        "MG:OPH_12_2",
+        "MG:OPH_12_3"
+      ],
+      "key_points": "合成教学摘要：长段视神经强化、视交叉强化和水通道蛋白四抗体阳性可支持视神经脊髓炎相关视神经炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核延髓最后区病灶及双眼重度视功能障碍，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-OPH-13",
+      "title": "先天性鼻泪管阻塞识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_13"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_13_1",
+        "MG:OPH_13_2",
+        "MG:OPH_13_3"
+      ],
+      "key_points": "合成教学摘要：出生后持续溢泪、荧光素排泄延迟和眼内眦分泌物可支持先天性鼻泪管阻塞的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核泪湖增高及婴儿泪囊反流，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-OPH-14",
+      "title": "晶状体脱位识别与鉴别要点",
+      "source": "AAO Preferred Practice Patterns",
+      "source_url": "https://www.aao.org/guidelines-browse",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:OPH_V2_14"
+      ],
+      "phenotype_ids": [
+        "MG:OPH_14_1",
+        "MG:OPH_14_2",
+        "MG:OPH_14_3"
+      ],
+      "key_points": "合成教学摘要：虹膜震颤、晶状体震颤和晶状体赤道可见可支持晶状体脱位的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核晶状体偏心及悬韧带断裂，单项观察不足以确诊。"
+    }
+  ]
+}

@@ -1,0 +1,1816 @@
+{
+  "version": 2,
+  "specialty": "心血管",
+  "diseases": [
+    {
+      "id": "DIS:CV_V2_01",
+      "name_zh": "ST段抬高型心肌梗死",
+      "name_en": "ST elevation myocardial infarction",
+      "icd10": "I21",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现相邻导联ST段抬高等线索需尽快评估ST段抬高型心肌梗死。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实相邻导联ST段抬高",
+        "复核镜像性ST段压低与心肌肌钙蛋白动态升高"
+      ],
+      "phenotypes": {
+        "MG:CV_01_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_01_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_01_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_01_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_01_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_01_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_02",
+      "name_zh": "高血压急症",
+      "name_en": "Hypertensive emergency",
+      "icd10": "I16.1",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现急性靶器官损害等线索需尽快评估高血压急症。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实急性靶器官损害",
+        "复核重度高血压与急性高血压脑病"
+      ],
+      "phenotypes": {
+        "MG:CV_02_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_02_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_02_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_02_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_02_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_12_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_02_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_03",
+      "name_zh": "主动脉夹层",
+      "name_en": "Aortic dissection",
+      "icd10": "I71.0",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现撕裂样胸背痛等线索需尽快评估主动脉夹层。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实撕裂样胸背痛",
+        "复核主动脉内膜片与双臂血压差"
+      ],
+      "phenotypes": {
+        "MG:CV_03_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_03_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_03_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_03_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_03_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_01_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_03_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_04",
+      "name_zh": "急性心包炎",
+      "name_en": "Acute pericarditis",
+      "icd10": "I30.9",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实心包摩擦音",
+        "复核前倾胸痛减轻与弥漫性PR段压低"
+      ],
+      "phenotypes": {
+        "MG:CV_04_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_04_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_04_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_04_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_04_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_04_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_05",
+      "name_zh": "心脏压塞",
+      "name_en": "Cardiac tamponade",
+      "icd10": "I31.4",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现奇脉等线索需尽快评估心脏压塞。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实奇脉",
+        "复核右室舒张期塌陷与心音低钝"
+      ],
+      "phenotypes": {
+        "MG:CV_05_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_05_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_05_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_05_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_05_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_07_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_05_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_06",
+      "name_zh": "感染性心内膜炎",
+      "name_en": "Infective endocarditis",
+      "icd10": "I33.0",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现瓣膜赘生物等线索需尽快评估感染性心内膜炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实瓣膜赘生物",
+        "复核持续菌血症与甲下线状出血"
+      ],
+      "phenotypes": {
+        "MG:CV_06_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_06_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_06_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_06_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_06_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_06_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_07",
+      "name_zh": "主动脉瓣狭窄",
+      "name_en": "Aortic stenosis",
+      "icd10": "I35.0",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实收缩期杂音向颈部传导",
+        "复核颈动脉迟脉与主动脉瓣跨瓣梯度升高"
+      ],
+      "phenotypes": {
+        "MG:CV_07_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_07_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_07_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_07_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_07_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_01_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_07_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_08",
+      "name_zh": "肥厚型心肌病",
+      "name_en": "Hypertrophic cardiomyopathy",
+      "icd10": "I42.1",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实不对称室间隔肥厚",
+        "复核二尖瓣收缩期前移与瓦氏动作杂音增强"
+      ],
+      "phenotypes": {
+        "MG:CV_08_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_08_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_08_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_08_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_08_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_07_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_08_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_09",
+      "name_zh": "扩张型心肌病",
+      "name_en": "Dilated cardiomyopathy",
+      "icd10": "I42.0",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实左室弥漫扩张",
+        "复核弥漫性低收缩与第三心音"
+      ],
+      "phenotypes": {
+        "MG:CV_09_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_09_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_09_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_09_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_09_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_12_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_09_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_10",
+      "name_zh": "室上性心动过速",
+      "name_en": "Supraventricular tachycardia",
+      "icd10": "I47.1",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实规则窄QRS心动过速",
+        "复核心动过速突发突止与逆行P波"
+      ],
+      "phenotypes": {
+        "MG:CV_10_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_10_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_10_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_10_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_10_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_10_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_11",
+      "name_zh": "完全性房室传导阻滞",
+      "name_en": "Complete heart block",
+      "icd10": "I44.2",
+      "specialty": "心血管",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现房室分离等线索需尽快评估完全性房室传导阻滞。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实房室分离",
+        "复核室性逸搏节律与大炮音"
+      ],
+      "phenotypes": {
+        "MG:CV_11_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_11_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_11_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_11_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_11_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_07_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_11_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_12",
+      "name_zh": "下肢深静脉血栓",
+      "name_en": "Lower limb deep vein thrombosis",
+      "icd10": "I82.4",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实深静脉不可压缩",
+        "复核单腿肿胀与小腿周径差"
+      ],
+      "phenotypes": {
+        "MG:CV_12_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_12_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_12_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_12_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_12_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_12_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_13",
+      "name_zh": "外周动脉病",
+      "name_en": "Peripheral artery disease",
+      "icd10": "I73.9",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实间歇性跛行",
+        "复核踝肱指数降低与足背动脉搏动减弱"
+      ],
+      "phenotypes": {
+        "MG:CV_13_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_13_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_13_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_13_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_13_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_13_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:CV_V2_14",
+      "name_zh": "二尖瓣狭窄",
+      "name_en": "Mitral stenosis",
+      "icd10": "I05.0",
+      "specialty": "心血管",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实心尖舒张期隆隆样杂音",
+        "复核二尖瓣开瓣音与二尖瓣交界融合"
+      ],
+      "phenotypes": {
+        "MG:CV_14_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_14_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:CV_14_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_14_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:CV_14_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:CV_14_1": 0.8
+      }
+    }
+  ],
+  "phenotypes": [
+    {
+      "id": "MG:CV_01_1",
+      "name_zh": "相邻导联ST段抬高",
+      "name_en": "contiguous st elevation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了相邻导联ST段抬高？",
+      "synonyms": [
+        "相邻导联ST段抬高阳性",
+        "contiguous st elevation present",
+        "contiguous lead st segment elevation",
+        "相邻导联ST抬高"
+      ]
+    },
+    {
+      "id": "MG:CV_01_2",
+      "name_zh": "镜像性ST段压低",
+      "name_en": "reciprocal st depression",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了镜像性ST段压低？",
+      "synonyms": [
+        "镜像性ST段压低阳性",
+        "reciprocal st depression present"
+      ]
+    },
+    {
+      "id": "MG:CV_01_3",
+      "name_zh": "心肌肌钙蛋白动态升高",
+      "name_en": "dynamic cardiac troponin rise",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心肌肌钙蛋白动态升高？",
+      "synonyms": [
+        "心肌肌钙蛋白动态升高阳性",
+        "dynamic cardiac troponin rise present",
+        "肌钙蛋白动态变化",
+        "rising cardiac troponin"
+      ]
+    },
+    {
+      "id": "MG:CV_01_4",
+      "name_zh": "压榨性胸骨后痛",
+      "name_en": "crushing retrosternal pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了压榨性胸骨后痛？",
+      "synonyms": [
+        "压榨性胸骨后痛阳性",
+        "crushing retrosternal pain present"
+      ]
+    },
+    {
+      "id": "MG:CV_01_5",
+      "name_zh": "区域室壁运动异常",
+      "name_en": "regional wall motion abnormality",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了区域室壁运动异常？",
+      "synonyms": [
+        "区域室壁运动异常阳性",
+        "regional wall motion abnormality present"
+      ]
+    },
+    {
+      "id": "MG:CV_02_1",
+      "name_zh": "急性靶器官损害",
+      "name_en": "acute target organ injury",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了急性靶器官损害？",
+      "synonyms": [
+        "急性靶器官损害阳性",
+        "acute target organ injury present"
+      ]
+    },
+    {
+      "id": "MG:CV_02_2",
+      "name_zh": "重度高血压",
+      "name_en": "severe hypertension",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了重度高血压？",
+      "synonyms": [
+        "重度高血压阳性",
+        "severe hypertension present",
+        "血压极高",
+        "marked blood pressure elevation"
+      ]
+    },
+    {
+      "id": "MG:CV_02_3",
+      "name_zh": "急性高血压脑病",
+      "name_en": "acute hypertensive encephalopathy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性高血压脑病？",
+      "synonyms": [
+        "急性高血压脑病阳性",
+        "acute hypertensive encephalopathy present"
+      ]
+    },
+    {
+      "id": "MG:CV_02_4",
+      "name_zh": "高血压性急性肺水肿",
+      "name_en": "hypertensive acute pulmonary edema",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高血压性急性肺水肿？",
+      "synonyms": [
+        "高血压性急性肺水肿阳性",
+        "hypertensive acute pulmonary edema present"
+      ]
+    },
+    {
+      "id": "MG:CV_02_5",
+      "name_zh": "高血压性视盘水肿",
+      "name_en": "hypertensive optic disc edema",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高血压性视盘水肿？",
+      "synonyms": [
+        "高血压性视盘水肿阳性",
+        "hypertensive optic disc edema present"
+      ]
+    },
+    {
+      "id": "MG:CV_03_1",
+      "name_zh": "撕裂样胸背痛",
+      "name_en": "tearing chest back pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了撕裂样胸背痛？",
+      "synonyms": [
+        "撕裂样胸背痛阳性",
+        "tearing chest back pain present"
+      ]
+    },
+    {
+      "id": "MG:CV_03_2",
+      "name_zh": "主动脉内膜片",
+      "name_en": "aortic intimal flap",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了主动脉内膜片？",
+      "synonyms": [
+        "主动脉内膜片阳性",
+        "aortic intimal flap present"
+      ]
+    },
+    {
+      "id": "MG:CV_03_3",
+      "name_zh": "双臂血压差",
+      "name_en": "interarm blood pressure difference",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了双臂血压差？",
+      "synonyms": [
+        "双臂血压差阳性",
+        "interarm blood pressure difference present"
+      ]
+    },
+    {
+      "id": "MG:CV_03_4",
+      "name_zh": "脉搏缺失",
+      "name_en": "pulse deficit",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脉搏缺失？",
+      "synonyms": [
+        "脉搏缺失阳性",
+        "pulse deficit present"
+      ]
+    },
+    {
+      "id": "MG:CV_03_5",
+      "name_zh": "急性主动脉反流杂音",
+      "name_en": "acute aortic regurgitation murmur",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性主动脉反流杂音？",
+      "synonyms": [
+        "急性主动脉反流杂音阳性",
+        "acute aortic regurgitation murmur present"
+      ]
+    },
+    {
+      "id": "MG:CV_04_1",
+      "name_zh": "心包摩擦音",
+      "name_en": "pericardial friction rub",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心包摩擦音？",
+      "synonyms": [
+        "心包摩擦音阳性",
+        "pericardial friction rub present"
+      ]
+    },
+    {
+      "id": "MG:CV_04_2",
+      "name_zh": "前倾胸痛减轻",
+      "name_en": "chest pain relieved by leaning forward",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了前倾胸痛减轻？",
+      "synonyms": [
+        "前倾胸痛减轻阳性",
+        "chest pain relieved by leaning forward present"
+      ]
+    },
+    {
+      "id": "MG:CV_04_3",
+      "name_zh": "弥漫性PR段压低",
+      "name_en": "diffuse pr depression",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥漫性PR段压低？",
+      "synonyms": [
+        "弥漫性PR段压低阳性",
+        "diffuse pr depression present"
+      ]
+    },
+    {
+      "id": "MG:CV_04_4",
+      "name_zh": "弥漫性凹面ST抬高",
+      "name_en": "diffuse concave st elevation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥漫性凹面ST抬高？",
+      "synonyms": [
+        "弥漫性凹面ST抬高阳性",
+        "diffuse concave st elevation present"
+      ]
+    },
+    {
+      "id": "MG:CV_04_5",
+      "name_zh": "新发心包积液",
+      "name_en": "new pericardial effusion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了新发心包积液？",
+      "synonyms": [
+        "新发心包积液阳性",
+        "new pericardial effusion present"
+      ]
+    },
+    {
+      "id": "MG:CV_05_1",
+      "name_zh": "奇脉",
+      "name_en": "pulsus paradoxus",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了奇脉？",
+      "synonyms": [
+        "奇脉阳性",
+        "pulsus paradoxus present"
+      ]
+    },
+    {
+      "id": "MG:CV_05_2",
+      "name_zh": "右室舒张期塌陷",
+      "name_en": "right ventricular diastolic collapse",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了右室舒张期塌陷？",
+      "synonyms": [
+        "右室舒张期塌陷阳性",
+        "right ventricular diastolic collapse present"
+      ]
+    },
+    {
+      "id": "MG:CV_05_3",
+      "name_zh": "心音低钝",
+      "name_en": "muffled heart sounds",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心音低钝？",
+      "synonyms": [
+        "心音低钝阳性",
+        "muffled heart sounds present"
+      ]
+    },
+    {
+      "id": "MG:CV_05_4",
+      "name_zh": "下腔静脉充盈",
+      "name_en": "plethoric inferior vena cava",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了下腔静脉充盈？",
+      "synonyms": [
+        "下腔静脉充盈阳性",
+        "plethoric inferior vena cava present"
+      ]
+    },
+    {
+      "id": "MG:CV_05_5",
+      "name_zh": "颈静脉怒张",
+      "name_en": "jugular venous distention",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了颈静脉怒张？",
+      "synonyms": [
+        "颈静脉怒张阳性",
+        "jugular venous distention present"
+      ]
+    },
+    {
+      "id": "MG:CV_06_1",
+      "name_zh": "瓣膜赘生物",
+      "name_en": "valvular vegetation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了瓣膜赘生物？",
+      "synonyms": [
+        "瓣膜赘生物阳性",
+        "valvular vegetation present"
+      ]
+    },
+    {
+      "id": "MG:CV_06_2",
+      "name_zh": "持续菌血症",
+      "name_en": "persistent bacteremia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了持续菌血症？",
+      "synonyms": [
+        "持续菌血症阳性",
+        "persistent bacteremia present"
+      ]
+    },
+    {
+      "id": "MG:CV_06_3",
+      "name_zh": "甲下线状出血",
+      "name_en": "splinter hemorrhages",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了甲下线状出血？",
+      "synonyms": [
+        "甲下线状出血阳性",
+        "splinter hemorrhages present"
+      ]
+    },
+    {
+      "id": "MG:CV_06_4",
+      "name_zh": "贾内韦皮损",
+      "name_en": "janeway lesions",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了贾内韦皮损？",
+      "synonyms": [
+        "贾内韦皮损阳性",
+        "janeway lesions present"
+      ]
+    },
+    {
+      "id": "MG:CV_06_5",
+      "name_zh": "新发瓣膜反流",
+      "name_en": "new valvular regurgitation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了新发瓣膜反流？",
+      "synonyms": [
+        "新发瓣膜反流阳性",
+        "new valvular regurgitation present"
+      ]
+    },
+    {
+      "id": "MG:CV_07_1",
+      "name_zh": "收缩期杂音向颈部传导",
+      "name_en": "systolic murmur radiating to carotids",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了收缩期杂音向颈部传导？",
+      "synonyms": [
+        "收缩期杂音向颈部传导阳性",
+        "systolic murmur radiating to carotids present"
+      ]
+    },
+    {
+      "id": "MG:CV_07_2",
+      "name_zh": "颈动脉迟脉",
+      "name_en": "delayed carotid upstroke",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了颈动脉迟脉？",
+      "synonyms": [
+        "颈动脉迟脉阳性",
+        "delayed carotid upstroke present"
+      ]
+    },
+    {
+      "id": "MG:CV_07_3",
+      "name_zh": "主动脉瓣跨瓣梯度升高",
+      "name_en": "increased aortic valve gradient",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了主动脉瓣跨瓣梯度升高？",
+      "synonyms": [
+        "主动脉瓣跨瓣梯度升高阳性",
+        "increased aortic valve gradient present"
+      ]
+    },
+    {
+      "id": "MG:CV_07_4",
+      "name_zh": "劳力性晕厥",
+      "name_en": "exertional syncope",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了劳力性晕厥？",
+      "synonyms": [
+        "劳力性晕厥阳性",
+        "exertional syncope present"
+      ]
+    },
+    {
+      "id": "MG:CV_07_5",
+      "name_zh": "主动脉瓣开放受限",
+      "name_en": "restricted aortic leaflet opening",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了主动脉瓣开放受限？",
+      "synonyms": [
+        "主动脉瓣开放受限阳性",
+        "restricted aortic leaflet opening present"
+      ]
+    },
+    {
+      "id": "MG:CV_08_1",
+      "name_zh": "不对称室间隔肥厚",
+      "name_en": "asymmetric septal hypertrophy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了不对称室间隔肥厚？",
+      "synonyms": [
+        "不对称室间隔肥厚阳性",
+        "asymmetric septal hypertrophy present"
+      ]
+    },
+    {
+      "id": "MG:CV_08_2",
+      "name_zh": "二尖瓣收缩期前移",
+      "name_en": "systolic anterior motion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二尖瓣收缩期前移？",
+      "synonyms": [
+        "二尖瓣收缩期前移阳性",
+        "systolic anterior motion present"
+      ]
+    },
+    {
+      "id": "MG:CV_08_3",
+      "name_zh": "瓦氏动作杂音增强",
+      "name_en": "murmur increases with valsalva",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了瓦氏动作杂音增强？",
+      "synonyms": [
+        "瓦氏动作杂音增强阳性",
+        "murmur increases with valsalva present"
+      ]
+    },
+    {
+      "id": "MG:CV_08_4",
+      "name_zh": "动态左室流出道梗阻",
+      "name_en": "dynamic left ventricular outflow obstruction",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了动态左室流出道梗阻？",
+      "synonyms": [
+        "动态左室流出道梗阻阳性",
+        "dynamic left ventricular outflow obstruction present"
+      ]
+    },
+    {
+      "id": "MG:CV_08_5",
+      "name_zh": "猝死家族史",
+      "name_en": "family history of sudden cardiac death",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了猝死家族史？",
+      "synonyms": [
+        "猝死家族史阳性",
+        "family history of sudden cardiac death present"
+      ]
+    },
+    {
+      "id": "MG:CV_09_1",
+      "name_zh": "左室弥漫扩张",
+      "name_en": "diffuse left ventricular dilation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了左室弥漫扩张？",
+      "synonyms": [
+        "左室弥漫扩张阳性",
+        "diffuse left ventricular dilation present"
+      ]
+    },
+    {
+      "id": "MG:CV_09_2",
+      "name_zh": "弥漫性低收缩",
+      "name_en": "global hypokinesis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥漫性低收缩？",
+      "synonyms": [
+        "弥漫性低收缩阳性",
+        "global hypokinesis present"
+      ]
+    },
+    {
+      "id": "MG:CV_09_3",
+      "name_zh": "第三心音",
+      "name_en": "third heart sound",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了第三心音？",
+      "synonyms": [
+        "第三心音阳性",
+        "third heart sound present"
+      ]
+    },
+    {
+      "id": "MG:CV_09_4",
+      "name_zh": "心尖搏动外移",
+      "name_en": "displaced apical impulse",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心尖搏动外移？",
+      "synonyms": [
+        "心尖搏动外移阳性",
+        "displaced apical impulse present"
+      ]
+    },
+    {
+      "id": "MG:CV_09_5",
+      "name_zh": "功能性二尖瓣反流",
+      "name_en": "functional mitral regurgitation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了功能性二尖瓣反流？",
+      "synonyms": [
+        "功能性二尖瓣反流阳性",
+        "functional mitral regurgitation present"
+      ]
+    },
+    {
+      "id": "MG:CV_10_1",
+      "name_zh": "规则窄QRS心动过速",
+      "name_en": "regular narrow complex tachycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了规则窄QRS心动过速？",
+      "synonyms": [
+        "规则窄QRS心动过速阳性",
+        "regular narrow complex tachycardia present"
+      ]
+    },
+    {
+      "id": "MG:CV_10_2",
+      "name_zh": "心动过速突发突止",
+      "name_en": "abrupt onset offset tachycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心动过速突发突止？",
+      "synonyms": [
+        "心动过速突发突止阳性",
+        "abrupt onset offset tachycardia present"
+      ]
+    },
+    {
+      "id": "MG:CV_10_3",
+      "name_zh": "逆行P波",
+      "name_en": "retrograde p waves",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了逆行P波？",
+      "synonyms": [
+        "逆行P波阳性",
+        "retrograde p waves present"
+      ]
+    },
+    {
+      "id": "MG:CV_10_4",
+      "name_zh": "发作时颈部搏动",
+      "name_en": "neck pounding during episodes",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了发作时颈部搏动？",
+      "synonyms": [
+        "发作时颈部搏动阳性",
+        "neck pounding during episodes present"
+      ]
+    },
+    {
+      "id": "MG:CV_10_5",
+      "name_zh": "迷走动作终止心动过速",
+      "name_en": "vagal termination of tachycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了迷走动作终止心动过速？",
+      "synonyms": [
+        "迷走动作终止心动过速阳性",
+        "vagal termination of tachycardia present"
+      ]
+    },
+    {
+      "id": "MG:CV_11_1",
+      "name_zh": "房室分离",
+      "name_en": "atrioventricular dissociation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了房室分离？",
+      "synonyms": [
+        "房室分离阳性",
+        "atrioventricular dissociation present"
+      ]
+    },
+    {
+      "id": "MG:CV_11_2",
+      "name_zh": "室性逸搏节律",
+      "name_en": "ventricular escape rhythm",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了室性逸搏节律？",
+      "synonyms": [
+        "室性逸搏节律阳性",
+        "ventricular escape rhythm present"
+      ]
+    },
+    {
+      "id": "MG:CV_11_3",
+      "name_zh": "大炮音",
+      "name_en": "cannon first heart sounds",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了大炮音？",
+      "synonyms": [
+        "大炮音阳性",
+        "cannon first heart sounds present"
+      ]
+    },
+    {
+      "id": "MG:CV_11_4",
+      "name_zh": "大炮A波",
+      "name_en": "cannon a waves",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了大炮A波？",
+      "synonyms": [
+        "大炮A波阳性",
+        "cannon a waves present"
+      ]
+    },
+    {
+      "id": "MG:CV_11_5",
+      "name_zh": "缓慢心率伴晕厥",
+      "name_en": "syncope with bradycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了缓慢心率伴晕厥？",
+      "synonyms": [
+        "缓慢心率伴晕厥阳性",
+        "syncope with bradycardia present"
+      ]
+    },
+    {
+      "id": "MG:CV_12_1",
+      "name_zh": "深静脉不可压缩",
+      "name_en": "noncompressible deep vein",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了深静脉不可压缩？",
+      "synonyms": [
+        "深静脉不可压缩阳性",
+        "noncompressible deep vein present"
+      ]
+    },
+    {
+      "id": "MG:CV_12_2",
+      "name_zh": "单腿肿胀",
+      "name_en": "unilateral leg swelling",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了单腿肿胀？",
+      "synonyms": [
+        "单腿肿胀阳性",
+        "unilateral leg swelling present"
+      ]
+    },
+    {
+      "id": "MG:CV_12_3",
+      "name_zh": "小腿周径差",
+      "name_en": "calf circumference asymmetry",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了小腿周径差？",
+      "synonyms": [
+        "小腿周径差阳性",
+        "calf circumference asymmetry present"
+      ]
+    },
+    {
+      "id": "MG:CV_12_4",
+      "name_zh": "深静脉走行压痛",
+      "name_en": "deep venous tenderness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了深静脉走行压痛？",
+      "synonyms": [
+        "深静脉走行压痛阳性",
+        "deep venous tenderness present"
+      ]
+    },
+    {
+      "id": "MG:CV_12_5",
+      "name_zh": "腿部静脉腔内血栓",
+      "name_en": "intraluminal leg vein thrombus",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了腿部静脉腔内血栓？",
+      "synonyms": [
+        "腿部静脉腔内血栓阳性",
+        "intraluminal leg vein thrombus present"
+      ]
+    },
+    {
+      "id": "MG:CV_13_1",
+      "name_zh": "间歇性跛行",
+      "name_en": "intermittent claudication",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了间歇性跛行？",
+      "synonyms": [
+        "间歇性跛行阳性",
+        "intermittent claudication present"
+      ]
+    },
+    {
+      "id": "MG:CV_13_2",
+      "name_zh": "踝肱指数降低",
+      "name_en": "reduced ankle brachial index",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了踝肱指数降低？",
+      "synonyms": [
+        "踝肱指数降低阳性",
+        "reduced ankle brachial index present"
+      ]
+    },
+    {
+      "id": "MG:CV_13_3",
+      "name_zh": "足背动脉搏动减弱",
+      "name_en": "diminished dorsalis pedis pulse",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了足背动脉搏动减弱？",
+      "synonyms": [
+        "足背动脉搏动减弱阳性",
+        "diminished dorsalis pedis pulse present"
+      ]
+    },
+    {
+      "id": "MG:CV_13_4",
+      "name_zh": "下垂性发红",
+      "name_en": "dependent rubor",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了下垂性发红？",
+      "synonyms": [
+        "下垂性发红阳性",
+        "dependent rubor present"
+      ]
+    },
+    {
+      "id": "MG:CV_13_5",
+      "name_zh": "抬高后足部苍白",
+      "name_en": "elevation pallor",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了抬高后足部苍白？",
+      "synonyms": [
+        "抬高后足部苍白阳性",
+        "elevation pallor present"
+      ]
+    },
+    {
+      "id": "MG:CV_14_1",
+      "name_zh": "心尖舒张期隆隆样杂音",
+      "name_en": "apical diastolic rumble",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心尖舒张期隆隆样杂音？",
+      "synonyms": [
+        "心尖舒张期隆隆样杂音阳性",
+        "apical diastolic rumble present"
+      ]
+    },
+    {
+      "id": "MG:CV_14_2",
+      "name_zh": "二尖瓣开瓣音",
+      "name_en": "mitral opening snap",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二尖瓣开瓣音？",
+      "synonyms": [
+        "二尖瓣开瓣音阳性",
+        "mitral opening snap present"
+      ]
+    },
+    {
+      "id": "MG:CV_14_3",
+      "name_zh": "二尖瓣交界融合",
+      "name_en": "mitral commissural fusion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二尖瓣交界融合？",
+      "synonyms": [
+        "二尖瓣交界融合阳性",
+        "mitral commissural fusion present"
+      ]
+    },
+    {
+      "id": "MG:CV_14_4",
+      "name_zh": "二尖瓣口面积缩小",
+      "name_en": "reduced mitral valve area",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二尖瓣口面积缩小？",
+      "synonyms": [
+        "二尖瓣口面积缩小阳性",
+        "reduced mitral valve area present"
+      ]
+    },
+    {
+      "id": "MG:CV_14_5",
+      "name_zh": "左心房扩大",
+      "name_en": "left atrial enlargement",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了左心房扩大？",
+      "synonyms": [
+        "左心房扩大阳性",
+        "left atrial enlargement present"
+      ]
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "GL-V2-CV-01",
+      "title": "ST段抬高型心肌梗死识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_01"
+      ],
+      "phenotype_ids": [
+        "MG:CV_01_1",
+        "MG:CV_01_2",
+        "MG:CV_01_3"
+      ],
+      "key_points": "合成教学摘要：相邻导联ST段抬高、镜像性ST段压低和心肌肌钙蛋白动态升高可支持ST段抬高型心肌梗死的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核压榨性胸骨后痛及区域室壁运动异常，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-CV-02",
+      "title": "高血压急症识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_02"
+      ],
+      "phenotype_ids": [
+        "MG:CV_02_1",
+        "MG:CV_02_2",
+        "MG:CV_02_3"
+      ],
+      "key_points": "合成教学摘要：急性靶器官损害、重度高血压和急性高血压脑病可支持高血压急症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核高血压性急性肺水肿及高血压性视盘水肿，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-CV-03",
+      "title": "主动脉夹层识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_03"
+      ],
+      "phenotype_ids": [
+        "MG:CV_03_1",
+        "MG:CV_03_2",
+        "MG:CV_03_3"
+      ],
+      "key_points": "合成教学摘要：撕裂样胸背痛、主动脉内膜片和双臂血压差可支持主动脉夹层的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核脉搏缺失及急性主动脉反流杂音，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-CV-04",
+      "title": "急性心包炎识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_04"
+      ],
+      "phenotype_ids": [
+        "MG:CV_04_1",
+        "MG:CV_04_2",
+        "MG:CV_04_3"
+      ],
+      "key_points": "合成教学摘要：心包摩擦音、前倾胸痛减轻和弥漫性PR段压低可支持急性心包炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核弥漫性凹面ST抬高及新发心包积液，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-CV-05",
+      "title": "心脏压塞识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_05"
+      ],
+      "phenotype_ids": [
+        "MG:CV_05_1",
+        "MG:CV_05_2",
+        "MG:CV_05_3"
+      ],
+      "key_points": "合成教学摘要：奇脉、右室舒张期塌陷和心音低钝可支持心脏压塞的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核下腔静脉充盈及颈静脉怒张，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-CV-06",
+      "title": "感染性心内膜炎识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_06"
+      ],
+      "phenotype_ids": [
+        "MG:CV_06_1",
+        "MG:CV_06_2",
+        "MG:CV_06_3"
+      ],
+      "key_points": "合成教学摘要：瓣膜赘生物、持续菌血症和甲下线状出血可支持感染性心内膜炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核贾内韦皮损及新发瓣膜反流，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-CV-07",
+      "title": "主动脉瓣狭窄识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_07"
+      ],
+      "phenotype_ids": [
+        "MG:CV_07_1",
+        "MG:CV_07_2",
+        "MG:CV_07_3"
+      ],
+      "key_points": "合成教学摘要：收缩期杂音向颈部传导、颈动脉迟脉和主动脉瓣跨瓣梯度升高可支持主动脉瓣狭窄的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核劳力性晕厥及主动脉瓣开放受限，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-CV-08",
+      "title": "肥厚型心肌病识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_08"
+      ],
+      "phenotype_ids": [
+        "MG:CV_08_1",
+        "MG:CV_08_2",
+        "MG:CV_08_3"
+      ],
+      "key_points": "合成教学摘要：不对称室间隔肥厚、二尖瓣收缩期前移和瓦氏动作杂音增强可支持肥厚型心肌病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核动态左室流出道梗阻及猝死家族史，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-CV-09",
+      "title": "扩张型心肌病识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_09"
+      ],
+      "phenotype_ids": [
+        "MG:CV_09_1",
+        "MG:CV_09_2",
+        "MG:CV_09_3"
+      ],
+      "key_points": "合成教学摘要：左室弥漫扩张、弥漫性低收缩和第三心音可支持扩张型心肌病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核心尖搏动外移及功能性二尖瓣反流，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-CV-10",
+      "title": "室上性心动过速识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_10"
+      ],
+      "phenotype_ids": [
+        "MG:CV_10_1",
+        "MG:CV_10_2",
+        "MG:CV_10_3"
+      ],
+      "key_points": "合成教学摘要：规则窄QRS心动过速、心动过速突发突止和逆行P波可支持室上性心动过速的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核发作时颈部搏动及迷走动作终止心动过速，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-CV-11",
+      "title": "完全性房室传导阻滞识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_11"
+      ],
+      "phenotype_ids": [
+        "MG:CV_11_1",
+        "MG:CV_11_2",
+        "MG:CV_11_3"
+      ],
+      "key_points": "合成教学摘要：房室分离、室性逸搏节律和大炮音可支持完全性房室传导阻滞的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核大炮A波及缓慢心率伴晕厥，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-CV-12",
+      "title": "下肢深静脉血栓识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_12"
+      ],
+      "phenotype_ids": [
+        "MG:CV_12_1",
+        "MG:CV_12_2",
+        "MG:CV_12_3"
+      ],
+      "key_points": "合成教学摘要：深静脉不可压缩、单腿肿胀和小腿周径差可支持下肢深静脉血栓的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核深静脉走行压痛及腿部静脉腔内血栓，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-CV-13",
+      "title": "外周动脉病识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_13"
+      ],
+      "phenotype_ids": [
+        "MG:CV_13_1",
+        "MG:CV_13_2",
+        "MG:CV_13_3"
+      ],
+      "key_points": "合成教学摘要：间歇性跛行、踝肱指数降低和足背动脉搏动减弱可支持外周动脉病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核下垂性发红及抬高后足部苍白，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-CV-14",
+      "title": "二尖瓣狭窄识别与鉴别要点",
+      "source": "ESC Clinical Practice Guidelines",
+      "source_url": "https://www.escardio.org/Guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:CV_V2_14"
+      ],
+      "phenotype_ids": [
+        "MG:CV_14_1",
+        "MG:CV_14_2",
+        "MG:CV_14_3"
+      ],
+      "key_points": "合成教学摘要：心尖舒张期隆隆样杂音、二尖瓣开瓣音和二尖瓣交界融合可支持二尖瓣狭窄的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核二尖瓣口面积缩小及左心房扩大，单项观察不足以确诊。"
+    }
+  ]
+}

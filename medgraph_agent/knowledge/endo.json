@@ -1,0 +1,1803 @@
+{
+  "version": 2,
+  "specialty": "内分泌",
+  "diseases": [
+    {
+      "id": "DIS:ENDO_V2_01",
+      "name_zh": "糖尿病酮症酸中毒",
+      "name_en": "Diabetic ketoacidosis",
+      "icd10": "E11.1",
+      "specialty": "内分泌",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现血酮升高等线索需尽快评估糖尿病酮症酸中毒。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实血酮升高",
+        "复核高阴离子间隙酸中毒与库斯莫尔呼吸"
+      ],
+      "phenotypes": {
+        "MG:ENDO_01_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_01_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_01_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_01_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_01_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_01_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_02",
+      "name_zh": "高渗性高血糖状态",
+      "name_en": "Hyperosmolar hyperglycemic state",
+      "icd10": "E11.0",
+      "specialty": "内分泌",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现有效血浆渗透压升高等线索需尽快评估高渗性高血糖状态。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实有效血浆渗透压升高",
+        "复核高血糖伴严重脱水与酮体轻度或不升高"
+      ],
+      "phenotypes": {
+        "MG:ENDO_02_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_02_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_02_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_02_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_02_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_01_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_02_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_03",
+      "name_zh": "重度低血糖",
+      "name_en": "Severe hypoglycemia",
+      "icd10": "E16.2",
+      "specialty": "内分泌",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现低血糖等线索需尽快评估重度低血糖。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实低血糖",
+        "复核补糖后神经症状缓解与饥饿伴出汗"
+      ],
+      "phenotypes": {
+        "MG:ENDO_03_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_03_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_03_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_03_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_03_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_03_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_04",
+      "name_zh": "格雷夫斯病",
+      "name_en": "Graves disease",
+      "icd10": "E05.0",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实促甲状腺受体抗体阳性",
+        "复核弥漫性甲状腺摄取增高与甲状腺血管杂音"
+      ],
+      "phenotypes": {
+        "MG:ENDO_04_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_04_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_04_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_04_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_04_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_06_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_04_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_05",
+      "name_zh": "原发性甲状腺功能减退",
+      "name_en": "Primary hypothyroidism",
+      "icd10": "E03.9",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实促甲状腺激素升高",
+        "复核游离甲状腺素降低与跟腱反射松弛延迟"
+      ],
+      "phenotypes": {
+        "MG:ENDO_05_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_05_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_05_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_05_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_05_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_05_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_06",
+      "name_zh": "甲状腺危象",
+      "name_en": "Thyroid storm",
+      "icd10": "E05.5",
+      "specialty": "内分泌",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现甲亢伴高热等线索需尽快评估甲状腺危象。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实甲亢伴高热",
+        "复核甲亢伴谵妄与甲亢性心功能失代偿"
+      ],
+      "phenotypes": {
+        "MG:ENDO_06_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_06_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_06_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_06_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_06_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_04_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_06_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_07",
+      "name_zh": "肾上腺危象",
+      "name_en": "Adrenal crisis",
+      "icd10": "E27.2",
+      "specialty": "内分泌",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现补液后低血压持续等线索需尽快评估肾上腺危象。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实补液后低血压持续",
+        "复核应激下皮质醇低与激素停用后虚脱"
+      ],
+      "phenotypes": {
+        "MG:ENDO_07_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_07_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_07_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_07_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_07_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_03_1": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_07_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_08",
+      "name_zh": "原发性醛固酮增多症",
+      "name_en": "Primary aldosteronism",
+      "icd10": "E26.0",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实醛固酮肾素比值升高",
+        "复核肾素受抑与难治性高血压"
+      ],
+      "phenotypes": {
+        "MG:ENDO_08_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_08_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_08_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_08_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_08_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_02_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_08_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_09",
+      "name_zh": "嗜铬细胞瘤",
+      "name_en": "Pheochromocytoma",
+      "icd10": "D35.0",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实甲氧基儿茶酚胺升高",
+        "复核阵发性出汗与阵发性血压升高"
+      ],
+      "phenotypes": {
+        "MG:ENDO_09_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_09_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_09_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_09_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_09_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_02_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_09_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_10",
+      "name_zh": "库欣综合征",
+      "name_en": "Cushing syndrome",
+      "icd10": "E24.9",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实宽大紫纹",
+        "复核近端肌无力与面部多血质"
+      ],
+      "phenotypes": {
+        "MG:ENDO_10_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_10_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_10_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_10_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_10_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_10_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_11",
+      "name_zh": "原发性甲状旁腺功能亢进",
+      "name_en": "Primary hyperparathyroidism",
+      "icd10": "E21.0",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实高钙伴甲状旁腺激素升高",
+        "复核指骨骨膜下吸收与低磷血症"
+      ],
+      "phenotypes": {
+        "MG:ENDO_11_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_11_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_11_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_11_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_11_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_11_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_12",
+      "name_zh": "低钙血症",
+      "name_en": "Hypocalcemia",
+      "icd10": "E83.5",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实离子钙降低",
+        "复核手足搐搦与特鲁索征阳性"
+      ],
+      "phenotypes": {
+        "MG:ENDO_12_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_12_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_12_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_12_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_12_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_11_3": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_12_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_13",
+      "name_zh": "中枢性尿崩症",
+      "name_en": "Central diabetes insipidus",
+      "icd10": "E23.2",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实低渗性多尿",
+        "复核去氨加压素后尿渗上升与垂体后叶高信号消失"
+      ],
+      "phenotypes": {
+        "MG:ENDO_13_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_13_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_13_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_13_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_13_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_13_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ENDO_V2_14",
+      "name_zh": "肢端肥大症",
+      "name_en": "Acromegaly",
+      "icd10": "E22.0",
+      "specialty": "内分泌",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实胰岛素样生长因子一升高",
+        "复核葡萄糖负荷后生长激素不抑制与手足增大"
+      ],
+      "phenotypes": {
+        "MG:ENDO_14_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_14_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ENDO_14_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_14_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ENDO_14_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ENDO_14_1": 0.8
+      }
+    }
+  ],
+  "phenotypes": [
+    {
+      "id": "MG:ENDO_01_1",
+      "name_zh": "血酮升高",
+      "name_en": "ketonemia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了血酮升高？",
+      "synonyms": [
+        "血酮升高阳性",
+        "ketonemia present",
+        "酮血症",
+        "elevated beta hydroxybutyrate"
+      ]
+    },
+    {
+      "id": "MG:ENDO_01_2",
+      "name_zh": "高阴离子间隙酸中毒",
+      "name_en": "high anion gap acidosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高阴离子间隙酸中毒？",
+      "synonyms": [
+        "高阴离子间隙酸中毒阳性",
+        "high anion gap acidosis present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_01_3",
+      "name_zh": "库斯莫尔呼吸",
+      "name_en": "kussmaul respirations",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了库斯莫尔呼吸？",
+      "synonyms": [
+        "库斯莫尔呼吸阳性",
+        "kussmaul respirations present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_01_4",
+      "name_zh": "丙酮样呼气",
+      "name_en": "fruity acetone breath",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了丙酮样呼气？",
+      "synonyms": [
+        "丙酮样呼气阳性",
+        "fruity acetone breath present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_01_5",
+      "name_zh": "高血糖",
+      "name_en": "hyperglycemia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高血糖？",
+      "synonyms": [
+        "高血糖阳性",
+        "hyperglycemia present",
+        "血糖升高",
+        "elevated blood glucose"
+      ]
+    },
+    {
+      "id": "MG:ENDO_02_1",
+      "name_zh": "有效血浆渗透压升高",
+      "name_en": "increased effective plasma osmolality",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了有效血浆渗透压升高？",
+      "synonyms": [
+        "有效血浆渗透压升高阳性",
+        "increased effective plasma osmolality present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_02_2",
+      "name_zh": "高血糖伴严重脱水",
+      "name_en": "severe dehydration with hyperglycemia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高血糖伴严重脱水？",
+      "synonyms": [
+        "高血糖伴严重脱水阳性",
+        "severe dehydration with hyperglycemia present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_02_3",
+      "name_zh": "酮体轻度或不升高",
+      "name_en": "minimal or absent ketosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了酮体轻度或不升高？",
+      "synonyms": [
+        "酮体轻度或不升高阳性",
+        "minimal or absent ketosis present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_02_4",
+      "name_zh": "高渗性意识障碍",
+      "name_en": "altered consciousness with hyperosmolarity",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高渗性意识障碍？",
+      "synonyms": [
+        "高渗性意识障碍阳性",
+        "altered consciousness with hyperosmolarity present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_02_5",
+      "name_zh": "显著糖尿",
+      "name_en": "marked glycosuria",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了显著糖尿？",
+      "synonyms": [
+        "显著糖尿阳性",
+        "marked glycosuria present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_03_1",
+      "name_zh": "低血糖",
+      "name_en": "hypoglycemia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了低血糖？",
+      "synonyms": [
+        "低血糖阳性",
+        "hypoglycemia present",
+        "血糖降低",
+        "low blood glucose"
+      ]
+    },
+    {
+      "id": "MG:ENDO_03_2",
+      "name_zh": "补糖后神经症状缓解",
+      "name_en": "neurologic recovery after glucose",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了补糖后神经症状缓解？",
+      "synonyms": [
+        "补糖后神经症状缓解阳性",
+        "neurologic recovery after glucose present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_03_3",
+      "name_zh": "饥饿伴出汗",
+      "name_en": "hunger with sweating",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了饥饿伴出汗？",
+      "synonyms": [
+        "饥饿伴出汗阳性",
+        "hunger with sweating present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_03_4",
+      "name_zh": "神经低血糖症状",
+      "name_en": "neuroglycopenic symptoms",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了神经低血糖症状？",
+      "synonyms": [
+        "神经低血糖症状阳性",
+        "neuroglycopenic symptoms present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_03_5",
+      "name_zh": "胰岛素作用期间意识下降",
+      "name_en": "impaired consciousness during insulin action",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胰岛素作用期间意识下降？",
+      "synonyms": [
+        "胰岛素作用期间意识下降阳性",
+        "impaired consciousness during insulin action present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_04_1",
+      "name_zh": "促甲状腺受体抗体阳性",
+      "name_en": "positive tsh receptor antibodies",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了促甲状腺受体抗体阳性？",
+      "synonyms": [
+        "促甲状腺受体抗体阳性阳性",
+        "positive tsh receptor antibodies present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_04_2",
+      "name_zh": "弥漫性甲状腺摄取增高",
+      "name_en": "diffuse increased thyroid uptake",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥漫性甲状腺摄取增高？",
+      "synonyms": [
+        "弥漫性甲状腺摄取增高阳性",
+        "diffuse increased thyroid uptake present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_04_3",
+      "name_zh": "甲状腺血管杂音",
+      "name_en": "thyroid bruit",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了甲状腺血管杂音？",
+      "synonyms": [
+        "甲状腺血管杂音阳性",
+        "thyroid bruit present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_04_4",
+      "name_zh": "胫前黏液性水肿",
+      "name_en": "pretibial myxedema",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胫前黏液性水肿？",
+      "synonyms": [
+        "胫前黏液性水肿阳性",
+        "pretibial myxedema present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_04_5",
+      "name_zh": "游离甲状腺素升高",
+      "name_en": "elevated free thyroxine",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了游离甲状腺素升高？",
+      "synonyms": [
+        "游离甲状腺素升高阳性",
+        "elevated free thyroxine present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_05_1",
+      "name_zh": "促甲状腺激素升高",
+      "name_en": "elevated thyrotropin",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了促甲状腺激素升高？",
+      "synonyms": [
+        "促甲状腺激素升高阳性",
+        "elevated thyrotropin present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_05_2",
+      "name_zh": "游离甲状腺素降低",
+      "name_en": "low free thyroxine",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了游离甲状腺素降低？",
+      "synonyms": [
+        "游离甲状腺素降低阳性",
+        "low free thyroxine present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_05_3",
+      "name_zh": "跟腱反射松弛延迟",
+      "name_en": "delayed ankle reflex relaxation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了跟腱反射松弛延迟？",
+      "synonyms": [
+        "跟腱反射松弛延迟阳性",
+        "delayed ankle reflex relaxation present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_05_4",
+      "name_zh": "畏寒",
+      "name_en": "cold intolerance",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了畏寒？",
+      "synonyms": [
+        "畏寒阳性",
+        "cold intolerance present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_05_5",
+      "name_zh": "皮肤粗干",
+      "name_en": "coarse dry skin",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了皮肤粗干？",
+      "synonyms": [
+        "皮肤粗干阳性",
+        "coarse dry skin present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_06_1",
+      "name_zh": "甲亢伴高热",
+      "name_en": "hyperpyrexia with thyrotoxicosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了甲亢伴高热？",
+      "synonyms": [
+        "甲亢伴高热阳性",
+        "hyperpyrexia with thyrotoxicosis present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_06_2",
+      "name_zh": "甲亢伴谵妄",
+      "name_en": "delirium with thyrotoxicosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了甲亢伴谵妄？",
+      "synonyms": [
+        "甲亢伴谵妄阳性",
+        "delirium with thyrotoxicosis present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_06_3",
+      "name_zh": "甲亢性心功能失代偿",
+      "name_en": "thyrotoxic cardiac decompensation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了甲亢性心功能失代偿？",
+      "synonyms": [
+        "甲亢性心功能失代偿阳性",
+        "thyrotoxic cardiac decompensation present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_06_4",
+      "name_zh": "极快心率",
+      "name_en": "extreme tachycardia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了极快心率？",
+      "synonyms": [
+        "极快心率阳性",
+        "extreme tachycardia present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_06_5",
+      "name_zh": "甲亢伴胃肠症状",
+      "name_en": "gastrointestinal dysfunction with thyrotoxicosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了甲亢伴胃肠症状？",
+      "synonyms": [
+        "甲亢伴胃肠症状阳性",
+        "gastrointestinal dysfunction with thyrotoxicosis present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_07_1",
+      "name_zh": "补液后低血压持续",
+      "name_en": "hypotension despite fluids",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了补液后低血压持续？",
+      "synonyms": [
+        "补液后低血压持续阳性",
+        "hypotension despite fluids present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_07_2",
+      "name_zh": "应激下皮质醇低",
+      "name_en": "inadequate cortisol during stress",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了应激下皮质醇低？",
+      "synonyms": [
+        "应激下皮质醇低阳性",
+        "inadequate cortisol during stress present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_07_3",
+      "name_zh": "激素停用后虚脱",
+      "name_en": "collapse after glucocorticoid withdrawal",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了激素停用后虚脱？",
+      "synonyms": [
+        "激素停用后虚脱阳性",
+        "collapse after glucocorticoid withdrawal present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_07_4",
+      "name_zh": "低钠伴高钾",
+      "name_en": "hyponatremia with hyperkalemia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了低钠伴高钾？",
+      "synonyms": [
+        "低钠伴高钾阳性",
+        "hyponatremia with hyperkalemia present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_07_5",
+      "name_zh": "低血压",
+      "name_en": "hypotension",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了低血压？",
+      "synonyms": [
+        "低血压阳性",
+        "hypotension present",
+        "血压偏低",
+        "low blood pressure"
+      ]
+    },
+    {
+      "id": "MG:ENDO_08_1",
+      "name_zh": "醛固酮肾素比值升高",
+      "name_en": "elevated aldosterone renin ratio",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了醛固酮肾素比值升高？",
+      "synonyms": [
+        "醛固酮肾素比值升高阳性",
+        "elevated aldosterone renin ratio present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_08_2",
+      "name_zh": "肾素受抑",
+      "name_en": "suppressed renin",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肾素受抑？",
+      "synonyms": [
+        "肾素受抑阳性",
+        "suppressed renin present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_08_3",
+      "name_zh": "难治性高血压",
+      "name_en": "resistant hypertension",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了难治性高血压？",
+      "synonyms": [
+        "难治性高血压阳性",
+        "resistant hypertension present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_08_4",
+      "name_zh": "自发性低钾",
+      "name_en": "spontaneous hypokalemia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了自发性低钾？",
+      "synonyms": [
+        "自发性低钾阳性",
+        "spontaneous hypokalemia present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_08_5",
+      "name_zh": "盐水试验醛固酮不受抑",
+      "name_en": "failure of aldosterone suppression after saline",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了盐水试验醛固酮不受抑？",
+      "synonyms": [
+        "盐水试验醛固酮不受抑阳性",
+        "failure of aldosterone suppression after saline present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_09_1",
+      "name_zh": "甲氧基儿茶酚胺升高",
+      "name_en": "elevated metanephrines",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了甲氧基儿茶酚胺升高？",
+      "synonyms": [
+        "甲氧基儿茶酚胺升高阳性",
+        "elevated metanephrines present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_09_2",
+      "name_zh": "阵发性出汗",
+      "name_en": "paroxysmal diaphoresis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了阵发性出汗？",
+      "synonyms": [
+        "阵发性出汗阳性",
+        "paroxysmal diaphoresis present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_09_3",
+      "name_zh": "阵发性血压升高",
+      "name_en": "paroxysmal blood pressure elevation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了阵发性血压升高？",
+      "synonyms": [
+        "阵发性血压升高阳性",
+        "paroxysmal blood pressure elevation present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_09_4",
+      "name_zh": "肾上腺髓质肿块",
+      "name_en": "adrenal medullary mass",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肾上腺髓质肿块？",
+      "synonyms": [
+        "肾上腺髓质肿块阳性",
+        "adrenal medullary mass present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_09_5",
+      "name_zh": "发作性心悸",
+      "name_en": "episodic palpitations",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了发作性心悸？",
+      "synonyms": [
+        "发作性心悸阳性",
+        "episodic palpitations present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_10_1",
+      "name_zh": "宽大紫纹",
+      "name_en": "wide purple striae",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了宽大紫纹？",
+      "synonyms": [
+        "宽大紫纹阳性",
+        "wide purple striae present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_10_2",
+      "name_zh": "近端肌无力",
+      "name_en": "proximal muscle weakness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了近端肌无力？",
+      "synonyms": [
+        "近端肌无力阳性",
+        "proximal muscle weakness present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_10_3",
+      "name_zh": "面部多血质",
+      "name_en": "facial plethora",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了面部多血质？",
+      "synonyms": [
+        "面部多血质阳性",
+        "facial plethora present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_10_4",
+      "name_zh": "午夜唾液皮质醇升高",
+      "name_en": "elevated midnight salivary cortisol",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了午夜唾液皮质醇升高？",
+      "synonyms": [
+        "午夜唾液皮质醇升高阳性",
+        "elevated midnight salivary cortisol present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_10_5",
+      "name_zh": "地塞米松试验不抑制",
+      "name_en": "failed dexamethasone suppression",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了地塞米松试验不抑制？",
+      "synonyms": [
+        "地塞米松试验不抑制阳性",
+        "failed dexamethasone suppression present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_11_1",
+      "name_zh": "高钙伴甲状旁腺激素升高",
+      "name_en": "hypercalcemia with elevated parathyroid hormone",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高钙伴甲状旁腺激素升高？",
+      "synonyms": [
+        "高钙伴甲状旁腺激素升高阳性",
+        "hypercalcemia with elevated parathyroid hormone present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_11_2",
+      "name_zh": "指骨骨膜下吸收",
+      "name_en": "phalangeal subperiosteal resorption",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了指骨骨膜下吸收？",
+      "synonyms": [
+        "指骨骨膜下吸收阳性",
+        "phalangeal subperiosteal resorption present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_11_3",
+      "name_zh": "低磷血症",
+      "name_en": "hypophosphatemia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了低磷血症？",
+      "synonyms": [
+        "低磷血症阳性",
+        "hypophosphatemia present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_11_4",
+      "name_zh": "反复含钙肾结石",
+      "name_en": "recurrent calcium nephrolithiasis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了反复含钙肾结石？",
+      "synonyms": [
+        "反复含钙肾结石阳性",
+        "recurrent calcium nephrolithiasis present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_11_5",
+      "name_zh": "皮质骨密度下降",
+      "name_en": "cortical bone density loss",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了皮质骨密度下降？",
+      "synonyms": [
+        "皮质骨密度下降阳性",
+        "cortical bone density loss present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_12_1",
+      "name_zh": "离子钙降低",
+      "name_en": "low ionized calcium",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了离子钙降低？",
+      "synonyms": [
+        "离子钙降低阳性",
+        "low ionized calcium present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_12_2",
+      "name_zh": "手足搐搦",
+      "name_en": "carpopedal spasm",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了手足搐搦？",
+      "synonyms": [
+        "手足搐搦阳性",
+        "carpopedal spasm present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_12_3",
+      "name_zh": "特鲁索征阳性",
+      "name_en": "positive trousseau sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了特鲁索征阳性？",
+      "synonyms": [
+        "特鲁索征阳性阳性",
+        "positive trousseau sign present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_12_4",
+      "name_zh": "口周麻木",
+      "name_en": "perioral numbness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了口周麻木？",
+      "synonyms": [
+        "口周麻木阳性",
+        "perioral numbness present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_12_5",
+      "name_zh": "QT间期延长",
+      "name_en": "prolonged qt interval",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了QT间期延长？",
+      "synonyms": [
+        "QT间期延长阳性",
+        "prolonged qt interval present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_13_1",
+      "name_zh": "低渗性多尿",
+      "name_en": "hypotonic polyuria",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了低渗性多尿？",
+      "synonyms": [
+        "低渗性多尿阳性",
+        "hypotonic polyuria present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_13_2",
+      "name_zh": "去氨加压素后尿渗上升",
+      "name_en": "urine concentration after desmopressin",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了去氨加压素后尿渗上升？",
+      "synonyms": [
+        "去氨加压素后尿渗上升阳性",
+        "urine concentration after desmopressin present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_13_3",
+      "name_zh": "垂体后叶高信号消失",
+      "name_en": "absent posterior pituitary bright spot",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了垂体后叶高信号消失？",
+      "synonyms": [
+        "垂体后叶高信号消失阳性",
+        "absent posterior pituitary bright spot present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_13_4",
+      "name_zh": "高钠伴稀释尿",
+      "name_en": "hypernatremia with dilute urine",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高钠伴稀释尿？",
+      "synonyms": [
+        "高钠伴稀释尿阳性",
+        "hypernatremia with dilute urine present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_13_5",
+      "name_zh": "持续口渴",
+      "name_en": "constant thirst",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了持续口渴？",
+      "synonyms": [
+        "持续口渴阳性",
+        "constant thirst present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_14_1",
+      "name_zh": "胰岛素样生长因子一升高",
+      "name_en": "elevated insulin like growth factor one",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了胰岛素样生长因子一升高？",
+      "synonyms": [
+        "胰岛素样生长因子一升高阳性",
+        "elevated insulin like growth factor one present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_14_2",
+      "name_zh": "葡萄糖负荷后生长激素不抑制",
+      "name_en": "unsuppressed growth hormone after glucose",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了葡萄糖负荷后生长激素不抑制？",
+      "synonyms": [
+        "葡萄糖负荷后生长激素不抑制阳性",
+        "unsuppressed growth hormone after glucose present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_14_3",
+      "name_zh": "手足增大",
+      "name_en": "acral enlargement",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了手足增大？",
+      "synonyms": [
+        "手足增大阳性",
+        "acral enlargement present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_14_4",
+      "name_zh": "下颌前突",
+      "name_en": "prognathism",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了下颌前突？",
+      "synonyms": [
+        "下颌前突阳性",
+        "prognathism present"
+      ]
+    },
+    {
+      "id": "MG:ENDO_14_5",
+      "name_zh": "牙间距增宽",
+      "name_en": "widened interdental spaces",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了牙间距增宽？",
+      "synonyms": [
+        "牙间距增宽阳性",
+        "widened interdental spaces present"
+      ]
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "GL-V2-ENDO-01",
+      "title": "糖尿病酮症酸中毒识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_01"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_01_1",
+        "MG:ENDO_01_2",
+        "MG:ENDO_01_3"
+      ],
+      "key_points": "合成教学摘要：血酮升高、高阴离子间隙酸中毒和库斯莫尔呼吸可支持糖尿病酮症酸中毒的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核丙酮样呼气及高血糖，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ENDO-02",
+      "title": "高渗性高血糖状态识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_02"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_02_1",
+        "MG:ENDO_02_2",
+        "MG:ENDO_02_3"
+      ],
+      "key_points": "合成教学摘要：有效血浆渗透压升高、高血糖伴严重脱水和酮体轻度或不升高可支持高渗性高血糖状态的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核高渗性意识障碍及显著糖尿，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ENDO-03",
+      "title": "重度低血糖识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_03"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_03_1",
+        "MG:ENDO_03_2",
+        "MG:ENDO_03_3"
+      ],
+      "key_points": "合成教学摘要：低血糖、补糖后神经症状缓解和饥饿伴出汗可支持重度低血糖的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核神经低血糖症状及胰岛素作用期间意识下降，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ENDO-04",
+      "title": "格雷夫斯病识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_04"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_04_1",
+        "MG:ENDO_04_2",
+        "MG:ENDO_04_3"
+      ],
+      "key_points": "合成教学摘要：促甲状腺受体抗体阳性、弥漫性甲状腺摄取增高和甲状腺血管杂音可支持格雷夫斯病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核胫前黏液性水肿及游离甲状腺素升高，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ENDO-05",
+      "title": "原发性甲状腺功能减退识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_05"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_05_1",
+        "MG:ENDO_05_2",
+        "MG:ENDO_05_3"
+      ],
+      "key_points": "合成教学摘要：促甲状腺激素升高、游离甲状腺素降低和跟腱反射松弛延迟可支持原发性甲状腺功能减退的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核畏寒及皮肤粗干，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ENDO-06",
+      "title": "甲状腺危象识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_06"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_06_1",
+        "MG:ENDO_06_2",
+        "MG:ENDO_06_3"
+      ],
+      "key_points": "合成教学摘要：甲亢伴高热、甲亢伴谵妄和甲亢性心功能失代偿可支持甲状腺危象的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核极快心率及甲亢伴胃肠症状，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ENDO-07",
+      "title": "肾上腺危象识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_07"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_07_1",
+        "MG:ENDO_07_2",
+        "MG:ENDO_07_3"
+      ],
+      "key_points": "合成教学摘要：补液后低血压持续、应激下皮质醇低和激素停用后虚脱可支持肾上腺危象的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核低钠伴高钾及低血压，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ENDO-08",
+      "title": "原发性醛固酮增多症识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_08"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_08_1",
+        "MG:ENDO_08_2",
+        "MG:ENDO_08_3"
+      ],
+      "key_points": "合成教学摘要：醛固酮肾素比值升高、肾素受抑和难治性高血压可支持原发性醛固酮增多症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核自发性低钾及盐水试验醛固酮不受抑，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ENDO-09",
+      "title": "嗜铬细胞瘤识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_09"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_09_1",
+        "MG:ENDO_09_2",
+        "MG:ENDO_09_3"
+      ],
+      "key_points": "合成教学摘要：甲氧基儿茶酚胺升高、阵发性出汗和阵发性血压升高可支持嗜铬细胞瘤的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核肾上腺髓质肿块及发作性心悸，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ENDO-10",
+      "title": "库欣综合征识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_10"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_10_1",
+        "MG:ENDO_10_2",
+        "MG:ENDO_10_3"
+      ],
+      "key_points": "合成教学摘要：宽大紫纹、近端肌无力和面部多血质可支持库欣综合征的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核午夜唾液皮质醇升高及地塞米松试验不抑制，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ENDO-11",
+      "title": "原发性甲状旁腺功能亢进识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_11"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_11_1",
+        "MG:ENDO_11_2",
+        "MG:ENDO_11_3"
+      ],
+      "key_points": "合成教学摘要：高钙伴甲状旁腺激素升高、指骨骨膜下吸收和低磷血症可支持原发性甲状旁腺功能亢进的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核反复含钙肾结石及皮质骨密度下降，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ENDO-12",
+      "title": "低钙血症识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_12"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_12_1",
+        "MG:ENDO_12_2",
+        "MG:ENDO_12_3"
+      ],
+      "key_points": "合成教学摘要：离子钙降低、手足搐搦和特鲁索征阳性可支持低钙血症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核口周麻木及QT间期延长，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ENDO-13",
+      "title": "中枢性尿崩症识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_13"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_13_1",
+        "MG:ENDO_13_2",
+        "MG:ENDO_13_3"
+      ],
+      "key_points": "合成教学摘要：低渗性多尿、去氨加压素后尿渗上升和垂体后叶高信号消失可支持中枢性尿崩症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核高钠伴稀释尿及持续口渴，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ENDO-14",
+      "title": "肢端肥大症识别与鉴别要点",
+      "source": "Endocrine Society Clinical Practice Guidelines",
+      "source_url": "https://www.endocrine.org/clinical-practice-guidelines",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ENDO_V2_14"
+      ],
+      "phenotype_ids": [
+        "MG:ENDO_14_1",
+        "MG:ENDO_14_2",
+        "MG:ENDO_14_3"
+      ],
+      "key_points": "合成教学摘要：胰岛素样生长因子一升高、葡萄糖负荷后生长激素不抑制和手足增大可支持肢端肥大症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核下颌前突及牙间距增宽，单项观察不足以确诊。"
+    }
+  ]
+}

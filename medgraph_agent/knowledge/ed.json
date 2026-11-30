@@ -1,0 +1,1826 @@
+{
+  "version": 2,
+  "specialty": "急诊",
+  "diseases": [
+    {
+      "id": "DIS:ED_V2_01",
+      "name_zh": "过敏性休克",
+      "name_en": "Anaphylactic shock",
+      "icd10": "T78.2",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现暴露后低血压等线索需尽快评估过敏性休克。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实暴露后低血压",
+        "复核急性泛发荨麻疹与舌咽部水肿"
+      ],
+      "phenotypes": {
+        "MG:ED_01_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_01_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_01_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_01_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_01_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_07_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_01_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_02",
+      "name_zh": "感染性休克",
+      "name_en": "Septic shock",
+      "icd10": "R65.21",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现感染伴持续低灌注等线索需尽快评估感染性休克。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实感染伴持续低灌注",
+        "复核乳酸持续升高与复苏后需血管加压药"
+      ],
+      "phenotypes": {
+        "MG:ED_02_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_02_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_02_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_02_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_02_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_07_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_03_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_02_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_03",
+      "name_zh": "热射病",
+      "name_en": "Heat stroke",
+      "icd10": "T67.0",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现极高核心体温等线索需尽快评估热射病。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实极高核心体温",
+        "复核高温暴露后意识障碍与劳力热应激"
+      ],
+      "phenotypes": {
+        "MG:ED_03_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_03_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_03_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_03_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_03_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_03_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_04",
+      "name_zh": "横纹肌溶解综合征",
+      "name_en": "Rhabdomyolysis",
+      "icd10": "M62.82",
+      "specialty": "急诊",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实肌酸激酶显著升高",
+        "复核肌红蛋白尿与尿潜血阳性无红细胞"
+      ],
+      "phenotypes": {
+        "MG:ED_04_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_04_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_04_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_04_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_04_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ED_07_1": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_04_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_05",
+      "name_zh": "一氧化碳中毒",
+      "name_en": "Carbon monoxide poisoning",
+      "icd10": "T58",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现碳氧血红蛋白升高等线索需尽快评估一氧化碳中毒。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实碳氧血红蛋白升高",
+        "复核密闭燃烧暴露与共同暴露者头痛"
+      ],
+      "phenotypes": {
+        "MG:ED_05_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_05_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_05_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_05_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_05_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_05_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_06",
+      "name_zh": "阿片类中毒",
+      "name_en": "Opioid toxicity",
+      "icd10": "T40.2",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现针尖样瞳孔等线索需尽快评估阿片类中毒。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实针尖样瞳孔",
+        "复核呼吸频率显著降低与纳洛酮后通气改善"
+      ],
+      "phenotypes": {
+        "MG:ED_06_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_06_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_06_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_06_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_06_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:RESP_01_2": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_06_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_07",
+      "name_zh": "急性高钾血症",
+      "name_en": "Acute hyperkalemia",
+      "icd10": "E87.5",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现血钾升高等线索需尽快评估急性高钾血症。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实血钾升高",
+        "复核心电图高尖T波与窦室传导"
+      ],
+      "phenotypes": {
+        "MG:ED_07_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_07_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_07_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_07_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_07_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_07_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_08",
+      "name_zh": "急性下肢动脉缺血",
+      "name_en": "Acute limb ischemia",
+      "icd10": "I74.3",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现突发肢体苍白等线索需尽快评估急性下肢动脉缺血。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实突发肢体苍白",
+        "复核肢体动脉多普勒信号消失与肢体异常冰冷"
+      ],
+      "phenotypes": {
+        "MG:ED_08_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_08_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_08_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_08_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_08_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:CV_03_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_08_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_09",
+      "name_zh": "急性筋膜室综合征",
+      "name_en": "Acute compartment syndrome",
+      "icd10": "T79.6",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现被动牵拉剧痛等线索需尽快评估急性筋膜室综合征。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实被动牵拉剧痛",
+        "复核筋膜室张力升高与筋膜室压差降低"
+      ],
+      "phenotypes": {
+        "MG:ED_09_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_09_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_09_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_09_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_09_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_09_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_10",
+      "name_zh": "异位妊娠破裂",
+      "name_en": "Ruptured ectopic pregnancy",
+      "icd10": "O00.9",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现妊娠试验阳性等线索需尽快评估异位妊娠破裂。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实妊娠试验阳性",
+        "复核宫外孕囊与盆腹腔积血"
+      ],
+      "phenotypes": {
+        "MG:ED_10_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_10_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_10_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_10_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_10_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:ENDO_07_5": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_10_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_11",
+      "name_zh": "急性细菌性脑膜炎",
+      "name_en": "Acute bacterial meningitis",
+      "icd10": "G00.9",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现脑脊液中性粒细胞增多等线索需尽快评估急性细菌性脑膜炎。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实脑脊液中性粒细胞增多",
+        "复核脑脊液葡萄糖降低与脑脊液革兰染色阳性"
+      ],
+      "phenotypes": {
+        "MG:ED_11_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_11_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_11_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_11_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_11_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "MG:NEU_01_4": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        },
+        "HP:0001945": {
+          "weight": 0.45,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_11_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_12",
+      "name_zh": "重度低体温症",
+      "name_en": "Severe hypothermia",
+      "icd10": "T68",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现核心体温过低等线索需尽快评估重度低体温症。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实核心体温过低",
+        "复核奥斯本波与寒冷中停止寒战"
+      ],
+      "phenotypes": {
+        "MG:ED_12_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_12_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_12_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_12_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_12_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_12_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_13",
+      "name_zh": "急性尿潴留",
+      "name_en": "Acute urinary retention",
+      "icd10": "R33",
+      "specialty": "急诊",
+      "prior": 0.055,
+      "is_red_flag": false,
+      "red_flag_reason": "",
+      "urgency_level": "routine",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实膀胱充盈不能排尿",
+        "复核耻骨上膨隆与膀胱残余尿增多"
+      ],
+      "phenotypes": {
+        "MG:ED_13_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_13_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_13_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_13_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_13_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_13_1": 0.8
+      }
+    },
+    {
+      "id": "DIS:ED_V2_14",
+      "name_zh": "睾丸扭转",
+      "name_en": "Testicular torsion",
+      "icd10": "N44",
+      "specialty": "急诊",
+      "prior": 0.035,
+      "is_red_flag": true,
+      "red_flag_reason": "出现突发单侧阴囊痛等线索需尽快评估睾丸扭转。",
+      "urgency_level": "emergency",
+      "contraindicated_drug_classes": [],
+      "recommended_workup": [
+        "核实突发单侧阴囊痛",
+        "复核提睾反射消失与睾丸高位横置"
+      ],
+      "phenotypes": {
+        "MG:ED_14_1": {
+          "weight": 0.95,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_14_2": {
+          "weight": 0.87,
+          "frequency": "very_frequent",
+          "is_core": true
+        },
+        "MG:ED_14_3": {
+          "weight": 0.79,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_14_4": {
+          "weight": 0.66,
+          "frequency": "frequent",
+          "is_core": false
+        },
+        "MG:ED_14_5": {
+          "weight": 0.53,
+          "frequency": "occasional",
+          "is_core": false
+        }
+      },
+      "exclusion_penalties": {
+        "MG:ED_14_1": 0.8
+      }
+    }
+  ],
+  "phenotypes": [
+    {
+      "id": "MG:ED_01_1",
+      "name_zh": "暴露后低血压",
+      "name_en": "hypotension after allergen exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了暴露后低血压？",
+      "synonyms": [
+        "暴露后低血压阳性",
+        "hypotension after allergen exposure present"
+      ]
+    },
+    {
+      "id": "MG:ED_01_2",
+      "name_zh": "急性泛发荨麻疹",
+      "name_en": "acute generalized urticaria",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性泛发荨麻疹？",
+      "synonyms": [
+        "急性泛发荨麻疹阳性",
+        "acute generalized urticaria present",
+        "acute widespread hives",
+        "急性全身风团"
+      ]
+    },
+    {
+      "id": "MG:ED_01_3",
+      "name_zh": "舌咽部水肿",
+      "name_en": "oropharyngeal angioedema",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了舌咽部水肿？",
+      "synonyms": [
+        "舌咽部水肿阳性",
+        "oropharyngeal angioedema present"
+      ]
+    },
+    {
+      "id": "MG:ED_01_4",
+      "name_zh": "血清类胰蛋白酶升高",
+      "name_en": "elevated serum tryptase",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了血清类胰蛋白酶升高？",
+      "synonyms": [
+        "血清类胰蛋白酶升高阳性",
+        "elevated serum tryptase present"
+      ]
+    },
+    {
+      "id": "MG:ED_01_5",
+      "name_zh": "过敏原暴露后喘鸣",
+      "name_en": "wheezing after allergen exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了过敏原暴露后喘鸣？",
+      "synonyms": [
+        "过敏原暴露后喘鸣阳性",
+        "wheezing after allergen exposure present"
+      ]
+    },
+    {
+      "id": "MG:ED_02_1",
+      "name_zh": "感染伴持续低灌注",
+      "name_en": "persistent hypoperfusion with infection",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了感染伴持续低灌注？",
+      "synonyms": [
+        "感染伴持续低灌注阳性",
+        "persistent hypoperfusion with infection present"
+      ]
+    },
+    {
+      "id": "MG:ED_02_2",
+      "name_zh": "乳酸持续升高",
+      "name_en": "persistent lactate elevation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了乳酸持续升高？",
+      "synonyms": [
+        "乳酸持续升高阳性",
+        "persistent lactate elevation present"
+      ]
+    },
+    {
+      "id": "MG:ED_02_3",
+      "name_zh": "复苏后需血管加压药",
+      "name_en": "vasopressor requirement after resuscitation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了复苏后需血管加压药？",
+      "synonyms": [
+        "复苏后需血管加压药阳性",
+        "vasopressor requirement after resuscitation present"
+      ]
+    },
+    {
+      "id": "MG:ED_02_4",
+      "name_zh": "皮肤花斑",
+      "name_en": "mottled skin",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了皮肤花斑？",
+      "synonyms": [
+        "皮肤花斑阳性",
+        "mottled skin present"
+      ]
+    },
+    {
+      "id": "MG:ED_02_5",
+      "name_zh": "毛细血管再充盈延长",
+      "name_en": "prolonged capillary refill",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了毛细血管再充盈延长？",
+      "synonyms": [
+        "毛细血管再充盈延长阳性",
+        "prolonged capillary refill present",
+        "prolonged capillary refill time",
+        "毛细血管再充盈时间延长"
+      ]
+    },
+    {
+      "id": "MG:ED_03_1",
+      "name_zh": "极高核心体温",
+      "name_en": "extreme core temperature",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了极高核心体温？",
+      "synonyms": [
+        "极高核心体温阳性",
+        "extreme core temperature present",
+        "hyperpyrexia",
+        "核心体温显著升高"
+      ]
+    },
+    {
+      "id": "MG:ED_03_2",
+      "name_zh": "高温暴露后意识障碍",
+      "name_en": "encephalopathy after heat exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高温暴露后意识障碍？",
+      "synonyms": [
+        "高温暴露后意识障碍阳性",
+        "encephalopathy after heat exposure present"
+      ]
+    },
+    {
+      "id": "MG:ED_03_3",
+      "name_zh": "劳力热应激",
+      "name_en": "exertional heat stress",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了劳力热应激？",
+      "synonyms": [
+        "劳力热应激阳性",
+        "exertional heat stress present"
+      ]
+    },
+    {
+      "id": "MG:ED_03_4",
+      "name_zh": "热应激后凝血障碍",
+      "name_en": "heat related coagulopathy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了热应激后凝血障碍？",
+      "synonyms": [
+        "热应激后凝血障碍阳性",
+        "heat related coagulopathy present"
+      ]
+    },
+    {
+      "id": "MG:ED_03_5",
+      "name_zh": "热应激后肝损伤",
+      "name_en": "heat related liver injury",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了热应激后肝损伤？",
+      "synonyms": [
+        "热应激后肝损伤阳性",
+        "heat related liver injury present"
+      ]
+    },
+    {
+      "id": "MG:ED_04_1",
+      "name_zh": "肌酸激酶显著升高",
+      "name_en": "marked creatine kinase elevation",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肌酸激酶显著升高？",
+      "synonyms": [
+        "肌酸激酶显著升高阳性",
+        "marked creatine kinase elevation present"
+      ]
+    },
+    {
+      "id": "MG:ED_04_2",
+      "name_zh": "肌红蛋白尿",
+      "name_en": "myoglobinuria",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肌红蛋白尿？",
+      "synonyms": [
+        "肌红蛋白尿阳性",
+        "myoglobinuria present"
+      ]
+    },
+    {
+      "id": "MG:ED_04_3",
+      "name_zh": "尿潜血阳性无红细胞",
+      "name_en": "heme positive urine without red cells",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了尿潜血阳性无红细胞？",
+      "synonyms": [
+        "尿潜血阳性无红细胞阳性",
+        "heme positive urine without red cells present"
+      ]
+    },
+    {
+      "id": "MG:ED_04_4",
+      "name_zh": "弥漫性肌痛",
+      "name_en": "diffuse myalgia",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了弥漫性肌痛？",
+      "synonyms": [
+        "弥漫性肌痛阳性",
+        "diffuse myalgia present"
+      ]
+    },
+    {
+      "id": "MG:ED_04_5",
+      "name_zh": "急性肌肉肿胀",
+      "name_en": "acute muscle swelling",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性肌肉肿胀？",
+      "synonyms": [
+        "急性肌肉肿胀阳性",
+        "acute muscle swelling present"
+      ]
+    },
+    {
+      "id": "MG:ED_05_1",
+      "name_zh": "碳氧血红蛋白升高",
+      "name_en": "elevated carboxyhemoglobin",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了碳氧血红蛋白升高？",
+      "synonyms": [
+        "碳氧血红蛋白升高阳性",
+        "elevated carboxyhemoglobin present"
+      ]
+    },
+    {
+      "id": "MG:ED_05_2",
+      "name_zh": "密闭燃烧暴露",
+      "name_en": "enclosed combustion exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了密闭燃烧暴露？",
+      "synonyms": [
+        "密闭燃烧暴露阳性",
+        "enclosed combustion exposure present"
+      ]
+    },
+    {
+      "id": "MG:ED_05_3",
+      "name_zh": "共同暴露者头痛",
+      "name_en": "headache in coexposed people",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了共同暴露者头痛？",
+      "synonyms": [
+        "共同暴露者头痛阳性",
+        "headache in coexposed people present"
+      ]
+    },
+    {
+      "id": "MG:ED_05_4",
+      "name_zh": "普通脉氧读数假正常",
+      "name_en": "falsely normal conventional pulse oximetry",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了普通脉氧读数假正常？",
+      "synonyms": [
+        "普通脉氧读数假正常阳性",
+        "falsely normal conventional pulse oximetry present"
+      ]
+    },
+    {
+      "id": "MG:ED_05_5",
+      "name_zh": "暴露相关晕厥",
+      "name_en": "exposure related syncope",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了暴露相关晕厥？",
+      "synonyms": [
+        "暴露相关晕厥阳性",
+        "exposure related syncope present"
+      ]
+    },
+    {
+      "id": "MG:ED_06_1",
+      "name_zh": "针尖样瞳孔",
+      "name_en": "pinpoint pupils",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了针尖样瞳孔？",
+      "synonyms": [
+        "针尖样瞳孔阳性",
+        "pinpoint pupils present"
+      ]
+    },
+    {
+      "id": "MG:ED_06_2",
+      "name_zh": "呼吸频率显著降低",
+      "name_en": "marked bradypnea",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了呼吸频率显著降低？",
+      "synonyms": [
+        "呼吸频率显著降低阳性",
+        "marked bradypnea present"
+      ]
+    },
+    {
+      "id": "MG:ED_06_3",
+      "name_zh": "纳洛酮后通气改善",
+      "name_en": "ventilatory response to naloxone",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了纳洛酮后通气改善？",
+      "synonyms": [
+        "纳洛酮后通气改善阳性",
+        "ventilatory response to naloxone present"
+      ]
+    },
+    {
+      "id": "MG:ED_06_4",
+      "name_zh": "阿片暴露后意识下降",
+      "name_en": "depressed consciousness after opioid exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了阿片暴露后意识下降？",
+      "synonyms": [
+        "阿片暴露后意识下降阳性",
+        "depressed consciousness after opioid exposure present"
+      ]
+    },
+    {
+      "id": "MG:ED_06_5",
+      "name_zh": "二氧化碳潴留",
+      "name_en": "carbon dioxide retention",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了二氧化碳潴留？",
+      "synonyms": [
+        "二氧化碳潴留阳性",
+        "carbon dioxide retention present"
+      ]
+    },
+    {
+      "id": "MG:ED_07_1",
+      "name_zh": "血钾升高",
+      "name_en": "elevated serum potassium",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了血钾升高？",
+      "synonyms": [
+        "血钾升高阳性",
+        "elevated serum potassium present"
+      ]
+    },
+    {
+      "id": "MG:ED_07_2",
+      "name_zh": "心电图高尖T波",
+      "name_en": "peaked t waves",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了心电图高尖T波？",
+      "synonyms": [
+        "心电图高尖T波阳性",
+        "peaked t waves present"
+      ]
+    },
+    {
+      "id": "MG:ED_07_3",
+      "name_zh": "窦室传导",
+      "name_en": "sine wave conduction",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了窦室传导？",
+      "synonyms": [
+        "窦室传导阳性",
+        "sine wave conduction present"
+      ]
+    },
+    {
+      "id": "MG:ED_07_4",
+      "name_zh": "进行性QRS增宽",
+      "name_en": "progressive qrs widening",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了进行性QRS增宽？",
+      "synonyms": [
+        "进行性QRS增宽阳性",
+        "progressive qrs widening present"
+      ]
+    },
+    {
+      "id": "MG:ED_07_5",
+      "name_zh": "高钾性弛缓无力",
+      "name_en": "hyperkalemic flaccid weakness",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了高钾性弛缓无力？",
+      "synonyms": [
+        "高钾性弛缓无力阳性",
+        "hyperkalemic flaccid weakness present"
+      ]
+    },
+    {
+      "id": "MG:ED_08_1",
+      "name_zh": "突发肢体苍白",
+      "name_en": "sudden limb pallor",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了突发肢体苍白？",
+      "synonyms": [
+        "突发肢体苍白阳性",
+        "sudden limb pallor present"
+      ]
+    },
+    {
+      "id": "MG:ED_08_2",
+      "name_zh": "肢体动脉多普勒信号消失",
+      "name_en": "absent arterial doppler signal",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肢体动脉多普勒信号消失？",
+      "synonyms": [
+        "肢体动脉多普勒信号消失阳性",
+        "absent arterial doppler signal present"
+      ]
+    },
+    {
+      "id": "MG:ED_08_3",
+      "name_zh": "肢体异常冰冷",
+      "name_en": "cold ischemic limb",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了肢体异常冰冷？",
+      "synonyms": [
+        "肢体异常冰冷阳性",
+        "cold ischemic limb present"
+      ]
+    },
+    {
+      "id": "MG:ED_08_4",
+      "name_zh": "急性肢体感觉缺失",
+      "name_en": "acute limb sensory loss",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性肢体感觉缺失？",
+      "synonyms": [
+        "急性肢体感觉缺失阳性",
+        "acute limb sensory loss present"
+      ]
+    },
+    {
+      "id": "MG:ED_08_5",
+      "name_zh": "急性静息肢痛",
+      "name_en": "acute resting limb pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了急性静息肢痛？",
+      "synonyms": [
+        "急性静息肢痛阳性",
+        "acute resting limb pain present"
+      ]
+    },
+    {
+      "id": "MG:ED_09_1",
+      "name_zh": "被动牵拉剧痛",
+      "name_en": "severe pain on passive stretch",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了被动牵拉剧痛？",
+      "synonyms": [
+        "被动牵拉剧痛阳性",
+        "severe pain on passive stretch present"
+      ]
+    },
+    {
+      "id": "MG:ED_09_2",
+      "name_zh": "筋膜室张力升高",
+      "name_en": "tense fascial compartment",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了筋膜室张力升高？",
+      "synonyms": [
+        "筋膜室张力升高阳性",
+        "tense fascial compartment present"
+      ]
+    },
+    {
+      "id": "MG:ED_09_3",
+      "name_zh": "筋膜室压差降低",
+      "name_en": "low compartment perfusion pressure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了筋膜室压差降低？",
+      "synonyms": [
+        "筋膜室压差降低阳性",
+        "low compartment perfusion pressure present"
+      ]
+    },
+    {
+      "id": "MG:ED_09_4",
+      "name_zh": "伤后疼痛异常持续",
+      "name_en": "disproportionate postinjury pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了伤后疼痛异常持续？",
+      "synonyms": [
+        "伤后疼痛异常持续阳性",
+        "disproportionate postinjury pain present"
+      ]
+    },
+    {
+      "id": "MG:ED_09_5",
+      "name_zh": "伤后新发远端麻木",
+      "name_en": "new distal paresthesia after injury",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了伤后新发远端麻木？",
+      "synonyms": [
+        "伤后新发远端麻木阳性",
+        "new distal paresthesia after injury present"
+      ]
+    },
+    {
+      "id": "MG:ED_10_1",
+      "name_zh": "妊娠试验阳性",
+      "name_en": "positive pregnancy test",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了妊娠试验阳性？",
+      "synonyms": [
+        "妊娠试验阳性阳性",
+        "positive pregnancy test present"
+      ]
+    },
+    {
+      "id": "MG:ED_10_2",
+      "name_zh": "宫外孕囊",
+      "name_en": "extrauterine gestational sac",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了宫外孕囊？",
+      "synonyms": [
+        "宫外孕囊阳性",
+        "extrauterine gestational sac present"
+      ]
+    },
+    {
+      "id": "MG:ED_10_3",
+      "name_zh": "盆腹腔积血",
+      "name_en": "hemoperitoneum",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了盆腹腔积血？",
+      "synonyms": [
+        "盆腹腔积血阳性",
+        "hemoperitoneum present"
+      ]
+    },
+    {
+      "id": "MG:ED_10_4",
+      "name_zh": "妊娠早期单侧腹痛",
+      "name_en": "unilateral pelvic pain in early pregnancy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了妊娠早期单侧腹痛？",
+      "synonyms": [
+        "妊娠早期单侧腹痛阳性",
+        "unilateral pelvic pain in early pregnancy present"
+      ]
+    },
+    {
+      "id": "MG:ED_10_5",
+      "name_zh": "早孕肩尖痛",
+      "name_en": "shoulder tip pain in early pregnancy",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了早孕肩尖痛？",
+      "synonyms": [
+        "早孕肩尖痛阳性",
+        "shoulder tip pain in early pregnancy present"
+      ]
+    },
+    {
+      "id": "MG:ED_11_1",
+      "name_zh": "脑脊液中性粒细胞增多",
+      "name_en": "csf neutrophilic pleocytosis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了脑脊液中性粒细胞增多？",
+      "synonyms": [
+        "脑脊液中性粒细胞增多阳性",
+        "csf neutrophilic pleocytosis present"
+      ]
+    },
+    {
+      "id": "MG:ED_11_2",
+      "name_zh": "脑脊液葡萄糖降低",
+      "name_en": "low cerebrospinal fluid glucose",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑脊液葡萄糖降低？",
+      "synonyms": [
+        "脑脊液葡萄糖降低阳性",
+        "low cerebrospinal fluid glucose present"
+      ]
+    },
+    {
+      "id": "MG:ED_11_3",
+      "name_zh": "脑脊液革兰染色阳性",
+      "name_en": "positive csf gram stain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了脑脊液革兰染色阳性？",
+      "synonyms": [
+        "脑脊液革兰染色阳性阳性",
+        "positive csf gram stain present"
+      ]
+    },
+    {
+      "id": "MG:ED_11_4",
+      "name_zh": "发热伴脑膜刺激征",
+      "name_en": "fever with meningism",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了发热伴脑膜刺激征？",
+      "synonyms": [
+        "发热伴脑膜刺激征阳性",
+        "fever with meningism present"
+      ]
+    },
+    {
+      "id": "MG:ED_11_5",
+      "name_zh": "不褪色紫癜",
+      "name_en": "nonblanching purpura",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了不褪色紫癜？",
+      "synonyms": [
+        "不褪色紫癜阳性",
+        "nonblanching purpura present"
+      ]
+    },
+    {
+      "id": "MG:ED_12_1",
+      "name_zh": "核心体温过低",
+      "name_en": "low core temperature",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了核心体温过低？",
+      "synonyms": [
+        "核心体温过低阳性",
+        "low core temperature present"
+      ]
+    },
+    {
+      "id": "MG:ED_12_2",
+      "name_zh": "奥斯本波",
+      "name_en": "osborn j waves",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了奥斯本波？",
+      "synonyms": [
+        "奥斯本波阳性",
+        "osborn j waves present"
+      ]
+    },
+    {
+      "id": "MG:ED_12_3",
+      "name_zh": "寒冷中停止寒战",
+      "name_en": "cessation of shivering in cold",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了寒冷中停止寒战？",
+      "synonyms": [
+        "寒冷中停止寒战阳性",
+        "cessation of shivering in cold present"
+      ]
+    },
+    {
+      "id": "MG:ED_12_4",
+      "name_zh": "寒冷暴露后心动过缓",
+      "name_en": "bradycardia after cold exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了寒冷暴露后心动过缓？",
+      "synonyms": [
+        "寒冷暴露后心动过缓阳性",
+        "bradycardia after cold exposure present"
+      ]
+    },
+    {
+      "id": "MG:ED_12_5",
+      "name_zh": "寒冷暴露后意识迟钝",
+      "name_en": "obtundation after cold exposure",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了寒冷暴露后意识迟钝？",
+      "synonyms": [
+        "寒冷暴露后意识迟钝阳性",
+        "obtundation after cold exposure present"
+      ]
+    },
+    {
+      "id": "MG:ED_13_1",
+      "name_zh": "膀胱充盈不能排尿",
+      "name_en": "inability to void with full bladder",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了膀胱充盈不能排尿？",
+      "synonyms": [
+        "膀胱充盈不能排尿阳性",
+        "inability to void with full bladder present"
+      ]
+    },
+    {
+      "id": "MG:ED_13_2",
+      "name_zh": "耻骨上膨隆",
+      "name_en": "suprapubic distention",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了耻骨上膨隆？",
+      "synonyms": [
+        "耻骨上膨隆阳性",
+        "suprapubic distention present"
+      ]
+    },
+    {
+      "id": "MG:ED_13_3",
+      "name_zh": "膀胱残余尿增多",
+      "name_en": "elevated postvoid residual",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了膀胱残余尿增多？",
+      "synonyms": [
+        "膀胱残余尿增多阳性",
+        "elevated postvoid residual present"
+      ]
+    },
+    {
+      "id": "MG:ED_13_4",
+      "name_zh": "导尿后胀痛缓解",
+      "name_en": "relief of distention after catheterization",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了导尿后胀痛缓解？",
+      "synonyms": [
+        "导尿后胀痛缓解阳性",
+        "relief of distention after catheterization present"
+      ]
+    },
+    {
+      "id": "MG:ED_13_5",
+      "name_zh": "膀胱过度扩张",
+      "name_en": "overdistended bladder",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了膀胱过度扩张？",
+      "synonyms": [
+        "膀胱过度扩张阳性",
+        "overdistended bladder present"
+      ]
+    },
+    {
+      "id": "MG:ED_14_1",
+      "name_zh": "突发单侧阴囊痛",
+      "name_en": "sudden unilateral scrotal pain",
+      "category": "clinical_observation",
+      "is_red_flag_signal": true,
+      "question_prompt": "是否记录了突发单侧阴囊痛？",
+      "synonyms": [
+        "突发单侧阴囊痛阳性",
+        "sudden unilateral scrotal pain present"
+      ]
+    },
+    {
+      "id": "MG:ED_14_2",
+      "name_zh": "提睾反射消失",
+      "name_en": "absent cremasteric reflex",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了提睾反射消失？",
+      "synonyms": [
+        "提睾反射消失阳性",
+        "absent cremasteric reflex present"
+      ]
+    },
+    {
+      "id": "MG:ED_14_3",
+      "name_zh": "睾丸高位横置",
+      "name_en": "high riding horizontal testis",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了睾丸高位横置？",
+      "synonyms": [
+        "睾丸高位横置阳性",
+        "high riding horizontal testis present"
+      ]
+    },
+    {
+      "id": "MG:ED_14_4",
+      "name_zh": "精索漩涡征",
+      "name_en": "spermatic cord whirlpool sign",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了精索漩涡征？",
+      "synonyms": [
+        "精索漩涡征阳性",
+        "spermatic cord whirlpool sign present"
+      ]
+    },
+    {
+      "id": "MG:ED_14_5",
+      "name_zh": "睾丸血流减少",
+      "name_en": "reduced testicular perfusion",
+      "category": "clinical_observation",
+      "is_red_flag_signal": false,
+      "question_prompt": "是否记录了睾丸血流减少？",
+      "synonyms": [
+        "睾丸血流减少阳性",
+        "reduced testicular perfusion present"
+      ]
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "GL-V2-ED-01",
+      "title": "过敏性休克识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_01"
+      ],
+      "phenotype_ids": [
+        "MG:ED_01_1",
+        "MG:ED_01_2",
+        "MG:ED_01_3"
+      ],
+      "key_points": "合成教学摘要：暴露后低血压、急性泛发荨麻疹和舌咽部水肿可支持过敏性休克的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核血清类胰蛋白酶升高及过敏原暴露后喘鸣，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-02",
+      "title": "感染性休克识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_02"
+      ],
+      "phenotype_ids": [
+        "MG:ED_02_1",
+        "MG:ED_02_2",
+        "MG:ED_02_3"
+      ],
+      "key_points": "合成教学摘要：感染伴持续低灌注、乳酸持续升高和复苏后需血管加压药可支持感染性休克的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核皮肤花斑及毛细血管再充盈延长，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-03",
+      "title": "热射病识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_03"
+      ],
+      "phenotype_ids": [
+        "MG:ED_03_1",
+        "MG:ED_03_2",
+        "MG:ED_03_3"
+      ],
+      "key_points": "合成教学摘要：极高核心体温、高温暴露后意识障碍和劳力热应激可支持热射病的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核热应激后凝血障碍及热应激后肝损伤，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-04",
+      "title": "横纹肌溶解综合征识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_04"
+      ],
+      "phenotype_ids": [
+        "MG:ED_04_1",
+        "MG:ED_04_2",
+        "MG:ED_04_3"
+      ],
+      "key_points": "合成教学摘要：肌酸激酶显著升高、肌红蛋白尿和尿潜血阳性无红细胞可支持横纹肌溶解综合征的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核弥漫性肌痛及急性肌肉肿胀，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ED-05",
+      "title": "一氧化碳中毒识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_05"
+      ],
+      "phenotype_ids": [
+        "MG:ED_05_1",
+        "MG:ED_05_2",
+        "MG:ED_05_3"
+      ],
+      "key_points": "合成教学摘要：碳氧血红蛋白升高、密闭燃烧暴露和共同暴露者头痛可支持一氧化碳中毒的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核普通脉氧读数假正常及暴露相关晕厥，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-06",
+      "title": "阿片类中毒识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_06"
+      ],
+      "phenotype_ids": [
+        "MG:ED_06_1",
+        "MG:ED_06_2",
+        "MG:ED_06_3"
+      ],
+      "key_points": "合成教学摘要：针尖样瞳孔、呼吸频率显著降低和纳洛酮后通气改善可支持阿片类中毒的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核阿片暴露后意识下降及二氧化碳潴留，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-07",
+      "title": "急性高钾血症识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_07"
+      ],
+      "phenotype_ids": [
+        "MG:ED_07_1",
+        "MG:ED_07_2",
+        "MG:ED_07_3"
+      ],
+      "key_points": "合成教学摘要：血钾升高、心电图高尖T波和窦室传导可支持急性高钾血症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核进行性QRS增宽及高钾性弛缓无力，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-08",
+      "title": "急性下肢动脉缺血识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_08"
+      ],
+      "phenotype_ids": [
+        "MG:ED_08_1",
+        "MG:ED_08_2",
+        "MG:ED_08_3"
+      ],
+      "key_points": "合成教学摘要：突发肢体苍白、肢体动脉多普勒信号消失和肢体异常冰冷可支持急性下肢动脉缺血的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核急性肢体感觉缺失及急性静息肢痛，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-09",
+      "title": "急性筋膜室综合征识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_09"
+      ],
+      "phenotype_ids": [
+        "MG:ED_09_1",
+        "MG:ED_09_2",
+        "MG:ED_09_3"
+      ],
+      "key_points": "合成教学摘要：被动牵拉剧痛、筋膜室张力升高和筋膜室压差降低可支持急性筋膜室综合征的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核伤后疼痛异常持续及伤后新发远端麻木，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-10",
+      "title": "异位妊娠破裂识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_10"
+      ],
+      "phenotype_ids": [
+        "MG:ED_10_1",
+        "MG:ED_10_2",
+        "MG:ED_10_3"
+      ],
+      "key_points": "合成教学摘要：妊娠试验阳性、宫外孕囊和盆腹腔积血可支持异位妊娠破裂的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核妊娠早期单侧腹痛及早孕肩尖痛，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-11",
+      "title": "急性细菌性脑膜炎识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_11"
+      ],
+      "phenotype_ids": [
+        "MG:ED_11_1",
+        "MG:ED_11_2",
+        "MG:ED_11_3"
+      ],
+      "key_points": "合成教学摘要：脑脊液中性粒细胞增多、脑脊液葡萄糖降低和脑脊液革兰染色阳性可支持急性细菌性脑膜炎的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核发热伴脑膜刺激征及不褪色紫癜，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-12",
+      "title": "重度低体温症识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_12"
+      ],
+      "phenotype_ids": [
+        "MG:ED_12_1",
+        "MG:ED_12_2",
+        "MG:ED_12_3"
+      ],
+      "key_points": "合成教学摘要：核心体温过低、奥斯本波和寒冷中停止寒战可支持重度低体温症的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核寒冷暴露后心动过缓及寒冷暴露后意识迟钝，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    },
+    {
+      "id": "GL-V2-ED-13",
+      "title": "急性尿潴留识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_13"
+      ],
+      "phenotype_ids": [
+        "MG:ED_13_1",
+        "MG:ED_13_2",
+        "MG:ED_13_3"
+      ],
+      "key_points": "合成教学摘要：膀胱充盈不能排尿、耻骨上膨隆和膀胱残余尿增多可支持急性尿潴留的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核导尿后胀痛缓解及膀胱过度扩张，单项观察不足以确诊。"
+    },
+    {
+      "id": "GL-V2-ED-14",
+      "title": "睾丸扭转识别与鉴别要点",
+      "source": "ACEP Clinical Policies",
+      "source_url": "https://www.acep.org/patient-care/clinical-policies",
+      "year": 2026,
+      "evidence_level": "Level IV",
+      "grade": "Very low (synthetic GRADE exercise)",
+      "disease_ids": [
+        "DIS:ED_V2_14"
+      ],
+      "phenotype_ids": [
+        "MG:ED_14_1",
+        "MG:ED_14_2",
+        "MG:ED_14_3"
+      ],
+      "key_points": "合成教学摘要：突发单侧阴囊痛、提睾反射消失和睾丸高位横置可支持睾丸扭转的鉴别，需结合表现与检查背景。",
+      "differential_pearls": "复核精索漩涡征及睾丸血流减少，单项观察不足以确诊。如病情不稳定，优先进行急诊评估。"
+    }
+  ]
+}

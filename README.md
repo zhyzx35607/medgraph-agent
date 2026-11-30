@@ -39,11 +39,11 @@ flowchart LR
 ### 各阶段核心算法与数学原理
 
 #### Stage 1 · 临床表型标准化器 (`phenotype_extractor.py`)
-- 基于最长优先子串匹配、中英文同义词典及分句级否定作用域（Negation Scope）解析，将自然语言映射为 50 个 HPO 风格标准表型节点（如 `HP:0200026` 眼痛、`HP:0007906` 高眼压、`HP:0012795` 黄斑樱桃红斑）。
+- 基于最长优先子串匹配、中英文同义词典及分句级否定作用域（Negation Scope）解析，将自然语言映射为 450+ 个双语 HPO 风格标准表型节点（如 `HP:0200026` 眼痛、`HP:0007906` 高眼压、`HP:0012795` 黄斑樱桃红斑）。
 - 支持**正向特例保护**（如“突发无痛性视力丧失”识别为阳性 `HP:0025586`，同时显式排除 `HP:0200026` 眼痛）及**定量检查阈值语义化**（眼压 `>21 mmHg` 判定阳性高眼压，`8–21 mmHg` 自动记为阴性排除；视力 `<0.6` 映射视力下降；屈光度 `≤-6.0D` 映射高度近视）。
 
 #### Stage 2 · 知识图谱特异性评分与贝叶斯排序 (`kg_reasoner.py`)
-内置公开合成的 **24 种疾病（18 种眼科常见与急重症 + 6 种关联内科全身病）** 带权二分图。
+内置七专科开放合成知识图谱，包含 120+ 种疾病、450+ 双语表型及 80+ 指南摘要卡，并以 JSON Schema 和形式化引用/禁忌校验器验证。
 - **信息量权重 (Information Content, IC)**：依据表型在疾病谱中的文档频率 $df(p)$ 计算平滑信息量：
   $$\mathrm{IC}(p) = -\ln\left(\frac{df(p) + 0.5}{|D| + 1.0}\right) + 0.65$$
   高频泛化症状（如视力下降）获得较低 IC，高特异性体征（如樱桃红斑、前房积脓）获得高 IC，保证特异性加分单调性。
@@ -58,7 +58,7 @@ $$\mathrm{IG}(D; p) = H(D) - \Big[P(p=1)\,H(D \mid p=1) + P(p=0)\,H(D \mid p=0)\
 自动选出最能拉开当前 Top-K 候选差距的 1～3 个靶向追问，并支持点击选项实时回流 Stage 1 重算后验分布。
 
 #### Stage 4 · 循证指南检索与证据分级 (`evidence_retriever.py`)
-结合中英文双语分词（English tokens + Chinese unigram/bigram）**BM25** 与**表型/疾病实体图谱重合度加权**，检索内置 12 份国际/国内指南摘要知识卡，并按 `Level I` – `Level IV` 与 GRADE 推荐等级输出循证依据与鉴别要点。
+结合中英文双语分词（English tokens + Chinese unigram/bigram）**BM25** 与**表型/疾病实体图谱重合度加权**，检索内置 80+ 份国际/国内合成教学指南摘要知识卡，并按 `Level I` – `Level IV` 与 GRADE 推荐等级输出循证依据与鉴别要点。
 
 #### Stage 5 · 反思核验与结构化病历冲突质控 (`emr_guard.py`)
 生成标准化门诊病历摘要（`StructuredEMR`），并执行 6 类确定性安全拦截规则：
@@ -96,7 +96,7 @@ medgraph demo --case qc_conflict_demo --json
 ```bash
 medgraph serve --host 127.0.0.1 --port 8000
 ```
-浏览器打开 `http://127.0.0.1:8000` 即可使用实时 SSE 五阶段推理透视工作台：
+浏览器打开本机服务即可使用实时 SSE 五阶段推理透视工作台，包含交互图谱、追问熵曲线、DDI 检查和基准摘要。
 - 阳性 / 阴性表型标准化标签云
 - 候选疾病 IC 分数构成条形图
 - 信息增益（$\Delta H$）可交互追问卡片（点击选项实时重算）
@@ -141,7 +141,7 @@ pytest -v
 | 验证模块 | 覆盖要点 | 状态 |
 | :--- | :--- | :--- |
 | Stage 1 (`test_stage1_phenotypes.py`) | 同义词、否定作用域、正向特例、定量阈值、随访覆盖 | 11 passed |
-| Stage 2 (`test_stage2_kg_reasoner.py`) | 24 病种覆盖、IC 单调性、阴性惩罚、红旗预警、后验校准 | 11 passed |
+| Stage 2 (`test_stage2_kg_reasoner.py`) | 120+ 病种覆盖、IC 单调性、阴性惩罚、红旗预警、后验校准 | 11 passed |
 | Stage 3 (`test_stage3_question_planner.py`) | 香农熵公式、高 IG 追问、防重复/跳过未知项、多轮收敛 | 8 passed |
 | Stage 4 (`test_stage4_evidence.py`) | 双语 BM25 分词、实体加权、GRADE 分级与排序单调性 | 7 passed |
 | Stage 5 (`test_stage5_emr_guard.py`) | 侧别矛盾、磺胺交叉过敏、禁忌用药、哮喘/妊娠/红旗漏报 | 10 passed |
@@ -152,3 +152,8 @@ pytest -v
 ## 6. 开源协议 (License)
 
 本项目采用 [MIT License](LICENSE) 开源。
+
+
+## API 与离线评测
+
+API schema、SSE 事件、数据目录端点和基准 CLI 说明见 [开发 API 文档](docs/developer-api.md)。离线 300 例评测报告见 [benchmark-300.md](docs/benchmark-300.md)。

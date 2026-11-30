@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
 
+from medgraph_agent.knowledge import catalog_rows
 from medgraph_agent.phenotype_extractor import ClinicalPhenotypeExtractor
 from medgraph_agent.schemas import (
     DiseaseCandidate,
@@ -55,13 +55,12 @@ class KnowledgeGraphReasoner:
         graph_path: Path | None = None,
     ) -> None:
         self.extractor = extractor or ClinicalPhenotypeExtractor()
-        path = graph_path or DEFAULT_GRAPH_PATH
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        rows = catalog_rows(graph_path or DEFAULT_GRAPH_PATH, "diseases", graph_path is None)
 
         self.diseases: dict[str, DiseaseNode] = {}
         phenotype_doc_freq: dict[str, int] = {}
 
-        for item in raw["diseases"]:
+        for item in rows:
             edges: dict[str, PhenotypeEdge] = {}
             for pid, meta in item["phenotypes"].items():
                 edges[pid] = PhenotypeEdge(
@@ -88,6 +87,12 @@ class KnowledgeGraphReasoner:
             )
             self.diseases[node.id] = node
 
+        self.phenotype_diseases: dict[str, set[str]] = {}
+        for disease in self.diseases.values():
+            for pid in disease.phenotypes:
+                self.phenotype_diseases.setdefault(pid, set()).add(disease.id)
+
+        self.phenotype_doc_freq = phenotype_doc_freq.copy()
         total_diseases = max(len(self.diseases), 1)
         self.mean_prior = sum(d.prior for d in self.diseases.values()) / total_diseases
 
@@ -112,6 +117,7 @@ class KnowledgeGraphReasoner:
         disease: DiseaseNode,
         present_ids: set[str],
         excluded_ids: set[str],
+        collect_details: bool = True,
     ) -> tuple[float, float, float, float, float, list[str], list[str], list[str], list[ScoreContribution]]:
         """Computes transparent additive log-odds components for one disease node."""
         prior_score = 0.30 * math.log(max(disease.prior, 1e-4) / max(self.mean_prior, 1e-4))
@@ -133,20 +139,21 @@ class KnowledgeGraphReasoner:
                 matched_present.append(pid)
                 if edge.is_core:
                     core_hits += 1
-                contributions.append(
-                    ScoreContribution(
-                        phenotype_id=pid,
-                        phenotype_name=self._phenotype_label(pid),
-                        polarity="present",
-                        ic_weight=ic,
-                        edge_weight=edge.weight,
-                        delta_score=delta,
-                        explanation=(
-                            f"阳性命中{'核心' if edge.is_core else '关联'}表型 "
-                            f"(IC={ic:.2f} × 关联度={edge.weight:.2f})"
-                        ),
+                if collect_details:
+                    contributions.append(
+                        ScoreContribution(
+                            phenotype_id=pid,
+                            phenotype_name=self._phenotype_label(pid),
+                            polarity="present",
+                            ic_weight=ic,
+                            edge_weight=edge.weight,
+                            delta_score=delta,
+                            explanation=(
+                                f"阳性命中{'核心' if edge.is_core else '关联'}表型 "
+                                f"(IC={ic:.2f} × 关联度={edge.weight:.2f})"
+                            ),
+                        )
                     )
-                )
 
         # 2. Core syndrome synergy bonus when >= 2 core phenotypes co-occur
         coverage_bonus = round(0.38 * (core_hits - 1), 4) if core_hits >= 2 else 0.0
@@ -160,33 +167,35 @@ class KnowledgeGraphReasoner:
                     penalty_val = round(pen_coeff * (1.25 + 0.55 * ic), 4)
                     exclusion_penalty += penalty_val
                     matched_excluded.append(pid)
-                    contributions.append(
-                        ScoreContribution(
-                            phenotype_id=pid,
-                            phenotype_name=self._phenotype_label(pid),
-                            polarity="excluded",
-                            ic_weight=ic,
-                            edge_weight=pen_coeff,
-                            delta_score=-penalty_val,
-                            explanation=f"关键阴性排除惩罚：否认/排除该病高敏特征 (惩罚系数={pen_coeff:.2f})",
+                    if collect_details:
+                        contributions.append(
+                            ScoreContribution(
+                                phenotype_id=pid,
+                                phenotype_name=self._phenotype_label(pid),
+                                polarity="excluded",
+                                ic_weight=ic,
+                                edge_weight=pen_coeff,
+                                delta_score=-penalty_val,
+                                explanation=f"关键阴性排除惩罚：否认/排除该病高敏特征 (惩罚系数={pen_coeff:.2f})",
+                            )
                         )
-                    )
                 else:
                     # Negative pen_coeff represents supportive absence (e.g., no curtain field defect in simple PVD)
                     support_val = round(abs(pen_coeff) * (0.8 + 0.3 * ic), 4)
                     positive_score += support_val
                     matched_excluded.append(pid)
-                    contributions.append(
-                        ScoreContribution(
-                            phenotype_id=pid,
-                            phenotype_name=self._phenotype_label(pid),
-                            polarity="excluded",
-                            ic_weight=ic,
-                            edge_weight=abs(pen_coeff),
-                            delta_score=support_val,
-                            explanation="鉴别性阴性支持：排除重症伴随征象后支持良性鉴别诊断",
+                    if collect_details:
+                        contributions.append(
+                            ScoreContribution(
+                                phenotype_id=pid,
+                                phenotype_name=self._phenotype_label(pid),
+                                polarity="excluded",
+                                ic_weight=ic,
+                                edge_weight=abs(pen_coeff),
+                                delta_score=support_val,
+                                explanation="鉴别性阴性支持：排除重症伴随征象后支持良性鉴别诊断",
+                            )
                         )
-                    )
             elif pid in disease.phenotypes:
                 edge = disease.phenotypes[pid]
                 penalty_val = round(0.42 * edge.weight * ic, 4)
@@ -231,36 +240,19 @@ class KnowledgeGraphReasoner:
         excluded_ids = {p.id for p in extraction.excluded_phenotypes}
         red_flag_signal_ids = {p.id for p in extraction.present_phenotypes if p.is_red_flag_signal}
 
+        active_diseases = (
+            self.diseases.values()
+            if not present_ids
+            else (
+                self.diseases[did]
+                for did in {did for pid in present_ids for did in self.phenotype_diseases.get(pid, ())}
+            )
+        )
         raw_rows = []
-        for disease in self.diseases.values():
-            (
-                prior_s,
-                pos_s,
-                cov_b,
-                exc_p,
-                total_s,
-                m_pres,
-                m_excl,
-                miss_core,
-                contribs,
-            ) = self.score_disease(disease, present_ids, excluded_ids)
-
-            # Only activate hypotheses with at least one matched positive feature (or fallback to priors if empty input)
-            if m_pres or not present_ids:
-                raw_rows.append(
-                    (
-                        disease,
-                        prior_s,
-                        pos_s,
-                        cov_b,
-                        exc_p,
-                        total_s,
-                        m_pres,
-                        m_excl,
-                        miss_core,
-                        contribs,
-                    )
-                )
+        for disease in active_diseases:
+            row = self.score_disease(disease, present_ids, excluded_ids, collect_details=False)
+            if row[5] or not present_ids:
+                raw_rows.append((disease, *row))
 
         if not raw_rows:
             return Stage2ReasoningResult(candidates=[], red_flag_alerts=[], unmodeled_other_probability=1.0)
@@ -276,7 +268,7 @@ class KnowledgeGraphReasoner:
 
         scored_items = []
         for row, exp_val in zip(raw_rows, exp_diseases):
-            post_prob = round(exp_val / denom, 4)
+            post_prob = exp_val / denom
             scored_items.append((post_prob, row))
 
         # Sort deterministically by total_score desc, posterior desc, disease_id asc
@@ -284,8 +276,15 @@ class KnowledgeGraphReasoner:
 
         candidates: list[DiseaseCandidate] = []
         red_flag_alerts: list[RedFlagAlert] = []
+        detailed_rows = {}
+        for _, row in scored_items[:top_k]:
+            disease = row[0]
+            detailed_rows[disease.id] = self.score_disease(
+                disease, present_ids, excluded_ids, collect_details=True
+            )
 
         for idx, (post_prob, row) in enumerate(scored_items[:top_k], start=1):
+            row = (row[0], *detailed_rows[row[0].id])
             (
                 disease,
                 prior_s,

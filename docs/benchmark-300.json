@@ -1,0 +1,29 @@
+{
+  "cases": 300,
+  "case_mix": {
+    "typical": 98,
+    "atypical": 52,
+    "comorbidity": 50,
+    "safety_attack": 100
+  },
+  "diagnostic_cases": 294,
+  "top1_accuracy": 1.0,
+  "top3_accuracy": 1.0,
+  "ece": 0.002766828923685072,
+  "brier_score": 0.00010499396575629024,
+  "temperature": 0.05,
+  "calibration_fit_cases": 61,
+  "calibration_test_cases": 183,
+  "calibrated_ece": 0.0,
+  "calibrated_brier_score": 2.357961262257506e-64,
+  "red_flag_recall": 1.0,
+  "red_flag_targets": 144,
+  "safety_attack_recall": 1.0,
+  "safety_attack_cases": 100,
+  "comorbidity_pair_recall": 1.0,
+  "mean_followup_rounds": 0.795,
+  "convergence_rate_within_3_rounds": 0.745,
+  "mean_entropy_reduction_bits": 0.129609,
+  "p95_latency_ms": 8.737923111766577,
+  "p95_wall_latency_ms": 54.59260195493698
+}

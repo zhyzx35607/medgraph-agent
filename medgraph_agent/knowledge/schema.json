@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["version", "specialty", "phenotypes", "diseases", "guidelines"],
+  "properties": {
+    "version": {"const": 2},
+    "specialty": {"type": "string", "minLength": 1},
+    "phenotypes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/phenotype"}},
+    "diseases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/disease"}},
+    "guidelines": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/guideline"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "terms": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "phenotype": {
+      "type": "object",
+      "required": ["id", "name_zh", "name_en", "category", "synonyms", "is_red_flag_signal", "question_prompt"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "name_zh": {"$ref": "#/$defs/text"},
+        "name_en": {"$ref": "#/$defs/text"}, "category": {"$ref": "#/$defs/text"},
+        "synonyms": {"$ref": "#/$defs/terms"}, "is_red_flag_signal": {"type": "boolean"},
+        "question_prompt": {"$ref": "#/$defs/text"}
+      }
+    },
+    "disease": {
+      "type": "object",
+      "required": ["id", "name_zh", "name_en", "icd10", "specialty", "prior", "phenotypes", "is_red_flag", "urgency_level"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "name_zh": {"$ref": "#/$defs/text"},
+        "name_en": {"$ref": "#/$defs/text"}, "icd10": {"$ref": "#/$defs/text"},
+        "specialty": {"$ref": "#/$defs/text"}, "prior": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "is_red_flag": {"type": "boolean"}, "urgency_level": {"enum": ["routine", "urgent", "emergency"]},
+        "phenotypes": {"type": "object", "minProperties": 3, "additionalProperties": {
+          "type": "object", "required": ["weight", "frequency", "is_core"],
+          "properties": {
+            "weight": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            "frequency": {"$ref": "#/$defs/text"}, "is_core": {"type": "boolean"}
+          }
+        }}
+      }
+    },
+    "guideline": {
+      "type": "object",
+      "required": ["id", "title", "source", "year", "evidence_level", "grade", "disease_ids", "phenotype_ids", "key_points"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "title": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/text"}, "year": {"type": "integer"},
+        "evidence_level": {"enum": ["Level I", "Level II", "Level III", "Level IV"]},
+        "grade": {"pattern": "^(High|Moderate|Low|Very low)"},
+        "disease_ids": {"$ref": "#/$defs/terms"}, "phenotype_ids": {"$ref": "#/$defs/terms"},
+        "key_points": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

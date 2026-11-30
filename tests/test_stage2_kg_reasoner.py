@@ -9,11 +9,11 @@ from medgraph_agent.schemas import PatientProfile
 
 def test_builtin_knowledge_graph_coverage():
     reasoner = KnowledgeGraphReasoner()
-    assert len(reasoner.diseases) == 24
+    assert len(reasoner.diseases) >= 120
     ophthalmic = [d for d in reasoner.diseases.values() if d.specialty.startswith("眼科")]
     systemic = [d for d in reasoner.diseases.values() if d.specialty.startswith("内科")]
-    assert len(ophthalmic) == 18
-    assert len(systemic) == 6
+    assert len(ophthalmic) >= 32
+    assert len(systemic) >= 6
     assert len(reasoner.extractor.entries) >= 45
 
 

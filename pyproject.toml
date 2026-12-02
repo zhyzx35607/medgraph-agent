@@ -48,10 +48,11 @@ dev = ["pytest>=8.0", "ruff>=0.4.0"]
 
 [project.scripts]
 medgraph = "medgraph_agent.cli:main"
+evidence-graph = "evidence_graph.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["medgraph_agent*"]
+where = [".", "src"]
+include = ["medgraph_agent*", "evidence_graph*"]
 
 [tool.setuptools.package-data]
 "medgraph_agent" = ["data/*.json", "data/*.csv", "web/static/*", "knowledge/*.json", "benchmark_data/*.json"]

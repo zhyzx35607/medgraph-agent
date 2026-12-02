@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from io import StringIO
 from pathlib import Path
 
 import httpx
@@ -21,12 +22,23 @@ from medgraph_agent.schemas import (
     ConsultationResponse,
     PatientProfile,
 )
+from medgraph_agent.temporal_graph.cli import _read_records
+from medgraph_agent.temporal_graph.cohort import evaluate_cohort, parse_cohort_criteria
+from medgraph_agent.temporal_graph.core import TemporalGraph
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 class MedicationMatrixRequest(BaseModel):
     medications: list[str] = Field(min_length=2, max_length=24)
+
+
+class CohortQueryRequest(BaseModel):
+    graph_jsonl: str = Field(min_length=1, max_length=5_000_000)
+    as_of: str
+    known_at: str
+    complete_through: str | None = None
+    criteria: dict
 
 
 def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
@@ -131,6 +143,21 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     @application.post("/api/consult", response_model=ConsultationResponse)
     async def run_consultation(request: ConsultationRequest) -> ConsultationResponse:
         return await pipeline.run_async(request, llm_transport=application.state.llm_transport)
+
+    @application.post("/api/cohort/query")
+    def query_cohort(request: CohortQueryRequest) -> dict:
+        graph = _read_records(StringIO(request.graph_jsonl), "<request>", TemporalGraph())
+        criteria = parse_cohort_criteria(request.criteria)
+        matches = evaluate_cohort(graph, criteria, request.as_of, request.known_at, request.complete_through)
+        return {"as_of": request.as_of, "patients": [
+            {"patient_id": result.patient_id, "status": result.status,
+             "evidence_complete": result.evidence_complete,
+             "evidence": [item.__dict__ if hasattr(item, "__dict__") else {
+                 "assertion_id": item.assertion_id, "kind": item.kind, "code": item.code,
+                 "event_date": item.event_date, "source_id": item.source_id,
+                 "source_type": item.source_type} for item in result.evidence],
+             "unmet_criteria": result.unmet_criteria, "reason": result.reason}
+            for result in matches]}
 
     @application.post("/api/consult/stream")
     async def stream_consultation(request: ConsultationRequest) -> StreamingResponse:

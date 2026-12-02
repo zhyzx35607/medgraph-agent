@@ -10,6 +10,7 @@ from pathlib import Path
 import uvicorn
 
 from medgraph_agent.benchmark import evaluate, evaluate_live, render_offline_markdown
+from medgraph_agent.fhir_bulk import IngestionLimits, ingest_file
 from medgraph_agent.kg_validator import validate_knowledge_with_counts
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
@@ -91,7 +92,24 @@ def main(argv: list[str] | None = None) -> int:
     benchmark_p.add_argument("--output", help="Write the JSON report")
     benchmark_p.add_argument("--markdown", type=Path, help="Write the offline Markdown report")
 
+    fhir_p = sub.add_parser("ingest-fhir", help="Ingest bounded FHIR bulk-export NDJSON")
+    fhir_p.add_argument("input", help="FHIR NDJSON file")
+    fhir_p.add_argument("--max-records", type=int, default=100_000)
+    fhir_p.add_argument("--max-record-bytes", type=int, default=1_000_000)
+    fhir_p.add_argument("--max-total-bytes", type=int, default=100_000_000)
+
     args = parser.parse_args(argv)
+
+    if args.command == "ingest-fhir":
+        try:
+            report = ingest_file(args.input, IngestionLimits(
+                args.max_records, args.max_record_bytes, args.max_total_bytes
+            ))
+        except (OSError, ValueError) as exc:
+            print(f"medgraph ingest-fhir: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(report.summary(), ensure_ascii=False, sort_keys=True, indent=2))
+        return int(bool(report.rejected))
 
     if args.command == "validate-kg":
         errors, counts = validate_knowledge_with_counts()

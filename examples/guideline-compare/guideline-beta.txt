@@ -1,0 +1,13 @@
+Synthetic Acute Stroke Care Guideline
+
+Publication date: 2025-01-15
+
+Population
+Adults hospitalized with acute ischemic stroke.
+
+Recommendations
+For adults hospitalized with acute ischemic stroke, we recommend against initiating early mobilization within 24 hours after symptom onset.
+
+Strength: Conditional recommendation
+
+Evidence: Low-certainty evidence from randomized controlled trials.

@@ -8,7 +8,7 @@
 medgraph ingest-fhir INPUT [--store JSON] [--max-records N] [--max-bytes N] [--max-record-bytes N]
 ```
 
-Defaults bound one input to 10,000 nonblank records, 64 MiB, and 1 MiB per JSON record. The per-record limit excludes the line ending. All configured limits must be positive integers. Malformed, unsupported, or invalid records produce diagnostics with a code and physical line number. The command emits one JSON summary to standard output, including the normalized resource counts, insert/update/unchanged counts, rejected-record count, conflicts, and diagnostics. An input-limit diagnostic indicates that processing stopped at that bound.
+Defaults bound one input to 10,000 nonblank records, 64 MiB, and 1 MiB per JSON record. The per-record limit excludes the line ending. Empty and whitespace-only lines are ignored and do not consume record or per-record byte limits. All configured limits must be positive integers. Malformed, unsupported, or invalid records produce diagnostics with a code and physical line number. The command emits one JSON summary to standard output, including the normalized resource counts, insert/update/unchanged counts, rejected-record count, conflicts, and diagnostics. An input-limit diagnostic indicates that processing stopped at that bound.
 
 With `--store`, the command loads a previously written normalized JSON store, upserts the incoming resources, and atomically replaces the store file. Replaying an export preserves one entity per `ResourceType/id`. The summary counts the resulting store, so resource counts remain stable across replays while insert/update/unchanged counts describe the current input.
 

@@ -872,6 +872,7 @@ def ingest_ndjson(
         stream = stack.enter_context(_open_source(source)) if owns_source else source
         buffer = bytearray()
         record_too_large = False
+        record_nonblank = False
         line_number = 1
         bytes_read = 0
         byte_limit_hit = False
@@ -894,6 +895,8 @@ def ingest_ndjson(
                 complete = newline >= 0
                 end = newline if complete else len(chunk)
                 part = chunk[start:end]
+                if part.strip():
+                    record_nonblank = True
                 if not record_too_large:
                     content_length = len(buffer) + len(part)
                     if content_length > bounds.max_record_bytes + 1:
@@ -906,20 +909,20 @@ def ingest_ndjson(
                     if not record_too_large and len(raw_line) > bounds.max_record_bytes:
                         record_too_large = True
                     if record_too_large:
-                        if counters.records_read >= bounds.max_records:
-                            counters.diagnostics.append(FHIRDiagnostic(
-                                code="record_limit", line_number=line_number,
-                                message="Input exceeds configured record limit",
-                            ))
-                            stop_for_record_limit = True
-                            break
-                        record_index = counters.records_read
-                        if raw_line.strip() or record_too_large:
+                        if record_nonblank:
+                            if counters.records_read >= bounds.max_records:
+                                counters.diagnostics.append(FHIRDiagnostic(
+                                    code="record_limit", line_number=line_number,
+                                    message="Input exceeds configured record limit",
+                                ))
+                                stop_for_record_limit = True
+                                break
+                            record_index = counters.records_read
                             counters.records_read += 1
-                        counters.diagnostics.append(FHIRDiagnostic(
-                            code="record_too_large", record_index=record_index, line_number=line_number,
-                            message="Record exceeds configured byte limit",
-                        ))
+                            counters.diagnostics.append(FHIRDiagnostic(
+                                code="record_too_large", record_index=record_index, line_number=line_number,
+                                message="Record exceeds configured byte limit",
+                            ))
                     else:
                         if raw_line.strip() and counters.records_read >= bounds.max_records:
                             counters.diagnostics.append(FHIRDiagnostic(
@@ -932,6 +935,7 @@ def ingest_ndjson(
                     line_number += 1
                     buffer.clear()
                     record_too_large = False
+                    record_nonblank = False
                 start = end + 1 if complete else len(chunk)
             if stop_for_record_limit:
                 break
@@ -948,18 +952,19 @@ def ingest_ndjson(
             if not record_too_large and len(raw_line) > bounds.max_record_bytes:
                 record_too_large = True
             if record_too_large:
-                if counters.records_read >= bounds.max_records:
-                    counters.diagnostics.append(FHIRDiagnostic(
-                        code="record_limit", line_number=line_number,
-                        message="Input exceeds configured record limit",
-                    ))
-                else:
-                    record_index = counters.records_read
-                    counters.records_read += 1
-                    counters.diagnostics.append(FHIRDiagnostic(
-                        code="record_too_large", record_index=record_index, line_number=line_number,
-                        message="Record exceeds configured byte limit",
-                    ))
+                if record_nonblank:
+                    if counters.records_read >= bounds.max_records:
+                        counters.diagnostics.append(FHIRDiagnostic(
+                            code="record_limit", line_number=line_number,
+                            message="Input exceeds configured record limit",
+                        ))
+                    else:
+                        record_index = counters.records_read
+                        counters.records_read += 1
+                        counters.diagnostics.append(FHIRDiagnostic(
+                            code="record_too_large", record_index=record_index, line_number=line_number,
+                            message="Record exceeds configured byte limit",
+                        ))
             elif raw_line.strip() and counters.records_read >= bounds.max_records:
                 counters.diagnostics.append(FHIRDiagnostic(
                     code="record_limit", line_number=line_number,

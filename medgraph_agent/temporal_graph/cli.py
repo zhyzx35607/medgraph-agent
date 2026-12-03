@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from medgraph_agent.temporal_graph.cohort import CohortQuery, execute_cohort_query
 from medgraph_agent.temporal_graph.core import (
     Assertion,
     Entity,
@@ -126,16 +127,28 @@ def main(argv: list[str] | None = None) -> int:
     query_parser.add_argument("input")
     query_parser.add_argument("--valid-at", required=True)
     query_parser.add_argument("--known-at", required=True)
+    cohort_parser = commands.add_parser("cohort", help="Evaluate a bounded temporal patient cohort")
+    cohort_parser.add_argument("input", help="Versioned temporal graph JSONL")
+    cohort_parser.add_argument("criteria", help="JSON cohort query criteria")
     args = parser.parse_args(argv)
     try:
         graph = import_jsonl(args.input)
         if args.command == "import":
             print(json.dumps({"version": FORMAT_VERSION, "entities": len(graph.entities),
                               "assertions": len(graph.assertions), "events": len(graph.history())}, sort_keys=True))
-        else:
+        elif args.command == "query":
             print(json.dumps(_render(graph.snapshot(args.valid_at, args.known_at)),
                              ensure_ascii=False, indent=2, sort_keys=True))
-    except (ValueError, OSError) as exc:
+        else:
+            try:
+                with Path(args.criteria).open(encoding="utf-8") as source:
+                    criteria = json.load(source)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{args.criteria}:{exc.lineno}:{exc.colno}: invalid JSON: {exc.msg}") from exc
+            query = CohortQuery.from_dict(criteria)
+            result = execute_cohort_query(graph, query)
+            print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2, sort_keys=True))
+    except (ValueError, TypeError, OSError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
     return 0

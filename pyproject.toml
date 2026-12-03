@@ -50,6 +50,7 @@ dev = ["pytest>=8.0", "ruff>=0.4.0"]
 medgraph = "medgraph_agent.cli:main"
 evidence-graph = "evidence_graph.cli:main"
 medgraph-temporal = "medgraph_agent.temporal_graph.cli:main"
+medgraph-lab-trends = "medgraph_agent.lab_trends.cli:main"
 
 [tool.setuptools.packages.find]
 where = [".", "src"]

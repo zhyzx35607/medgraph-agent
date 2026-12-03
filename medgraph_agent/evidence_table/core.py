@@ -1,0 +1,240 @@
+"""Small, deterministic extraction and export for local medical-paper text."""
+
+from __future__ import annotations
+
+import csv
+import re
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass
+from io import StringIO
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class EvidenceClaim:
+    """One extracted statement and the exact source text that supports it."""
+
+    text: str
+    quote: str
+    section: str
+    kind: str = "reported finding"
+
+    def to_dict(self) -> dict[str, str]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class StudyEvidence:
+    filename: str
+    population: EvidenceClaim | None
+    intervention: EvidenceClaim | None
+    outcome: EvidenceClaim | None
+    reported_findings: tuple[EvidenceClaim, ...]
+    interpretations: tuple[EvidenceClaim, ...]
+
+    def to_dict(self) -> dict:
+        return {
+            "filename": self.filename,
+            "population": self.population.to_dict() if self.population else None,
+            "intervention": self.intervention.to_dict() if self.intervention else None,
+            "outcome": self.outcome.to_dict() if self.outcome else None,
+            "reported_findings": [claim.to_dict() for claim in self.reported_findings],
+            "interpretations": [claim.to_dict() for claim in self.interpretations],
+        }
+
+
+@dataclass(frozen=True)
+class EvidenceTable:
+    studies: tuple[StudyEvidence, ...]
+
+    def to_dict(self) -> dict:
+        return {"studies": [study.to_dict() for study in self.studies]}
+
+
+_MARKDOWN_HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*$")
+_TEXT_HEADING = re.compile(
+    r"^(abstract|background|introduction|methods?|materials and methods|participants|"
+    r"population|study design|intervention|outcomes?|results?|findings|discussion|"
+    r"conclusion|limitations?)\s*:?[ \t]*$",
+    re.IGNORECASE,
+)
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])")
+_FIELD_PATTERNS = {
+    "population": re.compile(
+        r"\b(?:patients?|participants?|subjects?|adults?|children|people|individuals|"
+        r"volunteers?|cohort|population|enrolled|randomi[sz]ed)\b|\bn\s*=\s*\d+",
+        re.IGNORECASE,
+    ),
+    "intervention": re.compile(
+        r"\b(?:intervention|treated|treatment|therapy|received|assigned|randomi[sz]ed to|"
+        r"compared (?:with|to)|versus|placebo|usual care|control group)\b",
+        re.IGNORECASE,
+    ),
+    "outcome": re.compile(
+        r"\b(?:primary|secondary) outcome\b|\boutcomes?\b|\bendpoints?\b|"
+        r"\b(?:was|were) measured\b|\bmeasured (?:at|after|using)\b",
+        re.IGNORECASE,
+    ),
+}
+_INTERPRETATION = re.compile(
+    r"\b(?:suggest(?:s|ed)?|interpret(?:s|ed|ation)?|may indicate|might indicate|"
+    r"could indicate|supports? the possibility|implications? of|we believe|we conclude)\b",
+    re.IGNORECASE,
+)
+_FINDING = re.compile(
+    r"\b(?:results? (?:show|suggest|indicate|demonstrate)|found that|"
+    r"was associated|were associated|increased|decreased|reduced|improved|worsened|"
+    r"no significant|significantly|higher|lower|difference|hazard ratio|odds ratio|"
+    r"confidence interval|p\s*[<=>])\b",
+    re.IGNORECASE,
+)
+
+
+def _sentences(text: str) -> list[tuple[str, str]]:
+    """Return (section, exact trimmed sentence) pairs from plain or Markdown text."""
+    section = "Unlabeled"
+    result: list[tuple[str, str]] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        markdown_heading = _MARKDOWN_HEADING.fullmatch(stripped)
+        text_heading = _TEXT_HEADING.fullmatch(stripped)
+        if markdown_heading or text_heading:
+            section = (markdown_heading.group(1) if markdown_heading else text_heading.group(1)).strip()
+            continue
+        for paragraph in (part.strip() for part in re.split(r"\n\s*\n", line)):
+            if not paragraph:
+                continue
+            paragraph = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", paragraph)
+            for sentence in _SENTENCE_BREAK.split(paragraph):
+                sentence = sentence.strip()
+                if sentence:
+                    result.append((section, sentence))
+    return result
+
+
+def extract_paper(filename: str, text: str) -> StudyEvidence:
+    """Extract supported fields using sentence-level cues; unrecognized fields stay blank."""
+    sentences = _sentences(text)
+    fields: dict[str, EvidenceClaim | None] = {"population": None, "intervention": None, "outcome": None}
+    findings: list[EvidenceClaim] = []
+    interpretations: list[EvidenceClaim] = []
+    seen: set[tuple[str, str]] = set()
+
+    for section, sentence in sentences:
+        for field, pattern in _FIELD_PATTERNS.items():
+            if fields[field] is None and pattern.search(sentence):
+                fields[field] = EvidenceClaim(sentence, sentence, section)
+
+        is_interpretation = bool(_INTERPRETATION.search(sentence))
+        in_results = section.lower() in {"result", "results", "finding", "findings"}
+        if is_interpretation and not in_results:
+            key = ("interpretation", sentence)
+            if key not in seen:
+                interpretations.append(EvidenceClaim(sentence, sentence, section, "interpretation"))
+                seen.add(key)
+        elif in_results or _FINDING.search(sentence):
+            key = ("reported finding", sentence)
+            if key not in seen:
+                findings.append(EvidenceClaim(sentence, sentence, section, "reported finding"))
+                seen.add(key)
+
+    return StudyEvidence(
+        filename=filename,
+        population=fields["population"],
+        intervention=fields["intervention"],
+        outcome=fields["outcome"],
+        reported_findings=tuple(findings),
+        interpretations=tuple(interpretations),
+    )
+
+
+def compare_papers(papers: Iterable[tuple[str, str]]) -> EvidenceTable:
+    """Compare named source texts, preserving their supplied display filenames."""
+    return EvidenceTable(tuple(extract_paper(filename, text) for filename, text in papers))
+
+
+def extract_papers(papers: Iterable[dict[str, str]]) -> list[dict]:
+    """Extract JSON-ready study rows from uploaded ``{filename, text}`` objects."""
+    return [extract_paper(paper["filename"], paper["text"]).to_dict() for paper in papers]
+
+
+def compare_directory(directory: str | Path) -> EvidenceTable:
+    """Load TXT and Markdown files directly from a directory in filename order."""
+    path = Path(directory)
+    papers = (
+        (source.name, source.read_text(encoding="utf-8-sig"))
+        for source in sorted(path.iterdir(), key=lambda item: item.name.lower())
+        if source.is_file() and source.suffix.lower() in {".txt", ".md", ".markdown"}
+    )
+    return compare_papers(papers)
+
+
+def _claims(study: StudyEvidence, field: str) -> list[EvidenceClaim]:
+    if field in {"population", "intervention", "outcome"}:
+        claim = getattr(study, field)
+        return [claim] if claim else []
+    return list(getattr(study, field))
+
+
+def _cell(claims: list[EvidenceClaim], anchor_start: int | None = None) -> str:
+    values = []
+    for index, claim in enumerate(claims, 1):
+        text = claim.text.replace("|", "\\|")
+        anchor = anchor_start + index - 1 if anchor_start is not None else None
+        values.append(f"[{text}](#quote-{anchor})" if anchor else text)
+    return "<br>".join(values)
+
+
+def to_markdown(table: EvidenceTable) -> str:
+    """Render an editable-friendly comparison table with source quote links."""
+    columns = ("population", "intervention", "outcome", "reported_findings", "interpretations")
+    lines = [
+        "# Evidence Table",
+        "",
+        "Extracted statements are for research comparison only; this table makes no treatment recommendations.",
+        "Reported findings and interpretations are shown separately. Blank cells mean no matching text was extracted.",
+        "",
+        "| Filename | Population | Intervention | Outcome | Reported findings | Interpretation |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    references: list[tuple[str, str, str, str, str]] = []
+    for study in table.studies:
+        cells = []
+        for column in columns:
+            claims = _claims(study, column)
+            start = len(references) + 1
+            cells.append(_cell(claims, anchor_start=start) if claims else "")
+            references.extend((study.filename, claim.section, claim.quote, column, str(i))
+                              for i, claim in enumerate(claims, start))
+        lines.append("| " + " | ".join([study.filename, *cells]) + " |")
+    lines.extend(["", "## Supporting quotations", ""])
+    if not references:
+        lines.append("No supported claims were extracted.")
+    for index, (filename, section, quote, field, _) in enumerate(references, 1):
+        lines.extend([
+            f'<a id="quote-{index}"></a>',
+            f"**{filename} · {section} · {field.replace('_', ' ')}**",
+            "",
+            f"> {quote}",
+            "",
+        ])
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def to_csv(table: EvidenceTable) -> str:
+    """Render each study as a CSV row, with source quotations alongside each field."""
+    fields = ("population", "intervention", "outcome", "reported_findings", "interpretations")
+    output = StringIO(newline="")
+    headers = ["filename"] + [part for field in fields for part in (field, f"{field}_source")]
+    writer = csv.DictWriter(output, fieldnames=headers)
+    writer.writeheader()
+    for study in table.studies:
+        row = {"filename": study.filename}
+        for field in fields:
+            claims = _claims(study, field)
+            row[field] = "\n\n".join(claim.text for claim in claims)
+            row[f"{field}_source"] = "\n\n".join(
+                f'{study.filename} — {claim.section}: "{claim.quote}"' for claim in claims
+            )
+        writer.writerow(row)
+    return output.getvalue()

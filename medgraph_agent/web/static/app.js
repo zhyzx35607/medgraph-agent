@@ -559,6 +559,186 @@
     draw();
   }
 
+  let evidenceStudies = [];
+  const evidenceScalarFields = ["population", "intervention", "outcome"];
+  const evidenceArrayFields = ["reported_findings", "interpretations"];
+
+  function copyClaim(claim, kind) {
+    return claim ? {
+      text: claim.text || "",
+      quote: claim.quote || "",
+      section: claim.section || "",
+      kind: claim.kind || kind
+    } : { text: "", quote: "", section: "", kind };
+  }
+
+  function normalizeEvidenceStudies(studies) {
+    return studies.map((study) => ({
+      filename: study.filename || "",
+      population: copyClaim(study.population, "population"),
+      intervention: copyClaim(study.intervention, "intervention"),
+      outcome: copyClaim(study.outcome, "outcome"),
+      reported_findings: (study.reported_findings || []).map((claim) => copyClaim(claim, "reported finding")),
+      interpretations: (study.interpretations || []).map((claim) => copyClaim(claim, "interpretation"))
+    }));
+  }
+
+  function evidenceSections(study) {
+    const sections = new Set();
+    [...evidenceScalarFields, ...evidenceArrayFields].forEach((field) => {
+      const claims = Array.isArray(study[field]) ? study[field] : [study[field]];
+      claims.forEach((claim) => { if (claim?.section) sections.add(claim.section); });
+    });
+    return [...sections].join("; ");
+  }
+
+  function renderEvidenceClaim(claim, rowIndex, field, claimIndex, arrayField) {
+    const quote = claim.quote
+      ? `<details class="evidence-quote"><summary>原文引文${claim.section ? ` · ${escapeText(claim.section)}` : ""}</summary><blockquote>${escapeText(claim.quote)}</blockquote></details>`
+      : `<span class="evidence-quote">${claim.text ? "无自动提取引文 · 请核对原文" : ""}</span>`;
+    const remove = arrayField
+      ? `<button type="button" class="evidence-remove-claim" data-row="${rowIndex}" data-field="${field}" data-claim="${claimIndex}" aria-label="删除此条">删除</button>`
+      : "";
+    return `<div class="evidence-claim">
+      <textarea data-evidence-field="${field}" data-row="${rowIndex}" data-claim="${claimIndex}" aria-label="${escapeText(field)}">${escapeText(claim.text)}</textarea>
+      <div class="evidence-claim-actions">${quote}${remove}</div>
+    </div>`;
+  }
+
+  function renderEvidenceTable() {
+    const container = el("evidenceTableContainer");
+    if (!evidenceStudies.length) {
+      container.textContent = "导入论文后，提取结果会显示在这里。";
+      el("exportEvidenceCsvBtn").disabled = true;
+      el("exportEvidenceMarkdownBtn").disabled = true;
+      return;
+    }
+    const headers = ["文件名", "章节参考", "研究人群", "干预", "结局", "论文报告的发现", "解释 / 研究者解读"];
+    const rows = evidenceStudies.map((study, rowIndex) => {
+      const scalarCells = evidenceScalarFields.map((field) => renderEvidenceClaim(study[field], rowIndex, field, 0, false));
+      const arrayCells = evidenceArrayFields.map((field) => {
+        const claims = study[field].map((claim, claimIndex) => renderEvidenceClaim(claim, rowIndex, field, claimIndex, true)).join("");
+        return `${claims}<button type="button" class="evidence-add-claim" data-row="${rowIndex}" data-field="${field}">+ 添加一条</button>`;
+      });
+      return `<tr><th scope="row">${escapeText(study.filename)}</th><td>${escapeText(evidenceSections(study))}</td>${[...scalarCells, ...arrayCells].map((cell) => `<td>${cell}</td>`).join("")}</tr>`;
+    }).join("");
+    container.innerHTML = `<table class="evidence-table"><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+    el("exportEvidenceCsvBtn").disabled = false;
+    el("exportEvidenceMarkdownBtn").disabled = false;
+  }
+
+  function evidenceCellValue(study, field) {
+    const value = study[field];
+    return Array.isArray(value) ? value.map((claim) => claim.text).filter(Boolean).join("\n") : value.text;
+  }
+
+  function evidenceQuoteValue(study) {
+    return [...evidenceScalarFields, ...evidenceArrayFields].flatMap((field) => {
+      const claims = Array.isArray(study[field]) ? study[field] : [study[field]];
+      return claims.filter((claim) => claim.quote).map((claim) =>
+        `${field}${claim.section ? ` [${claim.section}]` : ""}: ${claim.quote}`);
+    }).join("\n");
+  }
+
+  function evidenceExportRows() {
+    return evidenceStudies.map((study) => [
+      study.filename,
+      evidenceSections(study),
+      ...evidenceScalarFields.map((field) => evidenceCellValue(study, field)),
+      ...evidenceArrayFields.map((field) => evidenceCellValue(study, field)),
+      evidenceQuoteValue(study)
+    ]);
+  }
+
+  function downloadEvidenceTable(format) {
+    if (!evidenceStudies.length) return;
+    const headers = ["filename", "sections", ...evidenceScalarFields, "reported_findings", "interpretations", "supporting_quotes"];
+    let content;
+    let mimeType;
+    let extension;
+    if (format === "csv") {
+      const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+      content = `\uFEFF${[headers, ...evidenceExportRows()].map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+      mimeType = "text/csv;charset=utf-8";
+      extension = "csv";
+    } else {
+      const mdCell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
+      content = [
+        `| ${headers.join(" | ")} |`,
+        `| ${headers.map(() => "---").join(" | ")} |`,
+        ...evidenceExportRows().map((row) => `| ${row.map(mdCell).join(" | ")} |`)
+      ].join("\n");
+      mimeType = "text/markdown;charset=utf-8";
+      extension = "md";
+    }
+    const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `evidence-table.${extension}`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function initEvidenceTable() {
+    const panel = el("evidenceTablePanel");
+    el("openEvidenceTableBtn").addEventListener("click", () => {
+      panel.hidden = false;
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      el("evidencePaperFiles").focus({ preventScroll: true });
+    });
+    el("closeEvidenceTableBtn").addEventListener("click", () => { panel.hidden = true; });
+    el("extractEvidenceBtn").addEventListener("click", async () => {
+      const files = [...el("evidencePaperFiles").files];
+      const status = el("evidenceTableStatus");
+      if (!files.length) {
+        status.textContent = "请先选择至少一个 TXT 或 Markdown 文件。";
+        return;
+      }
+      status.textContent = `正在读取 ${files.length} 份论文…`;
+      try {
+        const papers = await Promise.all(files.map(async (file) => ({ filename: file.name, text: await file.text() })));
+        const response = await fetch("/api/evidence-table/compare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ papers })
+        });
+        if (!response.ok) {
+          const detail = await response.json().catch(() => ({}));
+          throw new Error(detail.detail || `HTTP ${response.status}`);
+        }
+        const result = await response.json();
+        evidenceStudies = normalizeEvidenceStudies(result.studies || []);
+        renderEvidenceTable();
+        status.textContent = `已整理 ${evidenceStudies.length} 份论文。空白字段表示未找到支持文本，请人工复核后再导出。`;
+      } catch (error) {
+        status.textContent = `无法生成证据表：${error.message}`;
+      }
+    });
+    el("exportEvidenceCsvBtn").addEventListener("click", () => downloadEvidenceTable("csv"));
+    el("exportEvidenceMarkdownBtn").addEventListener("click", () => downloadEvidenceTable("markdown"));
+
+    const container = el("evidenceTableContainer");
+    container.addEventListener("input", (event) => {
+      const input = event.target.closest("[data-evidence-field]");
+      if (!input) return;
+      const { row, field, claim } = input.dataset;
+      const study = evidenceStudies[Number(row)];
+      if (Array.isArray(study[field])) study[field][Number(claim)].text = input.value;
+      else study[field].text = input.value;
+    });
+    container.addEventListener("click", (event) => {
+      const add = event.target.closest(".evidence-add-claim");
+      const remove = event.target.closest(".evidence-remove-claim");
+      if (add) {
+        evidenceStudies[Number(add.dataset.row)][add.dataset.field].push(copyClaim(null, add.dataset.field));
+        renderEvidenceTable();
+      } else if (remove) {
+        evidenceStudies[Number(remove.dataset.row)][remove.dataset.field].splice(Number(remove.dataset.claim), 1);
+        renderEvidenceTable();
+      }
+    });
+  }
+
   async function init() {
     const res = await fetch("/api/catalog");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -566,6 +746,7 @@
     demoCases = catalog.demo_cases || [];
     initGraphBrowser(catalog);
     initDdiMatrix();
+    initEvidenceTable();
     fetch("/api/benchmark/clinical_300").then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();

@@ -7,6 +7,8 @@
   let reasoningCandidates = [];
   let activeConsultation;
   let lastCase = "";
+  let latestTimeline = null;
+  let patientBriefHtmlUrl = "";
   const markupEscapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const escapeText = (value) => String(value).replace(/[&<>"']/g, (char) => markupEscapes[char]);
 
@@ -228,14 +230,16 @@
 
   function renderStage4(s4) {
     const evEl = el("evidenceCards");
-    if (!s4.evidence_cards || !s4.evidence_cards.length) {
+    const cards = s4.evidence_cards || [];
+    if (!cards.length) {
       evEl.innerHTML = "<span class='empty-hint'>未检索到相关临床指南</span>";
       return;
     }
-    evEl.innerHTML = s4.evidence_cards
+    evEl.innerHTML = cards
       .map(
         (ev) => `
         <div class="ev-card">
+          <label class="brief-select"><input type="checkbox" class="brief-guideline-select" data-guideline-id="${escapeText(ev.guideline_id)}" checked /> 纳入患者摘要</label>
           <div class="ev-top">
             <span class="ev-title">${escapeText(ev.title)}</span>
             <span class="ev-level">${escapeText(ev.evidence_level)} · ${escapeText(ev.grade)}</span>
@@ -323,6 +327,11 @@
     const clear = () => {
       status.textContent = "";
       results.replaceChildren();
+      latestTimeline = null;
+      el("patientBriefStatus").textContent = "";
+      el("patientBriefPreview").replaceChildren();
+      el("openPatientBriefBtn").disabled = true;
+      el("downloadPatientBriefText").hidden = true;
       for (const link of downloads) {
         if (link.href) URL.revokeObjectURL(link.href);
         link.removeAttribute("href");
@@ -348,10 +357,18 @@
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const timeline = await response.json();
-        status.textContent = timeline.events.length ? `提取到 ${timeline.events.length} 条事件。` : "未识别到治疗事件。";
+        latestTimeline = {
+          text,
+          source: el("timelineSource").value.trim() || "Pasted text",
+          events: timeline.events
+        };
+        status.textContent = timeline.events.length
+          ? `提取到 ${timeline.events.length} 条事件。对同一份记录运行五阶段推理后，可选择相关指南证据。`
+          : "未识别到治疗事件。";
         if (!timeline.events.length) return;
-        results.innerHTML = timeline.events.map((row) => `
+        results.innerHTML = timeline.events.map((row, index) => `
           <article class="ev-card">
+            <label class="brief-select"><input type="checkbox" class="brief-event-select" data-event-index="${index}" checked /> 纳入患者摘要</label>
             <strong class="ev-title">${row.date === "Unknown" ? "日期未知" : escapeText(row.date)}</strong>
             ${row.treatment ? `<p>治疗：${escapeText(row.treatment)}</p>` : ""}
             ${row.outcome ? `<p>结局：${escapeText(row.outcome)}</p>` : ""}
@@ -368,6 +385,77 @@
       } finally {
         el("timelineFields").disabled = false;
       }
+    });
+
+    el("loadSampleTimelineBtn").addEventListener("click", async () => {
+      status.textContent = "正在载入捆绑示例记录…";
+      try {
+        const response = await fetch("/api/treatment-timeline/sample");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const sample = await response.json();
+        el("timelineText").value = sample.text;
+        el("timelineSource").value = sample.source;
+        el("clinicalText").value = sample.text;
+        form.requestSubmit();
+      } catch (error) {
+        status.textContent = `示例记录载入失败（${error.message}）。`;
+      }
+    });
+
+    el("buildPatientBriefBtn").addEventListener("click", async () => {
+      const briefStatus = el("patientBriefStatus");
+      const preview = el("patientBriefPreview");
+      if (!latestTimeline || !latestTimeline.events.length) {
+        briefStatus.textContent = "请先提取治疗时间线。";
+        return;
+      }
+      const eventIndexes = [...document.querySelectorAll(".brief-event-select:checked")]
+        .map((checkbox) => Number(checkbox.dataset.eventIndex));
+      const guidelineIds = [...document.querySelectorAll(".brief-guideline-select:checked")]
+        .map((checkbox) => checkbox.dataset.guidelineId);
+      const questions = el("briefQuestions").value.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+      const sections = {
+        current_status: el("briefCurrentStatus").value.trim(),
+        medication_context: el("briefMedicationContext").value.trim(),
+        guideline_evidence: el("briefGuidelineEvidence").value.trim()
+      };
+      briefStatus.textContent = "正在生成摘要…";
+      preview.replaceChildren();
+      try {
+        const response = await fetch("/api/patient-brief", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            timeline_text: latestTimeline.text,
+            timeline_source: latestTimeline.source,
+            event_indexes: eventIndexes,
+            guideline_ids: guidelineIds,
+            questions,
+            current_medications: splitCsv(el("medicationList").value),
+            sections
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        if (patientBriefHtmlUrl) URL.revokeObjectURL(patientBriefHtmlUrl);
+        patientBriefHtmlUrl = URL.createObjectURL(new Blob([result.html], { type: "text/html;charset=utf-8" }));
+        const textLink = el("downloadPatientBriefText");
+        if (textLink.href) URL.revokeObjectURL(textLink.href);
+        textLink.href = URL.createObjectURL(new Blob([result.text], { type: "text/plain;charset=utf-8" }));
+        textLink.hidden = false;
+        el("openPatientBriefBtn").disabled = false;
+        const output = document.createElement("pre");
+        output.className = "brief-text-preview";
+        output.textContent = result.text;
+        preview.replaceChildren(output);
+        briefStatus.textContent = `已生成摘要，包含 ${eventIndexes.length} 条时间线事件和 ${guidelineIds.length} 条指南证据。`;
+      } catch (error) {
+        briefStatus.textContent = `摘要生成失败（${error.message}）。`;
+      }
+    });
+
+    el("openPatientBriefBtn").addEventListener("click", () => {
+      if (patientBriefHtmlUrl) window.open(patientBriefHtmlUrl, "_blank", "noopener");
     });
   }
 

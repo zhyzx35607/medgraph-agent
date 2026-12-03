@@ -264,6 +264,23 @@ select:focus {
   overflow-wrap: anywhere;
 }
 
+.patient-brief-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }
+.patient-brief-panel { border-color: #b7c8df; }
+.brief-notice { padding: 10px 12px; border: 1px solid #f0c36d; border-left: 4px solid #c47a00; border-radius: 7px; background: #fff8e8; color: #633f00; }
+.brief-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.brief-edit-grid label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; }
+.brief-edit-grid textarea { min-height: 3.5rem; font: inherit; font-size: 12.5px; }
+.patient-brief-panel .action-bar { flex-wrap: wrap; }
+.patient-brief-panel .action-bar a { text-decoration: none; }
+.patient-brief-preview { margin-top: 10px; }
+.brief-select { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+.brief-select input { margin-top: 2px; }
+.ev-card .brief-select { margin-bottom: 7px; }
+
+@media (max-width: 700px) {
+  .brief-edit-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 .btn-primary {
   flex: 1;
   background: var(--primary);

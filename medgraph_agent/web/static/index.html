@@ -138,6 +138,7 @@
             </div>
             <div class="action-bar">
               <button type="submit" class="btn-primary">提取治疗时间线</button>
+              <button type="button" id="loadSampleTimelineBtn" class="btn-secondary">载入捆绑示例记录</button>
               <a class="btn-secondary" download="treatment-timeline.csv" data-export="csv" hidden>下载 CSV</a>
               <a class="btn-secondary" download="treatment-timeline.md" data-export="markdown" hidden>下载 Markdown</a>
             </div>
@@ -145,6 +146,25 @@
         </form>
         <p id="timelineStatus" class="meta-text" role="status"></p>
         <div id="treatmentTimeline" class="evidence-list"></div>
+      </details>
+
+      <details class="panel patient-brief-panel" open>
+        <summary>患者友好治疗摘要</summary>
+        <p class="brief-notice"><strong>非诊断性讨论材料。</strong>请与您的临床团队核对；此摘要不作诊断、处方或治疗指示。已记录事实会显示来源引文，讨论问题会明确标注为病历未记录。</p>
+        <p class="meta-text">先在治疗时间线和 Stage 4 指南卡中选择证据，再编辑下面的临床团队补充说明。自由文本会标为补充说明，不会显示成已核实事实。</p>
+        <div class="brief-edit-grid">
+          <label>目前情况补充说明<textarea id="briefCurrentStatus" rows="2" placeholder="可填写您希望临床团队确认的当前情况；请在团队讨论中核实"></textarea></label>
+          <label>药物背景补充说明<textarea id="briefMedicationContext" rows="2" placeholder="可填写需要与临床团队核对的用药背景"></textarea></label>
+          <label>指南证据补充说明<textarea id="briefGuidelineEvidence" rows="2" placeholder="可填写对已选指南证据的编辑说明"></textarea></label>
+          <label>下次就诊可讨论的问题（每行一条）<textarea id="briefQuestions" rows="3" placeholder="例如：目前记录的用药是否仍在使用？"></textarea></label>
+        </div>
+        <div class="action-bar">
+          <button type="button" id="buildPatientBriefBtn" class="btn-primary">生成患者摘要</button>
+          <button type="button" id="openPatientBriefBtn" class="btn-secondary" disabled>打开 / 打印 HTML</button>
+          <a id="downloadPatientBriefText" class="btn-secondary" download="patient-treatment-brief.txt" hidden>下载简版文本</a>
+        </div>
+        <p id="patientBriefStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <div id="patientBriefPreview" class="patient-brief-preview" aria-live="polite"></div>
       </details>
 
       <!-- Stage 1 & Stage 2 Row -->
@@ -210,6 +230,7 @@
             <h3>Stage 4 · 循证指南溯源与证据分级</h3>
             <span class="meta-text" id="evidenceSummaryText">BM25 + 实体加权</span>
           </div>
+          <p class="meta-text">勾选希望纳入患者摘要的指南卡；摘要引用指南中的关键原文。</p>
           <div id="evidenceCards" class="evidence-list empty-hint">等待检索临床指南...</div>
         </article>
 

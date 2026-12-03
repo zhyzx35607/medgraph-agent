@@ -201,3 +201,18 @@ def test_record_byte_and_record_count_limits_emit_diagnostics() -> None:
     )
     assert not record_too_large.entities
     assert any(item.code == "record_too_large" for item in record_too_large.diagnostics)
+
+
+def test_oversized_blank_lines_do_not_consume_record_limits() -> None:
+    patient = json.dumps({"resourceType": "Patient", "id": "p1"}).encode()
+    ndjson = b" " * 129 + b"\n" + patient + b"\n"
+
+    result = ingest_ndjson(
+        io.BytesIO(ndjson),
+        limits=FHIRIngestionLimits(max_records=1, max_record_bytes=128),
+    )
+
+    assert result.records_read == 1
+    assert result.rejected_records == 0
+    assert [entity.attributes["source"]["resource_id"] for entity in result.entities] == ["p1"]
+    assert not result.diagnostics

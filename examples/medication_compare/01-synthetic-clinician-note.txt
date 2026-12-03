@@ -1,0 +1,9 @@
+Synthetic example only — not a real patient record and not clinical guidance.
+
+Regimen: Metformin
+Indication: type 2 diabetes (example indication)
+Dose: 500 mg
+Schedule: twice daily with meals
+Outcome: symptoms were reported as improved in this fictional follow-up
+
+Dose conflict in this source: the visit narrative says metformin 500 mg twice daily, while the medication-list line says metformin 750 mg twice daily. The source does not establish which dose is current.

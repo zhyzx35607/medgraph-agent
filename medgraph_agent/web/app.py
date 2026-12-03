@@ -25,6 +25,7 @@ from medgraph_agent.schemas import (
 from medgraph_agent.temporal_graph.cli import _read_records
 from medgraph_agent.temporal_graph.cohort import evaluate_cohort, parse_cohort_criteria
 from medgraph_agent.temporal_graph.core import TemporalGraph
+from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -39,6 +40,11 @@ class CohortQueryRequest(BaseModel):
     known_at: str
     complete_through: str | None = None
     criteria: dict
+
+
+class TreatmentTimelineRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1_000_000)
+    source: str = Field(default="", max_length=500)
 
 
 def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
@@ -121,6 +127,15 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     @application.get("/api/benchmark/clinical_300")
     def benchmark_report() -> dict:
         return cached_offline_report()
+
+    @application.post("/api/treatment-timeline")
+    def treatment_timeline(request: TreatmentTimelineRequest) -> dict:
+        events = extract_timeline(request.text, source=request.source.strip() or "Pasted text")
+        return {
+            "events": events,
+            "csv": render_csv(events),
+            "markdown": render_markdown(events),
+        }
 
     @application.get("/api/safety-rules")
     async def get_safety_rules() -> list[dict]:

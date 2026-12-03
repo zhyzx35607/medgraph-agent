@@ -315,6 +315,62 @@
     card.textContent = brief ? `LLM 循证综述 · ${brief}` : "";
   }
 
+  function initTreatmentTimeline() {
+    const form = el("timelineForm");
+    const status = el("timelineStatus");
+    const results = el("treatmentTimeline");
+    const downloads = form.querySelectorAll("a[download]");
+    const clear = () => {
+      status.textContent = "";
+      results.replaceChildren();
+      for (const link of downloads) {
+        if (link.href) URL.revokeObjectURL(link.href);
+        link.removeAttribute("href");
+        link.hidden = true;
+      }
+    };
+    form.addEventListener("input", clear);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clear();
+      const text = el("timelineText").value;
+      if (!text.trim()) {
+        status.textContent = "请输入临床记录或论文摘录。";
+        return;
+      }
+      el("timelineFields").disabled = true;
+      status.textContent = "正在提取…";
+      try {
+        const response = await fetch("/api/treatment-timeline", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, source: el("timelineSource").value })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const timeline = await response.json();
+        status.textContent = timeline.events.length ? `提取到 ${timeline.events.length} 条事件。` : "未识别到治疗事件。";
+        if (!timeline.events.length) return;
+        results.innerHTML = timeline.events.map((row) => `
+          <article class="ev-card">
+            <strong class="ev-title">${row.date === "Unknown" ? "日期未知" : escapeText(row.date)}</strong>
+            ${row.treatment ? `<p>治疗：${escapeText(row.treatment)}</p>` : ""}
+            ${row.outcome ? `<p>结局：${escapeText(row.outcome)}</p>` : ""}
+            <blockquote>${escapeText(row.source_quote)}</blockquote>
+            <small class="ev-source">${escapeText(row.source_reference)}</small>
+          </article>`).join("");
+        for (const link of downloads) {
+          const format = link.dataset.export;
+          link.href = URL.createObjectURL(new Blob([timeline[format]], { type: `text/${format};charset=utf-8` }));
+          link.hidden = false;
+        }
+      } catch (error) {
+        status.textContent = `时间线提取失败（${error.message}）。`;
+      } finally {
+        el("timelineFields").disabled = false;
+      }
+    });
+  }
+
   async function runConsultation(mode, followup = false) {
     const payload = buildPayload();
     if (!payload.clinical_text) return;
@@ -627,6 +683,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initTreatmentTimeline();
     init().catch(() => { el("consultationStatus").textContent = "无法加载工作台目录。"; });
   });
 })();

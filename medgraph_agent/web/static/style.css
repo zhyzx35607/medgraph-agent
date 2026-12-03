@@ -248,6 +248,20 @@ select:focus {
   margin-top: 8px;
 }
 
+.treatment-timeline-panel summary { font-size: 15px; font-weight: 700; cursor: pointer; }
+.treatment-timeline-panel form { margin-top: 12px; }
+.treatment-timeline-panel fieldset { margin: 0; border: 0; padding: 0; }
+.treatment-timeline-panel .action-bar { flex-wrap: wrap; }
+.treatment-timeline-panel a { text-decoration: none; }
+.treatment-timeline-panel p { margin: 4px 0; }
+.treatment-timeline-panel blockquote {
+  margin: 6px 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .btn-primary {
   flex: 1;
   background: var(--primary);

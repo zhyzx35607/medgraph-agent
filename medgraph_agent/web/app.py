@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from medgraph_agent.benchmark import cached_offline_report
+from medgraph_agent.evidence_table import extract_papers
 from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.safety import medication_conflicts, safety_rules
@@ -173,6 +174,12 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
                  "source_type": item.source_type} for item in result.evidence],
              "unmet_criteria": result.unmet_criteria, "reason": result.reason}
             for result in matches]}
+
+    @application.post("/api/evidence-table/compare")
+    def compare_evidence_papers(request: EvidenceTableRequest) -> dict:
+        """Extract traceable study claims from papers supplied by the researcher."""
+        papers = [paper.model_dump() for paper in request.papers]
+        return {"studies": extract_papers(papers)}
 
     @application.post("/api/consult/stream")
     async def stream_consultation(request: ConsultationRequest) -> StreamingResponse:

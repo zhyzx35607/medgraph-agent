@@ -20,6 +20,7 @@ from medgraph_agent.fhir_bulk import (
 from medgraph_agent.kg_validator import validate_knowledge_with_counts
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
+from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
 
 
 def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
@@ -105,18 +106,26 @@ def main(argv: list[str] | None = None) -> int:
     fhir_p.add_argument("--max-bytes", type=int, default=64 * 1024 * 1024)
     fhir_p.add_argument("--max-record-bytes", type=int, default=1024 * 1024)
 
+    timeline_p = sub.add_parser("timeline", help="Extract and export a source-linked treatment timeline")
+    timeline_p.add_argument("input", type=Path, help="Clinical note or paper excerpt in UTF-8 text")
+    timeline_p.add_argument("--format", choices=("markdown", "csv"), default="markdown")
+    timeline_p.add_argument("--output", type=Path, help="Write the timeline to a file instead of stdout")
+
     args = parser.parse_args(argv)
 
-    if args.command == "ingest-fhir":
+    if args.command == "timeline":
         try:
-            report = ingest_file(args.input, IngestionLimits(
-                args.max_records, args.max_record_bytes, args.max_total_bytes
-            ))
-        except (OSError, ValueError) as exc:
-            print(f"medgraph ingest-fhir: {exc}", file=sys.stderr)
+            text = args.input.read_text(encoding="utf-8")
+            events = extract_timeline(text, source=args.input.name)
+            rendered = render_csv(events) if args.format == "csv" else render_markdown(events)
+            if args.output:
+                args.output.write_text(rendered, encoding="utf-8")
+            else:
+                sys.stdout.write(rendered)
+        except (OSError, UnicodeError) as exc:
+            print(f"medgraph timeline: {exc}", file=sys.stderr)
             return 2
-        print(json.dumps(report.summary(), ensure_ascii=False, sort_keys=True, indent=2))
-        return int(bool(report.rejected))
+        return 0
 
     if args.command == "validate-kg":
         errors, counts = validate_knowledge_with_counts()

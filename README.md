@@ -128,6 +128,19 @@ print("质控通过:", response.stage5_emr_guard.passed)
 
 Ingest bounded NDJSON exports with `medgraph ingest-fhir export.ndjson --store normalized.json`. The command emits a deterministic JSON summary and retains source and field provenance. The supported resource subset, limits, normalization rules, and conflict behavior are documented in [the FHIR bulk ingestion guide](docs/fhir-bulk-ingestion.md).
 
+## Source-Linked Treatment Timeline
+
+The offline extractor looks for date, intervention and outcome phrases in UTF-8 clinical notes or paper excerpts. Each row quotes the original text and names the source file, line and any section heading. Try the synthetic note from the repository root.
+
+```bash
+medgraph timeline docs/sample-treatment-note.txt
+medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.csv
+```
+
+The CLI prints Markdown to stdout by default. Use `--output timeline.md` to save it. Dates retain the precision given in the note (year, month or day), and `Unknown` dates appear last. The sample starts with aspirin in December 2023 and ends with undated physical therapy.
+
+In the workbench, run `medgraph serve` and open the **治疗时间线** panel. Enter a source filename or section, paste the text, then select **提取治疗时间线** to review the quotations and download either format.
+
 ## 4. 可选 OpenAI 兼容 LLM 增强模式
 
 在保持确定性图谱核心可解释性的前提下，可通过 `LLMConfig` 接入任意兼容 OpenAI `/chat/completions` 协议的本地或云端模型（如 vLLM、Ollama、OpenAI 等）：

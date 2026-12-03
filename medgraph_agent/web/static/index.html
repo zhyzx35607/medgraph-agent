@@ -123,6 +123,29 @@
       <!-- Optional LLM Brief -->
       <div id="llmBriefCard" class="panel brief-panel" hidden></div>
 
+      <details class="panel treatment-timeline-panel">
+        <summary>治疗时间线</summary>
+        <form id="timelineForm">
+          <fieldset id="timelineFields">
+            <div class="field-group">
+              <label for="timelineText">临床记录或论文摘录</label>
+              <textarea id="timelineText" rows="5" maxlength="1000000" required placeholder="粘贴包含治疗或结局的原文…"></textarea>
+            </div>
+            <div class="field-group">
+              <label for="timelineSource">来源文件或章节（选填）</label>
+              <input id="timelineSource" type="text" maxlength="500" placeholder="例如：住院记录，第 3 节" />
+            </div>
+            <div class="action-bar">
+              <button type="submit" class="btn-primary">提取治疗时间线</button>
+              <a class="btn-secondary" download="treatment-timeline.csv" data-export="csv" hidden>下载 CSV</a>
+              <a class="btn-secondary" download="treatment-timeline.md" data-export="markdown" hidden>下载 Markdown</a>
+            </div>
+          </fieldset>
+        </form>
+        <p id="timelineStatus" class="meta-text" role="status"></p>
+        <div id="treatmentTimeline" class="evidence-list"></div>
+      </details>
+
       <!-- Stage 1 & Stage 2 Row -->
       <div class="two-col">
         <article class="panel">

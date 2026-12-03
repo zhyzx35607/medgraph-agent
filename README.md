@@ -96,6 +96,15 @@ medgraph demo --case ambiguous_red_eye
 medgraph demo --case qc_conflict_demo --json
 ```
 
+### 比较本地论文
+导入 TXT 或 Markdown 论文，按论文列出研究人群、干预和结局，并为支持语句保留文件名、章节与原文引文。未检出的字段留空；报告发现与作者解释分开显示。示例仅用于比较文本，不提供治疗建议。
+
+```bash
+python -m medgraph_agent.evidence_table compare examples/evidence-papers --output /tmp/evidence-table.md
+```
+
+也可启动下方工作台，点击 **Evidence Table** 导入并编辑比较表，再导出 Markdown 或 CSV。
+
 ### 启动 FastAPI + 交互式 Web 推理透视工作台
 ```bash
 medgraph serve --host 127.0.0.1 --port 8000

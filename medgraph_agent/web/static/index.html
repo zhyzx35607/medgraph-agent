@@ -23,6 +23,7 @@
     <div class="header-metrics" id="headerMetrics">
       <span class="metric-chip">图谱加载中...</span>
     </div>
+    <button type="button" id="openEvidenceTableBtn" class="btn-secondary">Evidence Table · 论文证据对照</button>
   </header>
 
   <main class="workspace-grid">
@@ -201,6 +202,26 @@
       </div>
     </section>
   </main>
+
+  <section id="evidenceTablePanel" class="panel evidence-table-panel" aria-labelledby="evidenceTableTitle" hidden>
+    <div class="panel-header">
+      <div>
+        <h2 id="evidenceTableTitle">Evidence Table · 论文证据对照</h2>
+        <p class="meta-text">导入 TXT / Markdown 后整理研究人群、干预、结局与引文。结果只提取文本证据，不提供治疗建议。</p>
+      </div>
+      <button type="button" id="closeEvidenceTableBtn" class="btn-secondary">关闭</button>
+    </div>
+    <div class="evidence-controls">
+      <label for="evidencePaperFiles">选择论文文件</label>
+      <input id="evidencePaperFiles" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple />
+      <button type="button" id="extractEvidenceBtn" class="btn-primary">生成对照表</button>
+      <button type="button" id="exportEvidenceCsvBtn" class="btn-secondary" disabled>导出 CSV</button>
+      <button type="button" id="exportEvidenceMarkdownBtn" class="btn-secondary" disabled>导出 Markdown</button>
+      <span id="evidenceTableStatus" class="meta-text" role="status" aria-live="polite">请选择一个或多个 .txt / .md 文件。</span>
+    </div>
+    <p class="evidence-legend"><strong>报告发现</strong>为论文直接陈述；<strong>解释</strong>单独列出。点击每条引文可查看原文及章节。空白表示文本中未找到支持内容。</p>
+    <div id="evidenceTableContainer" class="evidence-table-scroll" aria-live="polite"></div>
+  </section>
 
   <script src="/static/app.js"></script>
 </body>

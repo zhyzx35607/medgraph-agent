@@ -124,6 +124,10 @@ print("质控通过:", response.stage5_emr_guard.passed)
 
 ---
 
+## FHIR Bulk Export Ingestion
+
+Ingest bounded NDJSON exports with `medgraph ingest-fhir export.ndjson --store normalized.json`. The command emits a deterministic JSON summary and retains source and field provenance. The supported resource subset, limits, normalization rules, and conflict behavior are documented in [the FHIR bulk ingestion guide](docs/fhir-bulk-ingestion.md).
+
 ## 4. 可选 OpenAI 兼容 LLM 增强模式
 
 在保持确定性图谱核心可解释性的前提下，可通过 `LLMConfig` 接入任意兼容 OpenAI `/chat/completions` 协议的本地或云端模型（如 vLLM、Ollama、OpenAI 等）：

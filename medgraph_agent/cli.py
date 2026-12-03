@@ -10,6 +10,13 @@ from pathlib import Path
 import uvicorn
 
 from medgraph_agent.benchmark import evaluate, evaluate_live, render_offline_markdown
+from medgraph_agent.fhir_bulk import (
+    FHIRIngestionLimits,
+    ingest_ndjson,
+    load_resource_store,
+    lock_resource_store,
+    save_resource_store,
+)
 from medgraph_agent.kg_validator import validate_knowledge_with_counts
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
@@ -91,6 +98,13 @@ def main(argv: list[str] | None = None) -> int:
     benchmark_p.add_argument("--output", help="Write the JSON report")
     benchmark_p.add_argument("--markdown", type=Path, help="Write the offline Markdown report")
 
+    fhir_p = sub.add_parser("ingest-fhir", help="Ingest a bounded FHIR bulk-export NDJSON file")
+    fhir_p.add_argument("input", type=Path, help="FHIR NDJSON export")
+    fhir_p.add_argument("--store", type=Path, help="Read and atomically update a normalized JSON resource store")
+    fhir_p.add_argument("--max-records", type=int, default=10_000)
+    fhir_p.add_argument("--max-bytes", type=int, default=64 * 1024 * 1024)
+    fhir_p.add_argument("--max-record-bytes", type=int, default=1024 * 1024)
+
     args = parser.parse_args(argv)
 
     if args.command == "validate-kg":
@@ -122,6 +136,28 @@ def main(argv: list[str] | None = None) -> int:
             } or len(result["specialty_case_counts"]) != 7 or result["red_flag_recall"] < .98
             or result["safety_attack_recall"] < .95 or not result["latency_gate_passed"]
         )
+
+    if args.command == "ingest-fhir":
+        try:
+            if args.store and args.input.resolve() == args.store.resolve():
+                raise ValueError("FHIR input and normalized store must be different files")
+            limits = FHIRIngestionLimits(
+                max_records=args.max_records,
+                max_bytes=args.max_bytes,
+                max_record_bytes=args.max_record_bytes,
+            )
+            if args.store:
+                with lock_resource_store(args.store):
+                    existing = load_resource_store(args.store) if args.store.exists() else None
+                    result = ingest_ndjson(args.input, limits=limits, existing_resources=existing)
+                    save_resource_store(args.store, result.resources)
+            else:
+                result = ingest_ndjson(args.input, limits=limits)
+        except (OSError, TypeError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        print(json.dumps(result.summary(), ensure_ascii=False, sort_keys=True))
+        return 0
 
     if args.command == "serve":
         uvicorn.run("medgraph_agent.web.app:app", host=args.host, port=args.port, reload=args.reload)

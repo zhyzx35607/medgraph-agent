@@ -7,7 +7,8 @@ from io import StringIO
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -15,6 +16,7 @@ from pydantic import BaseModel, Field
 from medgraph_agent.benchmark import cached_offline_report
 from medgraph_agent.evidence_table import extract_papers
 from medgraph_agent.kg_validator import validate_or_raise
+from medgraph_agent.patient_summary import build_patient_brief, render_html, render_text
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.safety import medication_conflicts, safety_rules
 from medgraph_agent.schemas import (
@@ -54,7 +56,17 @@ class EvidencePaperRequest(BaseModel):
 
 
 class EvidenceTableRequest(BaseModel):
-    papers: list[EvidencePaperRequest]
+    papers: list[EvidencePaperRequest] = Field(min_length=1, max_length=100)
+
+
+class PatientBriefRequest(BaseModel):
+    timeline_text: str = Field(min_length=1, max_length=1_000_000)
+    timeline_source: str = Field(default="", max_length=500)
+    event_indexes: list[int] = Field(default_factory=list, max_length=200)
+    guideline_ids: list[str] = Field(default_factory=list, max_length=20)
+    questions: list[str] = Field(default_factory=list, max_length=30)
+    current_medications: list[str] = Field(default_factory=list, max_length=24)
+    sections: dict[str, str] = Field(default_factory=dict)
 
 
 def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
@@ -145,6 +157,52 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
             "events": events,
             "csv": render_csv(events),
             "markdown": render_markdown(events),
+        }
+
+    @application.get("/api/treatment-timeline/sample")
+    def sample_treatment_timeline() -> dict:
+        sample_file = Path(__file__).resolve().parents[1] / "data" / "sample_patient_brief_note.txt"
+        return {"text": sample_file.read_text(encoding="utf-8"), "source": "Bundled de-identified sample"}
+
+    @application.post("/api/patient-brief")
+    def patient_brief(request: PatientBriefRequest) -> dict:
+        """Build a patient-facing brief only from server-verified source excerpts."""
+        source = request.timeline_source.strip() or "Pasted text"
+        all_events = extract_timeline(request.timeline_text, source=source)
+        if any(index < 0 or index >= len(all_events) for index in request.event_indexes):
+            raise HTTPException(
+                status_code=422,
+                detail="Selected timeline event is no longer available; extract the timeline again.",
+            )
+        selected_events = [all_events[index] for index in dict.fromkeys(request.event_indexes)]
+        known_guidelines = {guideline.id: guideline for guideline in pipeline.retriever.guidelines}
+        if any(guideline_id not in known_guidelines for guideline_id in request.guideline_ids):
+            raise HTTPException(status_code=422, detail="Selected guideline evidence is not in the bundled catalog.")
+        selected_guidelines = [known_guidelines[guideline_id] for guideline_id in dict.fromkeys(request.guideline_ids)]
+        evidence_cards = [
+            {
+                "guideline_id": item.id,
+                "title": item.title,
+                "source": item.source,
+                "year": item.year,
+                "evidence_level": item.evidence_level,
+                "grade": item.grade,
+                "key_points": item.key_points,
+                "differential_pearls": item.differential_pearls,
+            }
+            for item in selected_guidelines
+        ]
+        brief = build_patient_brief(
+            selected_events,
+            evidence_cards,
+            questions=request.questions,
+            current_medications=request.current_medications,
+            sections=request.sections,
+        )
+        return {
+            "brief": jsonable_encoder(brief),
+            "html": render_html(brief),
+            "text": render_text(brief),
         }
 
     @application.get("/api/safety-rules")

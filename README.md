@@ -163,6 +163,10 @@ The CLI prints Markdown to stdout by default. Use `--output timeline.md` to save
 
 In the workbench, run `medgraph serve` and open the **治疗时间线** panel. Enter a source filename or section, paste the text, then select **提取治疗时间线** to review the quotations and download either format.
 
+### Patient-Friendly Treatment Brief
+
+In the workbench, choose **载入捆绑示例记录** or paste a note and extract its timeline. For the bundled example, the same note is also loaded into the clinical input; run the five-stage workflow to retrieve guideline cards from that record. Select the timeline entries and relevant Stage 4 guideline cards, edit the clinician notes and discussion questions, then choose **生成患者摘要**. Open the HTML export to review inline citations and print or save as PDF, or download the concise text version. Guideline cards are contextual evidence, not patient-specific facts; review that each selected card applies to the timeline. Unverified questions and clinician-entered notes are labeled separately from cited source facts.
+
 ## 4. 可选 OpenAI 兼容 LLM 增强模式
 
 在保持确定性图谱核心可解释性的前提下，可通过 `LLMConfig` 接入任意兼容 OpenAI `/chat/completions` 协议的本地或云端模型（如 vLLM、Ollama、OpenAI 等）：

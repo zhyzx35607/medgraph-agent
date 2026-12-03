@@ -107,17 +107,6 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
-    if args.command == "ingest-fhir":
-        try:
-            report = ingest_file(args.input, IngestionLimits(
-                args.max_records, args.max_record_bytes, args.max_total_bytes
-            ))
-        except (OSError, ValueError) as exc:
-            print(f"medgraph ingest-fhir: {exc}", file=sys.stderr)
-            return 2
-        print(json.dumps(report.summary(), ensure_ascii=False, sort_keys=True, indent=2))
-        return int(bool(report.rejected))
-
     if args.command == "validate-kg":
         errors, counts = validate_knowledge_with_counts()
         if errors:

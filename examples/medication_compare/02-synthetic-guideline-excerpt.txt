@@ -1,0 +1,7 @@
+Synthetic example only — not a real guideline and not clinical guidance.
+
+Regimen: Metformin
+Indication: type 2 diabetes (example indication)
+Dose: 1000 mg
+Schedule: once each evening
+Outcome: not reported in this excerpt

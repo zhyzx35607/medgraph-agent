@@ -48,6 +48,15 @@ class TreatmentTimelineRequest(BaseModel):
     source: str = Field(default="", max_length=500)
 
 
+class EvidencePaperRequest(BaseModel):
+    filename: str
+    text: str
+
+
+class EvidenceTableRequest(BaseModel):
+    papers: list[EvidencePaperRequest]
+
+
 def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(

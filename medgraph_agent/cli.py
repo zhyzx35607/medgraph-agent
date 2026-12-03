@@ -17,6 +17,7 @@ from medgraph_agent.fhir_bulk import (
     lock_resource_store,
     save_resource_store,
 )
+from medgraph_agent.guideline_compare import compare_guidelines, to_csv, to_markdown
 from medgraph_agent.kg_validator import validate_knowledge_with_counts
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
@@ -111,6 +112,17 @@ def main(argv: list[str] | None = None) -> int:
     timeline_p.add_argument("--format", choices=("markdown", "csv"), default="markdown")
     timeline_p.add_argument("--output", type=Path, help="Write the timeline to a file instead of stdout")
 
+    guideline_p = sub.add_parser(
+        "guideline-compare",
+        help="Compare local guideline text by topic with source-linked recommendations",
+    )
+    guideline_p.add_argument("files", nargs="+", type=Path, help="TXT or Markdown guideline text files")
+    guideline_p.add_argument("--topic", action="append", required=True, help="Topic to compare (repeatable)")
+    guideline_p.add_argument("--format", choices=("markdown", "csv"), default="markdown")
+    guideline_p.add_argument("--output", type=Path, help="Write the comparison board to a file")
+    guideline_p.add_argument("--filter-topic", help="Show only rows for this topic")
+    guideline_p.add_argument("--filter-guideline", help="Show only rows for this guideline filename")
+
     args = parser.parse_args(argv)
 
     if args.command == "timeline":
@@ -124,6 +136,25 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(rendered)
         except (OSError, UnicodeError) as exc:
             print(f"medgraph timeline: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "guideline-compare":
+        try:
+            sources = [(path.name, path.read_text(encoding="utf-8-sig")) for path in args.files]
+            board = compare_guidelines(sources, args.topic)
+            render = to_csv if args.format == "csv" else to_markdown
+            rendered = render(
+                board,
+                topic_filter=args.filter_topic,
+                guideline_filter=args.filter_guideline,
+            )
+            if args.output:
+                args.output.write_text(rendered, encoding="utf-8", newline="")
+            else:
+                sys.stdout.write(rendered)
+        except (OSError, UnicodeError, TypeError, ValueError) as exc:
+            print(f"medgraph guideline-compare: {exc}", file=sys.stderr)
             return 2
         return 0
 

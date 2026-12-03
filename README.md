@@ -105,6 +105,19 @@ python -m medgraph_agent.evidence_table compare examples/evidence-papers --outpu
 
 也可启动下方工作台，点击 **Evidence Table** 导入并编辑比较表，再导出 Markdown 或 CSV。
 
+### 比较临床指南
+为每个本地 TXT、Markdown 或从 PDF 提取的文本文件指定一个或多个主题，生成可编辑的推荐比较表。每行保留人群、干预、推荐措辞、证据措辞、发布日期、原文引文和章节/行号。相互冲突的推荐会在 Markdown 与 CSV 中标示。
+
+```bash
+medgraph guideline-compare \
+  examples/guideline-compare/guideline-alpha.md \
+  examples/guideline-compare/guideline-beta.txt \
+  --topic "early mobilization" \
+  --format markdown --output examples/guideline-compare/comparison-board.md
+```
+
+使用 `--filter-topic` 或 `--filter-guideline` 可缩小导出范围。Markdown 表格和 CSV 都适合在评审会议前继续编辑。
+
 ### 启动 FastAPI + 交互式 Web 推理透视工作台
 ```bash
 medgraph serve --host 127.0.0.1 --port 8000

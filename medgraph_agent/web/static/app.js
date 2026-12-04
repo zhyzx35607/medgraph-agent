@@ -9,6 +9,9 @@
   let lastCase = "";
   let latestTimeline = null;
   let patientBriefHtmlUrl = "";
+  let activeReport = null;
+  let selectedReportTerms = new Set();
+  let reportTermsById = new Map();
   const markupEscapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const escapeText = (value) => String(value).replace(/[&<>"']/g, (char) => markupEscapes[char]);
 
@@ -883,6 +886,360 @@
     });
   }
 
+  const syntheticReport = `Wholly synthetic teaching report. No real person or clinical event is represented.
+
+Findings: The fictional patient has a history of hypertension. MRI describes a small, stable cyst.
+Referral note: MS appears in the source text without surrounding context.
+
+This example demonstrates terminology lookup only and contains no patient-specific interpretation.`;
+
+  function reportGlossaryOwner() {
+    const key = "medgraph-report-glossary-owner";
+    let ownerId = window.localStorage.getItem(key);
+    if (!ownerId) {
+      const randomBytes = window.crypto.getRandomValues(new Uint8Array(16));
+      ownerId = Array.from(randomBytes, (value) => value.toString(16).padStart(2, "0")).join("");
+      window.localStorage.setItem(key, ownerId);
+    }
+    return ownerId;
+  }
+
+  function reportGlossaryHeaders(existingHeaders) {
+    const headers = new Headers(existingHeaders || {});
+    headers.set("X-Report-Glossary-Owner", reportGlossaryOwner());
+    return headers;
+  }
+
+  async function reportApi(path, options = {}) {
+    const response = await fetch(path, { ...options, headers: reportGlossaryHeaders(options.headers) });
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      throw new Error(detail.detail || `HTTP ${response.status}`);
+    }
+    return response.json();
+  }
+
+  function safeSourceUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value, window.location.href);
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+    } catch (_error) {
+      return "";
+    }
+  }
+
+  function isResolvedTerm(term) {
+    return term.status === "resolved" || term.status === "explained";
+  }
+
+  function termLabel(term) {
+    return term.term || term.label || "未命名术语";
+  }
+
+  function appendSourceDetails(container, term) {
+    if (term.source) {
+      const source = document.createElement("p");
+      source.className = "report-term-source";
+      source.textContent = `来源：${term.source}`;
+      const sourceUrl = safeSourceUrl(term.source_url);
+      if (sourceUrl) {
+        const link = document.createElement("a");
+        link.href = sourceUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "查看来源";
+        source.append(" · ", link);
+      }
+      container.append(source);
+    }
+    if (term.retrieved_at) {
+      const retrieved = document.createElement("p");
+      retrieved.className = "report-term-date";
+      retrieved.textContent = `检索日期：${term.retrieved_at}`;
+      container.append(retrieved);
+    }
+  }
+
+  function appendTermExplanation(container, term) {
+    const heading = document.createElement("strong");
+    heading.textContent = termLabel(term);
+    const status = document.createElement("span");
+    status.className = `report-term-status ${isResolvedTerm(term) ? "resolved" : term.status || "unresolved"}`;
+    status.textContent = isResolvedTerm(term) ? "有来源的简明解释" :
+      term.status === "ambiguous" ? "缩写有歧义，需结合上下文确认" : "未找到可靠解释";
+    const explanation = document.createElement("p");
+    explanation.className = "report-term-explanation";
+    explanation.textContent = isResolvedTerm(term) && term.explanation
+      ? term.explanation : "此处不作推测，请向报告作者或临床团队确认其含义。";
+    container.append(heading, status, explanation);
+    appendSourceDetails(container, term);
+  }
+
+  function showReportTerm(termId) {
+    const term = reportTermsById.get(String(termId));
+    if (!term) return;
+    const detail = el("reportTermDetail");
+    detail.replaceChildren();
+    appendTermExplanation(detail, term);
+  }
+
+  function codePointToUtf16Offsets(text) {
+    const offsets = [0];
+    let utf16Offset = 0;
+    for (const character of text) {
+      utf16Offset += character.length;
+      offsets.push(utf16Offset);
+    }
+    return offsets;
+  }
+
+  function renderReportOccurrences(report) {
+    const documentText = el("reportDocumentText");
+    documentText.replaceChildren();
+    const ordered = [...(report.occurrences || [])].sort((left, right) => left.start - right.start || left.end - right.end);
+    let cursor = 0;
+    const utf16Offsets = codePointToUtf16Offsets(report.text);
+    const occurrenceIndex = new Map();
+    ordered.forEach((occurrence, index) => occurrenceIndex.set(String(occurrence.id), index));
+    for (const [index, occurrence] of ordered.entries()) {
+      if (!Number.isInteger(occurrence.start) || !Number.isInteger(occurrence.end) ||
+          occurrence.start < 0 || occurrence.end <= occurrence.start || occurrence.end >= utf16Offsets.length) continue;
+      const start = utf16Offsets[occurrence.start];
+      const end = utf16Offsets[occurrence.end];
+      if (start < cursor || end <= start) continue;
+      documentText.append(document.createTextNode(report.text.slice(cursor, start)));
+      const termId = String(occurrence.term_id);
+      const term = reportTermsById.get(termId);
+      const highlight = document.createElement("button");
+      highlight.type = "button";
+      highlight.className = `report-highlight ${term?.status || occurrence.status || "unresolved"}`;
+      highlight.id = `report-occurrence-${index}`;
+      highlight.dataset.termId = termId;
+      highlight.textContent = report.text.slice(start, end);
+      highlight.setAttribute("aria-label", `查看术语 ${highlight.textContent}`);
+      highlight.addEventListener("click", () => showReportTerm(termId));
+      documentText.append(highlight);
+      cursor = end;
+    }
+    documentText.append(document.createTextNode(report.text.slice(cursor)));
+    return occurrenceIndex;
+  }
+
+  function renderReportTerms(report, occurrenceIndex) {
+    const list = el("reportTermList");
+    list.replaceChildren();
+    reportTermsById = new Map((report.terms || []).map((term) => [String(term.id), term]));
+    if (!reportTermsById.size) {
+      list.textContent = "未识别到词典中的术语或缩写。";
+      el("reportTermDetail").textContent = "选择一个词语查看说明。";
+      return;
+    }
+    [...reportTermsById.values()].forEach((term, index) => {
+      const card = document.createElement("article");
+      card.className = "report-term-card";
+      const selectLabel = document.createElement("label");
+      selectLabel.className = "report-term-select";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = selectedReportTerms.has(String(term.id));
+      checkbox.dataset.termId = String(term.id);
+      checkbox.addEventListener("change", () => {
+        const id = String(term.id);
+        if (checkbox.checked) selectedReportTerms.add(id);
+        else selectedReportTerms.delete(id);
+        el("saveReportGlossaryBtn").disabled = selectedReportTerms.size === 0;
+      });
+      const termButton = document.createElement("button");
+      termButton.type = "button";
+      termButton.className = "report-term-button";
+      termButton.textContent = termLabel(term);
+      termButton.addEventListener("click", () => showReportTerm(term.id));
+      const status = document.createElement("span");
+      status.className = `report-term-status ${isResolvedTerm(term) ? "resolved" : term.status || "unresolved"}`;
+      status.textContent = isResolvedTerm(term) ? "已解释" : term.status === "ambiguous" ? "有歧义" : "未解析";
+      selectLabel.append(checkbox, termButton, status);
+      card.append(selectLabel);
+      const links = document.createElement("div");
+      links.className = "report-occurrence-links";
+      for (const [linkIndex, occurrenceId] of (term.occurrence_ids || []).entries()) {
+        const reportIndex = occurrenceIndex.get(String(occurrenceId));
+        if (reportIndex === undefined) continue;
+        const link = document.createElement("a");
+        link.href = `#report-occurrence-${reportIndex}`;
+        link.textContent = `原文位置 ${linkIndex + 1}`;
+        links.append(link);
+      }
+      card.append(links);
+      list.append(card);
+      if (index === 0) showReportTerm(term.id);
+    });
+  }
+
+  function renderReport(report) {
+    activeReport = report;
+    selectedReportTerms = new Set();
+    reportTermsById = new Map((report.terms || []).map((term) => [String(term.id), term]));
+    el("saveReportGlossaryBtn").disabled = true;
+    el("reportReaderWorkspace").hidden = false;
+    el("reportGlossaryStatus").textContent = `已扫描“${report.source || "报告"}”，原文未被改写。`;
+    const occurrenceIndex = renderReportOccurrences(report);
+    renderReportTerms(report, occurrenceIndex);
+  }
+
+  function appendSavedGlossary(termList, term) {
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = termLabel(term);
+    item.append(title);
+    const status = document.createElement("span");
+    status.className = `report-term-status ${isResolvedTerm(term) ? "resolved" : term.status || "unresolved"}`;
+    status.textContent = isResolvedTerm(term) ? "有来源的简明解释" :
+      term.status === "ambiguous" ? "缩写有歧义，需确认" : "未找到可靠解释";
+    item.append(status);
+    const explanation = document.createElement("p");
+    explanation.textContent = isResolvedTerm(term) && term.explanation
+      ? term.explanation : "此处不作推测，请向报告作者或临床团队确认其含义。";
+    item.append(explanation);
+    appendSourceDetails(item, term);
+    const excerpts = Array.isArray(term.excerpts) ? term.excerpts : term.excerpt ? [term.excerpt] : [];
+    for (const excerpt of excerpts) {
+      const quote = document.createElement("blockquote");
+      quote.textContent = typeof excerpt === "string" ? excerpt : excerpt.excerpt || "";
+      item.append(quote);
+    }
+    termList.append(item);
+  }
+
+  async function openSavedGlossary(id) {
+    const status = el("savedGlossariesStatus");
+    const detail = el("savedGlossaryDetail");
+    status.textContent = "正在打开已保存的术语表…";
+    try {
+      const glossary = await reportApi(`/api/report-glossary/glossaries/${encodeURIComponent(id)}`);
+      detail.replaceChildren();
+      const title = document.createElement("h4");
+      title.textContent = glossary.title || "个人术语表";
+      const created = document.createElement("p");
+      created.className = "meta-text";
+      created.textContent = `保存时间：${glossary.created_at || "未知"}`;
+      const interpretation = document.createElement("p");
+      interpretation.className = "brief-notice";
+      interpretation.textContent = "以下为术语解释和报告原文摘录，不是对个人健康状况的医学解释。";
+      const terms = document.createElement("ul");
+      terms.className = "saved-glossary-terms";
+      (glossary.terms || []).forEach((term) => appendSavedGlossary(terms, term));
+      const exportLink = document.createElement("a");
+      exportLink.className = "btn-secondary saved-glossary-export";
+      exportLink.href = `/api/report-glossary/glossaries/${encodeURIComponent(id)}/export`;
+      exportLink.textContent = "下载术语表与原文摘录";
+      exportLink.addEventListener("click", async (event) => {
+        event.preventDefault();
+        try {
+          const response = await fetch(exportLink.href, { headers: reportGlossaryHeaders() });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const downloadUrl = URL.createObjectURL(await response.blob());
+          const download = document.createElement("a");
+          download.href = downloadUrl;
+          download.download = "medical-report-glossary.html";
+          download.click();
+          URL.revokeObjectURL(downloadUrl);
+        } catch (error) {
+          status.textContent = `无法下载术语表：${error.message}`;
+        }
+      });
+      detail.append(title, created, interpretation, terms, exportLink);
+      detail.hidden = false;
+      status.textContent = "已打开个人术语表。";
+    } catch (error) {
+      status.textContent = `无法打开术语表：${error.message}`;
+    }
+  }
+
+  async function refreshSavedGlossaries() {
+    const status = el("savedGlossariesStatus");
+    const list = el("savedGlossaryList");
+    try {
+      const glossaries = await reportApi("/api/report-glossary/glossaries");
+      list.replaceChildren();
+      for (const glossary of glossaries) {
+        const item = document.createElement("li");
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "btn-link saved-glossary-open";
+        open.textContent = glossary.title || "个人术语表";
+        open.addEventListener("click", () => openSavedGlossary(glossary.id));
+        const meta = document.createElement("span");
+        meta.className = "meta-text";
+        meta.textContent = `${glossary.created_at || ""}${glossary.term_count != null ? ` · ${glossary.term_count} 个术语` : ""}`;
+        item.append(open, meta);
+        list.append(item);
+      }
+      status.textContent = glossaries.length ? `已保存 ${glossaries.length} 份术语表。` : "还没有保存的个人术语表。";
+    } catch (error) {
+      status.textContent = `无法读取已保存的术语表：${error.message}`;
+    }
+  }
+
+  function initReportGlossary() {
+    el("loadSyntheticReportBtn").addEventListener("click", () => {
+      el("reportText").value = syntheticReport;
+      el("reportSource").value = "Wholly synthetic teaching report";
+      el("reportGlossaryStatus").textContent = "已载入全合成示例文本。";
+    });
+    el("reportFile").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      el("reportText").value = await file.text();
+      el("reportSource").value = file.name;
+      el("reportGlossaryStatus").textContent = `已载入 ${file.name}。`;
+    });
+    el("readReportBtn").addEventListener("click", async () => {
+      const text = el("reportText").value;
+      if (!text.trim()) {
+        el("reportGlossaryStatus").textContent = "请粘贴报告文本或载入一个文本文件。";
+        return;
+      }
+      const button = el("readReportBtn");
+      button.disabled = true;
+      el("reportGlossaryStatus").textContent = "正在识别报告中的术语…";
+      try {
+        const report = await reportApi("/api/report-glossary/read", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, source: el("reportSource").value.trim() || "Pasted report" })
+        });
+        renderReport(report);
+      } catch (error) {
+        el("reportGlossaryStatus").textContent = `无法读取报告：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    el("saveReportGlossaryBtn").addEventListener("click", async () => {
+      if (!activeReport || !selectedReportTerms.size) return;
+      const button = el("saveReportGlossaryBtn");
+      button.disabled = true;
+      el("reportGlossaryStatus").textContent = "正在保存所选术语…";
+      try {
+        const glossary = await reportApi("/api/report-glossary/glossaries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ document_id: activeReport.document_id, selected_term_ids: [...selectedReportTerms] })
+        });
+        el("reportGlossaryStatus").textContent = "术语表已保存，可在下方重新打开或下载。";
+        await refreshSavedGlossaries();
+        if (glossary.id) await openSavedGlossary(glossary.id);
+      } catch (error) {
+        el("reportGlossaryStatus").textContent = `无法保存术语表：${error.message}`;
+      } finally {
+        button.disabled = selectedReportTerms.size === 0;
+      }
+    });
+    el("refreshReportGlossariesBtn").addEventListener("click", () => { void refreshSavedGlossaries(); });
+    void refreshSavedGlossaries();
+  }
+
   async function init() {
     const res = await fetch("/api/catalog");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -953,6 +1310,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initTreatmentTimeline();
+    initReportGlossary();
     init().catch(() => { el("consultationStatus").textContent = "无法加载工作台目录。"; });
   });
 })();

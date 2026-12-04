@@ -129,6 +129,12 @@ medgraph serve --host 127.0.0.1 --port 8000
 - 红旗危重症告警横幅与循证指南证据卡
 - 结构化病历摘要与 Blocker 级用药冲突拦截报告
 
+### Plain-Language Report Glossary
+
+Open the **Report Glossary** panel to paste report text or load a UTF-8 `.txt` or `.md` file. Recognized terms are highlighted in the unchanged report text. Select a term to see a concise explanation, its source link, and retrieval date. Abbreviations without a single supported meaning are marked ambiguous or unresolved rather than expanded by guesswork.
+
+Select terms to save a glossary, reopen it after restarting the workbench, or download an HTML document containing source-attributed definitions and quoted excerpts from the original report. The glossary explains terminology only. It does not provide patient-specific interpretation or a diagnosis. The bundled example report is wholly synthetic.
+
 ### Python SDK 调用示例
 ```python
 from medgraph_agent import ConsultationRequest, MedGraphPipeline, PatientProfile

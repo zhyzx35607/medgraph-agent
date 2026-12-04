@@ -1,0 +1,9 @@
+date,analyte,value,unit,reference_low,reference_high,source,source_row
+2025-01-10,Hemoglobin,13.8,g/dL,12.0,16.0,https://example.org/records/labs#hemoglobin-2025-01-10,HGB-001
+2025-04-10,Hemoglobin,13.4,g/dL,12.0,16.0,https://example.org/records/labs#hemoglobin-2025-04-10,HGB-002
+2025-07-10,Hemoglobin,,g/dL,12.0,16.0,https://example.org/records/labs#hemoglobin-2025-07-10,HGB-003
+2025-10-10,Hemoglobin,12.2,g/dL,12.0,16.0,https://example.org/records/labs#hemoglobin-2025-10-10,HGB-004
+2025-01-10,Ferritin,42,ng/mL,15,150,https://example.org/records/labs#ferritin-2025-01-10,FER-001
+2025-04-10,Ferritin,29,ng/mL,15,150,https://example.org/records/labs#ferritin-2025-04-10,FER-002
+2025-07-10,Ferritin,18,ng/mL,15,150,https://example.org/records/labs#ferritin-2025-07-10,FER-003
+2025-10-10,Ferritin,8,ng/mL,15,150,https://example.org/records/labs#ferritin-2025-10-10,FER-004

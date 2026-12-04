@@ -3,11 +3,10 @@
 
 from __future__ import annotations
 
-import io
 import json
 import os
+import subprocess
 import tempfile
-from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -15,8 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
-    from medgraph_agent.cli import main as cli_main
-
     with tempfile.TemporaryDirectory(prefix=".family-history-smoke-", dir=ROOT) as temp_dir:
         store = Path(temp_dir) / "family-history.json"
         markdown_path = Path(temp_dir) / "family-history.md"
@@ -25,15 +22,19 @@ def main() -> int:
         environment["MEDGRAPH_FAMILY_HISTORY_PATH"] = str(store)
 
         def run(*arguments: str) -> str:
-            output = io.StringIO()
-            with patch.dict(os.environ, environment), redirect_stdout(output), redirect_stderr(output):
-                return_code = cli_main(["family-history", *arguments])
-            if return_code:
+            result = subprocess.run(
+                ["medgraph", "family-history", *arguments],
+                env=environment,
+                capture_output=True,
+                check=False,
+                text=True,
+            )
+            if result.returncode:
                 raise AssertionError(
                     f"Command failed: medgraph family-history {' '.join(arguments)}\n"
-                    f"{output.getvalue()}"
+                    f"{result.stdout}{result.stderr}"
                 )
-            return output.getvalue()
+            return result.stdout
 
         def record() -> dict:
             return json.loads(store.read_text(encoding="utf-8"))

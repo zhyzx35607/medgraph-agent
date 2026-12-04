@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 import httpx
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -102,6 +102,16 @@ class PatientBriefRequest(BaseModel):
     sections: dict[str, str] = Field(default_factory=dict)
 
 
+class ReportReadRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1_000_000)
+    source: str = Field(default="Uploaded report", max_length=500)
+
+
+class ReportGlossarySaveRequest(BaseModel):
+    document_id: str = Field(min_length=1, max_length=100)
+    selected_term_ids: list[str] = Field(min_length=1, max_length=200)
+
+
 class FamilyRelativeRequest(BaseModel):
     relationship: str = Field(min_length=1, max_length=120)
     side: str = "unknown"
@@ -125,7 +135,27 @@ class FamilyConditionEditRequest(BaseModel):
     source_note: str | None = Field(default=None, max_length=2000)
 
 
-def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+def _load_report_glossaries(storage_path: Path) -> list[dict]:
+    if not storage_path.exists():
+        return []
+    os.chmod(storage_path, 0o600)
+    return json.loads(storage_path.read_text(encoding="utf-8"))
+
+
+def _write_report_glossaries(storage_path: Path, glossaries: list[dict]) -> None:
+    storage_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    temporary_path = storage_path.with_suffix(storage_path.suffix + ".tmp")
+    file_descriptor = os.open(temporary_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(file_descriptor, "w", encoding="utf-8") as storage_file:
+        json.dump(glossaries, storage_file, ensure_ascii=False, indent=2)
+    os.replace(temporary_path, storage_path)
+    os.chmod(storage_path, 0o600)
+
+
+def create_app(
+    llm_transport: httpx.AsyncBaseTransport | None = None,
+    report_glossary_path: Path | None = None,
+) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
         title="MedGraph-Agent API",

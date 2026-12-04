@@ -171,6 +171,22 @@ The CLI prints Markdown to stdout by default. Use `--output timeline.md` to save
 
 In the workbench, run `medgraph serve` and open the **治疗时间线** panel. Enter a source filename or section, paste the text, then select **提取治疗时间线** to review the quotations and download either format.
 
+## Prepare Questions for a Clinical Visit
+
+Create a local, editable checklist from selected UTF-8 notes. Each nonblank source line becomes a question prompt with the exact excerpt and `file:line` reference attached. Add your own uncited questions with `--suggestion`, or use `add` after creating the draft.
+
+```bash
+medgraph visit-questions create visit-notes.txt --output visit-questions.json \
+  --title "Questions for my visit" \
+  --suggestion "Could you explain which symptoms should prompt a call?"
+medgraph visit-questions edit visit-questions.json --id Q001 --text "What does this finding mean for me?" --priority high
+medgraph visit-questions add visit-questions.json --text "What should I bring to the next visit?"
+medgraph visit-questions export visit-questions.json --format markdown --output visit-checklist.md
+medgraph visit-questions export visit-questions.json --format html --output visit-checklist.html
+```
+
+The JSON draft can also be edited directly. Exports sort high-priority questions first and keep cited context separate from user-authored or uncited questions. The HTML export includes print styling.
+
 ### Patient-Friendly Treatment Brief
 
 In the workbench, choose **载入捆绑示例记录** or paste a note and extract its timeline. For the bundled example, the same note is also loaded into the clinical input; run the five-stage workflow to retrieve guideline cards from that record. Select the timeline entries and relevant Stage 4 guideline cards, edit the clinician notes and discussion questions, then choose **生成患者摘要**. Open the HTML export to review inline citations and print or save as PDF, or download the concise text version. Guideline cards are contextual evidence, not patient-specific facts; review that each selected card applies to the timeline. Unverified questions and clinician-entered notes are labeled separately from cited source facts.

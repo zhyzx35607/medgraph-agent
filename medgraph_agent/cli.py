@@ -10,6 +10,17 @@ from pathlib import Path
 import uvicorn
 
 from medgraph_agent.benchmark import evaluate, evaluate_live, render_offline_markdown
+from medgraph_agent.family_history import (
+    FAMILY_SIDES,
+    FamilyHistoryStore,
+    default_store_path,
+)
+from medgraph_agent.family_history import (
+    render_html as render_family_history_html,
+)
+from medgraph_agent.family_history import (
+    render_markdown as render_family_history_markdown,
+)
 from medgraph_agent.fhir_bulk import (
     FHIRIngestionLimits,
     ingest_ndjson,
@@ -22,6 +33,44 @@ from medgraph_agent.kg_validator import validate_knowledge_with_counts
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
+
+_FAMILY_UNSET = object()
+
+
+def _family_age(value: str) -> int | None:
+    if value.casefold() == "unknown":
+        return None
+    try:
+        age = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("age must be a non-negative whole number or 'unknown'") from exc
+    if age < 0:
+        raise argparse.ArgumentTypeError("age must be a non-negative whole number or 'unknown'")
+    return age
+
+
+def _print_family_history(store: FamilyHistoryStore, side: str = "all") -> None:
+    selected_side = None if side == "all" else side
+    grouped = store.grouped(selected_side)
+    print("Family Health History")
+    print("Patient-reported information for discussion with the care team.")
+    if side != "all":
+        print(f"Family side filter: {side}")
+    if not grouped:
+        print("No relatives recorded.")
+        return
+    for relationship, relatives in grouped.items():
+        print(f"\n{relationship}")
+        for relative, conditions in relatives:
+            print(f"  Relative: {relative.relationship} ({relative.side})")
+            if not conditions:
+                print("    No conditions recorded")
+            for condition in conditions:
+                age = "Unknown" if condition.age_at_diagnosis is None else str(condition.age_at_diagnosis)
+                print(f"    Reported condition: {condition.condition}")
+                print(f"      Approximate age at diagnosis: {age}")
+                if condition.source_note:
+                    print(f"      Source note: {condition.source_note}")
 
 
 def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
@@ -112,6 +161,37 @@ def main(argv: list[str] | None = None) -> int:
     timeline_p.add_argument("--format", choices=("markdown", "csv"), default="markdown")
     timeline_p.add_argument("--output", type=Path, help="Write the timeline to a file instead of stdout")
 
+    family_p = sub.add_parser("family-history", help="Record, review, and export patient-reported family history")
+    family_p.add_argument("--store", type=Path, help="History JSON path (default: ~/.medgraph/family-history.json)")
+    family_actions = family_p.add_subparsers(dest="family_action")
+    family_list = family_actions.add_parser("list", help="Show relatives and reported conditions")
+    family_list.add_argument("--side", choices=("all", *FAMILY_SIDES), default="all")
+    family_add_relative = family_actions.add_parser("add-relative", help="Add a relative")
+    family_add_relative.add_argument("relationship", help="Relationship, such as mother or grandfather")
+    family_add_relative.add_argument("--side", choices=FAMILY_SIDES, default="unknown")
+    family_edit_relative = family_actions.add_parser("edit-relative", help="Edit a relative")
+    family_edit_relative.add_argument("id")
+    family_edit_relative.add_argument("--relationship")
+    family_edit_relative.add_argument("--side", choices=FAMILY_SIDES)
+    family_delete_relative = family_actions.add_parser("delete-relative", help="Delete a relative and their conditions")
+    family_delete_relative.add_argument("id")
+    family_add_condition = family_actions.add_parser("add-condition", help="Add a reported condition")
+    family_add_condition.add_argument("relative_id")
+    family_add_condition.add_argument("condition")
+    family_add_condition.add_argument("--age-at-diagnosis", type=_family_age, default=None)
+    family_add_condition.add_argument("--source-note", help="Optional note filename, path, or URL")
+    family_edit_condition = family_actions.add_parser("edit-condition", help="Edit a reported condition")
+    family_edit_condition.add_argument("id")
+    family_edit_condition.add_argument("--condition")
+    family_edit_condition.add_argument("--age-at-diagnosis", type=_family_age, default=_FAMILY_UNSET)
+    family_edit_condition.add_argument("--source-note", default=_FAMILY_UNSET)
+    family_delete_condition = family_actions.add_parser("delete-condition", help="Delete a reported condition")
+    family_delete_condition.add_argument("id")
+    family_export = family_actions.add_parser("export", help="Export a print-friendly visit handout")
+    family_export.add_argument("--format", choices=("markdown", "html"), default="markdown")
+    family_export.add_argument("--side", choices=("all", *FAMILY_SIDES), default="all")
+    family_export.add_argument("--output", type=Path, help="Write the handout to a file instead of stdout")
+
     guideline_p = sub.add_parser(
         "guideline-compare",
         help="Compare local guideline text by topic with source-linked recommendations",
@@ -124,6 +204,55 @@ def main(argv: list[str] | None = None) -> int:
     guideline_p.add_argument("--filter-guideline", help="Show only rows for this guideline filename")
 
     args = parser.parse_args(argv)
+
+    if args.command == "family-history":
+        store = FamilyHistoryStore(args.store or default_store_path())
+        action = args.family_action or "list"
+        try:
+            if action == "list":
+                _print_family_history(store, args.side if args.family_action else "all")
+            elif action == "add-relative":
+                relative = store.add_relative(args.relationship, args.side)
+                print(f"Saved relative {relative.relationship} ({relative.side}) with ID {relative.id}")
+            elif action == "edit-relative":
+                relative = store.edit_relative(args.id, args.relationship, args.side)
+                print(f"Updated relative {relative.relationship} ({relative.side})")
+            elif action == "delete-relative":
+                store.delete_relative(args.id)
+                print("Deleted relative and recorded conditions")
+            elif action == "add-condition":
+                condition = store.add_condition(
+                    args.relative_id, args.condition, args.age_at_diagnosis, args.source_note
+                )
+                print(f"Saved condition {condition.condition} with ID {condition.id}")
+            elif action == "edit-condition":
+                updates = {}
+                if args.condition is not None:
+                    updates["condition"] = args.condition
+                if args.age_at_diagnosis is not _FAMILY_UNSET:
+                    updates["age_at_diagnosis"] = args.age_at_diagnosis
+                if args.source_note is not _FAMILY_UNSET:
+                    updates["source_note"] = args.source_note
+                condition = store.edit_condition(args.id, **updates)
+                print(f"Updated condition {condition.condition}")
+            elif action == "delete-condition":
+                store.delete_condition(args.id)
+                print("Deleted condition")
+            elif action == "export":
+                side = None if args.side == "all" else args.side
+                rendered = (
+                    render_family_history_html(store, side=side)
+                    if args.format == "html"
+                    else render_family_history_markdown(store, side=side)
+                )
+                if args.output:
+                    args.output.write_text(rendered, encoding="utf-8")
+                else:
+                    sys.stdout.write(rendered)
+        except (KeyError, OSError, ValueError) as exc:
+            print(f"medgraph family-history: {exc}", file=sys.stderr)
+            return 2
+        return 0
 
     if args.command == "timeline":
         try:

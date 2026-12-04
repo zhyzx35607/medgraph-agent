@@ -23,7 +23,10 @@
     <div class="header-metrics" id="headerMetrics">
       <span class="metric-chip">图谱加载中...</span>
     </div>
-    <button type="button" id="openEvidenceTableBtn" class="btn-secondary">Evidence Table · 论文证据对照</button>
+    <div class="header-actions">
+      <a href="#familyHistoryPanel" class="btn-secondary">Family history</a>
+      <button type="button" id="openEvidenceTableBtn" class="btn-secondary">Evidence Table · 论文证据对照</button>
+    </div>
   </header>
 
   <main class="workspace-grid">
@@ -118,6 +121,38 @@
 
     <!-- Right Column: Transparent Reasoning Workbench -->
     <section class="results-column">
+      <section id="familyHistoryPanel" class="panel family-history-panel" aria-labelledby="familyHistoryTitle">
+        <div class="panel-header">
+          <h2 id="familyHistoryTitle">Family history</h2>
+          <div class="family-history-actions">
+            <label for="familyHistorySide">Family side</label>
+            <select id="familyHistorySide">
+              <option value="all">All sides</option>
+              <option value="maternal">Maternal</option>
+              <option value="paternal">Paternal</option>
+              <option value="unknown">Unknown</option>
+            </select>
+            <button type="button" id="reloadFamilyHistoryBtn" class="btn-secondary">Reload</button>
+            <button type="button" id="printFamilyHistoryBtn" class="btn-secondary">Print / save HTML</button>
+            <button type="button" id="downloadFamilyHistoryBtn" class="btn-secondary">Download Markdown</button>
+          </div>
+        </div>
+        <p class="family-history-notice">Patient-reported family health information for discussion with the care team. This record does not diagnose conditions or estimate risk.</p>
+        <form id="familyRelativeForm" class="family-entry-form">
+          <label>Relationship <input name="relationship" type="text" required placeholder="Mother, grandfather, sibling"></label>
+          <label>Family side
+            <select name="side">
+              <option value="unknown">Unknown</option>
+              <option value="maternal">Maternal</option>
+              <option value="paternal">Paternal</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-primary">Add relative</button>
+        </form>
+        <p id="familyHistoryStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <div id="familyHistoryOverview" class="family-history-overview"></div>
+      </section>
+
       <!-- Red Flag Alert Banner -->
       <div id="redFlagBanner" class="red-flag-banner" hidden></div>
 

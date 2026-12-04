@@ -891,7 +891,8 @@
 Findings: The fictional patient has a history of hypertension. MRI describes a small, stable cyst.
 Referral note: MS appears in the source text without surrounding context.
 
-This example demonstrates terminology lookup only and contains no patient-specific interpretation.`;
+This example demonstrates terminology lookup only and contains no patient-specific interpretation.
+`;
 
   function reportGlossaryOwner() {
     const key = "medgraph-report-glossary-owner";

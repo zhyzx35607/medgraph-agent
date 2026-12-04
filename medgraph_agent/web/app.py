@@ -6,7 +6,7 @@ import json
 import os
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from html import escape
 from io import StringIO
 from pathlib import Path
@@ -32,6 +32,7 @@ from medgraph_agent.schemas import (
     ConsultationResponse,
     PatientProfile,
 )
+from medgraph_agent.symptom_diary import SymptomDiary, build_visit_summary, render_visit_summary
 from medgraph_agent.temporal_graph.cli import _read_records
 from medgraph_agent.temporal_graph.cohort import evaluate_cohort, parse_cohort_criteria
 from medgraph_agent.temporal_graph.core import TemporalGraph
@@ -55,6 +56,28 @@ class CohortQueryRequest(BaseModel):
 class TreatmentTimelineRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1_000_000)
     source: str = Field(default="", max_length=500)
+
+
+class SymptomEntryRequest(BaseModel):
+    symptom: str = Field(min_length=1, max_length=120)
+    occurred_at: datetime
+    severity: int | None = Field(default=None, ge=0, le=10)
+    duration_minutes: int | None = Field(default=None, ge=0)
+    notes: str = Field(default="", max_length=2_000)
+
+
+class SymptomEntryUpdateRequest(BaseModel):
+    symptom: str | None = Field(default=None, min_length=1, max_length=120)
+    occurred_at: datetime | None = None
+    severity: int | None = Field(default=None, ge=0, le=10)
+    duration_minutes: int | None = Field(default=None, ge=0)
+    notes: str | None = Field(default=None, max_length=2_000)
+
+
+class SymptomVisitSummaryRequest(BaseModel):
+    start_date: date
+    end_date: date
+    selected_entry_ids: list[str] = Field(default_factory=list, max_length=500)
 
 
 class EvidencePaperRequest(BaseModel):
@@ -131,6 +154,11 @@ def create_app(
         )
     )
     application.state.report_glossary_lock = threading.Lock()
+    diary_path = Path(os.environ.get(
+        "MEDGRAPH_SYMPTOM_DIARY_DB",
+        str(Path.home() / ".local" / "share" / "medgraph-agent" / "symptom-diary.sqlite3"),
+    ))
+    application.state.symptom_diary = SymptomDiary(diary_path)
 
     if STATIC_DIR.exists():
         application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -150,6 +178,75 @@ def create_app(
             "phenotype_count": len(pipeline.extractor.entries),
             "disease_count": len(pipeline.reasoner.diseases),
             "disclaimer": MEDICAL_DISCLAIMER,
+        }
+
+    @application.post("/api/symptom-diary/entries")
+    def create_symptom_entry(request: SymptomEntryRequest) -> dict:
+        try:
+            entry = application.state.symptom_diary.create(**request.model_dump())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entry": jsonable_encoder(entry)}
+
+    @application.get("/api/symptom-diary/entries")
+    def list_symptom_entries(start_date: date | None = None, end_date: date | None = None) -> dict:
+        try:
+            diary = application.state.symptom_diary
+            entries = diary.list_entries(start_date=start_date, end_date=end_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        symptoms = sorted({entry.symptom for entry in entries}, key=str.casefold)
+        trends = [
+            {
+                "symptom": symptom,
+                "points": [
+                    {
+                        "entry_id": point["id"],
+                        "occurred_at": point["occurred_at"],
+                        "severity": point["severity"],
+                    }
+                    for point in diary.trend_points(symptom, start_date, end_date)
+                ],
+            }
+            for symptom in symptoms
+        ]
+        return {"entries": jsonable_encoder(entries), "trends": trends}
+
+    @application.patch("/api/symptom-diary/entries/{entry_id}")
+    def update_symptom_entry(entry_id: str, request: SymptomEntryUpdateRequest) -> dict:
+        changes = request.model_dump(exclude_unset=True)
+        if any(changes.get(field) is None for field in ("symptom", "occurred_at") if field in changes):
+            raise HTTPException(status_code=422, detail="symptom and occurred_at cannot be cleared")
+        try:
+            entry = application.state.symptom_diary.update(entry_id, **changes)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if entry is None:
+            raise HTTPException(status_code=404, detail="Symptom entry not found")
+        return {"entry": jsonable_encoder(entry)}
+
+    @application.delete("/api/symptom-diary/entries/{entry_id}")
+    def delete_symptom_entry(entry_id: str) -> dict:
+        if not application.state.symptom_diary.delete(entry_id):
+            raise HTTPException(status_code=404, detail="Symptom entry not found")
+        return {"deleted": True}
+
+    @application.post("/api/symptom-diary/summary")
+    def symptom_visit_summary(request: SymptomVisitSummaryRequest) -> dict:
+        try:
+            diary = application.state.symptom_diary
+            entries = diary.list_entries(start_date=request.start_date, end_date=request.end_date)
+            summary = build_visit_summary(
+                entries,
+                request.start_date,
+                request.end_date,
+                selected_entry_ids=request.selected_entry_ids,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "summary": jsonable_encoder(summary),
+            "markdown": render_visit_summary(summary),
         }
 
     @application.get("/api/catalog")

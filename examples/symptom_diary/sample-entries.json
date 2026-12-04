@@ -1,0 +1,32 @@
+{
+  "notice": "Synthetic example only; these are not real patient observations.",
+  "entries": [
+    {
+      "symptom": "Headache",
+      "occurred_at": "2026-04-01T08:30:00Z",
+      "severity": 3,
+      "duration_minutes": 30,
+      "notes": "After a long video call."
+    },
+    {
+      "symptom": "Headache",
+      "occurred_at": "2026-04-03T14:15:00Z",
+      "severity": 6,
+      "duration_minutes": 60,
+      "notes": "More noticeable in bright light."
+    },
+    {
+      "symptom": "Headache",
+      "occurred_at": "2026-04-06T10:00:00Z",
+      "severity": 2,
+      "duration_minutes": 20,
+      "notes": "Brief; I rested afterward."
+    },
+    {
+      "symptom": "Nausea",
+      "occurred_at": "2026-04-04T18:20:00Z",
+      "duration_minutes": 10,
+      "notes": "Started during the bus ride home."
+    }
+  ]
+}

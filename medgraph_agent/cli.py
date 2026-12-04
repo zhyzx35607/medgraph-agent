@@ -33,6 +33,19 @@ from medgraph_agent.kg_validator import validate_knowledge_with_counts
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
+from medgraph_agent.visit_questions import (
+    add_user_question,
+    create_draft,
+    edit_question,
+    load_draft,
+    save_draft,
+)
+from medgraph_agent.visit_questions import (
+    render_html as render_visit_questions_html,
+)
+from medgraph_agent.visit_questions import (
+    render_markdown as render_visit_questions_markdown,
+)
 
 _FAMILY_UNSET = object()
 
@@ -202,6 +215,33 @@ def main(argv: list[str] | None = None) -> int:
     guideline_p.add_argument("--output", type=Path, help="Write the comparison board to a file")
     guideline_p.add_argument("--filter-topic", help="Show only rows for this topic")
     guideline_p.add_argument("--filter-guideline", help="Show only rows for this guideline filename")
+
+    visit_p = sub.add_parser("visit-questions", help="Create and export a source-linked visit question checklist")
+    visit_sub = visit_p.add_subparsers(dest="visit_action", required=True)
+
+    visit_create_p = visit_sub.add_parser("create", help="Create a draft from selected local note files")
+    visit_create_p.add_argument("sources", nargs="+", type=Path, help="UTF-8 note files; each nonblank line becomes a cited question")
+    visit_create_p.add_argument("--output", type=Path, required=True, help="Draft JSON file to create")
+    visit_create_p.add_argument("--title", help="Checklist title")
+    visit_create_p.add_argument(
+        "--suggestion", action="append", default=[], help="Add an uncited user-authored question (repeatable)"
+    )
+
+    visit_edit_p = visit_sub.add_parser("edit", help="Edit a question or change its priority")
+    visit_edit_p.add_argument("draft", type=Path, help="Visit question draft JSON")
+    visit_edit_p.add_argument("--id", required=True, help="Question ID, such as Q001")
+    visit_edit_p.add_argument("--text", help="Replacement question text")
+    visit_edit_p.add_argument("--priority", choices=("high", "normal", "low"))
+
+    visit_add_p = visit_sub.add_parser("add", help="Add an uncited question written by you")
+    visit_add_p.add_argument("draft", type=Path, help="Visit question draft JSON")
+    visit_add_p.add_argument("--text", required=True, help="Question text")
+    visit_add_p.add_argument("--priority", choices=("high", "normal", "low"), default="normal")
+
+    visit_export_p = visit_sub.add_parser("export", help="Export the checklist as Markdown or print-friendly HTML")
+    visit_export_p.add_argument("draft", type=Path, help="Visit question draft JSON")
+    visit_export_p.add_argument("--format", choices=("markdown", "html"), default="markdown")
+    visit_export_p.add_argument("--output", type=Path, help="Write to a file instead of stdout")
 
     args = parser.parse_args(argv)
 

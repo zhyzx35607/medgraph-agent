@@ -129,6 +129,14 @@ medgraph serve --host 127.0.0.1 --port 8000
 - 红旗危重症告警横幅与循证指南证据卡
 - 结构化病历摘要与 Blocker 级用药冲突拦截报告
 
+### Plain-Language Report Glossary
+
+Open the **Report Glossary** panel to paste report text or load a UTF-8 `.txt` or `.md` file. Recognized terms are highlighted in the unchanged report text. Select a term to see a concise explanation, its source link, and retrieval date. Abbreviations without a single supported meaning are marked ambiguous or unresolved rather than expanded by guesswork.
+
+Select terms to save a glossary, reopen it after restarting the workbench, or download an HTML document containing source-attributed definitions and quoted excerpts from the original report. The glossary explains terminology only. It does not provide patient-specific interpretation or a diagnosis. The bundled example report is wholly synthetic.
+
+The bundled explanations are concise paraphrases of the cited MedlinePlus health-topic summaries; they do not reproduce MedlinePlus text verbatim. MedlinePlus identifies health-topic summaries as public domain, while noting that other content on its site may be copyrighted or separately licensed. See its [content-use policy](https://medlineplus.gov/about/using/usingcontent/). The example report explicitly identifies itself as wholly synthetic and represents no real person or clinical event.
+
 ### Python SDK 调用示例
 ```python
 from medgraph_agent import ConsultationRequest, MedGraphPipeline, PatientProfile
@@ -162,6 +170,22 @@ medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.
 The CLI prints Markdown to stdout by default. Use `--output timeline.md` to save it. Dates retain the precision given in the note (year, month or day), and `Unknown` dates appear last. The sample starts with aspirin in December 2023 and ends with undated physical therapy.
 
 In the workbench, run `medgraph serve` and open the **治疗时间线** panel. Enter a source filename or section, paste the text, then select **提取治疗时间线** to review the quotations and download either format.
+
+## Prepare Questions for a Clinical Visit
+
+Create a local, editable checklist from selected UTF-8 notes. Each nonblank source line becomes a question prompt with the exact excerpt and `file:line` reference attached. Add your own uncited questions with `--suggestion`, or use `add` after creating the draft.
+
+```bash
+medgraph visit-questions create visit-notes.txt --output visit-questions.json \
+  --title "Questions for my visit" \
+  --suggestion "Could you explain which symptoms should prompt a call?"
+medgraph visit-questions edit visit-questions.json --id Q001 --text "What does this finding mean for me?" --priority high
+medgraph visit-questions add visit-questions.json --text "What should I bring to the next visit?"
+medgraph visit-questions export visit-questions.json --format markdown --output visit-checklist.md
+medgraph visit-questions export visit-questions.json --format html --output visit-checklist.html
+```
+
+The JSON draft can also be edited directly. Exports sort high-priority questions first and keep cited context separate from user-authored or uncited questions. The HTML export includes print styling.
 
 ### Patient-Friendly Treatment Brief
 

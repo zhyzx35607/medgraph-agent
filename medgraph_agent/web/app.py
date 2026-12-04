@@ -3,11 +3,17 @@
 from __future__ import annotations
 
 import json
+import os
+import threading
+import uuid
+from datetime import date, datetime, timezone
+from html import escape
 from io import StringIO
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +27,7 @@ from medgraph_agent.family_history import render_markdown as render_family_histo
 from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.patient_summary import build_patient_brief, render_html, render_text
 from medgraph_agent.pipeline import MedGraphPipeline
+from medgraph_agent.report_glossary import read_report
 from medgraph_agent.safety import medication_conflicts, safety_rules
 from medgraph_agent.schemas import (
     MEDICAL_DISCLAIMER,
@@ -28,6 +35,7 @@ from medgraph_agent.schemas import (
     ConsultationResponse,
     PatientProfile,
 )
+from medgraph_agent.symptom_diary import SymptomDiary, build_visit_summary, render_visit_summary
 from medgraph_agent.temporal_graph.cli import _read_records
 from medgraph_agent.temporal_graph.cohort import evaluate_cohort, parse_cohort_criteria
 from medgraph_agent.temporal_graph.core import TemporalGraph
@@ -51,6 +59,28 @@ class CohortQueryRequest(BaseModel):
 class TreatmentTimelineRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1_000_000)
     source: str = Field(default="", max_length=500)
+
+
+class SymptomEntryRequest(BaseModel):
+    symptom: str = Field(min_length=1, max_length=120)
+    occurred_at: datetime
+    severity: int | None = Field(default=None, ge=0, le=10)
+    duration_minutes: int | None = Field(default=None, ge=0)
+    notes: str = Field(default="", max_length=2_000)
+
+
+class SymptomEntryUpdateRequest(BaseModel):
+    symptom: str | None = Field(default=None, min_length=1, max_length=120)
+    occurred_at: datetime | None = None
+    severity: int | None = Field(default=None, ge=0, le=10)
+    duration_minutes: int | None = Field(default=None, ge=0)
+    notes: str | None = Field(default=None, max_length=2_000)
+
+
+class SymptomVisitSummaryRequest(BaseModel):
+    start_date: date
+    end_date: date
+    selected_entry_ids: list[str] = Field(default_factory=list, max_length=500)
 
 
 class EvidencePaperRequest(BaseModel):
@@ -110,6 +140,21 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     pipeline = MedGraphPipeline()
     application.state.pipeline = pipeline
     application.state.llm_transport = llm_transport
+    application.state.report_documents = {}
+    application.state.report_glossary_path = report_glossary_path or Path(
+        os.environ.get(
+            "MEDGRAPH_REPORT_GLOSSARY_PATH",
+            Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+            / "medgraph-agent"
+            / "report_glossaries.json",
+        )
+    )
+    application.state.report_glossary_lock = threading.Lock()
+    diary_path = Path(os.environ.get(
+        "MEDGRAPH_SYMPTOM_DIARY_DB",
+        str(Path.home() / ".local" / "share" / "medgraph-agent" / "symptom-diary.sqlite3"),
+    ))
+    application.state.symptom_diary = SymptomDiary(diary_path)
 
     def family_history_store() -> FamilyHistoryStore:
         return FamilyHistoryStore(default_store_path())
@@ -132,6 +177,75 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
             "phenotype_count": len(pipeline.extractor.entries),
             "disease_count": len(pipeline.reasoner.diseases),
             "disclaimer": MEDICAL_DISCLAIMER,
+        }
+
+    @application.post("/api/symptom-diary/entries")
+    def create_symptom_entry(request: SymptomEntryRequest) -> dict:
+        try:
+            entry = application.state.symptom_diary.create(**request.model_dump())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entry": jsonable_encoder(entry)}
+
+    @application.get("/api/symptom-diary/entries")
+    def list_symptom_entries(start_date: date | None = None, end_date: date | None = None) -> dict:
+        try:
+            diary = application.state.symptom_diary
+            entries = diary.list_entries(start_date=start_date, end_date=end_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        symptoms = sorted({entry.symptom for entry in entries}, key=str.casefold)
+        trends = [
+            {
+                "symptom": symptom,
+                "points": [
+                    {
+                        "entry_id": point["id"],
+                        "occurred_at": point["occurred_at"],
+                        "severity": point["severity"],
+                    }
+                    for point in diary.trend_points(symptom, start_date, end_date)
+                ],
+            }
+            for symptom in symptoms
+        ]
+        return {"entries": jsonable_encoder(entries), "trends": trends}
+
+    @application.patch("/api/symptom-diary/entries/{entry_id}")
+    def update_symptom_entry(entry_id: str, request: SymptomEntryUpdateRequest) -> dict:
+        changes = request.model_dump(exclude_unset=True)
+        if any(changes.get(field) is None for field in ("symptom", "occurred_at") if field in changes):
+            raise HTTPException(status_code=422, detail="symptom and occurred_at cannot be cleared")
+        try:
+            entry = application.state.symptom_diary.update(entry_id, **changes)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if entry is None:
+            raise HTTPException(status_code=404, detail="Symptom entry not found")
+        return {"entry": jsonable_encoder(entry)}
+
+    @application.delete("/api/symptom-diary/entries/{entry_id}")
+    def delete_symptom_entry(entry_id: str) -> dict:
+        if not application.state.symptom_diary.delete(entry_id):
+            raise HTTPException(status_code=404, detail="Symptom entry not found")
+        return {"deleted": True}
+
+    @application.post("/api/symptom-diary/summary")
+    def symptom_visit_summary(request: SymptomVisitSummaryRequest) -> dict:
+        try:
+            diary = application.state.symptom_diary
+            entries = diary.list_entries(start_date=request.start_date, end_date=request.end_date)
+            summary = build_visit_summary(
+                entries,
+                request.start_date,
+                request.end_date,
+                selected_entry_ids=request.selected_entry_ids,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "summary": jsonable_encoder(summary),
+            "markdown": render_visit_summary(summary),
         }
 
     @application.get("/api/catalog")
@@ -178,6 +292,138 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     @application.get("/api/benchmark/clinical_300")
     def benchmark_report() -> dict:
         return cached_offline_report()
+
+    @application.post("/api/report-glossary/read")
+    def read_medical_report(
+        request: ReportReadRequest,
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> dict:
+        report = read_report(request.text, source=request.source.strip() or "Uploaded report")
+        document_id = uuid.uuid4().hex
+        application.state.report_documents[document_id] = {
+            "owner_id": owner_id,
+            "report": {key: value for key, value in report.items() if key != "text"},
+        }
+        return {"document_id": document_id, **report}
+
+    @application.post("/api/report-glossary/glossaries")
+    def save_report_glossary(
+        request: ReportGlossarySaveRequest,
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> dict:
+        document = application.state.report_documents.get(request.document_id)
+        if document is None or document["owner_id"] != owner_id:
+            raise HTTPException(status_code=404, detail="Report session expired. Reopen the report to save terms.")
+        report = document["report"]
+
+        terms_by_id = {term["id"]: term for term in report["terms"]}
+        selected_ids = list(dict.fromkeys(request.selected_term_ids))
+        if any(term_id not in terms_by_id for term_id in selected_ids):
+            raise HTTPException(status_code=422, detail="A selected term is not in the opened report.")
+
+        occurrences_by_id = {item["id"]: item for item in report["occurrences"]}
+        saved_terms = []
+        for term_id in selected_ids:
+            term = terms_by_id[term_id]
+            excerpts = [
+                {"occurrence_id": occurrence_id, "excerpt": occurrences_by_id[occurrence_id]["excerpt"]}
+                for occurrence_id in term.get("occurrence_ids", [])
+                if occurrence_id in occurrences_by_id
+            ]
+            saved_terms.append({**term, "term": term.get("label", term.get("term", "")), "excerpts": excerpts})
+
+        title = report["source"] or "Medical report glossary"
+        glossary = {
+            "id": uuid.uuid4().hex,
+            "title": f"Glossary for {title}",
+            "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "terms": saved_terms,
+        }
+        storage_path = application.state.report_glossary_path
+        with application.state.report_glossary_lock:
+            glossaries = _load_report_glossaries(storage_path)
+            glossaries.append({**glossary, "owner_id": owner_id})
+            _write_report_glossaries(storage_path, glossaries)
+        return glossary
+
+    @application.get("/api/report-glossary/glossaries")
+    def list_report_glossaries(
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> list[dict]:
+        storage_path = application.state.report_glossary_path
+        with application.state.report_glossary_lock:
+            glossaries = _load_report_glossaries(storage_path)
+        return [
+            {"id": item["id"], "title": item["title"], "created_at": item["created_at"],
+             "term_count": len(item["terms"])}
+            for item in glossaries if item["owner_id"] == owner_id
+        ]
+
+    @application.get("/api/report-glossary/glossaries/{glossary_id}")
+    def get_report_glossary(
+        glossary_id: str,
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> dict:
+        storage_path = application.state.report_glossary_path
+        with application.state.report_glossary_lock:
+            glossaries = _load_report_glossaries(storage_path)
+        glossary = next(
+            (item for item in glossaries if item["id"] == glossary_id and item["owner_id"] == owner_id), None
+        )
+        if glossary is None:
+            raise HTTPException(status_code=404, detail="Saved glossary not found.")
+        return glossary
+
+    @application.get("/api/report-glossary/glossaries/{glossary_id}/export")
+    def export_report_glossary(
+        glossary_id: str,
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> Response:
+        storage_path = application.state.report_glossary_path
+        with application.state.report_glossary_lock:
+            glossaries = _load_report_glossaries(storage_path)
+        glossary = next(
+            (item for item in glossaries if item["id"] == glossary_id and item["owner_id"] == owner_id), None
+        )
+        if glossary is None:
+            raise HTTPException(status_code=404, detail="Saved glossary not found.")
+
+        entries = []
+        quoted_excerpts = []
+        for term in glossary["terms"]:
+            source_url = term.get("source_url") or ""
+            source_name = term.get("source") or ""
+            parsed_url = urlparse(source_url)
+            source_link = (
+                f'<a href="{escape(source_url, quote=True)}">{escape(source_name)}</a>'
+                if parsed_url.scheme in {"http", "https"} else escape(source_name)
+            )
+            attribution = f'<p>{source_link} · Retrieved {escape(term.get("retrieved_at") or "")}</p>' if source_name else ""
+            entries.append(
+                f'<article id="term-{escape(term["id"], quote=True)}"><h3>{escape(term["term"])}</h3>'
+                f'<p>{escape(term.get("explanation", ""))}</p>'
+                f'{attribution}</article>'
+            )
+            for excerpt in term.get("excerpts", []):
+                occurrence_id = escape(excerpt["occurrence_id"], quote=True)
+                quoted_excerpts.append(
+                    f'<blockquote id="{occurrence_id}">{escape(excerpt["excerpt"])} '
+                    f'<a href="#term-{escape(term["id"], quote=True)}">{escape(term["term"])}</a></blockquote>'
+                )
+        html = (
+            '<!doctype html><html lang="en"><meta charset="utf-8">'
+            f'<title>{escape(glossary["title"])}</title><h1>{escape(glossary["title"])}</h1>'
+            f'<p>Saved {escape(glossary["created_at"])}</p>'
+            '<section><h2>Plain-language term definitions</h2><p>Definitions describe terminology in general terms.</p>'
+            f'{"".join(entries)}</section><section><h2>Quoted excerpts from the original report</h2>'
+            f'{"".join(quoted_excerpts)}</section>'
+            '<p>These explanations do not interpret this report for an individual or provide a diagnosis.</p></html>'
+        )
+        return Response(
+            content=html,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="medical-report-glossary.html"'},
+        )
 
     @application.post("/api/treatment-timeline")
     def treatment_timeline(request: TreatmentTimelineRequest) -> dict:

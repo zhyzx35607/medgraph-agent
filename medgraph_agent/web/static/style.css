@@ -118,6 +118,7 @@ body {
   color: #294060;
   font-weight: 500;
 }
+.diary-nav-link { align-self: center; white-space: nowrap; text-decoration: none; }
 
 .workspace-grid {
   display: grid;
@@ -300,6 +301,42 @@ select:focus {
 .brief-select { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
 .brief-select input { margin-top: 2px; }
 .ev-card .brief-select { margin-bottom: 7px; }
+
+.symptom-diary-panel { border-color: #b7c8df; }
+.symptom-diary-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }
+.diary-notice { margin: 8px 0 12px; color: var(--muted); font-size: 12px; }
+.diary-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+.diary-entry-grid label, .diary-range-row label, .diary-trend-header label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: #334155; }
+.diary-notes-field { grid-column: 1 / -1; }
+.symptom-diary-panel form .action-bar { margin-top: 8px; }
+.symptom-diary-panel form .btn-primary { flex: initial; }
+.diary-range-row { display: flex; align-items: end; gap: 8px; margin: 12px 0; }
+.diary-range-row label { min-width: 140px; }
+.diary-trend-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.diary-trend-header h3, .diary-summary-section h3 { margin: 0; font-size: 14px; }
+.diary-trend-header label { width: min(260px, 60%); }
+.diary-chart { min-height: 44px; padding: 8px 0; color: var(--muted); font-size: 12px; }
+.diary-chart-svg { display: block; width: 100%; height: auto; min-height: 190px; overflow: visible; }
+.diary-gridline { stroke: #dce4ef; stroke-width: 1; }
+.diary-axis-label { fill: #61718a; font-size: 11px; }
+.diary-trend-line { fill: none; stroke: #0f5bd8; stroke-width: 2; }
+.diary-trend-point { fill: #fff; stroke: #0f5bd8; stroke-width: 3; cursor: pointer; }
+.diary-point-label { fill: #17365d; font-size: 11px; font-weight: 700; }
+.diary-entry-list { display: grid; gap: 7px; margin: 4px 0 16px; }
+.diary-entry { scroll-margin-top: 18px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fbfdff; }
+.diary-entry:target { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15, 91, 216, .15); }
+.diary-entry-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.diary-entry-heading time, .diary-entry-values { color: var(--muted); font-size: 11.5px; }
+.diary-entry p { margin: 5px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diary-entry-actions { display: flex; gap: 8px; }
+.diary-delete { color: #b42318; }
+.diary-summary-section { border-top: 1px solid var(--border); padding-top: 12px; }
+.diary-summary-section > .meta-text { margin: 5px 0 8px; }
+.diary-note-selections { display: grid; gap: 5px; margin-bottom: 10px; }
+.diary-note-choice { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; }
+.diary-note-choice input { margin-top: 3px; }
+.diary-note-choice span { overflow-wrap: anywhere; }
+.diary-summary-preview { max-height: 320px; overflow: auto; padding: 10px; border-radius: 7px; background: #f8fafc; white-space: pre-wrap; }
 
 @media (max-width: 700px) {
   .brief-edit-grid { grid-template-columns: minmax(0, 1fr); }
@@ -644,6 +681,56 @@ select:focus {
   max-width: 1640px;
   margin: 0 auto 28px;
   width: calc(100% - 48px);
+}
+
+.report-glossary-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }
+.report-glossary-panel { border-color: #b7c8df; }
+.report-reader-notice { margin: 6px 0 12px; color: var(--muted); font-size: 12px; }
+.report-reader-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.report-reader-controls label { font-size: 12.5px; font-weight: 600; }
+.report-reader-controls input[type="file"] { max-width: min(100%, 360px); font-size: 12px; }
+.report-reader-controls button { flex: 0 0 auto; }
+.report-reader-workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
+.report-reader-workspace[hidden] { display: none; }
+.report-document-column, .report-glossary-column { min-width: 0; border: 1px solid var(--border); border-radius: 9px; padding: 12px; background: #fcfdff; }
+.report-document-column h3, .report-glossary-column h3, .saved-glossaries h3 { margin: 0 0 5px; font-size: 13px; }
+.report-document-column > .meta-text { margin: 0 0 8px; }
+.report-document { min-height: 150px; max-height: 430px; overflow: auto; padding: 10px; border-radius: 7px; background: #fff; border: 1px solid #e2e8f0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.report-highlight { display: inline; border: 0; border-radius: 3px; padding: 0 1px; color: inherit; font: inherit; cursor: pointer; background: #dbeafe; text-decoration: underline; text-decoration-color: #60a5fa; text-underline-offset: 2px; }
+.report-highlight.ambiguous, .report-term-status.ambiguous { background: #fff4d6; color: #854d0e; text-decoration-color: #d97706; }
+.report-highlight.unresolved, .report-term-status.unresolved { background: #f1f5f9; color: #475569; text-decoration-color: #94a3b8; }
+.report-highlight:focus-visible, .report-term-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.report-term-list { display: grid; gap: 6px; max-height: 240px; overflow: auto; }
+.report-term-card { padding: 7px 8px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; }
+.report-term-select { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.report-term-select input { margin: 0; }
+.report-term-button { border: 0; padding: 0; color: var(--primary); background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+.report-term-status { display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 10px; font-weight: 600; vertical-align: middle; }
+.report-term-status.ambiguous { background: #fff4d6; color: #854d0e; }
+.report-term-status.unresolved { background: #f1f5f9; color: #475569; }
+.report-occurrence-links { display: flex; gap: 8px; margin: 4px 0 0 21px; font-size: 11px; }
+.report-occurrence-links a { color: var(--primary); }
+.report-term-detail { margin-top: 9px; padding: 9px; border-radius: 7px; background: #f1f5f9; font-size: 12px; }
+.report-term-detail > strong { display: inline-block; margin-right: 4px; }
+.report-term-explanation { margin: 6px 0; color: #334155; }
+.report-term-source, .report-term-date { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+.report-term-source a { margin-left: 4px; color: var(--primary); }
+.saved-glossaries { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef2f7; }
+.saved-glossaries-header { display: flex; justify-content: space-between; align-items: center; }
+.saved-glossaries-header h3 { margin-bottom: 0; }
+.saved-glossary-list, .saved-glossary-terms { display: grid; gap: 6px; padding-left: 20px; }
+.saved-glossary-list > li { padding: 4px 0; }
+.saved-glossary-list .meta-text { margin-left: 8px; }
+.saved-glossary-detail { margin-top: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fcfdff; }
+.saved-glossary-detail h4 { margin: 0 0 3px; }
+.saved-glossary-terms { margin: 10px 0; }
+.saved-glossary-terms > li { padding: 8px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; }
+.saved-glossary-terms p { margin: 5px 0; font-size: 12px; }
+.saved-glossary-terms blockquote { margin: 6px 0 0; padding: 6px 8px; border-left: 3px solid #93c5fd; background: #f8fafc; white-space: pre-wrap; font-size: 12px; }
+.saved-glossary-export { display: inline-block; text-decoration: none; }
+
+@media (max-width: 700px) {
+  .report-reader-workspace { grid-template-columns: 1fr; }
 }
 
 .evidence-table-panel .panel-header { align-items: flex-start; }

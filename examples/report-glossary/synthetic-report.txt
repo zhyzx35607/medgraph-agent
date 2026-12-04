@@ -1,0 +1,6 @@
+Wholly synthetic teaching report. No real person or clinical event is represented.
+
+Findings: The fictional patient has a history of hypertension. MRI describes a small, stable cyst.
+Referral note: MS appears in the source text without surrounding context.
+
+This example demonstrates terminology lookup only and contains no patient-specific interpretation.

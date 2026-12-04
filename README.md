@@ -135,6 +135,8 @@ Open the **Report Glossary** panel to paste report text or load a UTF-8 `.txt` o
 
 Select terms to save a glossary, reopen it after restarting the workbench, or download an HTML document containing source-attributed definitions and quoted excerpts from the original report. The glossary explains terminology only. It does not provide patient-specific interpretation or a diagnosis. The bundled example report is wholly synthetic.
 
+The bundled explanations are concise paraphrases of the cited MedlinePlus health-topic summaries; they do not reproduce MedlinePlus text verbatim. MedlinePlus identifies health-topic summaries as public domain, while noting that other content on its site may be copyrighted or separately licensed. See its [content-use policy](https://medlineplus.gov/about/using/usingcontent/). The example report explicitly identifies itself as wholly synthetic and represents no real person or clinical event.
+
 ### Python SDK 调用示例
 ```python
 from medgraph_agent import ConsultationRequest, MedGraphPipeline, PatientProfile

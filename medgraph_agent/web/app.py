@@ -9,12 +9,15 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from medgraph_agent.benchmark import cached_offline_report
 from medgraph_agent.evidence_table import extract_papers
+from medgraph_agent.family_history import FamilyHistoryStore, default_store_path
+from medgraph_agent.family_history import render_html as render_family_history_html
+from medgraph_agent.family_history import render_markdown as render_family_history_markdown
 from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.patient_summary import build_patient_brief, render_html, render_text
 from medgraph_agent.pipeline import MedGraphPipeline
@@ -69,6 +72,29 @@ class PatientBriefRequest(BaseModel):
     sections: dict[str, str] = Field(default_factory=dict)
 
 
+class FamilyRelativeRequest(BaseModel):
+    relationship: str = Field(min_length=1, max_length=120)
+    side: str = "unknown"
+
+
+class FamilyConditionRequest(BaseModel):
+    relative_id: str = Field(min_length=1)
+    condition: str = Field(min_length=1, max_length=240)
+    age_at_diagnosis: int | None = Field(default=None, ge=0)
+    source_note: str | None = Field(default=None, max_length=2000)
+
+
+class FamilyRelativeEditRequest(BaseModel):
+    relationship: str | None = Field(default=None, min_length=1, max_length=120)
+    side: str | None = None
+
+
+class FamilyConditionEditRequest(BaseModel):
+    condition: str | None = Field(default=None, min_length=1, max_length=240)
+    age_at_diagnosis: int | None = Field(default=None, ge=0)
+    source_note: str | None = Field(default=None, max_length=2000)
+
+
 def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -84,6 +110,9 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     pipeline = MedGraphPipeline()
     application.state.pipeline = pipeline
     application.state.llm_transport = llm_transport
+
+    def family_history_store() -> FamilyHistoryStore:
+        return FamilyHistoryStore(default_store_path())
 
     if STATIC_DIR.exists():
         application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -204,6 +233,88 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
             "html": render_html(brief),
             "text": render_text(brief),
         }
+
+    @application.get("/api/family-history")
+    def get_family_history(side: str = "all") -> dict:
+        try:
+            store = family_history_store()
+            relatives = []
+            for rows in store.grouped(None if side == "all" else side).values():
+                for relative, conditions in rows:
+                    relatives.append({
+                        "id": relative.id,
+                        "relationship": relative.relationship,
+                        "side": relative.side,
+                        "conditions": [jsonable_encoder(condition) for condition in conditions],
+                    })
+            return {"relatives": relatives}
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @application.post("/api/family-history/relatives")
+    def add_family_relative(request: FamilyRelativeRequest) -> dict:
+        try:
+            relative = family_history_store().add_relative(request.relationship, request.side)
+            return jsonable_encoder(relative)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @application.patch("/api/family-history/relatives/{relative_id}")
+    def edit_family_relative(relative_id: str, request: FamilyRelativeEditRequest) -> dict:
+        try:
+            relative = family_history_store().edit_relative(relative_id, **request.model_dump(exclude_unset=True))
+            return jsonable_encoder(relative)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)) from exc
+
+    @application.delete("/api/family-history/relatives/{relative_id}")
+    def delete_family_relative(relative_id: str) -> dict:
+        try:
+            family_history_store().delete_relative(relative_id)
+            return {"deleted": True}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @application.post("/api/family-history/conditions")
+    def add_family_condition(request: FamilyConditionRequest) -> dict:
+        try:
+            condition = family_history_store().add_condition(**request.model_dump())
+            return jsonable_encoder(condition)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)) from exc
+
+    @application.patch("/api/family-history/conditions/{condition_id}")
+    def edit_family_condition(condition_id: str, request: FamilyConditionEditRequest) -> dict:
+        try:
+            condition = family_history_store().edit_condition(
+                condition_id, **request.model_dump(exclude_unset=True)
+            )
+            return jsonable_encoder(condition)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)) from exc
+
+    @application.delete("/api/family-history/conditions/{condition_id}")
+    def delete_family_condition(condition_id: str) -> dict:
+        try:
+            family_history_store().delete_condition(condition_id)
+            return {"deleted": True}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @application.get("/api/family-history/export")
+    def export_family_history(format: str = "html", side: str = "all"):
+        store = family_history_store()
+        selected_side = None if side == "all" else side
+        try:
+            if format == "html":
+                return HTMLResponse(render_family_history_html(store, side=selected_side))
+            if format == "markdown":
+                return PlainTextResponse(
+                    render_family_history_markdown(store, side=selected_side), media_type="text/markdown"
+                )
+            raise HTTPException(status_code=422, detail="format must be html or markdown")
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @application.get("/api/safety-rules")
     async def get_safety_rules() -> list[dict]:

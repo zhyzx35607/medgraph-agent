@@ -59,7 +59,8 @@ body {
   gap: 12px;
 }
 
-.top-header > #openEvidenceTableBtn { flex: 0 0 auto; }
+.top-header > .header-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.header-actions a { text-decoration: none; }
 
 .brand {
   display: flex;
@@ -272,6 +273,29 @@ select:focus {
 .brief-edit-grid textarea { min-height: 3.5rem; font: inherit; font-size: 12.5px; }
 .patient-brief-panel .action-bar { flex-wrap: wrap; }
 .patient-brief-panel .action-bar a { text-decoration: none; }
+.family-history-panel { scroll-margin-top: 12px; }
+.family-history-panel .panel-header { align-items: flex-start; flex-wrap: wrap; }
+.family-history-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.family-history-actions label { font-size: 12px; font-weight: 600; }
+.family-history-actions select { width: auto; min-width: 120px; }
+.family-history-notice { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
+.family-entry-form { display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; align-items: end; gap: 8px; }
+.family-entry-form label, .family-relative-fields label, .family-condition-fields label {
+  display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600;
+}
+.family-entry-form .btn-primary { flex: 0 0 auto; }
+.family-history-overview { margin-top: 12px; }
+.family-relationship-group { margin-top: 14px; }
+.family-relationship-group h3 { margin: 0 0 7px; font-size: 14px; }
+.family-relative-card { border: 1px solid var(--border); border-radius: 9px; padding: 11px; margin: 8px 0; }
+.family-relative-fields, .family-condition-fields { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto auto; align-items: end; gap: 7px; }
+.family-relative-fields input, .family-relative-fields select, .family-condition-fields input { min-width: 0; }
+.family-condition-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.family-condition { border-top: 1px solid #eef2f7; padding: 9px 0; }
+.family-condition-fields { grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr) auto auto; }
+.family-add-condition { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr) auto; align-items: end; gap: 7px; margin-top: 10px; }
+.family-history-overview .btn-secondary { white-space: nowrap; }
+.family-history-overview .empty-hint { margin: 8px 0; }
 .patient-brief-preview { margin-top: 10px; }
 .brief-select { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
 .brief-select input { margin-top: 2px; }
@@ -279,6 +303,8 @@ select:focus {
 
 @media (max-width: 700px) {
   .brief-edit-grid { grid-template-columns: minmax(0, 1fr); }
+  .family-entry-form, .family-relative-fields, .family-condition-fields, .family-add-condition { grid-template-columns: minmax(0, 1fr); }
+  .family-history-actions { width: 100%; }
 }
 
 .btn-primary {

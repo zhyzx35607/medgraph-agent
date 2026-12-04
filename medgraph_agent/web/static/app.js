@@ -459,6 +459,166 @@
     });
   }
 
+  function initFamilyHistory() {
+    const overview = el("familyHistoryOverview");
+    const status = el("familyHistoryStatus");
+    const sideFilter = el("familyHistorySide");
+    const sideOptions = (selected) => ["unknown", "maternal", "paternal"]
+      .map((side) => `<option value="${side}" ${side === selected ? "selected" : ""}>${side}</option>`)
+      .join("");
+
+    const render = (relatives) => {
+      if (!relatives.length) {
+        overview.innerHTML = "<p class='empty-hint'>No relatives recorded for this family side.</p>";
+        return;
+      }
+      const grouped = new Map();
+      for (const relative of relatives) {
+        if (!grouped.has(relative.relationship)) grouped.set(relative.relationship, []);
+        grouped.get(relative.relationship).push(relative);
+      }
+      overview.innerHTML = [...grouped.entries()].map(([relationship, rows]) => `
+        <section class="family-relationship-group">
+          <h3>${escapeText(relationship)}</h3>
+          ${rows.map((relative) => `
+            <article class="family-relative-card">
+              <form class="family-relative-fields" data-relative-id="${escapeText(relative.id)}">
+                <label>Relationship<input name="relationship" value="${escapeText(relative.relationship)}" required></label>
+                <label>Family side<select name="side">${sideOptions(relative.side)}</select></label>
+                <button type="submit" class="btn-secondary">Save relative</button>
+                <button type="button" class="btn-secondary" data-action="delete-relative" data-relative-id="${escapeText(relative.id)}">Delete relative</button>
+              </form>
+              <ul class="family-condition-list">
+                ${(relative.conditions || []).map((condition) => `
+                  <li class="family-condition">
+                    <form class="family-condition-fields" data-condition-id="${escapeText(condition.id)}">
+                      <label>Reported condition<input name="condition" value="${escapeText(condition.condition)}" required></label>
+                      <label>Approx. age<input name="age_at_diagnosis" type="number" min="0" value="${condition.age_at_diagnosis == null ? "" : escapeText(condition.age_at_diagnosis)}" placeholder="Unknown"></label>
+                      <label>Source note link<input name="source_note" value="${escapeText(condition.source_note || "")}" placeholder="Optional note or URL"></label>
+                      <button type="submit" class="btn-secondary">Save</button>
+                      <button type="button" class="btn-secondary" data-action="delete-condition" data-condition-id="${escapeText(condition.id)}">Delete</button>
+                    </form>
+                  </li>`).join("")}
+              </ul>
+              <form class="family-add-condition" data-relative-id="${escapeText(relative.id)}">
+                <label>Reported condition<input name="condition" required placeholder="Condition as reported"></label>
+                <label>Approx. age<input name="age_at_diagnosis" type="number" min="0" placeholder="Unknown"></label>
+                <label>Source note link<input name="source_note" placeholder="Optional note or URL"></label>
+                <button type="submit" class="btn-secondary">Add condition</button>
+              </form>
+            </article>`).join("")}
+        </section>`).join("");
+    };
+
+    const reload = async () => {
+      status.textContent = "Loading family history…";
+      try {
+        const response = await fetch(`/api/family-history?side=${encodeURIComponent(sideFilter.value)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        render(result.relatives);
+        status.textContent = `${result.relatives.length} relative(s) loaded.`;
+      } catch (error) {
+        status.textContent = `Could not load family history (${error.message}).`;
+      }
+    };
+
+    const submit = async (url, method, body) => {
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+      await reload();
+    };
+
+    el("familyRelativeForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      try {
+        await submit("/api/family-history/relatives", "POST", {
+          relationship: form.elements.relationship.value,
+          side: form.elements.side.value
+        });
+        form.reset();
+        status.textContent = "Relative saved.";
+      } catch (error) {
+        status.textContent = `Could not save relative (${error.message}).`;
+      }
+    });
+
+    overview.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const data = new FormData(form);
+      try {
+        if (form.matches(".family-relative-fields")) {
+          await submit(`/api/family-history/relatives/${encodeURIComponent(form.dataset.relativeId)}`, "PATCH", {
+            relationship: data.get("relationship"), side: data.get("side")
+          });
+          status.textContent = "Relative updated.";
+        } else if (form.matches(".family-condition-fields")) {
+          const age = data.get("age_at_diagnosis");
+          await submit(`/api/family-history/conditions/${encodeURIComponent(form.dataset.conditionId)}`, "PATCH", {
+            condition: data.get("condition"), age_at_diagnosis: age === "" ? null : Number(age),
+            source_note: data.get("source_note")
+          });
+          status.textContent = "Condition updated.";
+        } else if (form.matches(".family-add-condition")) {
+          const age = data.get("age_at_diagnosis");
+          await submit("/api/family-history/conditions", "POST", {
+            relative_id: form.dataset.relativeId, condition: data.get("condition"),
+            age_at_diagnosis: age === "" ? null : Number(age), source_note: data.get("source_note")
+          });
+          status.textContent = "Condition saved.";
+        }
+      } catch (error) {
+        status.textContent = `Could not save changes (${error.message}).`;
+      }
+    });
+
+    overview.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const removeRelative = button.dataset.action === "delete-relative";
+      const label = removeRelative ? "relative and its conditions" : "condition";
+      if (!window.confirm(`Delete this ${label}?`)) return;
+      const id = removeRelative ? button.dataset.relativeId : button.dataset.conditionId;
+      const resource = removeRelative ? "relatives" : "conditions";
+      try {
+        await submit(`/api/family-history/${resource}/${encodeURIComponent(id)}`, "DELETE");
+        status.textContent = `${removeRelative ? "Relative" : "Condition"} deleted.`;
+      } catch (error) {
+        status.textContent = `Could not delete entry (${error.message}).`;
+      }
+    });
+
+    sideFilter.addEventListener("change", reload);
+    el("reloadFamilyHistoryBtn").addEventListener("click", reload);
+    el("printFamilyHistoryBtn").addEventListener("click", () => {
+      const side = encodeURIComponent(sideFilter.value);
+      window.open(`/api/family-history/export?format=html&side=${side}`, "_blank", "noopener");
+    });
+    el("downloadFamilyHistoryBtn").addEventListener("click", async () => {
+      try {
+        const side = encodeURIComponent(sideFilter.value);
+        const response = await fetch(`/api/family-history/export?format=markdown&side=${side}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const blobUrl = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = "family-health-history.md";
+        link.click();
+        URL.revokeObjectURL(blobUrl);
+      } catch (error) {
+        status.textContent = `Could not export Markdown (${error.message}).`;
+      }
+    });
+    void reload();
+  }
+
   async function runConsultation(mode, followup = false) {
     const payload = buildPayload();
     if (!payload.clinical_text) return;
@@ -953,6 +1113,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initTreatmentTimeline();
+    initFamilyHistory();
     init().catch(() => { el("consultationStatus").textContent = "无法加载工作台目录。"; });
   });
 })();

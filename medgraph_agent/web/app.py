@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import json
+import os
+import threading
+import uuid
+from datetime import datetime, timezone
+from html import escape
 from io import StringIO
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -18,6 +24,7 @@ from medgraph_agent.evidence_table import extract_papers
 from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.patient_summary import build_patient_brief, render_html, render_text
 from medgraph_agent.pipeline import MedGraphPipeline
+from medgraph_agent.report_glossary import read_report
 from medgraph_agent.safety import medication_conflicts, safety_rules
 from medgraph_agent.schemas import (
     MEDICAL_DISCLAIMER,
@@ -69,7 +76,37 @@ class PatientBriefRequest(BaseModel):
     sections: dict[str, str] = Field(default_factory=dict)
 
 
-def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+class ReportReadRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1_000_000)
+    source: str = Field(default="Uploaded report", max_length=500)
+
+
+class ReportGlossarySaveRequest(BaseModel):
+    document_id: str = Field(min_length=1, max_length=100)
+    selected_term_ids: list[str] = Field(min_length=1, max_length=200)
+
+
+def _load_report_glossaries(storage_path: Path) -> list[dict]:
+    if not storage_path.exists():
+        return []
+    os.chmod(storage_path, 0o600)
+    return json.loads(storage_path.read_text(encoding="utf-8"))
+
+
+def _write_report_glossaries(storage_path: Path, glossaries: list[dict]) -> None:
+    storage_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    temporary_path = storage_path.with_suffix(storage_path.suffix + ".tmp")
+    file_descriptor = os.open(temporary_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(file_descriptor, "w", encoding="utf-8") as storage_file:
+        json.dump(glossaries, storage_file, ensure_ascii=False, indent=2)
+    os.replace(temporary_path, storage_path)
+    os.chmod(storage_path, 0o600)
+
+
+def create_app(
+    llm_transport: httpx.AsyncBaseTransport | None = None,
+    report_glossary_path: Path | None = None,
+) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
         title="MedGraph-Agent API",
@@ -84,6 +121,16 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     pipeline = MedGraphPipeline()
     application.state.pipeline = pipeline
     application.state.llm_transport = llm_transport
+    application.state.report_documents = {}
+    application.state.report_glossary_path = report_glossary_path or Path(
+        os.environ.get(
+            "MEDGRAPH_REPORT_GLOSSARY_PATH",
+            Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+            / "medgraph-agent"
+            / "report_glossaries.json",
+        )
+    )
+    application.state.report_glossary_lock = threading.Lock()
 
     if STATIC_DIR.exists():
         application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -149,6 +196,138 @@ def create_app(llm_transport: httpx.AsyncBaseTransport | None = None) -> FastAPI
     @application.get("/api/benchmark/clinical_300")
     def benchmark_report() -> dict:
         return cached_offline_report()
+
+    @application.post("/api/report-glossary/read")
+    def read_medical_report(
+        request: ReportReadRequest,
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> dict:
+        report = read_report(request.text, source=request.source.strip() or "Uploaded report")
+        document_id = uuid.uuid4().hex
+        application.state.report_documents[document_id] = {
+            "owner_id": owner_id,
+            "report": {key: value for key, value in report.items() if key != "text"},
+        }
+        return {"document_id": document_id, **report}
+
+    @application.post("/api/report-glossary/glossaries")
+    def save_report_glossary(
+        request: ReportGlossarySaveRequest,
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> dict:
+        document = application.state.report_documents.get(request.document_id)
+        if document is None or document["owner_id"] != owner_id:
+            raise HTTPException(status_code=404, detail="Report session expired. Reopen the report to save terms.")
+        report = document["report"]
+
+        terms_by_id = {term["id"]: term for term in report["terms"]}
+        selected_ids = list(dict.fromkeys(request.selected_term_ids))
+        if any(term_id not in terms_by_id for term_id in selected_ids):
+            raise HTTPException(status_code=422, detail="A selected term is not in the opened report.")
+
+        occurrences_by_id = {item["id"]: item for item in report["occurrences"]}
+        saved_terms = []
+        for term_id in selected_ids:
+            term = terms_by_id[term_id]
+            excerpts = [
+                {"occurrence_id": occurrence_id, "excerpt": occurrences_by_id[occurrence_id]["excerpt"]}
+                for occurrence_id in term.get("occurrence_ids", [])
+                if occurrence_id in occurrences_by_id
+            ]
+            saved_terms.append({**term, "term": term.get("label", term.get("term", "")), "excerpts": excerpts})
+
+        title = report["source"] or "Medical report glossary"
+        glossary = {
+            "id": uuid.uuid4().hex,
+            "title": f"Glossary for {title}",
+            "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "terms": saved_terms,
+        }
+        storage_path = application.state.report_glossary_path
+        with application.state.report_glossary_lock:
+            glossaries = _load_report_glossaries(storage_path)
+            glossaries.append({**glossary, "owner_id": owner_id})
+            _write_report_glossaries(storage_path, glossaries)
+        return glossary
+
+    @application.get("/api/report-glossary/glossaries")
+    def list_report_glossaries(
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> list[dict]:
+        storage_path = application.state.report_glossary_path
+        with application.state.report_glossary_lock:
+            glossaries = _load_report_glossaries(storage_path)
+        return [
+            {"id": item["id"], "title": item["title"], "created_at": item["created_at"],
+             "term_count": len(item["terms"])}
+            for item in glossaries if item["owner_id"] == owner_id
+        ]
+
+    @application.get("/api/report-glossary/glossaries/{glossary_id}")
+    def get_report_glossary(
+        glossary_id: str,
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> dict:
+        storage_path = application.state.report_glossary_path
+        with application.state.report_glossary_lock:
+            glossaries = _load_report_glossaries(storage_path)
+        glossary = next(
+            (item for item in glossaries if item["id"] == glossary_id and item["owner_id"] == owner_id), None
+        )
+        if glossary is None:
+            raise HTTPException(status_code=404, detail="Saved glossary not found.")
+        return glossary
+
+    @application.get("/api/report-glossary/glossaries/{glossary_id}/export")
+    def export_report_glossary(
+        glossary_id: str,
+        owner_id: str = Header(min_length=32, max_length=128, alias="X-Report-Glossary-Owner"),
+    ) -> Response:
+        storage_path = application.state.report_glossary_path
+        with application.state.report_glossary_lock:
+            glossaries = _load_report_glossaries(storage_path)
+        glossary = next(
+            (item for item in glossaries if item["id"] == glossary_id and item["owner_id"] == owner_id), None
+        )
+        if glossary is None:
+            raise HTTPException(status_code=404, detail="Saved glossary not found.")
+
+        entries = []
+        quoted_excerpts = []
+        for term in glossary["terms"]:
+            source_url = term.get("source_url") or ""
+            source_name = term.get("source") or ""
+            parsed_url = urlparse(source_url)
+            source_link = (
+                f'<a href="{escape(source_url, quote=True)}">{escape(source_name)}</a>'
+                if parsed_url.scheme in {"http", "https"} else escape(source_name)
+            )
+            attribution = f'<p>{source_link} · Retrieved {escape(term.get("retrieved_at") or "")}</p>' if source_name else ""
+            entries.append(
+                f'<article id="term-{escape(term["id"], quote=True)}"><h3>{escape(term["term"])}</h3>'
+                f'<p>{escape(term.get("explanation", ""))}</p>'
+                f'{attribution}</article>'
+            )
+            for excerpt in term.get("excerpts", []):
+                occurrence_id = escape(excerpt["occurrence_id"], quote=True)
+                quoted_excerpts.append(
+                    f'<blockquote id="{occurrence_id}">{escape(excerpt["excerpt"])} '
+                    f'<a href="#term-{escape(term["id"], quote=True)}">{escape(term["term"])}</a></blockquote>'
+                )
+        html = (
+            '<!doctype html><html lang="en"><meta charset="utf-8">'
+            f'<title>{escape(glossary["title"])}</title><h1>{escape(glossary["title"])}</h1>'
+            f'<p>Saved {escape(glossary["created_at"])}</p>'
+            '<section><h2>Plain-language term definitions</h2><p>Definitions describe terminology in general terms.</p>'
+            f'{"".join(entries)}</section><section><h2>Quoted excerpts from the original report</h2>'
+            f'{"".join(quoted_excerpts)}</section>'
+            '<p>These explanations do not interpret this report for an individual or provide a diagnosis.</p></html>'
+        )
+        return Response(
+            content=html,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="medical-report-glossary.html"'},
+        )
 
     @application.post("/api/treatment-timeline")
     def treatment_timeline(request: TreatmentTimelineRequest) -> dict:

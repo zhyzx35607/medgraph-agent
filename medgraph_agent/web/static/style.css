@@ -620,6 +620,56 @@ select:focus {
   width: calc(100% - 48px);
 }
 
+.report-glossary-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }
+.report-glossary-panel { border-color: #b7c8df; }
+.report-reader-notice { margin: 6px 0 12px; color: var(--muted); font-size: 12px; }
+.report-reader-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.report-reader-controls label { font-size: 12.5px; font-weight: 600; }
+.report-reader-controls input[type="file"] { max-width: min(100%, 360px); font-size: 12px; }
+.report-reader-controls button { flex: 0 0 auto; }
+.report-reader-workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
+.report-reader-workspace[hidden] { display: none; }
+.report-document-column, .report-glossary-column { min-width: 0; border: 1px solid var(--border); border-radius: 9px; padding: 12px; background: #fcfdff; }
+.report-document-column h3, .report-glossary-column h3, .saved-glossaries h3 { margin: 0 0 5px; font-size: 13px; }
+.report-document-column > .meta-text { margin: 0 0 8px; }
+.report-document { min-height: 150px; max-height: 430px; overflow: auto; padding: 10px; border-radius: 7px; background: #fff; border: 1px solid #e2e8f0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.report-highlight { display: inline; border: 0; border-radius: 3px; padding: 0 1px; color: inherit; font: inherit; cursor: pointer; background: #dbeafe; text-decoration: underline; text-decoration-color: #60a5fa; text-underline-offset: 2px; }
+.report-highlight.ambiguous, .report-term-status.ambiguous { background: #fff4d6; color: #854d0e; text-decoration-color: #d97706; }
+.report-highlight.unresolved, .report-term-status.unresolved { background: #f1f5f9; color: #475569; text-decoration-color: #94a3b8; }
+.report-highlight:focus-visible, .report-term-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.report-term-list { display: grid; gap: 6px; max-height: 240px; overflow: auto; }
+.report-term-card { padding: 7px 8px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; }
+.report-term-select { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.report-term-select input { margin: 0; }
+.report-term-button { border: 0; padding: 0; color: var(--primary); background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+.report-term-status { display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 10px; font-weight: 600; vertical-align: middle; }
+.report-term-status.ambiguous { background: #fff4d6; color: #854d0e; }
+.report-term-status.unresolved { background: #f1f5f9; color: #475569; }
+.report-occurrence-links { display: flex; gap: 8px; margin: 4px 0 0 21px; font-size: 11px; }
+.report-occurrence-links a { color: var(--primary); }
+.report-term-detail { margin-top: 9px; padding: 9px; border-radius: 7px; background: #f1f5f9; font-size: 12px; }
+.report-term-detail > strong { display: inline-block; margin-right: 4px; }
+.report-term-explanation { margin: 6px 0; color: #334155; }
+.report-term-source, .report-term-date { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+.report-term-source a { margin-left: 4px; color: var(--primary); }
+.saved-glossaries { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef2f7; }
+.saved-glossaries-header { display: flex; justify-content: space-between; align-items: center; }
+.saved-glossaries-header h3 { margin-bottom: 0; }
+.saved-glossary-list, .saved-glossary-terms { display: grid; gap: 6px; padding-left: 20px; }
+.saved-glossary-list > li { padding: 4px 0; }
+.saved-glossary-list .meta-text { margin-left: 8px; }
+.saved-glossary-detail { margin-top: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fcfdff; }
+.saved-glossary-detail h4 { margin: 0 0 3px; }
+.saved-glossary-terms { margin: 10px 0; }
+.saved-glossary-terms > li { padding: 8px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; }
+.saved-glossary-terms p { margin: 5px 0; font-size: 12px; }
+.saved-glossary-terms blockquote { margin: 6px 0 0; padding: 6px 8px; border-left: 3px solid #93c5fd; background: #f8fafc; white-space: pre-wrap; font-size: 12px; }
+.saved-glossary-export { display: inline-block; text-decoration: none; }
+
+@media (max-width: 700px) {
+  .report-reader-workspace { grid-template-columns: 1fr; }
+}
+
 .evidence-table-panel .panel-header { align-items: flex-start; }
 .evidence-table-panel .panel-header h2 { margin-bottom: 3px; }
 .evidence-table-panel .panel-header p { margin: 0; }

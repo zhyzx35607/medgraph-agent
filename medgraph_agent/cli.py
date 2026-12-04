@@ -33,6 +33,19 @@ from medgraph_agent.kg_validator import validate_knowledge_with_counts
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, PatientProfile
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
+from medgraph_agent.visit_questions import (
+    add_user_question,
+    create_draft,
+    edit_question,
+    load_draft,
+    save_draft,
+)
+from medgraph_agent.visit_questions import (
+    render_html as render_visit_questions_html,
+)
+from medgraph_agent.visit_questions import (
+    render_markdown as render_visit_questions_markdown,
+)
 
 _FAMILY_UNSET = object()
 

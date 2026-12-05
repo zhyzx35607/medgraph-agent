@@ -214,6 +214,20 @@ medgraph visit-summary export visit-summary.json --format html --output visit-su
 python3 scripts/smoke-visit-summary.py
 ```
 
+## Lab Result Trends
+
+Import dated CSV, JSON, or JSONL results and export an interactive, printable discussion sheet. The bundled CSV is synthetic and includes source URLs, row IDs, reference ranges, and a missing result to demonstrate a chart gap.
+
+```bash
+python -m medgraph_agent.lab_trends \
+  --input examples/lab_trends/sample-labs.csv \
+  --export lab-trends.html \
+  --analyte Ferritin \
+  --question "What could explain this change?"
+```
+
+Use the analyte selector to inspect trends, then choose which ones and which questions to print. Every plotted point links to its source row. Each record accepts `date`, `analyte`, `value`, `unit`, `reference_low`, `reference_high`, `source`, and `source_row`. JSON also accepts `reference_range` as an object with `low` and `high` values. The sheet supports discussion of results and does not provide a diagnosis.
+
 ## 4. 可选 OpenAI 兼容 LLM 增强模式
 
 在保持确定性图谱核心可解释性的前提下，可通过 `LLMConfig` 接入任意兼容 OpenAI `/chat/completions` 协议的本地或云端模型（如 vLLM、Ollama、OpenAI 等）：

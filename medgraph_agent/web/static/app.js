@@ -9,6 +9,10 @@
   let lastCase = "";
   let latestTimeline = null;
   let patientBriefHtmlUrl = "";
+  let visitSummaryRecords = [];
+  let visitSummaryEdits = {};
+  let visitSummaryExport = null;
+  let visitSummaryHtmlUrl = "";
   let activeReport = null;
   let selectedReportTerms = new Set();
   let reportTermsById = new Map();
@@ -659,6 +663,223 @@
     el("openPatientBriefBtn").addEventListener("click", () => {
       if (patientBriefHtmlUrl) window.open(patientBriefHtmlUrl, "_blank", "noopener");
     });
+  }
+
+  function initVisitSummary() {
+    const choices = el("visitSummaryRecordChoices");
+    const status = el("visitSummaryStatus");
+    const output = el("visitSummaryOutput");
+    const kindLabels = { note: "Notes", lab: "Lab records", medication: "Medication records" };
+
+    const setRecords = (records, resetRange = false) => {
+      const ids = new Set();
+      for (const record of records) {
+        if (!record || !["note", "lab", "medication"].includes(record.kind)
+            || !record.id || !record.date || !record.source || !record.text || ids.has(record.id)) {
+          throw new Error("Each record needs a unique id, kind, date, source, and text.");
+        }
+        ids.add(record.id);
+      }
+      visitSummaryRecords = records;
+      choices.replaceChildren();
+      for (const [kind, title] of Object.entries(kindLabels)) {
+        const group = document.createElement("fieldset");
+        group.className = "visit-summary-record-group";
+        const legend = document.createElement("legend");
+        legend.textContent = title;
+        group.append(legend);
+        const matching = records.filter((record) => record.kind === kind);
+        if (!matching.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty-hint";
+          empty.textContent = "No records loaded.";
+          group.append(empty);
+        }
+        for (const record of matching) {
+          const label = document.createElement("label");
+          label.className = "visit-summary-record-choice";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.value = record.id;
+          checkbox.checked = true;
+          checkbox.dataset.recordId = record.id;
+          const detail = document.createElement("span");
+          detail.textContent = `${record.date} · ${record.source}`;
+          label.append(checkbox, detail);
+          group.append(label);
+        }
+        choices.append(group);
+      }
+      if (resetRange) {
+        const dates = records.map((record) => record.date).filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value)).sort();
+        if (dates.length) {
+          el("visitSummaryStart").value = dates[0];
+          el("visitSummaryEnd").value = dates[dates.length - 1];
+        }
+      }
+      visitSummaryEdits = {};
+      visitSummaryExport = null;
+      if (visitSummaryHtmlUrl) URL.revokeObjectURL(visitSummaryHtmlUrl);
+      visitSummaryHtmlUrl = "";
+      output.replaceChildren();
+      el("downloadVisitSummaryMarkdownBtn").disabled = true;
+      el("openVisitSummaryHtmlBtn").disabled = true;
+    };
+
+    const renderPacket = (result) => {
+      const packet = result.packet;
+      const sourceRecords = result.records || [];
+      const fragment = document.createDocumentFragment();
+      const title = document.createElement("h3");
+      title.textContent = packet.title || "Visit summary";
+      fragment.append(title);
+      for (const section of packet.sections || []) {
+        const article = document.createElement("section");
+        article.className = "visit-summary-section";
+        const heading = document.createElement("h4");
+        heading.textContent = section.title;
+        article.append(heading);
+        for (const fact of section.facts || []) {
+          const factCard = document.createElement("article");
+          factCard.className = "visit-summary-fact";
+          const text = document.createElement("p");
+          text.textContent = fact.text;
+          factCard.append(text);
+          const citation = fact.citation || {};
+          const citationLabel = document.createElement("small");
+          citationLabel.className = "visit-summary-citation";
+          const recordId = citation.record_id || citation.source_id || "";
+          const sourceRecord = (packet.sources || []).find((record) => record.id === recordId)
+            || (packet.sources || []).find((record) => record.source === citation.source && record.date === citation.date)
+            || sourceRecords.find((record) => record.id === recordId);
+          if (sourceRecord) {
+            const link = document.createElement("a");
+            link.href = citation.href || `#source-${encodeURIComponent(sourceRecord.id)}`;
+            link.textContent = `${citation.source || sourceRecord.source} · ${citation.date || sourceRecord.date}`;
+            citationLabel.append(link);
+          } else {
+            citationLabel.textContent = `${citation.source || "Source"} · ${citation.date || "Date unknown"}`;
+          }
+          factCard.append(citationLabel);
+          article.append(factCard);
+        }
+        const notesLabel = document.createElement("label");
+        notesLabel.className = "visit-summary-user-notes";
+        notesLabel.append(document.createTextNode("Your notes"));
+        const notes = document.createElement("textarea");
+        notes.rows = 2;
+        notes.dataset.summarySection = section.id;
+        notes.value = visitSummaryEdits[section.id]
+          ?? (Array.isArray(section.user_notes) ? section.user_notes.join("\n") : section.user_notes || "");
+        notes.addEventListener("input", () => { visitSummaryEdits[section.id] = notes.value; });
+        notesLabel.append(notes);
+        article.append(notesLabel);
+        fragment.append(article);
+      }
+      const sourceList = document.createElement("section");
+      sourceList.className = "visit-summary-sources";
+      const sourceHeading = document.createElement("h4");
+      sourceHeading.textContent = "Selected source records";
+      sourceList.append(sourceHeading);
+      for (const record of packet.sources || []) {
+        const source = document.createElement("article");
+        source.className = "visit-summary-source";
+        source.id = `source-${record.anchor_id}`;
+        const heading = document.createElement("h5");
+        const kind = sourceRecords.find((item) => item.id === record.id)?.kind || "source record";
+        heading.textContent = `${record.source} · ${record.date} · ${kindLabels[kind] || kind}`;
+        const quote = document.createElement("blockquote");
+        quote.textContent = record.quote;
+        source.append(heading, quote);
+        sourceList.append(source);
+      }
+      fragment.append(sourceList);
+      output.replaceChildren(fragment);
+    };
+
+    const loadSample = async () => {
+      status.textContent = "Loading fixture patient records…";
+      try {
+        const response = await fetch("/api/visit-summary/sample");
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        setRecords(result.records, true);
+        status.textContent = `${result.records.length} fixture record(s) loaded. Select records and a date range.`;
+      } catch (error) {
+        status.textContent = `Could not load fixture records (${error.message}).`;
+      }
+    };
+
+    el("loadVisitSummarySampleBtn").addEventListener("click", loadSample);
+    el("visitSummaryFiles").addEventListener("change", async (event) => {
+      try {
+        const uploads = await Promise.all([...event.currentTarget.files].map(async (file) => {
+          const value = JSON.parse(await file.text());
+          return (Array.isArray(value) ? value : [value]).map((record) => ({
+            ...record,
+            source: record.source || file.name
+          }));
+        }));
+        setRecords([...visitSummaryRecords, ...uploads.flat()], visitSummaryRecords.length === 0);
+        status.textContent = `${visitSummaryRecords.length} source record(s) loaded.`;
+      } catch (error) {
+        status.textContent = `Could not load source records (${error.message}).`;
+      }
+      event.currentTarget.value = "";
+    });
+
+    const generate = async () => {
+      const startDate = el("visitSummaryStart").value;
+      const endDate = el("visitSummaryEnd").value;
+      const selectedIds = new Set([...choices.querySelectorAll("input:checked")].map((input) => input.dataset.recordId));
+      const records = visitSummaryRecords.filter((record) => selectedIds.has(record.id));
+      if (!records.length || !startDate || !endDate) {
+        status.textContent = "Load and select source records, then choose a date range.";
+        return false;
+      }
+      for (const textarea of output.querySelectorAll("textarea[data-summary-section]")) {
+        visitSummaryEdits[textarea.dataset.summarySection] = textarea.value;
+      }
+      status.textContent = "Generating cited sections…";
+      el("downloadVisitSummaryMarkdownBtn").disabled = true;
+      el("openVisitSummaryHtmlBtn").disabled = true;
+      try {
+        const response = await fetch("/api/visit-summary", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ records, start_date: startDate, end_date: endDate, edits: visitSummaryEdits })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        visitSummaryExport = result;
+        if (visitSummaryHtmlUrl) URL.revokeObjectURL(visitSummaryHtmlUrl);
+        visitSummaryHtmlUrl = URL.createObjectURL(new Blob([result.html], { type: "text/html;charset=utf-8" }));
+        renderPacket(result);
+        el("downloadVisitSummaryMarkdownBtn").disabled = false;
+        el("openVisitSummaryHtmlBtn").disabled = false;
+        status.textContent = `Summary generated from ${result.packet.sections.reduce((count, section) => count + section.facts.length, 0)} sourced fact(s). Your notes remain separate.`;
+        return true;
+      } catch (error) {
+        status.textContent = `Could not generate summary (${error.message}).`;
+        return false;
+      }
+    };
+
+    el("buildVisitSummaryBtn").addEventListener("click", generate);
+
+    el("downloadVisitSummaryMarkdownBtn").addEventListener("click", async () => {
+      if (!await generate() || !visitSummaryExport) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([visitSummaryExport.markdown], { type: "text/markdown;charset=utf-8" }));
+      link.download = "visit-summary.md";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+    el("openVisitSummaryHtmlBtn").addEventListener("click", async () => {
+      if (!await generate()) return;
+      if (visitSummaryHtmlUrl) window.open(visitSummaryHtmlUrl, "_blank", "noopener");
+    });
+    void loadSample();
   }
 
   function initFamilyHistory() {
@@ -1670,6 +1891,7 @@ This example demonstrates terminology lookup only and contains no patient-specif
 
   document.addEventListener("DOMContentLoaded", () => {
     initSymptomDiary();
+    initVisitSummary();
     initTreatmentTimeline();
     initFamilyHistory();
     init().catch(() => { el("consultationStatus").textContent = "无法加载工作台目录。"; });

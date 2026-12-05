@@ -24,6 +24,7 @@
       <span class="metric-chip">图谱加载中...</span>
     </div>
     <div class="header-actions">
+      <a href="#visitSummaryPanel" class="btn-secondary">Visit summary</a>
       <a href="#familyHistoryPanel" class="btn-secondary">Family history</a>
       <button type="button" id="openEvidenceTableBtn" class="btn-secondary">Evidence Table · 论文证据对照</button>
     </div>
@@ -121,6 +122,26 @@
 
     <!-- Right Column: Transparent Reasoning Workbench -->
     <section class="results-column">
+      <details id="visitSummaryPanel" class="panel visit-summary-panel" open>
+        <summary>Source-linked visit summary</summary>
+        <p class="visit-summary-notice">Choose dated note, lab, and medication records. Sourced facts keep their source and date. Text you add is shown separately as your notes.</p>
+        <div class="visit-summary-controls">
+          <label>Start date<input id="visitSummaryStart" type="date" required></label>
+          <label>End date<input id="visitSummaryEnd" type="date" required></label>
+          <label class="visit-summary-upload">Add source-record JSON<input id="visitSummaryFiles" type="file" accept=".json,application/json" multiple></label>
+          <button id="loadVisitSummarySampleBtn" type="button" class="btn-secondary">Load fixture patient</button>
+        </div>
+        <p class="meta-text">Each JSON file contains one record with id, kind, date, source, and text fields. Kinds are note, lab, or medication.</p>
+        <div id="visitSummaryRecordChoices" class="visit-summary-record-choices" aria-label="Select source records"></div>
+        <div class="action-bar">
+          <button id="buildVisitSummaryBtn" type="button" class="btn-primary">Generate visit summary</button>
+          <button id="downloadVisitSummaryMarkdownBtn" type="button" class="btn-secondary" disabled>Download Markdown</button>
+          <button id="openVisitSummaryHtmlBtn" type="button" class="btn-secondary" disabled>Open / print HTML</button>
+        </div>
+        <p id="visitSummaryStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <div id="visitSummaryOutput" class="visit-summary-output" aria-live="polite"></div>
+      </details>
+
       <section id="familyHistoryPanel" class="panel family-history-panel" aria-labelledby="familyHistoryTitle">
         <div class="panel-header">
           <h2 id="familyHistoryTitle">Family history</h2>

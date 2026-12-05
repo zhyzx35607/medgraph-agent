@@ -40,6 +40,9 @@ from medgraph_agent.temporal_graph.cli import _read_records
 from medgraph_agent.temporal_graph.cohort import evaluate_cohort, parse_cohort_criteria
 from medgraph_agent.temporal_graph.core import TemporalGraph
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
+from medgraph_agent.visit_summary import assemble_visit_summary, discover_records
+from medgraph_agent.visit_summary import render_html as render_visit_summary_html
+from medgraph_agent.visit_summary import render_markdown as render_visit_summary_markdown
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -100,6 +103,13 @@ class PatientBriefRequest(BaseModel):
     questions: list[str] = Field(default_factory=list, max_length=30)
     current_medications: list[str] = Field(default_factory=list, max_length=24)
     sections: dict[str, str] = Field(default_factory=dict)
+
+
+class VisitSummaryRequest(BaseModel):
+    records: list[dict] = Field(min_length=1, max_length=100)
+    start_date: date
+    end_date: date
+    edits: dict[str, str] = Field(default_factory=dict)
 
 
 class ReportReadRequest(BaseModel):
@@ -468,6 +478,33 @@ def create_app(
     def sample_treatment_timeline() -> dict:
         sample_file = Path(__file__).resolve().parents[1] / "data" / "sample_patient_brief_note.txt"
         return {"text": sample_file.read_text(encoding="utf-8"), "source": "Bundled de-identified sample"}
+
+    @application.get("/api/visit-summary/sample")
+    def sample_visit_summary() -> dict:
+        workspace = Path(__file__).resolve().parents[1] / "visit_summary" / "fixtures" / "riley"
+        try:
+            records = discover_records(workspace)
+        except (OSError, TypeError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail=f"Fixture records are unavailable: {exc}") from exc
+        return {"records": records}
+
+    @application.post("/api/visit-summary")
+    def visit_summary(request: VisitSummaryRequest) -> dict:
+        try:
+            packet = assemble_visit_summary(
+                request.records,
+                start_date=request.start_date,
+                end_date=request.end_date,
+                edits=request.edits,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "packet": jsonable_encoder(packet),
+            "markdown": render_visit_summary_markdown(packet),
+            "html": render_visit_summary_html(packet),
+            "records": request.records,
+        }
 
     @application.post("/api/patient-brief")
     def patient_brief(request: PatientBriefRequest) -> dict:

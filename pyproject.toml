@@ -58,6 +58,7 @@ include = ["medgraph_agent*", "evidence_graph*"]
 
 [tool.setuptools.package-data]
 "medgraph_agent" = ["data/*.json", "data/*.csv", "data/*.txt", "web/static/*", "knowledge/*.json", "benchmark_data/*.json"]
+"medgraph_agent.visit_summary" = ["fixtures/riley/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -434,6 +434,35 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         return 0
 
+    if args.command == "visit-questions":
+        try:
+            if args.visit_action == "create":
+                draft = create_draft(args.sources, suggestions=args.suggestion, title=args.title)
+                save_draft(draft, args.output)
+            elif args.visit_action == "edit":
+                draft = load_draft(args.draft)
+                edit_question(draft, args.id, text=args.text, priority=args.priority)
+                save_draft(draft, args.draft)
+            elif args.visit_action == "add":
+                draft = load_draft(args.draft)
+                add_user_question(draft, args.text, args.priority)
+                save_draft(draft, args.draft)
+            elif args.visit_action == "export":
+                draft = load_draft(args.draft)
+                rendered = (
+                    render_visit_questions_html(draft)
+                    if args.format == "html"
+                    else render_visit_questions_markdown(draft)
+                )
+                if args.output:
+                    args.output.write_text(rendered, encoding="utf-8")
+                else:
+                    sys.stdout.write(rendered)
+        except (OSError, TypeError, ValueError) as exc:
+            print(f"medgraph visit-questions: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
     if args.command == "validate-kg":
         errors, counts = validate_knowledge_with_counts()
         if errors:

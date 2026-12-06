@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import date, datetime
@@ -473,6 +474,7 @@ class MedicationNotesStore:
 
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser()
+        self._lock = threading.Lock()
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         if not self.path.exists():
             self._write({})
@@ -509,10 +511,11 @@ class MedicationNotesStore:
         if not record_id:
             raise ValueError("record_id 不能为空")
         text = str(text or "").strip()
-        payload = self._read()
-        now = datetime.now().astimezone().isoformat(timespec="seconds")
-        payload[record_id] = {"text": text, "updated_at": now}
-        self._write(payload)
+        with self._lock:
+            payload = self._read()
+            now = datetime.now().astimezone().isoformat(timespec="seconds")
+            payload[record_id] = {"text": text, "updated_at": now}
+            self._write(payload)
         return MedicationNote(record_id, text, now)
 
     def get(self, record_id: str) -> MedicationNote | None:
@@ -532,11 +535,12 @@ class MedicationNotesStore:
         ]
 
     def delete(self, record_id: str) -> bool:
-        payload = self._read()
-        if str(record_id) not in payload:
-            return False
-        del payload[str(record_id)]
-        self._write(payload)
+        with self._lock:
+            payload = self._read()
+            if str(record_id) not in payload:
+                return False
+            del payload[str(record_id)]
+            self._write(payload)
         return True
 
 

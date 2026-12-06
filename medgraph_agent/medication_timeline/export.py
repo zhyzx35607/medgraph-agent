@@ -18,10 +18,6 @@ def _note_for(record: MedicationRecord, notes: Mapping[str, str] | None) -> str:
     return str(value or "")
 
 
-def _source_text(record: MedicationRecord) -> str:
-    return record.source_reference or record.source_quote or UNKNOWN
-
-
 def _source_markdown(record: MedicationRecord) -> str:
     label = record.source_reference or record.source_quote or UNKNOWN
     if record.source_url:

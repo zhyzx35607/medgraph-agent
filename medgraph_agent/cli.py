@@ -47,6 +47,16 @@ from medgraph_agent.visit_questions import (
     render_markdown as render_visit_questions_markdown,
 )
 
+
+class _ChineseArgumentParser(argparse.ArgumentParser):
+    """为 argparse 内置的帮助选项提供简体中文文案。"""
+
+    def add_argument(self, *args, **kwargs):
+        if kwargs.get("action") == "help":
+            kwargs["help"] = "显示此帮助信息并退出"
+        return super().add_argument(*args, **kwargs)
+
+
 _FAMILY_UNSET = object()
 
 
@@ -136,114 +146,144 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.reconfigure(encoding="utf-8")
         except (OSError, ValueError):
             pass
-    parser = argparse.ArgumentParser(
+    parser = _ChineseArgumentParser(
         prog="medgraph",
-        description="MedGraph-Agent: Explainable Phenotype KG & Information-Gain Consultation CLI",
+        description="MedGraph-Agent：可解释表型知识图谱与信息增益问诊命令行工具",
     )
-    sub = parser.add_subparsers(dest="command", required=True)
+    sub = parser.add_subparsers(dest="command", required=True, parser_class=_ChineseArgumentParser)
 
-    serve_p = sub.add_parser("serve", help="Start FastAPI server and Web Reasoning Workbench")
-    serve_p.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
-    serve_p.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
-    serve_p.add_argument("--reload", action="store_true", help="Enable uvicorn auto-reload")
+    serve_p = sub.add_parser("serve", help="启动 FastAPI 服务和 Web 推理工作台")
+    serve_p.add_argument("--host", default="127.0.0.1", help="绑定地址（默认：127.0.0.1）")
+    serve_p.add_argument("--port", type=int, default=8000, help="绑定端口（默认：8000）")
+    serve_p.add_argument("--reload", action="store_true", help="启用 uvicorn 自动重新加载")
 
-    demo_p = sub.add_parser("demo", help="Run built-in deterministic clinical reasoning demo")
+    demo_p = sub.add_parser("demo", help="运行内置的确定性临床推理演示")
     demo_p.add_argument(
         "--case",
         default="acute_glaucoma",
-        help="Demo case_id (acute_glaucoma, crao_stroke, anterior_uveitis, ambiguous_red_eye, qc_conflict_demo)",
+        help="示例病例 ID（acute_glaucoma、crao_stroke、anterior_uveitis、ambiguous_red_eye、qc_conflict_demo）",
     )
-    demo_p.add_argument("--json", action="store_true", help="Output raw JSON response")
+    demo_p.add_argument("--json", action="store_true", help="输出原始 JSON 结果")
 
-    sub.add_parser("validate-kg", help="Validate bundled knowledge graph consistency")
-    benchmark_p = sub.add_parser("benchmark", help="Run deterministic synthetic benchmark")
-    benchmark_p.add_argument("--suite", choices=["clinical_300"], default="clinical_300")
-    benchmark_p.add_argument("--live-llm", action="store_true")
-    benchmark_p.add_argument("--output", help="Write the JSON report")
-    benchmark_p.add_argument("--markdown", type=Path, help="Write the offline Markdown report")
+    sub.add_parser("validate-kg", help="校验内置知识图谱的一致性")
+    benchmark_p = sub.add_parser("benchmark", help="运行确定性的合成病例评测")
+    benchmark_p.add_argument("--suite", choices=["clinical_300"], default="clinical_300", help="选择评测套件")
+    benchmark_p.add_argument("--live-llm", action="store_true", help="启用在线 LLM 评测")
+    benchmark_p.add_argument("--output", help="将 JSON 报告写入指定文件")
+    benchmark_p.add_argument("--markdown", type=Path, help="将离线 Markdown 报告写入指定文件")
 
-    fhir_p = sub.add_parser("ingest-fhir", help="Ingest a bounded FHIR bulk-export NDJSON file")
-    fhir_p.add_argument("input", type=Path, help="FHIR NDJSON export")
-    fhir_p.add_argument("--store", type=Path, help="Read and atomically update a normalized JSON resource store")
-    fhir_p.add_argument("--max-records", type=int, default=10_000)
-    fhir_p.add_argument("--max-bytes", type=int, default=64 * 1024 * 1024)
-    fhir_p.add_argument("--max-record-bytes", type=int, default=1024 * 1024)
+    fhir_p = sub.add_parser("ingest-fhir", help="导入受限的 FHIR 批量导出 NDJSON 文件")
+    fhir_p.add_argument("input", type=Path, help="FHIR NDJSON 导出文件")
+    fhir_p.add_argument("--store", type=Path, help="读取并原子更新规范化后的 JSON 资源库")
+    fhir_p.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
+    fhir_p.add_argument("--max-bytes", type=int, default=64 * 1024 * 1024, help="输入文件最大字节数")
+    fhir_p.add_argument("--max-record-bytes", type=int, default=1024 * 1024, help="单条记录最大字节数")
 
-    timeline_p = sub.add_parser("timeline", help="Extract and export a source-linked treatment timeline")
-    timeline_p.add_argument("input", type=Path, help="Clinical note or paper excerpt in UTF-8 text")
-    timeline_p.add_argument("--format", choices=("markdown", "csv"), default="markdown")
-    timeline_p.add_argument("--output", type=Path, help="Write the timeline to a file instead of stdout")
+    timeline_p = sub.add_parser("timeline", help="提取并导出带来源引用的治疗时间线")
+    timeline_p.add_argument("input", type=Path, help="UTF-8 编码的病历或论文摘录")
+    timeline_p.add_argument("--format", choices=("markdown", "csv"), default="markdown", help="导出格式")
+    timeline_p.add_argument("--output", type=Path, help="将时间线写入文件（默认输出到终端）")
 
-    family_p = sub.add_parser("family-history", help="Record, review, and export patient-reported family history")
-    family_p.add_argument("--store", type=Path, help="History JSON path (default: ~/.medgraph/family-history.json)")
+    family_p = sub.add_parser("family-history", help="记录、查看和导出患者报告的家族史")
+    family_p.add_argument("--store", type=Path, help="家族史 JSON 文件路径（默认：~/.medgraph/family-history.json）")
     family_actions = family_p.add_subparsers(dest="family_action")
-    family_list = family_actions.add_parser("list", help="Show relatives and reported conditions")
-    family_list.add_argument("--side", choices=("all", *FAMILY_SIDES), default="all")
-    family_add_relative = family_actions.add_parser("add-relative", help="Add a relative")
-    family_add_relative.add_argument("relationship", help="Relationship, such as mother or grandfather")
-    family_add_relative.add_argument("--side", choices=FAMILY_SIDES, default="unknown")
-    family_edit_relative = family_actions.add_parser("edit-relative", help="Edit a relative")
-    family_edit_relative.add_argument("id")
-    family_edit_relative.add_argument("--relationship")
-    family_edit_relative.add_argument("--side", choices=FAMILY_SIDES)
-    family_delete_relative = family_actions.add_parser("delete-relative", help="Delete a relative and their conditions")
-    family_delete_relative.add_argument("id")
-    family_add_condition = family_actions.add_parser("add-condition", help="Add a reported condition")
-    family_add_condition.add_argument("relative_id")
-    family_add_condition.add_argument("condition")
-    family_add_condition.add_argument("--age-at-diagnosis", type=_family_age, default=None)
-    family_add_condition.add_argument("--source-note", help="Optional note filename, path, or URL")
-    family_edit_condition = family_actions.add_parser("edit-condition", help="Edit a reported condition")
-    family_edit_condition.add_argument("id")
-    family_edit_condition.add_argument("--condition")
-    family_edit_condition.add_argument("--age-at-diagnosis", type=_family_age, default=_FAMILY_UNSET)
-    family_edit_condition.add_argument("--source-note", default=_FAMILY_UNSET)
-    family_delete_condition = family_actions.add_parser("delete-condition", help="Delete a reported condition")
-    family_delete_condition.add_argument("id")
-    family_export = family_actions.add_parser("export", help="Export a print-friendly visit handout")
-    family_export.add_argument("--format", choices=("markdown", "html"), default="markdown")
-    family_export.add_argument("--side", choices=("all", *FAMILY_SIDES), default="all")
-    family_export.add_argument("--output", type=Path, help="Write the handout to a file instead of stdout")
+    family_list = family_actions.add_parser("list", help="显示亲属及其报告的健康状况")
+    family_list.add_argument("--side", choices=("all", *FAMILY_SIDES), default="all", help="按父系或母系筛选")
+    family_add_relative = family_actions.add_parser("add-relative", help="添加一名亲属")
+    family_add_relative.add_argument("relationship", help="亲属关系，例如母亲或祖父")
+    family_add_relative.add_argument("--side", choices=FAMILY_SIDES, default="unknown", help="选择父系或母系")
+    family_edit_relative = family_actions.add_parser("edit-relative", help="修改亲属信息")
+    family_edit_relative.add_argument("id", help="亲属记录 ID")
+    family_edit_relative.add_argument("--relationship", help="更新亲属关系")
+    family_edit_relative.add_argument("--side", choices=FAMILY_SIDES, help="更新父系或母系")
+    family_delete_relative = family_actions.add_parser("delete-relative", help="删除亲属及其健康状况记录")
+    family_delete_relative.add_argument("id", help="亲属记录 ID")
+    family_add_condition = family_actions.add_parser("add-condition", help="添加一项报告的健康状况")
+    family_add_condition.add_argument("relative_id", help="亲属记录 ID")
+    family_add_condition.add_argument("condition", help="健康状况名称")
+    family_add_condition.add_argument("--age-at-diagnosis", type=_family_age, default=None, help="诊断年龄；未知时可填 unknown")
+    family_add_condition.add_argument("--source-note", help="可选的来源备注文件名、路径或网址")
+    family_edit_condition = family_actions.add_parser("edit-condition", help="修改一项报告的健康状况")
+    family_edit_condition.add_argument("id", help="健康状况记录 ID")
+    family_edit_condition.add_argument("--condition", help="更新健康状况名称")
+    family_edit_condition.add_argument("--age-at-diagnosis", type=_family_age, default=_FAMILY_UNSET, help="更新诊断年龄；留空可保留原值")
+    family_edit_condition.add_argument("--source-note", default=_FAMILY_UNSET, help="更新来源备注")
+    family_delete_condition = family_actions.add_parser("delete-condition", help="删除一项报告的健康状况")
+    family_delete_condition.add_argument("id", help="健康状况记录 ID")
+    family_export = family_actions.add_parser("export", help="导出便于打印的就诊清单")
+    family_export.add_argument("--format", choices=("markdown", "html"), default="markdown", help="导出格式")
+    family_export.add_argument("--side", choices=("all", *FAMILY_SIDES), default="all", help="按父系或母系筛选")
+    family_export.add_argument("--output", type=Path, help="将清单写入文件（默认输出到终端）")
 
     guideline_p = sub.add_parser(
         "guideline-compare",
-        help="Compare local guideline text by topic with source-linked recommendations",
+        help="按主题比较本地指南文本，并保留推荐内容的来源引用",
     )
-    guideline_p.add_argument("files", nargs="+", type=Path, help="TXT or Markdown guideline text files")
-    guideline_p.add_argument("--topic", action="append", required=True, help="Topic to compare (repeatable)")
-    guideline_p.add_argument("--format", choices=("markdown", "csv"), default="markdown")
-    guideline_p.add_argument("--output", type=Path, help="Write the comparison board to a file")
-    guideline_p.add_argument("--filter-topic", help="Show only rows for this topic")
-    guideline_p.add_argument("--filter-guideline", help="Show only rows for this guideline filename")
+    guideline_p.add_argument("files", nargs="+", type=Path, help="TXT 或 Markdown 格式的指南文本文件")
+    guideline_p.add_argument("--topic", action="append", required=True, help="要比较的主题（可重复指定）")
+    guideline_p.add_argument("--format", choices=("markdown", "csv"), default="markdown", help="导出格式")
+    guideline_p.add_argument("--output", type=Path, help="将比较表写入指定文件")
+    guideline_p.add_argument("--filter-topic", help="只显示此主题对应的记录")
+    guideline_p.add_argument("--filter-guideline", help="只显示此指南文件对应的记录")
 
-    visit_p = sub.add_parser("visit-questions", help="Create and export a source-linked visit question checklist")
+    visit_p = sub.add_parser("visit-questions", help="创建并导出带来源引用的就诊问题清单")
     visit_sub = visit_p.add_subparsers(dest="visit_action", required=True)
 
-    visit_create_p = visit_sub.add_parser("create", help="Create a draft from selected local note files")
-    visit_create_p.add_argument("sources", nargs="+", type=Path, help="UTF-8 note files; each nonblank line becomes a cited question")
-    visit_create_p.add_argument("--output", type=Path, required=True, help="Draft JSON file to create")
-    visit_create_p.add_argument("--title", help="Checklist title")
+    visit_create_p = visit_sub.add_parser("create", help="根据选定的本地病历创建草稿")
+    visit_create_p.add_argument("sources", nargs="+", type=Path, help="UTF-8 病历文件；每个非空行将成为带引用的问题")
+    visit_create_p.add_argument("--output", type=Path, required=True, help="新建草稿 JSON 文件的路径")
+    visit_create_p.add_argument("--title", help="清单标题")
     visit_create_p.add_argument(
-        "--suggestion", action="append", default=[], help="Add an uncited user-authored question (repeatable)"
+        "--suggestion", action="append", default=[], help="添加由用户编写且无来源引用的问题（可重复指定）"
     )
 
-    visit_edit_p = visit_sub.add_parser("edit", help="Edit a question or change its priority")
-    visit_edit_p.add_argument("draft", type=Path, help="Visit question draft JSON")
-    visit_edit_p.add_argument("--id", required=True, help="Question ID, such as Q001")
-    visit_edit_p.add_argument("--text", help="Replacement question text")
-    visit_edit_p.add_argument("--priority", choices=("high", "normal", "low"))
+    visit_edit_p = visit_sub.add_parser("edit", help="修改问题文字或优先级")
+    visit_edit_p.add_argument("draft", type=Path, help="就诊问题草稿 JSON 文件")
+    visit_edit_p.add_argument("--id", required=True, help="问题 ID，例如 Q001")
+    visit_edit_p.add_argument("--text", help="替换问题文字")
+    visit_edit_p.add_argument("--priority", choices=("high", "normal", "low"), help="设置优先级")
 
-    visit_add_p = visit_sub.add_parser("add", help="Add an uncited question written by you")
-    visit_add_p.add_argument("draft", type=Path, help="Visit question draft JSON")
-    visit_add_p.add_argument("--text", required=True, help="Question text")
-    visit_add_p.add_argument("--priority", choices=("high", "normal", "low"), default="normal")
+    visit_add_p = visit_sub.add_parser("add", help="添加由用户编写且无来源引用的问题")
+    visit_add_p.add_argument("draft", type=Path, help="就诊问题草稿 JSON 文件")
+    visit_add_p.add_argument("--text", required=True, help="问题文字")
+    visit_add_p.add_argument("--priority", choices=("high", "normal", "low"), default="normal", help="设置优先级")
 
-    visit_export_p = visit_sub.add_parser("export", help="Export the checklist as Markdown or print-friendly HTML")
-    visit_export_p.add_argument("draft", type=Path, help="Visit question draft JSON")
-    visit_export_p.add_argument("--format", choices=("markdown", "html"), default="markdown")
-    visit_export_p.add_argument("--output", type=Path, help="Write to a file instead of stdout")
+    visit_export_p = visit_sub.add_parser("export", help="将清单导出为 Markdown 或适合打印的 HTML")
+    visit_export_p.add_argument("draft", type=Path, help="就诊问题草稿 JSON 文件")
+    visit_export_p.add_argument("--format", choices=("markdown", "html"), default="markdown", help="导出格式")
+    visit_export_p.add_argument("--output", type=Path, help="将内容写入文件（默认输出到终端）")
 
     args = parser.parse_args(argv)
+
+    if args.command == "visit-questions":
+        try:
+            if args.visit_action == "create":
+                draft = create_draft(args.sources, suggestions=args.suggestion, title=args.title)
+                save_draft(draft, args.output)
+                print(f"已创建就诊问题清单：{args.output}（{len(draft.questions)} 个问题）")
+            elif args.visit_action == "edit":
+                draft = load_draft(args.draft)
+                edit_question(draft, args.id, text=args.text, priority=args.priority)
+                save_draft(draft, args.draft)
+                print(f"已更新问题 {args.id}。")
+            elif args.visit_action == "add":
+                draft = load_draft(args.draft)
+                add_user_question(draft, args.text, args.priority)
+                save_draft(draft, args.draft)
+                print("已添加用户编写的问题。")
+            elif args.visit_action == "export":
+                draft = load_draft(args.draft)
+                render = render_visit_questions_html if args.format == "html" else render_visit_questions_markdown
+                content = render(draft)
+                if args.output:
+                    args.output.write_text(content, encoding="utf-8")
+                    print(f"已导出就诊问题清单：{args.output}")
+                else:
+                    sys.stdout.write(content)
+        except (OSError, UnicodeError, ValueError) as exc:
+            print(f"就诊问题清单操作失败：{exc}", file=sys.stderr)
+            return 2
+        return 0
 
     if args.command == "family-history":
         store = FamilyHistoryStore(args.store or default_store_path())

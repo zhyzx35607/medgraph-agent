@@ -10,6 +10,10 @@
   let latestTimeline = null;
   let medicationTimelineState = { patientId: "", records: [], filters: {} };
   let patientBriefHtmlUrl = "";
+  let visitSummaryRecords = [];
+  let visitSummaryEdits = {};
+  let visitSummaryExport = null;
+  let visitSummaryHtmlUrl = "";
   let activeReport = null;
   let selectedReportTerms = new Set();
   let reportTermsById = new Map();

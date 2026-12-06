@@ -666,6 +666,16 @@
     return value === null || value === undefined || String(value).trim() === "" ? "未记录" : String(value);
   }
 
+  function medicationSourceHref(value) {
+    if (!value) return "";
+    try {
+      const parsed = new URL(String(value), window.location.href);
+      return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  }
+
   function medicationTimelineQuery(format = "") {
     const params = new URLSearchParams();
     const patientId = el("medicationPatientSelect").value;
@@ -688,16 +698,17 @@
     }
     list.innerHTML = records.map((record) => {
       const recordId = escapeText(record.id || record.record_id || "");
-      const sourceUrl = record.source_url || record.source_link || "";
+      const sourceUrl = medicationSourceHref(record.source_url || record.source_link || "");
+      const sourceLabel = medicationValue(record.source_reference);
       const sourceLink = sourceUrl
-        ? `<a href="${escapeText(sourceUrl)}" target="_blank" rel="noopener noreferrer">查看原文</a>`
-        : `<span class="meta-text">${escapeText(medicationValue(record.source_reference))}</span>`;
+        ? `<span>${escapeText(sourceLabel)} · <a href="${escapeText(sourceUrl)}" target="_blank" rel="noopener noreferrer">查看原文</a></span>`
+        : `<span class="meta-text">${escapeText(sourceLabel)}</span>`;
       const start = medicationValue(record.start_date);
       const stop = medicationValue(record.stop_date);
       return `<article class="medication-record-card" data-record-id="${recordId}">
         <div class="medication-record-header">
           <h3>${escapeText(medicationValue(record.medication_name))}</h3>
-          <span class="medication-record-date">记录时间：${escapeText(medicationValue(record.record_date || record.start_date))}</span>
+          <span class="medication-record-date">记录时间：${escapeText(medicationValue(record.date || record.record_date || record.start_date))}</span>
         </div>
         <dl class="medication-record-facts">
           <div><dt>剂量</dt><dd>${escapeText(medicationValue(record.dose))}</dd></div>
@@ -708,7 +719,7 @@
         <blockquote class="medication-source-quote">${escapeText(medicationValue(record.source_quote))}</blockquote>
         <div class="medication-source-row">来源：${sourceLink}</div>
         <label class="medication-note-field">人工核对备注
-          <textarea class="medication-note-input" rows="2" maxlength="2000" placeholder="补充核对信息；不会改写原始记录">${escapeText(record.verification_note || "")}</textarea>
+          <textarea class="medication-note-input" rows="2" maxlength="2000" placeholder="补充核对信息；不会改写原始记录">${escapeText(record.verification_note || record.note || "")}</textarea>
         </label>
         <div class="medication-note-actions">
           <button type="button" class="btn-secondary medication-save-note" data-record-id="${recordId}">保存备注</button>
@@ -738,8 +749,12 @@
           if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
           const saved = result.record || {};
           const local = medicationTimelineState.records.find((row) => String(row.id || row.record_id) === button.dataset.recordId);
-          if (local && Object.prototype.hasOwnProperty.call(saved, "verification_note")) {
-            local.verification_note = saved.verification_note;
+          if (local) {
+            const savedNote = saved.verification_note ?? saved.note;
+            if (savedNote !== undefined) {
+              local.verification_note = savedNote;
+              local.note = savedNote;
+            }
           }
           noteStatus.textContent = "备注已保存；原始记录保持不变。";
         } catch (error) {

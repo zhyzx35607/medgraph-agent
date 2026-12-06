@@ -44,6 +44,9 @@ jobs:
       - name: Verify CLI demo
         run: medgraph demo --case acute_glaucoma --json
 
+      - name: 运行用药时间线冒烟验证
+        run: python scripts/smoke_medication_timeline.py
+
   compose-smoke:
     runs-on: ubuntu-latest
     steps:

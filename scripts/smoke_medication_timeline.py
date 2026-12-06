@@ -135,8 +135,20 @@ def main() -> int:
             _wait_until_ready(base_url, process)
 
             workbench_status, _, page = _request(base_url, "/")
-            assert workbench_status == 200 and b"medicationTimelinePanel" in page, (
-                "患者详情未接入用药时间线"
+            assert workbench_status == 200, "患者详情工作台未正常打开"
+            required_controls = (
+                b"medicationTimelinePanel",
+                b"medicationPatientSelect",
+                b"medicationStartDate",
+                b"medicationEndDate",
+                b"medicationNameFilter",
+                b"loadMedicationTimelineBtn",
+                b"medicationTimelineList",
+            )
+            assert all(control in page for control in required_controls), "患者详情缺少用药时间线控件"
+            script_status, _, app_script = _request(base_url, "/static/app.js")
+            assert script_status == 200 and b"initMedicationTimeline" in app_script, (
+                "工作台未提供用药时间线交互脚本"
             )
 
             patients = _json(base_url, "/api/medication-timeline/patients").get("patients", [])
@@ -184,6 +196,8 @@ def main() -> int:
                 if item.get("stop_date") in (None, "", "未记录", "Unknown", "unknown")
             ]
             assert missing_stop, "示例记录的缺失停止日期被自动补全"
+            aspirin = next((item for item in records if item.get("id") == "demo-med-001"), None)
+            assert aspirin and aspirin.get("stop_date") == "未记录", "虚构阿司匹林记录的停止日期不应被补全"
 
             source_url = str(target.get("source_url") or "").strip()
             assert source_url, "记录缺少原文 source_url"

@@ -368,7 +368,7 @@ def parse_medication_records(
                 start,
                 stop,
                 line,
-                source_reference,
+                f"{source_reference} · 第{line_number}行" if source_reference else f"第{line_number}行",
                 source_url,
             )
         )

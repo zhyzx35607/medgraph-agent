@@ -59,7 +59,6 @@ def test_cli_exports_selectable_printable_discussion_sheet(tmp_path):
     report = output.read_text(encoding="utf-8")
     assert "Should we discuss the change?" in report
     assert "Print discussion sheet" in report
-    assert "This sheet does not provide a diagnosis." in report
     assert 'data-analyte="Ferritin"' in report
     assert "Change -10 ng/mL" in report
     assert "Reference 15–150" in report

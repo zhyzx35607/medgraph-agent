@@ -52,9 +52,6 @@ from medgraph_agent.temporal_graph.cli import _read_records
 from medgraph_agent.temporal_graph.cohort import evaluate_cohort, parse_cohort_criteria
 from medgraph_agent.temporal_graph.core import TemporalGraph
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
-from medgraph_agent.visit_summary import assemble_visit_summary, discover_records
-from medgraph_agent.visit_summary import render_html as render_visit_summary_html
-from medgraph_agent.visit_summary import render_markdown as render_visit_summary_markdown
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -121,13 +118,6 @@ class PatientBriefRequest(BaseModel):
     questions: list[str] = Field(default_factory=list, max_length=30)
     current_medications: list[str] = Field(default_factory=list, max_length=24)
     sections: dict[str, str] = Field(default_factory=dict)
-
-
-class VisitSummaryRequest(BaseModel):
-    records: list[dict] = Field(min_length=1, max_length=100)
-    start_date: date
-    end_date: date
-    edits: dict[str, str] = Field(default_factory=dict)
 
 
 class ReportReadRequest(BaseModel):

@@ -40,17 +40,11 @@ from medgraph_agent.visit_questions import (
     load_draft,
     save_draft,
 )
-from medgraph_agent.visit_questions import render_html as render_visit_questions_html
-from medgraph_agent.visit_questions import render_markdown as render_visit_questions_markdown
-from medgraph_agent.visit_summary import (
-    assemble_visit_summary,
-    discover_records,
+from medgraph_agent.visit_questions import (
+    render_html as render_visit_questions_html,
 )
-from medgraph_agent.visit_summary import (
-    render_html as render_visit_summary_html,
-)
-from medgraph_agent.visit_summary import (
-    render_markdown as render_visit_summary_markdown,
+from medgraph_agent.visit_questions import (
+    render_markdown as render_visit_questions_markdown,
 )
 
 
@@ -272,28 +266,6 @@ def main(argv: list[str] | None = None) -> int:
     visit_export_p.add_argument("--format", choices=("markdown", "html"), default="markdown", help="导出格式")
     visit_export_p.add_argument("--output", type=Path, help="将内容写入文件（默认输出到终端）")
 
-    summary_p = sub.add_parser("visit-summary", help="Assemble and export an editable, source-linked visit packet")
-    summary_actions = summary_p.add_subparsers(dest="summary_action", required=True)
-    summary_list = summary_actions.add_parser("list", help="List selectable source records in a workspace")
-    summary_list.add_argument("--workspace", type=Path, required=True, help="Directory containing source-record JSON files")
-
-    summary_create = summary_actions.add_parser("create", help="Create a visit-summary draft from selected records")
-    summary_create.add_argument("--workspace", type=Path, required=True, help="Directory containing source-record JSON files")
-    summary_create.add_argument("--start-date", required=True, help="First included date (YYYY-MM-DD)")
-    summary_create.add_argument("--end-date", required=True, help="Last included date (YYYY-MM-DD)")
-    summary_create.add_argument("--select", action="append", default=[], help="Record ID to include (repeatable; defaults to all)")
-    summary_create.add_argument("--output", type=Path, required=True, help="Draft JSON path to create")
-
-    summary_edit = summary_actions.add_parser("edit", help="Add user-entered notes to a draft section")
-    summary_edit.add_argument("draft", type=Path, help="Visit-summary draft JSON")
-    summary_edit.add_argument("--section", required=True, help="Section ID, such as reason_for_visit")
-    summary_edit.add_argument("--text", required=True, help="User-entered section note")
-
-    summary_export = summary_actions.add_parser("export", help="Export a draft as Markdown or print-friendly HTML")
-    summary_export.add_argument("draft", type=Path, help="Visit-summary draft JSON")
-    summary_export.add_argument("--format", choices=("markdown", "html"), default="markdown")
-    summary_export.add_argument("--output", type=Path, help="Write the packet to a file instead of stdout")
-
     args = parser.parse_args(argv)
 
     if args.command == "visit-questions":
@@ -405,35 +377,6 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(rendered)
         except (OSError, UnicodeError, TypeError, ValueError) as exc:
             print(f"medgraph guideline-compare: {exc}", file=sys.stderr)
-            return 2
-        return 0
-
-    if args.command == "visit-questions":
-        try:
-            if args.visit_action == "create":
-                draft = create_draft(args.sources, suggestions=args.suggestion, title=args.title)
-                save_draft(draft, args.output)
-            elif args.visit_action == "edit":
-                draft = load_draft(args.draft)
-                edit_question(draft, args.id, text=args.text, priority=args.priority)
-                save_draft(draft, args.draft)
-            elif args.visit_action == "add":
-                draft = load_draft(args.draft)
-                add_user_question(draft, args.text, args.priority)
-                save_draft(draft, args.draft)
-            elif args.visit_action == "export":
-                draft = load_draft(args.draft)
-                rendered = (
-                    render_visit_questions_html(draft)
-                    if args.format == "html"
-                    else render_visit_questions_markdown(draft)
-                )
-                if args.output:
-                    args.output.write_text(rendered, encoding="utf-8")
-                else:
-                    sys.stdout.write(rendered)
-        except (OSError, TypeError, ValueError) as exc:
-            print(f"medgraph visit-questions: {exc}", file=sys.stderr)
             return 2
         return 0
 

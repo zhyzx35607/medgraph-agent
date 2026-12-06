@@ -51,6 +51,19 @@ from medgraph_agent.visit_questions import (
 class _ChineseArgumentParser(argparse.ArgumentParser):
     """为 argparse 内置的帮助选项提供简体中文文案。"""
 
+    def format_usage(self):
+        return super().format_usage().replace("usage:", "用法：", 1)
+
+    def format_help(self):
+        return (
+            super()
+            .format_help()
+            .replace("usage:", "用法：", 1)
+            .replace("positional arguments:", "位置参数：")
+            .replace("optional arguments:", "选项：")
+            .replace("options:", "选项：")
+        )
+
     def add_argument(self, *args, **kwargs):
         if kwargs.get("action") == "help":
             kwargs["help"] = "显示此帮助信息并退出"

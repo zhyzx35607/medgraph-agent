@@ -24,6 +24,7 @@
       <span class="metric-chip">图谱加载中...</span>
     </div>
     <div class="header-actions">
+      <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
       <a href="#familyHistoryPanel" class="btn-secondary">Family history</a>
       <button type="button" id="openEvidenceTableBtn" class="btn-secondary">Evidence Table · 论文证据对照</button>
     </div>
@@ -196,6 +197,24 @@
           <p id="diarySummaryStatus" class="meta-text" role="status" aria-live="polite"></p>
           <pre id="diarySummaryPreview" class="diary-summary-preview" hidden></pre>
         </section>
+      </details>
+
+      <details id="medicationTimelinePanel" class="panel medication-timeline-panel" open>
+        <summary>患者用药时间线</summary>
+        <p class="medication-timeline-notice">仅整理病历已有记录。未记录的信息会明确显示为“未记录”，不会根据相邻记录推断停药时间或给出调药建议。</p>
+        <div class="medication-timeline-controls">
+          <label for="medicationPatientSelect">患者
+            <select id="medicationPatientSelect"><option value="">正在加载患者…</option></select>
+          </label>
+          <label for="medicationStartDate">开始日期<input id="medicationStartDate" type="date" /></label>
+          <label for="medicationEndDate">结束日期<input id="medicationEndDate" type="date" /></label>
+          <label for="medicationNameFilter">药名筛选<input id="medicationNameFilter" type="search" placeholder="输入药名" /></label>
+          <button type="button" id="loadMedicationTimelineBtn" class="btn-primary">查看时间线</button>
+          <a id="exportMedicationMarkdownBtn" class="btn-secondary" download="用药清单.md" hidden>导出 Markdown</a>
+          <a id="exportMedicationCsvBtn" class="btn-secondary" download="用药清单.csv" hidden>导出 CSV</a>
+        </div>
+        <p id="medicationTimelineStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <div id="medicationTimelineList" class="medication-timeline-list" aria-live="polite"></div>
       </details>
 
       <details class="panel treatment-timeline-panel">

@@ -275,6 +275,34 @@ select:focus {
 .patient-brief-panel .action-bar { flex-wrap: wrap; }
 .patient-brief-panel .action-bar a { text-decoration: none; }
 .family-history-panel { scroll-margin-top: 12px; }
+.medication-timeline-panel { scroll-margin-top: 12px; }
+.medication-timeline-notice { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
+.medication-timeline-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.medication-timeline-controls label { display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; }
+.medication-timeline-controls input, .medication-timeline-controls select { min-width: 120px; }
+.medication-timeline-controls input[type="search"] { width: 160px; }
+.medication-timeline-list { display: grid; gap: 10px; margin-top: 12px; }
+.medication-record-card { padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: #fcfdff; }
+.medication-record-header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.medication-record-header h3 { margin: 0; font-size: 15px; }
+.medication-record-date { color: var(--muted); font-size: 12px; }
+.medication-record-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.medication-record-facts div { min-width: 0; padding: 7px 8px; border-radius: 7px; background: #f1f5f9; }
+.medication-record-facts dt { color: var(--muted); font-size: 11px; }
+.medication-record-facts dd { margin: 3px 0 0; color: #1e293b; font-size: 12.5px; overflow-wrap: anywhere; }
+.medication-source-quote { margin: 8px 0; padding: 7px 9px; border-left: 3px solid #93c5fd; background: #f8fafc; color: #334155; white-space: pre-wrap; font-size: 12px; }
+.medication-source-row { color: var(--muted); font-size: 11.5px; }
+.medication-source-row a { color: var(--primary); }
+.medication-note-field { display: grid; gap: 4px; margin-top: 10px; color: #334155; font-size: 12px; font-weight: 600; }
+.medication-note-field textarea { min-height: 48px; resize: vertical; font: inherit; font-size: 12px; }
+.medication-note-actions { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+
+@media (max-width: 700px) {
+  .medication-record-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .medication-timeline-controls label, .medication-timeline-controls input, .medication-timeline-controls select { width: 100%; }
+  .medication-timeline-controls .btn-primary, .medication-timeline-controls .btn-secondary { flex: 1 1 auto; text-align: center; }
+}
+
 .family-history-panel .panel-header { align-items: flex-start; flex-wrap: wrap; }
 .family-history-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .family-history-actions label { font-size: 12px; font-weight: 600; }

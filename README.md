@@ -75,7 +75,6 @@ python -m medgraph_agent.evidence_table compare examples/evidence-papers --outpu
 ruff check medgraph_agent src/evidence_graph tests benchmarks
 pytest -q
 python scripts/smoke_medication_timeline.py
-python /opt/goal-runner/goal-cards/scripts/desensitize_check.py .
 ```
 
 GitHub Actions 会在 Python 3.10、3.11 和 3.12 上执行 Ruff、知识图谱校验、测试、离线基准及工作台健康检查。

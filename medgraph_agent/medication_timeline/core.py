@@ -152,30 +152,43 @@ def normalize_date(value: Any) -> str:
 
 
 def _date_tokens(text: str) -> list[tuple[int, int, str]]:
-    return [(match.start(), match.end(), normalize_date(match.group(0))) for match in _DATE_RE.finditer(text)]
+    return [
+        (match.start(), match.end(), normalize_date(match.group(0))) for match in _DATE_RE.finditer(text)
+    ]
 
 
 def _clean_fragment(value: str) -> str:
     value = re.sub(r"[\s\u3000]+", " ", value).strip(" \t,，;；:：。.!！?？()（）[]【】")
-    value = re.sub(r"^(?:药名|药物|用药|medication|medicine|drug)\s*[:：]?\s*", "", value, flags=re.I)
+    value = re.sub(
+        r"^(?:药名|药物|用药|medication|medicine|drug)\s*[:：]?\s*", "", value, flags=re.IGNORECASE
+    )
     value = re.sub(
         r"^(?:开始(?:服用|用药|使用)?|启用|起始|首剂|started?|began|begin(?:ning)?|"
         r"服用|使用|口服|吸入|外用|继续|给予|予以|taking|take|continued|prescribed)\s*",
         "",
         value,
-        flags=re.I,
+        flags=re.IGNORECASE,
     )
-    value = re.sub(r"(?:剂量|dose)\s*[:：]?\s*$", "", value, flags=re.I)
+    value = re.sub(r"(?:剂量|dose)\s*[:：]?\s*$", "", value, flags=re.IGNORECASE)
     return value.strip()
 
 
-def _extract_name(line: str, dose_match: re.Match[str] | None, frequency_match: re.Match[str] | None) -> str:
+def _extract_name(
+    line: str, dose_match: re.Match[str] | None, frequency_match: re.Match[str] | None
+) -> str:
     labeled = _LABELED_NAME_RE.search(line)
     if labeled:
         name = labeled.group("name")
-        name = re.split(r"(?:剂量|dose|频次|用法|frequency|sig)\s*[:：]", name, maxsplit=1, flags=re.I)[0]
+        name = re.split(
+            r"(?:剂量|dose|频次|用法|frequency|sig)\s*[:：]", name, maxsplit=1, flags=re.IGNORECASE
+        )[0]
         name = re.split(r"[,，;；|]", name, maxsplit=1)[0]
-        name = re.sub(r"\s+\d+(?:\.\d+)?\s*(?:mg|毫克|mcg|μg|ug|微克|g|克|ml|mL|毫升|片|粒|滴|袋|单位|units?|iu).*$", "", name, flags=re.I)
+        name = re.sub(
+            r"\s+\d+(?:\.\d+)?\s*(?:mg|毫克|mcg|μg|ug|微克|g|克|ml|mL|毫升|片|粒|滴|袋|单位|units?|iu).*$",
+            "",
+            name,
+            flags=re.IGNORECASE,
+        )
         name = _clean_fragment(name)
         if name:
             return name
@@ -184,7 +197,9 @@ def _extract_name(line: str, dose_match: re.Match[str] | None, frequency_match: 
     if matched:
         return _clean_fragment(matched.group("name"))
 
-    boundary = dose_match.start() if dose_match else (frequency_match.start() if frequency_match else len(line))
+    boundary = (
+        dose_match.start() if dose_match else (frequency_match.start() if frequency_match else len(line))
+    )
     prefix = line[:boundary]
     # 删去日期和事件动作，保留剂量/频次之前最近的一段药名。
     prefix = _DATE_RE.sub(" ", prefix)
@@ -195,20 +210,22 @@ def _extract_name(line: str, dose_match: re.Match[str] | None, frequency_match: 
         r"taking|take|continued|prescribed|administered|started|began)\s*",
         " ",
         prefix,
-        flags=re.I,
+        flags=re.IGNORECASE,
     )
     pieces = [piece for piece in re.split(r"[,，;；|：:]", prefix) if piece.strip()]
     candidate = pieces[-1] if pieces else prefix
     candidate = _clean_fragment(candidate)
     # “病人……二甲双胍”这类句子取最后一个短语，避免把叙述整句作为药名。
-    candidate = re.sub(r"^.*?\s+", "", candidate) if re.search(r"\s", candidate) and not re.search(r"[\u3400-\u9fff]", candidate) else candidate
+    candidate = (
+        re.sub(r"^.*?\s+", "", candidate)
+        if re.search(r"\s", candidate) and not re.search(r"[\u3400-\u9fff]", candidate)
+        else candidate
+    )
     return candidate or UNKNOWN
 
 
 def _extract_frequency(line: str) -> str:
-    labeled = re.search(
-        r"(?:频次|用法|frequency|sig)\s*[:：]\s*([^,，;；|。]+)", line, re.IGNORECASE
-    )
+    labeled = re.search(r"(?:频次|用法|frequency|sig)\s*[:：]\s*([^,，;；|。]+)", line, re.IGNORECASE)
     if labeled:
         value = _clean_fragment(labeled.group(1))
         if value:
@@ -224,7 +241,7 @@ def _extract_dose(line: str) -> str:
         # 标签后的内容可能紧跟频次，截断到第一个频次词。
         frequency = _FREQUENCY_RE.search(value)
         if frequency:
-            value = value[:frequency.start()].strip(" ,，;；")
+            value = value[: frequency.start()].strip(" ,，;；")
         if value:
             return value
     match = _DOSE_RE.search(line)
@@ -250,8 +267,10 @@ def _extract_start_stop(line: str, context_date: str = UNKNOWN) -> tuple[str, st
         elif context_date != UNKNOWN:
             stop = context_date
         # 明确写“停用日期未记录”仍保持未记录，不使用其他日期。
-    if len(dates) > 1 and start_match and re.search(
-        r"(?:至|到|—|–|through|until)", line[dates[0][1] : dates[1][0]], re.I
+    if (
+        len(dates) > 1
+        and start_match
+        and re.search(r"(?:至|到|—|–|through|until)", line[dates[0][1] : dates[1][0]], re.IGNORECASE)
     ):
         start = dates[0][2]
         stop = dates[1][2]
@@ -264,12 +283,12 @@ def _looks_like_medication(line: str) -> bool:
         or _MED_WORD_RE.search(line)
         or _DOSE_RE.search(line)
         or _FREQUENCY_RE.search(line)
-        or re.search(r"(?:药物|用药|medication|medicine|drug)\s*[:：]", line, re.I)
+        or re.search(r"(?:药物|用药|medication|medicine|drug)\s*[:：]", line, re.IGNORECASE)
     )
 
 
 def _record_id(patient_id: str, line_number: int, name: str, quote: str, ordinal: int = 0) -> str:
-    seed = f"{patient_id}|{line_number}|{name}|{quote}|{ordinal}".encode("utf-8")
+    seed = f"{patient_id}|{line_number}|{name}|{quote}|{ordinal}".encode()
     return "med-" + hashlib.sha1(seed).hexdigest()[:14]
 
 
@@ -278,7 +297,9 @@ def _source_fields(source: str) -> tuple[str, str]:
     return (source if _SOURCE_URL_RE.match(source) else "", source)
 
 
-def _record_from_mapping(item: Mapping[str, Any], *, patient_id: str = "", source: str = "", ordinal: int = 0) -> MedicationRecord:
+def _record_from_mapping(
+    item: Mapping[str, Any], *, patient_id: str = "", source: str = "", ordinal: int = 0
+) -> MedicationRecord:
     def pick(*keys: str, default: Any = None) -> Any:
         for key in keys:
             if key in item and item[key] not in (None, ""):
@@ -286,21 +307,33 @@ def _record_from_mapping(item: Mapping[str, Any], *, patient_id: str = "", sourc
         return default
 
     patient = str(pick("patient_id", "patient", "患者", default=patient_id) or "")
-    name = str(pick("medication_name", "medication", "drug", "name", "药名", "药物", default=UNKNOWN) or UNKNOWN).strip()
+    name = str(
+        pick("medication_name", "medication", "drug", "name", "药名", "药物", default=UNKNOWN) or UNKNOWN
+    ).strip()
     dose = str(pick("dose", "dosage", "剂量", default=UNKNOWN) or UNKNOWN).strip() or UNKNOWN
-    frequency = str(pick("frequency", "freq", "sig", "用法", "频次", default=UNKNOWN) or UNKNOWN).strip() or UNKNOWN
-    recorded = normalize_date(pick("recorded_date", "event_date", "record_date", "recorded_at", "date", "日期"))
+    frequency = (
+        str(pick("frequency", "freq", "sig", "用法", "频次", default=UNKNOWN) or UNKNOWN).strip() or UNKNOWN
+    )
+    recorded = normalize_date(
+        pick("recorded_date", "event_date", "record_date", "recorded_at", "date", "日期")
+    )
     start = normalize_date(pick("start_date", "started_at", "started", "start", "开始日期", "开始"))
-    stop = normalize_date(pick("stop_date", "stopped_at", "stopped", "stop", "end_date", "结束日期", "停止日期", "停止"))
+    stop = normalize_date(
+        pick("stop_date", "stopped_at", "stopped", "stop", "end_date", "结束日期", "停止日期", "停止")
+    )
     quote = str(pick("source_quote", "quote", "source_text", "原文", "text", default="") or "").strip()
-    reference = str(pick("source_reference", "source", "reference", "来源", default=source) or source).strip()
+    reference = str(
+        pick("source_reference", "source", "reference", "来源", default=source) or source
+    ).strip()
     url = str(pick("source_url", "url", "来源链接", default="") or "").strip()
     if not url and _SOURCE_URL_RE.match(reference):
         url = reference
     identifier = str(pick("id", "record_id", default="") or "").strip()
     if not identifier:
         identifier = _record_id(patient, ordinal, name, quote or reference, ordinal)
-    return MedicationRecord(identifier, patient, name or UNKNOWN, dose, frequency, recorded, start, stop, quote, reference, url)
+    return MedicationRecord(
+        identifier, patient, name or UNKNOWN, dose, frequency, recorded, start, stop, quote, reference, url
+    )
 
 
 def parse_medication_records(
@@ -542,4 +575,3 @@ class MedicationTimelineStore:
 
     def as_dicts(self, **filters: Any) -> list[dict[str, Any]]:
         return [record_to_dict(item, self.notes.get_text(item.id)) for item in self.records(**filters)]
-

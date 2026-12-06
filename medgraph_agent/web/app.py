@@ -6,6 +6,7 @@ import json
 import os
 import threading
 import uuid
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from html import escape
 from io import StringIO
@@ -13,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import httpx
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -25,6 +26,17 @@ from medgraph_agent.family_history import FamilyHistoryStore, default_store_path
 from medgraph_agent.family_history import render_html as render_family_history_html
 from medgraph_agent.family_history import render_markdown as render_family_history_markdown
 from medgraph_agent.kg_validator import validate_or_raise
+from medgraph_agent.medication_timeline import (
+    MedicationTimelineStore,
+    parse_medication_records,
+    record_to_dict,
+)
+from medgraph_agent.medication_timeline import (
+    render_csv as render_medication_csv,
+)
+from medgraph_agent.medication_timeline import (
+    render_markdown as render_medication_markdown,
+)
 from medgraph_agent.patient_summary import build_patient_brief, render_html, render_text
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.report_glossary import read_report
@@ -59,6 +71,12 @@ class CohortQueryRequest(BaseModel):
 class TreatmentTimelineRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1_000_000)
     source: str = Field(default="", max_length=500)
+
+
+class MedicationNoteRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    record_id: str = Field(min_length=1, max_length=120)
+    note: str = Field(default="", max_length=2_000)
 
 
 class SymptomEntryRequest(BaseModel):
@@ -155,6 +173,7 @@ def _write_report_glossaries(storage_path: Path, glossaries: list[dict]) -> None
 def create_app(
     llm_transport: httpx.AsyncBaseTransport | None = None,
     report_glossary_path: Path | None = None,
+    medication_notes_path: Path | None = None,
 ) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -180,11 +199,29 @@ def create_app(
         )
     )
     application.state.report_glossary_lock = threading.Lock()
-    diary_path = Path(os.environ.get(
-        "MEDGRAPH_SYMPTOM_DIARY_DB",
-        str(Path.home() / ".local" / "share" / "medgraph-agent" / "symptom-diary.sqlite3"),
-    ))
+    diary_path = Path(
+        os.environ.get(
+            "MEDGRAPH_SYMPTOM_DIARY_DB",
+            str(Path.home() / ".local" / "share" / "medgraph-agent" / "symptom-diary.sqlite3"),
+        )
+    )
     application.state.symptom_diary = SymptomDiary(diary_path)
+    medication_demo = json.loads(
+        (Path(__file__).resolve().parents[1] / "medication_timeline" / "demo.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    application.state.medication_patients = medication_demo["patients"]
+    application.state.medication_timeline = MedicationTimelineStore(
+        parse_medication_records(medication_demo["records"]),
+        notes_path=medication_notes_path
+        or os.environ.get(
+            "MEDGRAPH_MEDICATION_TIMELINE_NOTES",
+            Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+            / "medgraph-agent"
+            / "medication-timeline-notes.json",
+        ),
+    )
 
     def family_history_store() -> FamilyHistoryStore:
         return FamilyHistoryStore(default_store_path())
@@ -196,7 +233,9 @@ def create_app(
     async def serve_workbench() -> HTMLResponse:
         index_file = STATIC_DIR / "index.html"
         if not index_file.exists():
-            return HTMLResponse("<h1>MedGraph-Agent Workbench static assets not found</h1>", status_code=404)
+            return HTMLResponse(
+                "<h1>MedGraph-Agent Workbench static assets not found</h1>", status_code=404
+            )
         return HTMLResponse(index_file.read_text(encoding="utf-8"))
 
     @application.get("/api/health")
@@ -300,8 +339,13 @@ def create_app(
                 for pid, edge in d.phenotypes.items()
             ],
             "guidelines": [
-                {"id": g.id, "title": g.title, "grade": g.grade,
-                 "disease_ids": g.disease_ids, "phenotype_ids": g.phenotype_ids}
+                {
+                    "id": g.id,
+                    "title": g.title,
+                    "grade": g.grade,
+                    "disease_ids": g.disease_ids,
+                    "phenotype_ids": g.phenotype_ids,
+                }
                 for g in pipeline.retriever.guidelines
             ],
             "diseases": [
@@ -343,7 +387,9 @@ def create_app(
     ) -> dict:
         document = application.state.report_documents.get(request.document_id)
         if document is None or document["owner_id"] != owner_id:
-            raise HTTPException(status_code=404, detail="Report session expired. Reopen the report to save terms.")
+            raise HTTPException(
+                status_code=404, detail="Report session expired. Reopen the report to save terms."
+            )
         report = document["report"]
 
         terms_by_id = {term["id"]: term for term in report["terms"]}
@@ -360,7 +406,9 @@ def create_app(
                 for occurrence_id in term.get("occurrence_ids", [])
                 if occurrence_id in occurrences_by_id
             ]
-            saved_terms.append({**term, "term": term.get("label", term.get("term", "")), "excerpts": excerpts})
+            saved_terms.append(
+                {**term, "term": term.get("label", term.get("term", "")), "excerpts": excerpts}
+            )
 
         title = report["source"] or "Medical report glossary"
         glossary = {
@@ -384,9 +432,14 @@ def create_app(
         with application.state.report_glossary_lock:
             glossaries = _load_report_glossaries(storage_path)
         return [
-            {"id": item["id"], "title": item["title"], "created_at": item["created_at"],
-             "term_count": len(item["terms"])}
-            for item in glossaries if item["owner_id"] == owner_id
+            {
+                "id": item["id"],
+                "title": item["title"],
+                "created_at": item["created_at"],
+                "term_count": len(item["terms"]),
+            }
+            for item in glossaries
+            if item["owner_id"] == owner_id
         ]
 
     @application.get("/api/report-glossary/glossaries/{glossary_id}")
@@ -398,7 +451,8 @@ def create_app(
         with application.state.report_glossary_lock:
             glossaries = _load_report_glossaries(storage_path)
         glossary = next(
-            (item for item in glossaries if item["id"] == glossary_id and item["owner_id"] == owner_id), None
+            (item for item in glossaries if item["id"] == glossary_id and item["owner_id"] == owner_id),
+            None,
         )
         if glossary is None:
             raise HTTPException(status_code=404, detail="Saved glossary not found.")
@@ -413,7 +467,8 @@ def create_app(
         with application.state.report_glossary_lock:
             glossaries = _load_report_glossaries(storage_path)
         glossary = next(
-            (item for item in glossaries if item["id"] == glossary_id and item["owner_id"] == owner_id), None
+            (item for item in glossaries if item["id"] == glossary_id and item["owner_id"] == owner_id),
+            None,
         )
         if glossary is None:
             raise HTTPException(status_code=404, detail="Saved glossary not found.")
@@ -426,13 +481,18 @@ def create_app(
             parsed_url = urlparse(source_url)
             source_link = (
                 f'<a href="{escape(source_url, quote=True)}">{escape(source_name)}</a>'
-                if parsed_url.scheme in {"http", "https"} else escape(source_name)
+                if parsed_url.scheme in {"http", "https"}
+                else escape(source_name)
             )
-            attribution = f'<p>{source_link} · Retrieved {escape(term.get("retrieved_at") or "")}</p>' if source_name else ""
+            attribution = (
+                f"<p>{source_link} · Retrieved {escape(term.get('retrieved_at') or '')}</p>"
+                if source_name
+                else ""
+            )
             entries.append(
                 f'<article id="term-{escape(term["id"], quote=True)}"><h3>{escape(term["term"])}</h3>'
-                f'<p>{escape(term.get("explanation", ""))}</p>'
-                f'{attribution}</article>'
+                f"<p>{escape(term.get('explanation', ''))}</p>"
+                f"{attribution}</article>"
             )
             for excerpt in term.get("excerpts", []):
                 occurrence_id = escape(excerpt["occurrence_id"], quote=True)
@@ -442,12 +502,12 @@ def create_app(
                 )
         html = (
             '<!doctype html><html lang="en"><meta charset="utf-8">'
-            f'<title>{escape(glossary["title"])}</title><h1>{escape(glossary["title"])}</h1>'
-            f'<p>Saved {escape(glossary["created_at"])}</p>'
-            '<section><h2>Plain-language term definitions</h2><p>Definitions describe terminology in general terms.</p>'
-            f'{"".join(entries)}</section><section><h2>Quoted excerpts from the original report</h2>'
-            f'{"".join(quoted_excerpts)}</section>'
-            '<p>These explanations do not interpret this report for an individual or provide a diagnosis.</p></html>'
+            f"<title>{escape(glossary['title'])}</title><h1>{escape(glossary['title'])}</h1>"
+            f"<p>Saved {escape(glossary['created_at'])}</p>"
+            "<section><h2>Plain-language term definitions</h2><p>Definitions describe terminology in general terms.</p>"
+            f"{''.join(entries)}</section><section><h2>Quoted excerpts from the original report</h2>"
+            f"{''.join(quoted_excerpts)}</section>"
+            "<p>These explanations do not interpret this report for an individual or provide a diagnosis.</p></html>"
         )
         return Response(
             content=html,
@@ -469,6 +529,117 @@ def create_app(
         sample_file = Path(__file__).resolve().parents[1] / "data" / "sample_patient_brief_note.txt"
         return {"text": sample_file.read_text(encoding="utf-8"), "source": "Bundled de-identified sample"}
 
+    def medication_record_payload(record, request: Request | None = None) -> dict:
+        value = record_to_dict(record)
+        value["recorded_date"] = getattr(record, "recorded_date", record.date)
+        value["verification_note"] = application.state.medication_timeline.notes.get_text(record.id)
+        if request is not None:
+            value["source_url"] = str(request.url_for("medication_timeline_source", record_id=record.id))
+        return value
+
+    @application.get("/api/medication-timeline/patients")
+    def medication_timeline_patients() -> dict:
+        return {"patients": application.state.medication_patients}
+
+    @application.get("/api/medication-timeline")
+    def medication_timeline(
+        request: Request,
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        medication_name: str | None = None,
+    ) -> dict:
+        patients = {patient["patient_id"]: patient for patient in application.state.medication_patients}
+        patient = patients.get(patient_id)
+        if patient is None:
+            raise HTTPException(status_code=404, detail="未找到所选患者")
+        try:
+            records = application.state.medication_timeline.records(
+                patient_id=patient_id,
+                start_date=start_date,
+                end_date=end_date,
+                medication_name=medication_name,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "patient": patient,
+            "records": [medication_record_payload(item, request) for item in records],
+        }
+
+    @application.get("/api/medication-timeline/sources/{record_id}", response_class=PlainTextResponse)
+    def medication_timeline_source(record_id: str) -> PlainTextResponse:
+        record = next(
+            (item for item in application.state.medication_timeline.records() if item.id == record_id),
+            None,
+        )
+        if record is None:
+            raise HTTPException(status_code=404, detail="未找到原始记录")
+        return PlainTextResponse(
+            f"来源：{record.source_reference}\n\n{record.source_quote}",
+            headers={"Content-Disposition": 'inline; filename="medication-source.txt"'},
+        )
+
+    @application.post("/api/medication-timeline/notes")
+    def save_medication_note(note_request: MedicationNoteRequest, request: Request) -> dict:
+        record = next(
+            (
+                item
+                for item in application.state.medication_timeline.records(patient_id=note_request.patient_id)
+                if item.id == note_request.record_id
+            ),
+            None,
+        )
+        if record is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        try:
+            application.state.medication_timeline.notes.save(record.id, note_request.note)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"record": medication_record_payload(record, request)}
+
+    @application.get("/api/medication-timeline/export")
+    def export_medication_timeline(
+        request: Request,
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        medication_name: str | None = None,
+        format: str = "markdown",
+    ) -> PlainTextResponse:
+        patients = {patient["patient_id"]: patient for patient in application.state.medication_patients}
+        patient = patients.get(patient_id)
+        if patient is None:
+            raise HTTPException(status_code=404, detail="未找到所选患者")
+        if format not in {"markdown", "csv"}:
+            raise HTTPException(status_code=422, detail="format 仅支持 markdown 或 csv")
+        try:
+            records = application.state.medication_timeline.records(
+                patient_id=patient_id,
+                start_date=start_date,
+                end_date=end_date,
+                medication_name=medication_name,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        notes = {
+            record.id: application.state.medication_timeline.notes.get_text(record.id) for record in records
+        }
+        source_linked_records = [
+            replace(
+                record,
+                source_url=str(request.url_for("medication_timeline_source", record_id=record.id)),
+            )
+            for record in records
+        ]
+        if format == "csv":
+            content = render_medication_csv(source_linked_records, notes)
+            media_type = "text/csv; charset=utf-8"
+        else:
+            content = f"# {patient['name']}用药清单\n\n" + render_medication_markdown(source_linked_records, notes)
+            media_type = "text/markdown; charset=utf-8"
+        return PlainTextResponse(content, media_type=media_type)
+
     @application.post("/api/patient-brief")
     def patient_brief(request: PatientBriefRequest) -> dict:
         """Build a patient-facing brief only from server-verified source excerpts."""
@@ -482,8 +653,12 @@ def create_app(
         selected_events = [all_events[index] for index in dict.fromkeys(request.event_indexes)]
         known_guidelines = {guideline.id: guideline for guideline in pipeline.retriever.guidelines}
         if any(guideline_id not in known_guidelines for guideline_id in request.guideline_ids):
-            raise HTTPException(status_code=422, detail="Selected guideline evidence is not in the bundled catalog.")
-        selected_guidelines = [known_guidelines[guideline_id] for guideline_id in dict.fromkeys(request.guideline_ids)]
+            raise HTTPException(
+                status_code=422, detail="Selected guideline evidence is not in the bundled catalog."
+            )
+        selected_guidelines = [
+            known_guidelines[guideline_id] for guideline_id in dict.fromkeys(request.guideline_ids)
+        ]
         evidence_cards = [
             {
                 "guideline_id": item.id,
@@ -517,12 +692,14 @@ def create_app(
             relatives = []
             for rows in store.grouped(None if side == "all" else side).values():
                 for relative, conditions in rows:
-                    relatives.append({
-                        "id": relative.id,
-                        "relationship": relative.relationship,
-                        "side": relative.side,
-                        "conditions": [jsonable_encoder(condition) for condition in conditions],
-                    })
+                    relatives.append(
+                        {
+                            "id": relative.id,
+                            "relationship": relative.relationship,
+                            "side": relative.side,
+                            "conditions": [jsonable_encoder(condition) for condition in conditions],
+                        }
+                    )
             return {"relatives": relatives}
         except (KeyError, ValueError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -538,10 +715,14 @@ def create_app(
     @application.patch("/api/family-history/relatives/{relative_id}")
     def edit_family_relative(relative_id: str, request: FamilyRelativeEditRequest) -> dict:
         try:
-            relative = family_history_store().edit_relative(relative_id, **request.model_dump(exclude_unset=True))
+            relative = family_history_store().edit_relative(
+                relative_id, **request.model_dump(exclude_unset=True)
+            )
             return jsonable_encoder(relative)
         except (KeyError, ValueError) as exc:
-            raise HTTPException(status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)
+            ) from exc
 
     @application.delete("/api/family-history/relatives/{relative_id}")
     def delete_family_relative(relative_id: str) -> dict:
@@ -557,7 +738,9 @@ def create_app(
             condition = family_history_store().add_condition(**request.model_dump())
             return jsonable_encoder(condition)
         except (KeyError, ValueError) as exc:
-            raise HTTPException(status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)
+            ) from exc
 
     @application.patch("/api/family-history/conditions/{condition_id}")
     def edit_family_condition(condition_id: str, request: FamilyConditionEditRequest) -> dict:
@@ -567,7 +750,9 @@ def create_app(
             )
             return jsonable_encoder(condition)
         except (KeyError, ValueError) as exc:
-            raise HTTPException(status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=404 if isinstance(exc, KeyError) else 422, detail=str(exc)
+            ) from exc
 
     @application.delete("/api/family-history/conditions/{condition_id}")
     def delete_family_condition(condition_id: str) -> dict:
@@ -601,9 +786,10 @@ def create_app(
         medications = request.medications
         pairs = []
         for i, first in enumerate(medications):
-            for j, second in enumerate(medications[i + 1:], start=i + 1):
+            for j, second in enumerate(medications[i + 1 :], start=i + 1):
                 issues = [
-                    issue for issue in medication_conflicts(PatientProfile(), [first, second])
+                    issue
+                    for issue in medication_conflicts(PatientProfile(), [first, second])
                     if issue.category == "ddi"
                 ]
                 if issues:
@@ -618,16 +804,35 @@ def create_app(
     def query_cohort(request: CohortQueryRequest) -> dict:
         graph = _read_records(StringIO(request.graph_jsonl), "<request>", TemporalGraph())
         criteria = parse_cohort_criteria(request.criteria)
-        matches = evaluate_cohort(graph, criteria, request.as_of, request.known_at, request.complete_through)
-        return {"as_of": request.as_of, "patients": [
-            {"patient_id": result.patient_id, "status": result.status,
-             "evidence_complete": result.evidence_complete,
-             "evidence": [item.__dict__ if hasattr(item, "__dict__") else {
-                 "assertion_id": item.assertion_id, "kind": item.kind, "code": item.code,
-                 "event_date": item.event_date, "source_id": item.source_id,
-                 "source_type": item.source_type} for item in result.evidence],
-             "unmet_criteria": result.unmet_criteria, "reason": result.reason}
-            for result in matches]}
+        matches = evaluate_cohort(
+            graph, criteria, request.as_of, request.known_at, request.complete_through
+        )
+        return {
+            "as_of": request.as_of,
+            "patients": [
+                {
+                    "patient_id": result.patient_id,
+                    "status": result.status,
+                    "evidence_complete": result.evidence_complete,
+                    "evidence": [
+                        item.__dict__
+                        if hasattr(item, "__dict__")
+                        else {
+                            "assertion_id": item.assertion_id,
+                            "kind": item.kind,
+                            "code": item.code,
+                            "event_date": item.event_date,
+                            "source_id": item.source_id,
+                            "source_type": item.source_type,
+                        }
+                        for item in result.evidence
+                    ],
+                    "unmet_criteria": result.unmet_criteria,
+                    "reason": result.reason,
+                }
+                for result in matches
+            ],
+        }
 
     @application.post("/api/evidence-table/compare")
     def compare_evidence_papers(request: EvidenceTableRequest) -> dict:

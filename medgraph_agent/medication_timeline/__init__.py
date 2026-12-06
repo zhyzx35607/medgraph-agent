@@ -3,8 +3,8 @@
 from .core import (
     UNKNOWN,
     MedicationNote,
-    MedicationNoteStore,
     MedicationNotesStore,
+    MedicationNoteStore,
     MedicationRecord,
     MedicationTimelineStore,
     filter_records,
@@ -31,4 +31,3 @@ __all__ = [
     "render_markdown",
     "sort_records",
 ]
-

@@ -8,7 +8,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import asdict
 from io import StringIO
 
-from .core import MedicationRecord, UNKNOWN
+from .core import UNKNOWN, MedicationRecord
 
 
 def _note_for(record: MedicationRecord, notes: Mapping[str, str] | None) -> str:
@@ -25,7 +25,9 @@ def _source_text(record: MedicationRecord) -> str:
 def _source_markdown(record: MedicationRecord) -> str:
     label = record.source_reference or record.source_quote or UNKNOWN
     if record.source_url:
-        return f"[{label.replace(']', '\\]')}]({record.source_url.replace(')', '\\)')})"
+        escaped_label = label.replace("]", r"\]")
+        escaped_url = record.source_url.replace(")", r"\)")
+        return f"[{escaped_label}]({escaped_url})"
     return label
 
 
@@ -34,7 +36,22 @@ def render_csv(records: Iterable[MedicationRecord], notes: Mapping[str, str] | N
 
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\n")
-    writer.writerow(("记录ID", "患者", "记录日期", "药名", "剂量", "频次", "开始日期", "停止日期", "核对备注", "原文摘录", "来源", "来源链接"))
+    writer.writerow(
+        (
+            "记录ID",
+            "患者",
+            "记录日期",
+            "药名",
+            "剂量",
+            "频次",
+            "开始日期",
+            "停止日期",
+            "核对备注",
+            "原文摘录",
+            "来源",
+            "来源链接",
+        )
+    )
     for record in records:
         writer.writerow(
             (
@@ -74,12 +91,16 @@ def render_markdown(records: Iterable[MedicationRecord], notes: Mapping[str, str
             record.source_quote or UNKNOWN,
             _source_markdown(record),
         ]
-        cells = [html.escape(str(value), quote=False).replace("|", "\\|").replace("\n", " ") for value in values]
+        cells = [
+            html.escape(str(value), quote=False).replace("|", "\\|").replace("\n", " ") for value in values
+        ]
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
 
 
-def records_with_notes(records: Iterable[MedicationRecord], notes: Mapping[str, str] | None = None) -> list[dict[str, str]]:
+def records_with_notes(
+    records: Iterable[MedicationRecord], notes: Mapping[str, str] | None = None
+) -> list[dict[str, str]]:
     """返回导出前的扁平字典，适合 API JSON 响应。"""
 
     result: list[dict[str, str]] = []
@@ -89,4 +110,3 @@ def records_with_notes(records: Iterable[MedicationRecord], notes: Mapping[str, 
         value["note"] = _note_for(record, notes)
         result.append(value)
     return result
-

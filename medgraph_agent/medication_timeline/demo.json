@@ -1,0 +1,60 @@
+{
+  "patients": [
+    {"patient_id": "demo-linlan", "name": "虚构患者林岚"},
+    {"patient_id": "demo-zhoucen", "name": "虚构患者周岑"}
+  ],
+  "records": [
+    {
+      "id": "demo-med-001",
+      "patient_id": "demo-linlan",
+      "recorded_date": "2024-01-08",
+      "medication_name": "阿司匹林",
+      "dose": "100 毫克",
+      "frequency": "每日一次",
+      "start_date": "2024-01-08",
+      "stop_date": "未记录",
+      "source_quote": "2024-01-08 门诊记录：开始服用阿司匹林 100 毫克，每日一次。",
+      "source_reference": "虚构病历-林岚-门诊记录.txt · 第 1 行",
+      "source_url": "/api/medication-timeline/sources/demo-med-001"
+    },
+    {
+      "id": "demo-med-002",
+      "patient_id": "demo-linlan",
+      "recorded_date": "2024-03-16",
+      "medication_name": "阿司匹林",
+      "dose": "100 毫克",
+      "frequency": "每日一次",
+      "start_date": "未记录",
+      "stop_date": "未记录",
+      "source_quote": "2024-03-16 随访记录：继续服用阿司匹林 100 毫克，每日一次。",
+      "source_reference": "虚构病历-林岚-随访记录.txt · 第 4 行",
+      "source_url": "/api/medication-timeline/sources/demo-med-002"
+    },
+    {
+      "id": "demo-med-003",
+      "patient_id": "demo-linlan",
+      "recorded_date": "2024-02-02",
+      "medication_name": "二甲双胍",
+      "dose": "500 毫克",
+      "frequency": "每日两次",
+      "start_date": "2024-02-02",
+      "stop_date": "2024-05-10",
+      "source_quote": "2024-02-02 门诊记录：开始服用二甲双胍 500 毫克，每日两次。2024-05-10 记录停止服用。",
+      "source_reference": "虚构病历-林岚-门诊记录.txt · 第 2、6 行",
+      "source_url": "/api/medication-timeline/sources/demo-med-003"
+    },
+    {
+      "id": "demo-med-004",
+      "patient_id": "demo-zhoucen",
+      "recorded_date": "2024-04-05",
+      "medication_name": "氯雷他定",
+      "dose": "未记录",
+      "frequency": "睡前",
+      "start_date": "2024-04-05",
+      "stop_date": "未记录",
+      "source_quote": "2024-04-05 门诊记录：开始使用氯雷他定，睡前服用。剂量未记录。",
+      "source_reference": "虚构病历-周岑-门诊记录.txt · 第 1 行",
+      "source_url": "/api/medication-timeline/sources/demo-med-004"
+    }
+  ]
+}

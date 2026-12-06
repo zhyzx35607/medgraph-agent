@@ -1,5 +1,8 @@
 """用药时间线的原文解析、备注持久化与来源导出回归。"""
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
 from medgraph_agent.medication_timeline import (
     MedicationNotesStore,
     MedicationTimelineStore,
@@ -30,3 +33,21 @@ def test_missing_stop_date_stays_unknown_and_notes_export_separately(tmp_path):
     assert "未记录" in exported
     assert "虚构病历.txt · 第1行" in exported
     assert "人工核对：原文未注明停药日期。" in exported
+
+
+def test_concurrent_note_saves_preserve_every_record(tmp_path):
+    store_path = tmp_path / "notes.json"
+    store = MedicationNotesStore(store_path)
+    notes = {f"record-{index}": f"人工核对备注-{index}" for index in range(8)}
+    start = Barrier(len(notes))
+
+    def save_note(item):
+        record_id, text = item
+        start.wait()
+        store.save(record_id, text)
+
+    with ThreadPoolExecutor(max_workers=len(notes)) as executor:
+        list(executor.map(save_note, notes.items()))
+
+    reopened = MedicationNotesStore(store_path)
+    assert {note.record_id: note.text for note in reopened.list()} == notes

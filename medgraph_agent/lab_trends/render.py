@@ -311,6 +311,7 @@ pre {{ max-width: 360px; white-space: pre-wrap; overflow-wrap: anywhere; font-si
 {panels}
 <section id="discussion-sheet">
   <h2>Discussion sheet</h2>
+  <p>For discussion with a clinician. This sheet does not provide a diagnosis.</p>
   <div id="sheet-content"><p>Select one or more trends to include.</p></div>
   <label for="questions">Questions to discuss</label>
   <textarea id="questions" placeholder="Write questions for your clinician">{html.escape(question_text)}</textarea>

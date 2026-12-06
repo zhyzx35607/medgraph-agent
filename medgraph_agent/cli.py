@@ -40,11 +40,17 @@ from medgraph_agent.visit_questions import (
     load_draft,
     save_draft,
 )
-from medgraph_agent.visit_questions import (
-    render_html as render_visit_questions_html,
+from medgraph_agent.visit_questions import render_html as render_visit_questions_html
+from medgraph_agent.visit_questions import render_markdown as render_visit_questions_markdown
+from medgraph_agent.visit_summary import (
+    assemble_visit_summary,
+    discover_records,
 )
-from medgraph_agent.visit_questions import (
-    render_markdown as render_visit_questions_markdown,
+from medgraph_agent.visit_summary import (
+    render_html as render_visit_summary_html,
+)
+from medgraph_agent.visit_summary import (
+    render_markdown as render_visit_summary_markdown,
 )
 
 
@@ -266,6 +272,28 @@ def main(argv: list[str] | None = None) -> int:
     visit_export_p.add_argument("--format", choices=("markdown", "html"), default="markdown", help="导出格式")
     visit_export_p.add_argument("--output", type=Path, help="将内容写入文件（默认输出到终端）")
 
+    summary_p = sub.add_parser("visit-summary", help="Assemble and export an editable, source-linked visit packet")
+    summary_actions = summary_p.add_subparsers(dest="summary_action", required=True)
+    summary_list = summary_actions.add_parser("list", help="List selectable source records in a workspace")
+    summary_list.add_argument("--workspace", type=Path, required=True, help="Directory containing source-record JSON files")
+
+    summary_create = summary_actions.add_parser("create", help="Create a visit-summary draft from selected records")
+    summary_create.add_argument("--workspace", type=Path, required=True, help="Directory containing source-record JSON files")
+    summary_create.add_argument("--start-date", required=True, help="First included date (YYYY-MM-DD)")
+    summary_create.add_argument("--end-date", required=True, help="Last included date (YYYY-MM-DD)")
+    summary_create.add_argument("--select", action="append", default=[], help="Record ID to include (repeatable; defaults to all)")
+    summary_create.add_argument("--output", type=Path, required=True, help="Draft JSON path to create")
+
+    summary_edit = summary_actions.add_parser("edit", help="Add user-entered notes to a draft section")
+    summary_edit.add_argument("draft", type=Path, help="Visit-summary draft JSON")
+    summary_edit.add_argument("--section", required=True, help="Section ID, such as reason_for_visit")
+    summary_edit.add_argument("--text", required=True, help="User-entered section note")
+
+    summary_export = summary_actions.add_parser("export", help="Export a draft as Markdown or print-friendly HTML")
+    summary_export.add_argument("draft", type=Path, help="Visit-summary draft JSON")
+    summary_export.add_argument("--format", choices=("markdown", "html"), default="markdown")
+    summary_export.add_argument("--output", type=Path, help="Write the packet to a file instead of stdout")
+
     args = parser.parse_args(argv)
 
     if args.command == "visit-questions":
@@ -295,6 +323,54 @@ def main(argv: list[str] | None = None) -> int:
                     sys.stdout.write(content)
         except (OSError, UnicodeError, ValueError) as exc:
             print(f"就诊问题清单操作失败：{exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "visit-summary":
+        try:
+            if args.summary_action == "list":
+                records = discover_records(args.workspace)
+                for record in records:
+                    print(f"{record['id']}\t{record['kind']}\t{record['date']}\t{record['source']}")
+                return 0
+            if args.summary_action == "create":
+                records = discover_records(args.workspace)
+                if args.select:
+                    available = {record["id"] for record in records}
+                    missing = [record_id for record_id in args.select if record_id not in available]
+                    if missing:
+                        raise ValueError(f"unknown record ID(s): {', '.join(missing)}")
+                    selected_ids = set(args.select)
+                    records = [record for record in records if record["id"] in selected_ids]
+                packet = assemble_visit_summary(
+                    records,
+                    start_date=args.start_date,
+                    end_date=args.end_date,
+                )
+                args.output.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                fact_count = sum(len(section["facts"]) for section in packet["sections"])
+                print(f"Created visit-summary draft with {fact_count} sourced facts: {args.output}")
+                return 0
+            packet = json.loads(args.draft.read_text(encoding="utf-8"))
+            if args.summary_action == "edit":
+                section = next((item for item in packet.get("sections", []) if item.get("id") == args.section), None)
+                if section is None:
+                    raise ValueError(f"unknown section ID: {args.section}")
+                section["user_notes"] = args.text
+                args.draft.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                print(f"Updated user-entered note in {args.section}.")
+                return 0
+            rendered = (
+                render_visit_summary_html(packet)
+                if args.format == "html"
+                else render_visit_summary_markdown(packet)
+            )
+            if args.output:
+                args.output.write_text(rendered, encoding="utf-8")
+            else:
+                sys.stdout.write(rendered)
+        except (OSError, UnicodeError, TypeError, ValueError) as exc:
+            print(f"medgraph visit-summary: {exc}", file=sys.stderr)
             return 2
         return 0
 

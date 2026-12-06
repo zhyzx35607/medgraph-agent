@@ -48,6 +48,20 @@ medgraph timeline docs/sample-treatment-note.txt
 medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.csv
 ```
 
+## 就诊摘要
+
+工作台的“就诊摘要”可载入虚构示例或上传 JSON 病历，按日期选择病程、检验和用药记录。每条摘要事实保留来源和日期，手工补充内容单独标记；支持导出 Markdown 和适合打印的 HTML。记录格式和完整 CLI 流程见[就诊摘要文档](docs/visit-summary.md)。
+
+```bash
+medgraph visit-summary list --workspace medgraph_agent/visit_summary/fixtures/riley
+medgraph visit-summary create --workspace medgraph_agent/visit_summary/fixtures/riley \
+  --start-date 2024-10-10 --end-date 2024-10-13 \
+  --output visit-summary.json
+medgraph visit-summary edit visit-summary.json \
+  --section reason_for_visit --text "复核持续的视物模糊。"
+medgraph visit-summary export visit-summary.json --format html --output visit-summary.html
+```
+
 ## 冒烟验证
 
 以下脚本会实际启动 FastAPI 应用，完成虚构患者选择、日期筛选、原文跳转、备注保存、中文清单导出，并重新打开确认备注持久化：

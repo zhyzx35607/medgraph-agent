@@ -26,6 +26,7 @@ class LabResult:
     source_row: str
     row_number: int
     raw: dict[str, Any]
+    qualitative_value: str = ""
 
     @property
     def status(self) -> str:
@@ -145,17 +146,36 @@ def _result(row: dict[str, Any], path: Path, row_number: int) -> LabResult:
     source = str(row.get("source") or path.name).strip()
     source_row = str(row.get("source_row") or row.get("row_id") or f"{path.name}:row {row_number}").strip()
     low, high = _reference_range(row, location)
+    raw_value = row.get("value")
+    qualitative_value = str(row.get("qualitative_value") or "").strip()
+    value = None
+    if raw_value is not None and not (
+        isinstance(raw_value, str) and raw_value.strip().lower() in _MISSING
+    ):
+        try:
+            float(raw_value)
+        except (TypeError, ValueError):
+            if isinstance(raw_value, str):
+                qualitative_value = qualitative_value or raw_value.strip()
+            else:
+                value = _number(raw_value, "value", location)
+        else:
+            value = _number(raw_value, "value", location)
+            qualitative_value = ""
+    raw = dict(row)
+    raw["qualitative_value"] = qualitative_value
     return LabResult(
         date=_date(row.get("date"), location),
         analyte=analyte,
-        value=_number(row.get("value"), "value", location),
+        value=value,
         unit=str(row.get("unit") or "").strip(),
         reference_low=low,
         reference_high=high,
         source=source,
         source_row=source_row,
         row_number=row_number,
-        raw=dict(row),
+        raw=raw,
+        qualitative_value=qualitative_value,
     )
 
 

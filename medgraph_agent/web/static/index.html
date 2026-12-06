@@ -24,6 +24,7 @@
       <span class="metric-chip">图谱加载中...</span>
     </div>
     <div class="header-actions">
+      <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
       <a href="#familyHistoryPanel" class="btn-secondary">Family history</a>
       <button type="button" id="openEvidenceTableBtn" class="btn-secondary">Evidence Table · 论文证据对照</button>
@@ -122,6 +123,25 @@
 
     <!-- Right Column: Transparent Reasoning Workbench -->
     <section class="results-column">
+      <section id="labResultTrendPanel" class="panel lab-result-trend-panel" aria-labelledby="labResultTrendTitle">
+        <div class="panel-header">
+          <h2 id="labResultTrendTitle">化验指标趋势</h2>
+          <span class="meta-text">仅整理原始记录，不生成诊断或用药建议</span>
+        </div>
+        <p class="lab-trend-notice">选择患者、指标和日期范围，逐条查看采样日期、结果、单位、报告参考范围及原始来源。不同单位分开展示。</p>
+        <div class="lab-trend-controls">
+          <label>患者<select id="labTrendPatient"></select></label>
+          <label>搜索检验指标<input id="labTrendAnalyte" type="search" list="labTrendAnalyteOptions" placeholder="输入或选择指标"></label>
+          <datalist id="labTrendAnalyteOptions"></datalist>
+          <label>开始日期<input id="labTrendStartDate" type="date"></label>
+          <label>结束日期<input id="labTrendEndDate" type="date"></label>
+          <button id="loadLabTrendBtn" type="button" class="btn-primary">查看趋势</button>
+          <a id="exportLabTrendBtn" class="btn-secondary" hidden>导出当前指标记录</a>
+        </div>
+        <p id="labTrendStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <div id="labTrendResults" class="lab-trend-results" aria-live="polite"></div>
+      </section>
+
       <details id="visitSummaryPanel" class="panel visit-summary-panel" open>
         <summary>Source-linked visit summary</summary>
         <p class="visit-summary-notice">Choose dated note, lab, and medication records. Sourced facts keep their source and date. Text you add is shown separately as your notes.</p>

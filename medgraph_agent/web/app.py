@@ -26,6 +26,8 @@ from medgraph_agent.family_history import FamilyHistoryStore, default_store_path
 from medgraph_agent.family_history import render_html as render_family_history_html
 from medgraph_agent.family_history import render_markdown as render_family_history_markdown
 from medgraph_agent.kg_validator import validate_or_raise
+from medgraph_agent.lab_result_trends import export_csv as export_lab_results_csv
+from medgraph_agent.lab_result_trends import load_sample_dataset, select_results
 from medgraph_agent.medication_timeline import (
     MedicationTimelineStore,
     parse_medication_records,
@@ -232,6 +234,7 @@ def create_app(
             / "medication-timeline-notes.json",
         ),
     )
+    application.state.lab_trend_dataset = load_sample_dataset()
 
     def family_history_store() -> FamilyHistoryStore:
         return FamilyHistoryStore(default_store_path())
@@ -257,6 +260,89 @@ def create_app(
             "disease_count": len(pipeline.reasoner.diseases),
             "disclaimer": MEDICAL_DISCLAIMER,
         }
+
+    @application.get("/api/lab-result-trends/patients")
+    def lab_result_trend_patients() -> dict:
+        return {"patients": [application.state.lab_trend_dataset["patient"]]}
+
+    def lab_trend_records(
+        patient_id: str,
+        start_date: date | None,
+        end_date: date | None,
+        analyte: str,
+    ) -> list[dict]:
+        patient = application.state.lab_trend_dataset["patient"]
+        if patient_id != patient["patient_id"]:
+            raise HTTPException(status_code=404, detail="未找到所选患者")
+        try:
+            return select_results(
+                application.state.lab_trend_dataset["records"],
+                analyte=analyte,
+                start_date=start_date.isoformat() if start_date else None,
+                end_date=end_date.isoformat() if end_date else None,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @application.get("/api/lab-result-trends")
+    def lab_result_trends(
+        request: Request,
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        analyte: str = "",
+    ) -> dict:
+        records = [
+            {
+                **record,
+                "source_url": str(
+                    request.url_for("lab_result_trend_source", source_row=record["source_row"])
+                ),
+            }
+            for record in lab_trend_records(patient_id, start_date, end_date, analyte)
+        ]
+        return {
+            "patient": application.state.lab_trend_dataset["patient"],
+            "analytes": sorted(
+                {record["analyte"] for record in application.state.lab_trend_dataset["records"]}
+            ),
+            "records": records,
+        }
+
+    @application.get(
+        "/api/lab-result-trends/sources/{source_row}",
+        response_class=PlainTextResponse,
+        name="lab_result_trend_source",
+    )
+    def lab_result_trend_source(source_row: str) -> PlainTextResponse:
+        dataset = application.state.lab_trend_dataset
+        record = next(
+            (item for item in dataset["records"] if item["source_row"] == source_row), None
+        )
+        if record is None:
+            raise HTTPException(status_code=404, detail="未找到原始检验记录")
+        report = next(
+            item for item in dataset["reports"] if item["report_id"] == record["report_id"]
+        )
+        return PlainTextResponse(
+            f"{report['title']}\n采样日期：{report['date']}\n患者：{dataset['patient']['name']}\n\n"
+            f"{report['text']}\n\n当前记录：{record['source_row']}\n{record['source_quote']}"
+        )
+
+    @application.get("/api/lab-result-trends/export")
+    def export_lab_result_trends(
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        analyte: str = "",
+    ) -> Response:
+        records = lab_trend_records(patient_id, start_date, end_date, analyte)
+        csv_text = export_lab_results_csv(records)
+        return Response(
+            content=csv_text.encode("utf-8-sig"),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="lab-results.csv"'},
+        )
 
     @application.post("/api/symptom-diary/entries")
     def create_symptom_entry(request: SymptomEntryRequest) -> dict:

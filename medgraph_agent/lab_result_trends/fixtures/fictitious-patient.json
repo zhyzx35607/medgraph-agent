@@ -1,0 +1,164 @@
+{
+  "patient": {
+    "patient_id": "demo-linlan",
+    "name": "林岚（完全虚构）",
+    "notice": "本患者与下列报告均为虚构示例，不对应任何真实个人或诊疗事件。"
+  },
+  "reports": [
+    {
+      "report_id": "demo-lab-report-2025-01-15",
+      "title": "虚构检验报告 · 2025-01-15",
+      "date": "2025-01-15",
+        "text": "完全虚构的教学用检验报告。\n受检者：林岚（虚构）\n采样日期：2025-01-15\nHGB-001 血红蛋白：13.8 g/dL；本次报告参考范围：12.0–16.0 g/dL。\nUP-001 尿蛋白：0.10 g/L；本次报告参考范围：0.00–0.15 g/L。\n本报告只展示记录格式，不含诊断或用药建议。",
+      "source_rows": ["HGB-001", "UP-001"]
+    },
+    {
+      "report_id": "demo-lab-report-2025-03-20",
+      "title": "虚构检验报告 · 2025-03-20",
+      "date": "2025-03-20",
+        "text": "完全虚构的教学用检验报告。\n受检者：林岚（虚构）\n采样日期：2025-03-20\nHGB-002 血红蛋白：138 g/L；本次报告参考范围：120–160 g/L。\nUP-002 尿蛋白：微量（定性）；本次报告参考描述：阴性。\n本报告只展示记录格式，不含诊断或用药建议。",
+      "source_rows": ["HGB-002", "UP-002"]
+    },
+    {
+      "report_id": "demo-lab-report-2025-05-25",
+      "title": "虚构检验报告 · 2025-05-25",
+      "date": "2025-05-25",
+        "text": "完全虚构的教学用检验报告。\n受检者：林岚（虚构）\n采样日期：2025-05-25\nHGB-003 血红蛋白：13.2 g/dL；本次报告参考范围：11.5–15.5 g/dL。\nUP-003 尿蛋白：未提供结果；本次报告参考范围：0.00–0.15 g/L。\n本报告只展示记录格式，不含诊断或用药建议。",
+      "source_rows": ["HGB-003", "UP-003"]
+    },
+    {
+      "report_id": "demo-lab-report-2025-08-10",
+      "title": "虚构检验报告 · 2025-08-10",
+      "date": "2025-08-10",
+        "text": "完全虚构的教学用检验报告。\n受检者：林岚（虚构）\n采样日期：2025-08-10\nHGB-004 血红蛋白：本次未报告数值；本次报告参考范围：12.0–16.0 g/dL。\nUP-004 尿蛋白：0.08 g/L；本次报告参考范围：0.00–0.20 g/L。\n本报告只展示记录格式，不含诊断或用药建议。",
+      "source_rows": ["HGB-004", "UP-004"]
+    },
+    {
+      "report_id": "demo-lab-report-2025-11-02",
+      "title": "虚构检验报告 · 2025-11-02",
+      "date": "2025-11-02",
+        "text": "完全虚构的教学用检验报告。\n受检者：林岚（虚构）\n采样日期：2025-11-02\nUP-005 尿蛋白：阴性（定性）；本次报告参考描述：阴性。\n本报告只展示记录格式，不含诊断或用药建议。",
+      "source_rows": ["UP-005"]
+    }
+  ],
+  "results": [
+    {
+      "date": "2025-01-15",
+      "analyte": "血红蛋白",
+      "value": 13.8,
+      "unit": "g/dL",
+      "reference_low": 12.0,
+      "reference_high": 16.0,
+      "reference_text": "12.0–16.0 g/dL",
+      "source": "/api/lab-result-trends/sources/HGB-001",
+      "source_row": "HGB-001",
+      "report_id": "demo-lab-report-2025-01-15",
+      "source_quote": "血红蛋白：13.8 g/dL；本次报告参考范围：12.0–16.0 g/dL。"
+    },
+    {
+      "date": "2025-03-20",
+      "analyte": "血红蛋白",
+      "value": 138,
+      "unit": "g/L",
+      "reference_low": 120,
+      "reference_high": 160,
+      "reference_text": "120–160 g/L",
+      "source": "/api/lab-result-trends/sources/HGB-002",
+      "source_row": "HGB-002",
+      "report_id": "demo-lab-report-2025-03-20",
+      "source_quote": "血红蛋白：138 g/L；本次报告参考范围：120–160 g/L。"
+    },
+    {
+      "date": "2025-05-25",
+      "analyte": "血红蛋白",
+      "value": 13.2,
+      "unit": "g/dL",
+      "reference_low": 11.5,
+      "reference_high": 15.5,
+      "reference_text": "11.5–15.5 g/dL",
+      "source": "/api/lab-result-trends/sources/HGB-003",
+      "source_row": "HGB-003",
+      "report_id": "demo-lab-report-2025-05-25",
+      "source_quote": "血红蛋白：13.2 g/dL；本次报告参考范围：11.5–15.5 g/dL。"
+    },
+    {
+      "date": "2025-08-10",
+      "analyte": "血红蛋白",
+      "value": null,
+      "unit": "g/dL",
+      "reference_low": 12.0,
+      "reference_high": 16.0,
+      "reference_text": "12.0–16.0 g/dL",
+      "source": "/api/lab-result-trends/sources/HGB-004",
+      "source_row": "HGB-004",
+      "report_id": "demo-lab-report-2025-08-10",
+      "source_quote": "血红蛋白：本次未报告数值；本次报告参考范围：12.0–16.0 g/dL。"
+    },
+    {
+      "date": "2025-01-15",
+      "analyte": "尿蛋白",
+      "value": "0.10",
+      "unit": "g/L",
+      "reference_low": 0.0,
+      "reference_high": 0.15,
+      "reference_text": "0.00–0.15 g/L",
+      "source": "/api/lab-result-trends/sources/UP-001",
+      "source_row": "UP-001",
+      "report_id": "demo-lab-report-2025-01-15",
+      "source_quote": "尿蛋白：0.10 g/L；本次报告参考范围：0.00–0.15 g/L。"
+    },
+    {
+      "date": "2025-03-20",
+      "analyte": "尿蛋白",
+      "value": "微量",
+      "unit": "",
+      "reference_low": null,
+      "reference_high": null,
+      "reference_text": "阴性",
+      "source": "/api/lab-result-trends/sources/UP-002",
+      "source_row": "UP-002",
+      "report_id": "demo-lab-report-2025-03-20",
+      "source_quote": "尿蛋白：微量（定性）；本次报告参考描述：阴性。"
+    },
+    {
+      "date": "2025-05-25",
+      "analyte": "尿蛋白",
+      "value": null,
+      "unit": "g/L",
+      "reference_low": 0.0,
+      "reference_high": 0.15,
+      "reference_text": "0.00–0.15 g/L",
+      "source": "/api/lab-result-trends/sources/UP-003",
+      "source_row": "UP-003",
+      "report_id": "demo-lab-report-2025-05-25",
+      "source_quote": "尿蛋白：未提供结果；本次报告参考范围：0.00–0.15 g/L。"
+    },
+    {
+      "date": "2025-08-10",
+      "analyte": "尿蛋白",
+      "value": 0.08,
+      "unit": "g/L",
+      "reference_low": 0.0,
+      "reference_high": 0.2,
+      "reference_text": "0.00–0.20 g/L",
+      "source": "/api/lab-result-trends/sources/UP-004",
+      "source_row": "UP-004",
+      "report_id": "demo-lab-report-2025-08-10",
+      "source_quote": "尿蛋白：0.08 g/L；本次报告参考范围：0.00–0.20 g/L。"
+    },
+    {
+      "date": "2025-11-02",
+      "analyte": "尿蛋白",
+      "value": null,
+      "qualitative_value": "阴性",
+      "unit": "",
+      "reference_low": null,
+      "reference_high": null,
+      "reference_text": "阴性",
+      "source": "/api/lab-result-trends/sources/UP-005",
+      "source_row": "UP-005",
+      "report_id": "demo-lab-report-2025-11-02",
+      "source_quote": "尿蛋白：阴性（定性）；本次报告参考描述：阴性。"
+    }
+  ]
+}

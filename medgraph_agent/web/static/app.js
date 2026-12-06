@@ -9,6 +9,7 @@
   let lastCase = "";
   let latestTimeline = null;
   let medicationTimelineState = { patientId: "", records: [], filters: {} };
+  let labTrendRecordCount = 0;
   let patientBriefHtmlUrl = "";
   let visitSummaryRecords = [];
   let visitSummaryEdits = {};
@@ -847,6 +848,239 @@
           : "<option value=''>暂无患者</option>";
         if (patients.length) void loadMedicationTimeline();
         else status.textContent = "暂无可选患者。";
+      })
+      .catch((error) => {
+        patientSelect.innerHTML = "<option value=''>无法加载患者</option>";
+        status.textContent = `患者列表读取失败：${error.message}`;
+      });
+  }
+
+  function labNumber(value) {
+    return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value))
+      ? Number(value)
+      : null;
+  }
+
+  function labResultTable(records) {
+    const rows = records.map((record) => {
+      const sourceLink = record.source_url
+        ? `<a href="${escapeText(record.source_url)}" target="_blank" rel="noopener noreferrer">${escapeText(record.report_title)} · ${escapeText(record.source_row)} · 查看原始报告</a>`
+        : `${escapeText(record.report_title)} · ${escapeText(record.source_row)}`;
+      return `<tr>
+        <td>${escapeText(record.date)}</td>
+        <td>${escapeText(record.result_text)}</td>
+        <td>${escapeText(record.unit || "—")}</td>
+        <td>${escapeText(record.reference_display || "—")}</td>
+        <td>${escapeText(record.result_kind === "qualitative" ? "定性结果" : record.result_kind === "missing" ? "未记录数值" : "数值")}</td>
+        <td>${sourceLink}</td>
+      </tr>`;
+    }).join("");
+    return `<section class="lab-trend-table-section">
+      <h3>原始数值表</h3>
+      <div class="lab-trend-table-scroll"><table class="lab-trend-table">
+        <thead><tr><th>采样日期</th><th>检验结果</th><th>单位</th><th>本次报告参考范围</th><th>结果类型</th><th>来源报告 / 原始记录</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </section>`;
+  }
+
+  function renderLabTrendChart(records, unit) {
+    const width = Math.max(660, 85 * records.length);
+    const height = 278;
+    const left = 58;
+    const right = width - 24;
+    const top = 24;
+    const bottom = 222;
+    const numeric = records.filter((record) => record.result_kind === "numeric" && record.unit === unit);
+    const numericValues = numeric.flatMap((record) => [
+      labNumber(record.value), labNumber(record.reference_low), labNumber(record.reference_high)
+    ]).filter((value) => value !== null);
+    if (!numeric.length) return "";
+    let low = Math.min(...numericValues);
+    let high = Math.max(...numericValues);
+    const padding = (high - low) * 0.12 || Math.max(Math.abs(high) * 0.08, 1);
+    low -= padding;
+    high += padding;
+    const xAt = (index) => records.length < 2
+      ? (left + right) / 2
+      : left + ((right - left) * index) / (records.length - 1);
+    const yAt = (value) => bottom - ((value - low) * (bottom - top)) / (high - low);
+    const fmt = (value) => Number(value.toPrecision(4)).toString();
+    const fragments = [
+      `<svg class="lab-trend-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeText(records[0].analyte)}（${escapeText(unit || "无单位")}）数值趋势">`,
+      `<text class="lab-trend-axis" x="8" y="16">${escapeText(unit || "结果")}</text>`
+    ];
+    for (let tick = 0; tick <= 4; tick += 1) {
+      const value = high - ((high - low) * tick) / 4;
+      const y = yAt(value);
+      fragments.push(`<line class="lab-trend-grid" x1="${left}" y1="${y}" x2="${right}" y2="${y}" />`);
+      fragments.push(`<text class="lab-trend-axis" x="${left - 8}" y="${y + 4}" text-anchor="end">${escapeText(fmt(value))}</text>`);
+    }
+
+    // A line only joins adjacent dated records that are both numeric and share this unit.
+    let path = "";
+    let previousIsNumeric = false;
+    records.forEach((record, index) => {
+      if (record.result_kind !== "numeric" || record.unit !== unit) {
+        previousIsNumeric = false;
+        return;
+      }
+      const command = previousIsNumeric ? "L" : "M";
+      path += `${command} ${xAt(index)} ${yAt(Number(record.value))} `;
+      previousIsNumeric = true;
+    });
+    if (path) fragments.push(`<path class="lab-trend-line" d="${path.trim()}" />`);
+
+    const labelStep = Math.max(1, Math.ceil(records.length / 7));
+    records.forEach((record, index) => {
+      const x = xAt(index);
+      if (record.result_kind === "numeric" && record.unit === unit) {
+        const value = Number(record.value);
+        const referenceLow = labNumber(record.reference_low);
+        const referenceHigh = labNumber(record.reference_high);
+        if (referenceLow !== null && referenceHigh !== null) {
+          const highY = yAt(referenceHigh);
+          const lowY = yAt(referenceLow);
+          fragments.push(`<line class="lab-trend-range" x1="${x}" y1="${highY}" x2="${x}" y2="${lowY}" />`);
+          fragments.push(`<line class="lab-trend-range-cap" x1="${x - 4}" y1="${highY}" x2="${x + 4}" y2="${highY}" />`);
+          fragments.push(`<line class="lab-trend-range-cap" x1="${x - 4}" y1="${lowY}" x2="${x + 4}" y2="${lowY}" />`);
+        }
+        const title = `${record.date} · ${record.result_text} ${record.unit} · 参考 ${record.reference_display}`;
+        fragments.push(`<a href="${escapeText(record.source_url || "#")}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(title)}，打开原始报告"><circle class="lab-trend-point" cx="${x}" cy="${yAt(value)}" r="5" /><title>${escapeText(title)}；点击查看原始报告</title></a>`);
+      }
+      if (index % labelStep === 0 || index === records.length - 1) {
+        fragments.push(`<text class="lab-trend-axis" x="${x}" y="${bottom + 20}" text-anchor="middle">${escapeText(record.date)}</text>`);
+      }
+    });
+    fragments.push("</svg>");
+    return fragments.join("");
+  }
+
+  function renderLabTrend(records, analyte, patientName) {
+    const output = el("labTrendResults");
+    if (!analyte) {
+      output.innerHTML = "<p class='lab-trend-empty'>请选择或搜索一个检验指标。</p>";
+      return;
+    }
+    if (!records.length) {
+      output.innerHTML = `<p class="lab-trend-empty">${escapeText(patientName)}在所选日期范围内没有“${escapeText(analyte)}”记录。</p>`;
+      return;
+    }
+    const units = [...new Set(records
+      .filter((record) => record.result_kind === "numeric")
+      .map((record) => record.unit || ""))];
+    const charts = units.map((unit) => {
+      const chart = renderLabTrendChart(records, unit);
+      return chart ? `<section class="lab-trend-unit"><h3>数值趋势 · ${escapeText(unit || "无单位")}</h3><div class="lab-trend-chart-scroll">${chart}</div></section>` : "";
+    }).join("");
+    const qualitative = records.filter((record) => record.result_kind === "qualitative");
+    const qualitativeTable = qualitative.length
+      ? `<section class="lab-trend-qualitative"><h3>定性结果（单独记录，不连线）</h3><p>${qualitative.map((record) => `${escapeText(record.date)} · ${escapeText(record.result_text)}`).join("；")}</p></section>`
+      : "";
+    const hasNumeric = units.length > 0;
+    output.innerHTML = `${hasNumeric ? charts : "<p class='lab-trend-empty'>此指标没有可绘制的数值结果；记录仍保留在下表。</p>"}${qualitativeTable}${labResultTable(records)}`;
+  }
+
+  function labTrendQuery() {
+    const params = new URLSearchParams();
+    if (el("labTrendPatient").value) params.set("patient_id", el("labTrendPatient").value);
+    const analyte = el("labTrendAnalyte").value.trim();
+    const start = el("labTrendStartDate").value;
+    const end = el("labTrendEndDate").value;
+    if (analyte) params.set("analyte", analyte);
+    if (start) params.set("start_date", start);
+    if (end) params.set("end_date", end);
+    return params;
+  }
+
+  function updateLabTrendExport(records) {
+    const link = el("exportLabTrendBtn");
+    const query = labTrendQuery();
+    const hasIndicator = Boolean(query.get("analyte"));
+    if (Array.isArray(records)) labTrendRecordCount = records.length;
+    link.hidden = !hasIndicator || !labTrendRecordCount;
+    if (hasIndicator && labTrendRecordCount) {
+      link.href = `/api/lab-result-trends/export?${query.toString()}`;
+      link.download = `化验记录-${query.get("analyte")}.csv`;
+    }
+  }
+
+  async function loadLabTrend() {
+    const button = el("loadLabTrendBtn");
+    const status = el("labTrendStatus");
+    const patientId = el("labTrendPatient").value;
+    const analyte = el("labTrendAnalyte").value.trim();
+    if (!patientId) {
+      status.textContent = "请选择患者。";
+      return;
+    }
+    if (!analyte) {
+      status.textContent = "请先选择或搜索检验指标。";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "正在读取检验记录…";
+    try {
+      const response = await fetch(`/api/lab-result-trends?${labTrendQuery().toString()}`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+      const records = Array.isArray(result.records) ? result.records : [];
+      renderLabTrend(records, analyte, result.patient?.name || patientId);
+      status.textContent = `已载入 ${result.patient?.name || patientId} 的 ${records.length} 条“${analyte}”记录。每个数据点可打开对应原始报告。`;
+      updateLabTrendExport(records);
+    } catch (error) {
+      el("labTrendResults").innerHTML = "<p class='lab-trend-empty'>暂时无法读取化验趋势。</p>";
+      status.textContent = `读取失败：${error.message}`;
+      updateLabTrendExport();
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function initLabResultTrends() {
+    const patientSelect = el("labTrendPatient");
+    const analyteInput = el("labTrendAnalyte");
+    const status = el("labTrendStatus");
+    el("loadLabTrendBtn").addEventListener("click", () => { void loadLabTrend(); });
+    analyteInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") void loadLabTrend();
+    });
+    ["labTrendStartDate", "labTrendEndDate"].forEach((id) => {
+      el(id).addEventListener("input", () => updateLabTrendExport([]));
+      el(id).addEventListener("change", () => updateLabTrendExport([]));
+    });
+    analyteInput.addEventListener("input", () => updateLabTrendExport([]));
+    analyteInput.addEventListener("change", () => updateLabTrendExport([]));
+    patientSelect.addEventListener("change", () => {
+      updateLabTrendExport([]);
+      if (analyteInput.value.trim()) void loadLabTrend();
+    });
+    fetch("/api/lab-result-trends/patients")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        return result;
+      })
+      .then(async (result) => {
+        const patients = Array.isArray(result.patients) ? result.patients : [];
+        patientSelect.innerHTML = patients.length
+          ? patients.map((patient) => `<option value="${escapeText(patient.patient_id)}">${escapeText(patient.name || patient.patient_id)}</option>`).join("")
+          : "<option value=''>暂无虚构患者</option>";
+        if (!patients.length) {
+          status.textContent = "暂无可查看的检验记录。";
+          return;
+        }
+        const response = await fetch(`/api/lab-result-trends?patient_id=${encodeURIComponent(patients[0].patient_id)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+        const analytes = Array.isArray(data.analytes) ? data.analytes : [];
+        el("labTrendAnalyteOptions").innerHTML = analytes.map((name) => `<option value="${escapeText(name)}"></option>`).join("");
+        if (analytes.length) {
+          analyteInput.value = analytes[0];
+          await loadLabTrend();
+        } else {
+          status.textContent = "此患者没有检验记录。";
+        }
       })
       .catch((error) => {
         patientSelect.innerHTML = "<option value=''>无法加载患者</option>";
@@ -2081,6 +2315,7 @@ This example demonstrates terminology lookup only and contains no patient-specif
   document.addEventListener("DOMContentLoaded", () => {
     initSymptomDiary();
     initMedicationTimeline();
+    initLabResultTrends();
     initVisitSummary();
     initTreatmentTimeline();
     initFamilyHistory();

@@ -339,6 +339,30 @@
     const symptomFilter = el("diarySymptomFilter");
     const now = new Date();
     const localDate = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString();
+    el("diaryViewLabResultsBtn").addEventListener("click", () => {
+      const patientId = patientSelect.value;
+      const labPatientSelect = el("labTrendPatient");
+      const labStatus = el("labTrendStatus");
+      if (!patientId) {
+        labStatus.textContent = "请先选择患者。";
+        el("labResultTrendPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      const matchingPatient = Array.from(labPatientSelect.options)
+        .find((option) => option.value === patientId);
+      if (!matchingPatient) {
+        const firstOptionText = labPatientSelect.options[0]?.textContent;
+        labStatus.textContent = firstOptionText === "无法加载患者"
+          ? "检验患者列表读取失败，请稍后重试。"
+          : labPatientSelect.options.length
+            ? "当前患者暂无可查看的检验记录。"
+            : "检验患者列表仍在加载，请稍后重试。";
+      } else {
+        labPatientSelect.value = patientId;
+        labPatientSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      el("labResultTrendPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     endDate.value = localDate(now).slice(0, 10);
     const monthAgo = new Date(now);
     monthAgo.setDate(monthAgo.getDate() - 29);

@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -18,6 +19,38 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def render_lab_result_table(client_script: bytes, records: list[dict]) -> str | None:
+    """Run the UI's table renderer when Node.js is available and return its HTML."""
+    node = shutil.which("node")
+    if not node:
+        return None
+
+    source = client_script.decode("utf-8")
+    escape_start = source.index("  const markupEscapes =")
+    escape_end = source.index("\n", source.index("  const escapeText =", escape_start))
+    table_start = source.index("  function labResultTable(")
+    table_end = source.index("\n  function renderLabTrendChart", table_start)
+    renderer = source[escape_start:escape_end] + "\n" + source[table_start:table_end]
+    program = r"""
+const fs = require("node:fs");
+const vm = require("node:vm");
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const records = input.records;
+const context = { records };
+vm.runInNewContext(input.renderer + "\nglobalThis.printTable = labResultTable(records, false);", context);
+process.stdout.write(context.printTable);
+"""
+    completed = subprocess.run(
+        [node, "-e", program],
+        input=json.dumps({"renderer": renderer, "records": records}, ensure_ascii=False),
+        capture_output=True,
+        check=True,
+        text=True,
+        encoding="utf-8",
+    )
+    return completed.stdout
 
 
 def request(
@@ -337,6 +370,33 @@ def main() -> int:
             assert "2024-12-31" in persisted_source.decode("utf-8")
             assert "FICTIONAL-CREA-001" in persisted_source.decode("utf-8")
 
+            print_records = lab_records("肌酐")
+            assert len(print_records) == 5
+            assert [record["date"] for record in print_records] == [
+                "2024-12-31", "2025-02-12", "2025-03-01", "2025-04-03", "2025-05-06"
+            ]
+            print_table = render_lab_result_table(client_script, print_records)
+            if print_table is not None:
+                assert print_table.count("<tr>") == 6
+                assert "本次报告参考范围" in print_table
+                for record in print_records:
+                    for value in (
+                        record["date"],
+                        record["result_text"],
+                        record["unit"],
+                        record["institution"],
+                        record["reference_display"],
+                        record["report_title"],
+                        record["source_row"],
+                    ):
+                        assert value in print_table
+                    assert f'href="{record["source_url"]}"' in print_table
+                rendered_dates = [
+                    print_table.index(f'<td>{record["date"]}</td>')
+                    for record in print_records
+                ]
+                assert rendered_dates == sorted(rendered_dates)
+
             _, medication = request(base_url, "/api/medication-timeline?patient_id=demo-linlan")
             assert json.loads(medication)["records"]
             _, fixture = request(base_url, "/api/visit-summary/sample")
@@ -349,7 +409,9 @@ def main() -> int:
             assert json.loads(summary_data)["packet"]["sources"]
             print(
                 "工作台趋势、来源跳转、四次同单位与一次异单位导入、日期排序和逐次参考范围、"
-                "手动录入、CSV 预览与保存、明确合并、编辑重启持久化、可打印明细和中文导出均通过。"
+                "手动录入、CSV 预览与保存、明确合并、编辑重启持久化、中文导出及"
+                + ("实际渲染的打印明细来源核对" if print_table is not None else "打印样式入口核对")
+                + "均通过。"
             )
         finally:
             if process.poll() is None:

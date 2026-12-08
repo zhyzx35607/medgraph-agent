@@ -42,7 +42,17 @@ def _source_link(source: object, label: str | None = None) -> str:
     if parsed.scheme in {"http", "https"} and parsed.netloc:
         href = html.escape(source_text, quote=True)
         return f'<a href="{href}" rel="noopener noreferrer">{escaped}</a>'
-    return escaped or "Unknown source"
+    return escaped or "未记录来源"
+
+
+def _status_label(status: str) -> str:
+    labels = {
+        "unknown": "无法判定",
+        "low": "低于参考范围",
+        "high": "高于参考范围",
+        "in_range": "参考范围内",
+    }
+    return labels.get(status, status.replace("_", " "))
 
 
 def _raw_text(result: LabResult) -> str:
@@ -92,8 +102,8 @@ def _chart(points: Sequence[object], index_by_identity: dict[int, int], chart_id
         return bottom - (value - low) * (bottom - top) / (high - low)
 
     fragments = [
-        f'<svg class="chart" id="{html.escape(chart_id, quote=True)}" viewBox="0 0 {width} {height}" role="img" aria-label="Lab result trend chart">',
-        f'<text class="axis-title" x="12" y="18">{html.escape(_text(results[0].unit) if results else "Value")}</text>',
+        f'<svg class="chart" id="{html.escape(chart_id, quote=True)}" viewBox="0 0 {width} {height}" role="img" aria-label="检验结果趋势图">',
+        f'<text class="axis-title" x="12" y="18">{html.escape(_text(results[0].unit) if results else "数值")}</text>',
     ]
     for tick in range(5):
         value = high - (high - low) * tick / 4
@@ -145,15 +155,15 @@ def _chart(points: Sequence[object], index_by_identity: dict[int, int], chart_id
         if values[index] is None:
             row_href = f"#{_row_id(result, index_by_identity)}"
             fragments.append(
-                f'<a href="{row_href}" aria-label="Inspect missing source row for {html.escape(date_label, quote=True)}">'
+                f'<a href="{row_href}" aria-label="查看{html.escape(date_label, quote=True)}的缺失检验来源记录">'
                 f'<line class="missing-mark" x1="{x:.1f}" y1="{top}" x2="{x:.1f}" y2="{bottom}" />'
-                f'<text class="missing-label" x="{x:.1f}" y="{top + 13}" text-anchor="middle">Missing</text>'
+                f'<text class="missing-label" x="{x:.1f}" y="{top + 13}" text-anchor="middle">缺失</text>'
                 "</a>"
             )
         else:
             row_href = f"#{_row_id(result, index_by_identity)}"
             fragments.append(
-                f'<a href="{row_href}" aria-label="Inspect source row for {html.escape(date_label, quote=True)}">'
+                f'<a href="{row_href}" aria-label="查看{html.escape(date_label, quote=True)}的检验来源记录">'
                 f'<circle class="point" cx="{x:.1f}" cy="{y_at(values[index]):.1f}" r="6" />'
                 "</a>"
             )
@@ -191,16 +201,16 @@ def _trend_panel(
             f'<td>{html.escape(_fmt(result.value))}</td>'
             f'<td>{html.escape(_text(result.unit))}</td>'
             f'<td>{html.escape(_fmt(result.reference_low))}–{html.escape(_fmt(result.reference_high))}</td>'
-            f'<td>{html.escape(result.status.replace("_", " "))}</td>'
+            f'<td>{html.escape(_status_label(result.status))}</td>'
             f'<td>{html.escape(delta)}</td>'
             f'<td>{_source_link(result.source)}</td>'
             f'<td>{html.escape(_text(result.source_row))}</td>'
-            f'<td><details><summary>View row</summary><pre>{html.escape(_raw_text(result))}</pre></details></td>'
+            f'<td><details><summary>查看原始记录</summary><pre>{html.escape(_raw_text(result))}</pre></details></td>'
             '</tr>'
         )
     latest_date = max((_text(point.result.date) for point in points), default="")
     sources = ", ".join(dict.fromkeys(_text(point.result.source) for point in points if _text(point.result.source)))
-    source_text = html.escape(sources or "No source recorded")
+    source_text = html.escape(sources or "未记录来源")
     sheet_rows = []
     for point in points:
         result = point.result
@@ -208,22 +218,22 @@ def _trend_panel(
         delta = "—" if change is None else f"{change:+g} {_text(result.unit)}".strip()
         sheet_rows.append(
             f'<li>{html.escape(_text(result.date))} · {html.escape(_fmt(result.value))} '
-            f'{html.escape(_text(result.unit))} · Reference '
+            f'{html.escape(_text(result.unit))} · 参考范围 '
             f'{html.escape(_fmt(result.reference_low))}–{html.escape(_fmt(result.reference_high))} · '
-            f'{html.escape(result.status.replace("_", " "))} · Change {html.escape(delta)} · '
-            f'{_source_link(result.source)} (row {html.escape(_text(result.source_row))})</li>'
+            f'{html.escape(_status_label(result.status))} · 变化 {html.escape(delta)} · '
+            f'{_source_link(result.source)}（来源记录编号 {html.escape(_text(result.source_row))}）</li>'
         )
     return (
         f'<section class="trend-panel" data-analyte="{html.escape(analyte, quote=True)}"{hidden_attribute}>'
         f'<h2>{safe_analyte}</h2>'
-        f'<p class="trend-meta">{len(points)} dated rows · Latest {html.escape(latest_date)} · Sources {source_text}</p>'
+        f'<p class="trend-meta">{len(points)} 条记录 · 最近日期 {html.escape(latest_date)} · 来源 {source_text}</p>'
         f'{_chart(points, index_by_identity, chart_id)}'
-        f'<label class="include-trend"><input type="checkbox" class="sheet-select" value="{html.escape(analyte, quote=True)}"{checked_attribute}> Include in discussion sheet</label>'
-        '<h3>Source rows</h3>'
-        '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Value</th><th>Unit</th><th>Reference range</th><th>Range status</th><th>Change</th><th>Source</th><th>Source row</th><th>Original row</th></tr></thead>'
+        f'<label class="include-trend"><input type="checkbox" class="sheet-select" value="{html.escape(analyte, quote=True)}"{checked_attribute}> 纳入讨论清单</label>'
+        '<h3>检验记录</h3>'
+        '<div class="table-wrap"><table><thead><tr><th>日期</th><th>数值</th><th>单位</th><th>参考范围</th><th>范围状态</th><th>变化</th><th>来源</th><th>来源记录编号</th><th>原始记录</th></tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table></div>'
         f'<template class="sheet-summary" data-analyte="{html.escape(analyte, quote=True)}">'
-        f'<h3>{safe_analyte}</h3><p>Supporting sources: {source_text}</p>'
+        f'<h3>{safe_analyte}</h3><p>相关来源：{source_text}</p>'
         f'<ul>{"".join(sheet_rows)}</ul>'
         '</template></section>'
     )
@@ -252,11 +262,11 @@ def render_report(
     )
     question_text = "\n".join(questions)
     return f'''<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab trends discussion sheet</title>
+<title>检验趋势讨论清单</title>
 <style>
 :root {{ color-scheme: light; font-family: Inter, "Segoe UI", sans-serif; color: #17212b; background: #f5f7f8; }}
 body {{ margin: 0 auto; max-width: 1100px; padding: 28px 20px 56px; }}
@@ -303,20 +313,20 @@ pre {{ max-width: 360px; white-space: pre-wrap; overflow-wrap: anywhere; font-si
 </style>
 </head>
 <body>
-<h1>Lab result trends</h1>
+<h1>检验结果趋势</h1>
 <div class="controls">
-  <label for="analyte-select">Analyte</label><select id="analyte-select">{options}</select>
-  <button type="button" id="print-button">Print discussion sheet</button>
+  <label for="analyte-select">检验项目</label><select id="analyte-select">{options}</select>
+  <button type="button" id="print-button">打印讨论清单</button>
 </div>
 {panels}
 <section id="discussion-sheet">
-  <h2>Discussion sheet</h2>
-  <p>For discussion with a clinician. This sheet does not provide a diagnosis.</p>
-  <div id="sheet-content"><p>Select one or more trends to include.</p></div>
-  <label for="questions">Questions to discuss</label>
-  <textarea id="questions" placeholder="Write questions for your clinician">{html.escape(question_text)}</textarea>
+  <h2>讨论清单</h2>
+  <p>供与医生讨论，本清单不提供诊断。</p>
+  <div id="sheet-content"><p>选择一个或多个检验项目以纳入讨论清单。</p></div>
+  <label for="questions">讨论问题</label>
+  <textarea id="questions" placeholder="填写希望与医生讨论的问题">{html.escape(question_text)}</textarea>
   <div id="print-questions"></div>
-  <div class="sheet-controls"><button type="button" id="sheet-print-button">Print this sheet</button></div>
+  <div class="sheet-controls"><button type="button" id="sheet-print-button">打印此清单</button></div>
 </section>
 <script>
 const panels = [...document.querySelectorAll('.trend-panel')];
@@ -332,11 +342,11 @@ function updateSheet() {{
   const summaries = panels
     .filter((panel) => selected.has(panel.dataset.analyte))
     .map((panel) => panel.querySelector('.sheet-summary').innerHTML);
-  content.innerHTML = summaries.length ? summaries.join('') : '<p>Select one or more trends to include.</p>';
+  content.innerHTML = summaries.length ? summaries.join('') : '<p>选择一个或多个检验项目以纳入讨论清单。</p>';
 }}
 document.querySelectorAll('.sheet-select').forEach((box) => box.addEventListener('change', updateSheet));
 const questions = document.getElementById('questions');
-function syncQuestions() {{ document.getElementById('print-questions').textContent = questions.value || 'No questions added.'; }}
+function syncQuestions() {{ document.getElementById('print-questions').textContent = questions.value || '尚未添加问题。'; }}
 questions.addEventListener('input', syncQuestions);
 syncQuestions();
 updateSheet();
@@ -350,5 +360,5 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
 
 
 def _empty_report() -> str:
-    return '''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lab trends</title></head>
-<body><h1>Lab result trends</h1><p class="empty">No dated lab results were found.</p></body></html>'''
+    return '''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>检验趋势</title></head>
+<body><h1>检验结果趋势</h1><p class="empty">未找到带日期的检验结果。</p></body></html>'''

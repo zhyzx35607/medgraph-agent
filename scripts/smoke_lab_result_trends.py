@@ -37,25 +37,38 @@ def main() -> int:
         environment = os.environ.copy()
         environment["MEDGRAPH_MEDICATION_TIMELINE_NOTES"] = str(Path(scratch) / "med-notes.json")
         environment["MEDGRAPH_SYMPTOM_DIARY_DB"] = str(Path(scratch) / "diary.sqlite3")
+        log_descriptor, log_name = tempfile.mkstemp(prefix="medgraph-lab-trends-", suffix=".log", dir="/tmp")
+        os.close(log_descriptor)
+        server_log_path = Path(log_name)
+        server_log = server_log_path.open("w", encoding="utf-8")
         process = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "medgraph_agent.web.app:app", "--host", "127.0.0.1", "--port", str(port)],
             cwd=ROOT,
             env=environment,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stdout=server_log,
+            stderr=subprocess.STDOUT,
         )
+        server_log.close()
         base_url = f"http://127.0.0.1:{port}"
         try:
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 90
+            last_error = ""
             while True:
                 if process.poll() is not None:
-                    raise AssertionError(f"工作台进程提前退出：{process.returncode}")
+                    log_tail = "\n".join(server_log_path.read_text(encoding="utf-8").splitlines()[-40:])
+                    raise AssertionError(
+                        f"工作台进程提前退出：{process.returncode}；日志文件：{server_log_path}\n{log_tail}"
+                    )
                 try:
                     request(base_url, "/api/health")
                     break
-                except (OSError, URLError):
+                except (OSError, URLError) as error:
+                    last_error = str(error)
                     if time.monotonic() >= deadline:
-                        raise AssertionError("工作台在 30 秒内未启动")
+                        log_tail = "\n".join(server_log_path.read_text(encoding="utf-8").splitlines()[-40:])
+                        raise AssertionError(
+                            f"工作台在 90 秒内未启动：{last_error}；日志文件：{server_log_path}\n{log_tail}"
+                        )
                     time.sleep(0.2)
 
             _, page = request(base_url, "/")
@@ -104,6 +117,7 @@ def main() -> int:
             )
             assert json.loads(summary_data)["packet"]["sources"]
             print("工作台趋势、9 条来源跳转、单位/缺值/定性记录、中文导出、用药时间线和就诊摘要均通过。")
+            print(f"工作台日志：{server_log_path}")
         finally:
             process.terminate()
             try:

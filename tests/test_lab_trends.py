@@ -23,6 +23,15 @@ def test_csv_trend_keeps_missing_gap_and_change_markers():
     assert 'class="missing-mark"' in report
     assert "HGB-001" in report and "FER-004" in report
     assert "https://example.org/records/labs#hemoglobin-2025-01-10" in report
+    assert 'lang="zh-CN"' in report
+    assert "范围状态" in report and "低于参考范围" in report
+
+
+def test_empty_report_is_localized():
+    report = render_report([])
+
+    assert 'lang="zh-CN"' in report
+    assert "未找到带日期的检验结果。" in report
 
 
 def test_structured_json_import_preserves_reference_range_and_source(tmp_path):
@@ -49,6 +58,22 @@ def test_import_rejects_non_finite_result_values(tmp_path):
         load_results(path)
 
 
+def test_cli_help_is_simplified_chinese(capsys):
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--help"])
+
+    assert exc_info.value.code == 0
+    output = capsys.readouterr().out
+    assert "用法：" in output
+    assert "选项：" in output
+    assert "CSV 或 JSON 格式的检验结果文件" in output
+    assert "显示此帮助信息并退出" in output
+    assert not any(
+        title in output
+        for title in ("usage:", "positional arguments:", "optional arguments:", "options:")
+    )
+
+
 def test_cli_exports_selectable_printable_discussion_sheet(tmp_path):
     output = tmp_path / "report.html"
 
@@ -58,8 +83,8 @@ def test_cli_exports_selectable_printable_discussion_sheet(tmp_path):
     ]) == 0
     report = output.read_text(encoding="utf-8")
     assert "Should we discuss the change?" in report
-    assert "Print discussion sheet" in report
-    assert "This sheet does not provide a diagnosis." in report
+    assert "打印讨论清单" in report
+    assert "本清单不提供诊断。" in report
     assert 'data-analyte="Ferritin"' in report
-    assert "Change -10 ng/mL" in report
-    assert "Reference 15–150" in report
+    assert "变化 -10 ng/mL" in report
+    assert "参考范围 15–150" in report

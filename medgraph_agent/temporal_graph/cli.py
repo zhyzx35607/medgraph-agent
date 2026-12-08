@@ -21,6 +21,28 @@ from medgraph_agent.temporal_graph.core import (
 FORMAT_VERSION = 1
 
 
+class _ChineseArgumentParser(argparse.ArgumentParser):
+    """为 argparse 帮助输出提供简体中文标题。"""
+
+    def format_usage(self):
+        return super().format_usage().replace("usage:", "用法：", 1)
+
+    def format_help(self):
+        return (
+            super()
+            .format_help()
+            .replace("usage:", "用法：", 1)
+            .replace("positional arguments:", "位置参数：")
+            .replace("optional arguments:", "选项：")
+            .replace("options:", "选项：")
+        )
+
+    def add_argument(self, *args, **kwargs):
+        if kwargs.get("action") == "help":
+            kwargs["help"] = "显示此帮助信息并退出"
+        return super().add_argument(*args, **kwargs)
+
+
 def import_jsonl(path: str | Path) -> TemporalGraph:
     graph = TemporalGraph()
     try:
@@ -119,17 +141,22 @@ def _render(snapshot: Any) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="medgraph-temporal")
-    commands = parser.add_subparsers(dest="command", required=True)
-    import_parser = commands.add_parser("import", help="Validate a versioned JSONL graph")
-    import_parser.add_argument("input")
-    query_parser = commands.add_parser("query", help="Query valid-time and transaction-time snapshot")
-    query_parser.add_argument("input")
-    query_parser.add_argument("--valid-at", required=True)
-    query_parser.add_argument("--known-at", required=True)
-    cohort_parser = commands.add_parser("cohort", help="Evaluate a bounded temporal patient cohort")
-    cohort_parser.add_argument("input", help="Versioned temporal graph JSONL")
-    cohort_parser.add_argument("criteria", help="JSON cohort query criteria")
+    parser = _ChineseArgumentParser(
+        prog="medgraph-temporal",
+        description="导入版本化 JSONL 时间图谱，并查询历史快照或患者队列。",
+    )
+    commands = parser.add_subparsers(
+        dest="command", required=True, parser_class=_ChineseArgumentParser
+    )
+    import_parser = commands.add_parser("import", help="校验版本化 JSONL 图谱")
+    import_parser.add_argument("input", help="JSONL 图谱文件")
+    query_parser = commands.add_parser("query", help="查询有效时间与事务时间快照")
+    query_parser.add_argument("input", help="JSONL 图谱文件")
+    query_parser.add_argument("--valid-at", required=True, help="要查询的有效时间")
+    query_parser.add_argument("--known-at", required=True, help="要查询的已知时间")
+    cohort_parser = commands.add_parser("cohort", help="筛选符合条件的患者队列")
+    cohort_parser.add_argument("input", help="版本化时间图谱 JSONL 文件")
+    cohort_parser.add_argument("criteria", help="JSON 格式的队列查询条件文件")
     args = parser.parse_args(argv)
     try:
         graph = import_jsonl(args.input)

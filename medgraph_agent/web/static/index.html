@@ -8,8 +8,8 @@
 </head>
 <body>
   <div class="disclaimer-bar" role="banner">
-    <span class="badge-research">RESEARCH DEMO</span>
-    <span lang="zh">免责声明：本框架为医疗 AI 工程架构与算法研究演示系统，内置公开教科书级合成表型知识图谱样例，所有推理分数、追问建议与质控提示仅供科研与软件工程参考，不构成真实临床诊断或处方建议。</span><span lang="en">Research and education demo using synthetic textbook-derived examples. Outputs are not clinical diagnoses or prescriptions.</span>
+    <span class="badge-research">研究演示</span>
+    <span lang="zh-CN">免责声明：本框架为医疗 AI 工程架构与算法研究演示系统，内置公开教科书级合成表型知识图谱样例，所有推理分数、追问建议与质控提示仅供科研与软件工程参考，不构成真实临床诊断或处方建议。</span>
   </div>
 
   <header class="top-header">
@@ -27,8 +27,8 @@
       <a href="#symptomDiaryPanel" class="btn-secondary">症状日记</a>
       <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
-      <a href="#familyHistoryPanel" class="btn-secondary">Family history</a>
-      <button type="button" id="openEvidenceTableBtn" class="btn-secondary">Evidence Table · 论文证据对照</button>
+      <a href="#familyHistoryPanel" class="btn-secondary">家族史</a>
+      <button type="button" id="openEvidenceTableBtn" class="btn-secondary">论文证据对照表</button>
     </div>
   </header>
 
@@ -37,7 +37,7 @@
     <section class="panel input-panel">
       <div class="panel-header">
         <h2>01 · 临床病例输入与追问上下文</h2>
-        <span class="engine-badge" id="engineBadge">Offline Deterministic</span>
+        <span class="engine-badge" id="engineBadge">离线确定性模式</span>
       </div>
 
       <div class="field-group">
@@ -92,9 +92,9 @@
             <input type="checkbox" id="llmEnabled" />
             <span>启用 LLM 补充表型映射与综述生成</span>
           </label>
-          <input type="text" id="llmBaseUrl" placeholder="Base URL (e.g. https://api.openai.com/v1)" />
-          <input type="password" id="llmApiKey" placeholder="API Key (仅内存传递，不落盘)" />
-          <input type="text" id="llmModel" placeholder="Model (e.g. gpt-4o-mini)" />
+          <input type="text" id="llmBaseUrl" placeholder="服务地址（例如 https://api.openai.com/v1）" />
+          <input type="password" id="llmApiKey" placeholder="API 密钥（仅在内存中传递，不写入磁盘）" />
+          <input type="text" id="llmModel" placeholder="模型名称（例如 gpt-4o-mini）" />
         </div>
       </details>
 
@@ -144,20 +144,20 @@
       </section>
 
       <details id="visitSummaryPanel" class="panel visit-summary-panel" open>
-        <summary>Source-linked visit summary</summary>
-        <p class="visit-summary-notice">Choose dated note, lab, and medication records. Sourced facts keep their source and date. Text you add is shown separately as your notes.</p>
+        <summary>附带来源的就诊摘要</summary>
+        <p class="visit-summary-notice">选择有日期的病历、检验和用药记录。摘要事实会保留来源和日期，您添加的文字会单独显示为备注。</p>
         <div class="visit-summary-controls">
-          <label>Start date<input id="visitSummaryStart" type="date" required></label>
-          <label>End date<input id="visitSummaryEnd" type="date" required></label>
-          <label class="visit-summary-upload">Add source-record JSON<input id="visitSummaryFiles" type="file" accept=".json,application/json" multiple></label>
-          <button id="loadVisitSummarySampleBtn" type="button" class="btn-secondary">Load fixture patient</button>
+          <label>开始日期<input id="visitSummaryStart" type="date" required></label>
+          <label>结束日期<input id="visitSummaryEnd" type="date" required></label>
+          <label class="visit-summary-upload">添加来源记录 JSON 文件<input id="visitSummaryFiles" type="file" accept=".json,application/json" multiple></label>
+          <button id="loadVisitSummarySampleBtn" type="button" class="btn-secondary">载入示例患者记录</button>
         </div>
-        <p class="meta-text">Each JSON file contains one record with id, kind, date, source, and text fields. Kinds are note, lab, or medication.</p>
-        <div id="visitSummaryRecordChoices" class="visit-summary-record-choices" aria-label="Select source records"></div>
+        <p class="meta-text">每个 JSON 文件包含一条记录，字段为 id、kind、date、source 和 text。kind 可填写 note、lab 或 medication。</p>
+        <div id="visitSummaryRecordChoices" class="visit-summary-record-choices" aria-label="选择来源记录"></div>
         <div class="action-bar">
-          <button id="buildVisitSummaryBtn" type="button" class="btn-primary">Generate visit summary</button>
-          <button id="downloadVisitSummaryMarkdownBtn" type="button" class="btn-secondary" disabled>Download Markdown</button>
-          <button id="openVisitSummaryHtmlBtn" type="button" class="btn-secondary" disabled>Open / print HTML</button>
+          <button id="buildVisitSummaryBtn" type="button" class="btn-primary">生成就诊摘要</button>
+          <button id="downloadVisitSummaryMarkdownBtn" type="button" class="btn-secondary" disabled>下载 Markdown</button>
+          <button id="openVisitSummaryHtmlBtn" type="button" class="btn-secondary" disabled>打开 / 打印 HTML</button>
         </div>
         <p id="visitSummaryStatus" class="meta-text" role="status" aria-live="polite"></p>
         <div id="visitSummaryOutput" class="visit-summary-output" aria-live="polite"></div>
@@ -165,31 +165,31 @@
 
       <section id="familyHistoryPanel" class="panel family-history-panel" aria-labelledby="familyHistoryTitle">
         <div class="panel-header">
-          <h2 id="familyHistoryTitle">Family history</h2>
+          <h2 id="familyHistoryTitle">家族史</h2>
           <div class="family-history-actions">
-            <label for="familyHistorySide">Family side</label>
+            <label for="familyHistorySide">亲属所属家系</label>
             <select id="familyHistorySide">
-              <option value="all">All sides</option>
-              <option value="maternal">Maternal</option>
-              <option value="paternal">Paternal</option>
-              <option value="unknown">Unknown</option>
+              <option value="all">全部</option>
+              <option value="maternal">母系</option>
+              <option value="paternal">父系</option>
+              <option value="unknown">未知</option>
             </select>
-            <button type="button" id="reloadFamilyHistoryBtn" class="btn-secondary">Reload</button>
-            <button type="button" id="printFamilyHistoryBtn" class="btn-secondary">Print / save HTML</button>
-            <button type="button" id="downloadFamilyHistoryBtn" class="btn-secondary">Download Markdown</button>
+            <button type="button" id="reloadFamilyHistoryBtn" class="btn-secondary">重新载入</button>
+            <button type="button" id="printFamilyHistoryBtn" class="btn-secondary">打印 / 保存 HTML</button>
+            <button type="button" id="downloadFamilyHistoryBtn" class="btn-secondary">下载 Markdown</button>
           </div>
         </div>
-        <p class="family-history-notice">Patient-reported family health information for discussion with the care team. This record does not diagnose conditions or estimate risk.</p>
+        <p class="family-history-notice">患者自述的家族健康信息，可供就诊时与医疗团队讨论。本记录不用于诊断或风险评估。</p>
         <form id="familyRelativeForm" class="family-entry-form">
-          <label>Relationship <input name="relationship" type="text" required placeholder="Mother, grandfather, sibling"></label>
-          <label>Family side
+          <label>亲属关系 <input name="relationship" type="text" required placeholder="母亲、祖父、兄弟姐妹"></label>
+          <label>所属家系
             <select name="side">
-              <option value="unknown">Unknown</option>
-              <option value="maternal">Maternal</option>
-              <option value="paternal">Paternal</option>
+              <option value="unknown">未知</option>
+              <option value="maternal">母系</option>
+              <option value="paternal">父系</option>
             </select>
           </label>
-          <button type="submit" class="btn-primary">Add relative</button>
+          <button type="submit" class="btn-primary">添加亲属</button>
         </form>
         <p id="familyHistoryStatus" class="meta-text" role="status" aria-live="polite"></p>
         <div id="familyHistoryOverview" class="family-history-overview"></div>
@@ -315,18 +315,18 @@
       <div class="two-col">
         <article class="panel">
           <div class="panel-header">
-            <h3>Stage 1 · 临床表型标准化标签云</h3>
+            <h3>阶段 1 · 临床表型标准化标签云</h3>
             <span class="meta-text" id="s1Modifiers">侧别: -- | 起病: --</span>
           </div>
-          <div class="sub-label">阳性表型 (Present)</div>
+          <div class="sub-label">阳性表型</div>
           <div id="presentPhenotypes" class="tag-cloud empty-hint">等待推理...</div>
-          <div class="sub-label">显式阴性排除 (Excluded)</div>
+          <div class="sub-label">显式阴性排除</div>
           <div id="excludedPhenotypes" class="tag-cloud empty-hint">暂无阴性排除项</div>
         </article>
 
         <article class="panel">
           <div class="panel-header">
-            <h3>Stage 2 · 图谱特异性与贝叶斯候选排序</h3>
+            <h3>阶段 2 · 图谱特异性与贝叶斯候选排序</h3>
             <span class="meta-text" id="otherProbText">未建模假说: --</span>
           </div>
           <div id="diseaseRanking" class="ranking-list empty-hint">等待图谱评分...</div>
@@ -349,7 +349,7 @@
       <!-- Stage 3: Information Gain Interactive Questions -->
       <article class="panel">
         <div class="panel-header">
-          <h3>Stage 3 · 最大信息增益靶向鉴别追问（点击选项实时重算图谱）</h3>
+          <h3>阶段 3 · 最大信息增益靶向鉴别追问（点击选项实时重算图谱）</h3>
           <span class="meta-text" id="posteriorUpdates" aria-live="polite"></span>
           <span class="meta-text" id="entropyText">当前竞争熵 H(D): -- bits</span>
         </div>
@@ -371,7 +371,7 @@
       <div class="two-col">
         <article class="panel">
           <div class="panel-header">
-            <h3>Stage 4 · 循证指南溯源与证据分级</h3>
+            <h3>阶段 4 · 循证指南溯源与证据分级</h3>
             <span class="meta-text" id="evidenceSummaryText">BM25 + 实体加权</span>
           </div>
           <p class="meta-text">勾选希望纳入患者摘要的指南卡；摘要引用指南中的关键原文。</p>
@@ -380,7 +380,7 @@
 
         <article class="panel">
           <div class="panel-header">
-            <h3>Stage 5 · 反思核验与结构化病历冲突质控</h3>
+            <h3>阶段 5 · 反思核验与结构化病历冲突质控</h3>
             <span class="qc-badge" id="qcScoreBadge">质控评分: --</span>
           </div>
           <div id="qcIssues" class="qc-issues"></div>
@@ -394,7 +394,7 @@
   <section id="evidenceTablePanel" class="panel evidence-table-panel" aria-labelledby="evidenceTableTitle" hidden>
     <div class="panel-header">
       <div>
-        <h2 id="evidenceTableTitle">Evidence Table · 论文证据对照</h2>
+        <h2 id="evidenceTableTitle">论文证据对照表</h2>
         <p class="meta-text">导入 TXT / Markdown 后整理研究人群、干预、结局与引文。结果只提取文本证据，不提供治疗建议。</p>
       </div>
       <button type="button" id="closeEvidenceTableBtn" class="btn-secondary">关闭</button>

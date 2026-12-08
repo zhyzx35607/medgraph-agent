@@ -84,6 +84,7 @@ def test_patient_checklist_persists_prints_seven_days_and_corrects_status(tmp_pa
             params={"patient_id": "demo-linlan", "end_date": "2026-04-07"},
         )
         assert before_correction.status_code == 200
+        assert "请以医嘱为准" in before_correction.text
         for day_number in range(1, 8):
             assert f"2026-04-0{day_number}" in before_correction.text
         assert "半片（按医嘱原文填写）" in before_correction.text

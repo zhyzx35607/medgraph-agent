@@ -60,6 +60,8 @@ from medgraph_agent.temporal_graph.cli import _read_records
 from medgraph_agent.temporal_graph.cohort import evaluate_cohort, parse_cohort_criteria
 from medgraph_agent.temporal_graph.core import TemporalGraph
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
+from medgraph_agent.visit_question_lists import VisitQuestionListStore
+from medgraph_agent.visit_question_lists import render_html as render_visit_question_list_html
 from medgraph_agent.visit_summary import assemble_visit_summary, discover_records
 from medgraph_agent.visit_summary import render_html as render_visit_summary_html
 from medgraph_agent.visit_summary import render_markdown as render_visit_summary_markdown
@@ -122,6 +124,28 @@ class LabResultSynonymRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=120)
     source_analyte: str = Field(min_length=1, max_length=240)
     target_analyte: str = Field(min_length=1, max_length=240)
+
+
+class VisitQuestionListCreateRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    visit_date: Date | None = None
+    topic: str = Field(default="", max_length=200)
+
+
+class VisitQuestionAddRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    text: str = Field(min_length=1, max_length=1_000)
+    source_record_id: str | None = Field(default=None, max_length=120)
+
+
+class VisitQuestionEditRequest(BaseModel):
+    answer: str = Field(default="", max_length=2_000)
+    important: bool = False
+    communicated: bool = False
+
+
+class VisitQuestionOrderRequest(BaseModel):
+    question_ids: list[str] = Field(max_length=500)
 
 
 class MedicationNoteRequest(BaseModel):
@@ -265,6 +289,8 @@ def create_app(
     medication_notes_path: Path | None = None,
     lab_trends_path: Path | None = None,
     medication_checklist_path: Path | None = None,
+    visit_question_lists_path: Path | None = None,
+    symptom_diary_path: Path | None = None,
 ) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -290,13 +316,24 @@ def create_app(
         )
     )
     application.state.report_glossary_lock = threading.Lock()
-    diary_path = Path(
+    diary_path = symptom_diary_path or Path(
         os.environ.get(
             "MEDGRAPH_SYMPTOM_DIARY_DB",
             str(Path.home() / ".local" / "share" / "medgraph-agent" / "symptom-diary.sqlite3"),
         )
     )
     application.state.symptom_diary = SymptomDiary(diary_path)
+    application.state.visit_question_lists = VisitQuestionListStore(
+        visit_question_lists_path
+        or Path(
+            os.environ.get(
+                "MEDGRAPH_VISIT_QUESTION_LISTS_PATH",
+                Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+                / "medgraph-agent"
+                / "visit-question-lists.json",
+            )
+        )
+    )
     medication_demo = json.loads(
         (Path(__file__).resolve().parents[1] / "medication_timeline" / "demo.json").read_text(
             encoding="utf-8"
@@ -934,6 +971,143 @@ def create_app(
             f"{report_title}\n采样日期：{report_date}\n患者：{patient['name']}\n"
             f"检验机构：{institution or '未记录'}\n\n"
             f"{report_text}\n\n当前记录：{record['source_row']}\n{record['source_quote']}"
+        )
+
+    def visit_question_list_or_404(patient_id: str, list_id: str) -> dict:
+        require_lab_patient(patient_id)
+        item = application.state.visit_question_lists.get(patient_id, list_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail="未找到此患者的就诊提问单")
+        return item
+
+    @application.get("/api/visit-question-lists")
+    def get_visit_question_lists(patient_id: str) -> dict:
+        require_lab_patient(patient_id)
+        return {"lists": application.state.visit_question_lists.list_for_patient(patient_id)}
+
+    @application.post("/api/visit-question-lists")
+    def create_visit_question_list(
+        create_request: VisitQuestionListCreateRequest,
+    ) -> dict:
+        require_lab_patient(create_request.patient_id)
+        item = application.state.visit_question_lists.create(
+            create_request.patient_id,
+            create_request.visit_date,
+            create_request.topic,
+        )
+        return {"list": item}
+
+    @application.get("/api/visit-question-lists/{list_id}")
+    def get_visit_question_list(list_id: str, patient_id: str) -> dict:
+        return {"list": visit_question_list_or_404(patient_id, list_id)}
+
+    @application.post("/api/visit-question-lists/{list_id}/questions")
+    def add_visit_question(
+        request: Request,
+        list_id: str,
+        add_request: VisitQuestionAddRequest,
+    ) -> dict:
+        visit_question_list_or_404(add_request.patient_id, list_id)
+        source = None
+        if add_request.source_record_id:
+            record = next(
+                (
+                    item
+                    for item in displayed_lab_records(add_request.patient_id)
+                    if item["record_id"] == add_request.source_record_id
+                ),
+                None,
+            )
+            if record is None:
+                raise HTTPException(status_code=404, detail="未找到关联的原始检验记录")
+            source = {
+                "record_id": record["record_id"],
+                "label": f"{record['date']} · {record['analyte']}",
+                "summary": (
+                    f"{lab_source_quote(record)}\n"
+                    f"来源报告：{record['report_title']} · {record['source_row']}"
+                ),
+                "url": lab_source_url(request, record)["source_url"],
+            }
+        try:
+            item = application.state.visit_question_lists.add_question(
+                add_request.patient_id,
+                list_id,
+                add_request.text,
+                source,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if item is None:
+            raise HTTPException(status_code=404, detail="未找到此患者的就诊提问单")
+        return {"list": item}
+
+    @application.patch("/api/visit-question-lists/{list_id}/questions/{question_id}")
+    def edit_visit_question(
+        list_id: str,
+        question_id: str,
+        patient_id: str,
+        edit_request: VisitQuestionEditRequest,
+    ) -> dict:
+        visit_question_list_or_404(patient_id, list_id)
+        changes = edit_request.model_dump(exclude_unset=True)
+        try:
+            item = application.state.visit_question_lists.update_question(
+                patient_id,
+                list_id,
+                question_id,
+                changes,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if item is None:
+            raise HTTPException(status_code=404, detail="未找到此提问单中的问题")
+        return {"list": item}
+
+    @application.put("/api/visit-question-lists/{list_id}/order")
+    def reorder_visit_questions(
+        list_id: str,
+        patient_id: str,
+        order_request: VisitQuestionOrderRequest,
+    ) -> dict:
+        visit_question_list_or_404(patient_id, list_id)
+        try:
+            item = application.state.visit_question_lists.reorder(
+                patient_id,
+                list_id,
+                order_request.question_ids,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"list": item}
+
+    def render_visit_question_list(patient_id: str, list_id: str) -> str:
+        item = visit_question_list_or_404(patient_id, list_id)
+        patient = lab_patient(patient_id)
+        return render_visit_question_list_html(item, patient["name"])
+
+    @application.get(
+        "/api/visit-question-lists/{list_id}/print",
+        response_class=HTMLResponse,
+    )
+    def print_visit_question_list(list_id: str, patient_id: str) -> HTMLResponse:
+        return HTMLResponse(render_visit_question_list(patient_id, list_id))
+
+    @application.get(
+        "/api/visit-question-lists/{list_id}/download",
+        response_class=HTMLResponse,
+    )
+    def download_visit_question_list(list_id: str, patient_id: str) -> Response:
+        html = render_visit_question_list(patient_id, list_id)
+        return Response(
+            html,
+            media_type="text/html; charset=utf-8",
+            headers={
+                "Content-Disposition": (
+                    'attachment; filename="visit-questions.html"; '
+                    f"filename*=UTF-8''{quote('就诊提问单.html', safe='')}"
+                )
+            },
         )
 
     @application.get("/api/lab-result-trends/export")

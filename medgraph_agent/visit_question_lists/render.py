@@ -29,11 +29,18 @@ def render_html(question_list: dict[str, Any], patient_name: str) -> str:
                 f"<p>{escape(question['answer']).replace(chr(10), '<br>')}</p>"
                 "<small>由本人记录，尚未核实为正式医嘱。</small></div>"
             )
+        important_html = (
+            ' <strong class="important">重要</strong>' if question["important"] else ""
+        )
+        status_html = (
+            ' <span class="status">已沟通</span>'
+            if question["communicated"]
+            else ' <span class="status pending">待沟通</span>'
+        )
         entries.append(
             f"<article><div class=\"question\"><b>{index}.</b> "
             f"{escape(question['text'])}"
-            f"{' <strong class=\"important\">重要</strong>' if question['important'] else ''}"
-            f"{' <span class=\"status\">已沟通</span>' if question['communicated'] else ' <span class=\"status pending\">待沟通</span>'}"
+            f"{important_html}{status_html}"
             f"</div>{source_html}{answer_html}</article>"
         )
     questions_html = "".join(entries) or "<p>尚未添加问题。</p>"

@@ -57,6 +57,9 @@ class VisitQuestionListStore:
         text: str,
         source: dict[str, str] | None = None,
     ) -> dict[str, Any] | None:
+        text = text.strip()
+        if not text:
+            raise ValueError("问题内容不能为空")
         with self._lock:
             lists = self._read()
             item = self._find(lists, patient_id, list_id)
@@ -64,7 +67,7 @@ class VisitQuestionListStore:
                 return None
             question = {
                 "id": uuid.uuid4().hex,
-                "text": text.strip(),
+                "text": text,
                 "answer": "",
                 "important": False,
                 "communicated": False,
@@ -92,6 +95,16 @@ class VisitQuestionListStore:
             )
             if question is None:
                 return None
+            allowed = {"answer", "important", "communicated"}
+            if set(changes) - allowed:
+                raise ValueError("只能更新答复、重要标记和沟通状态")
+            if "answer" in changes and not isinstance(changes["answer"], str):
+                raise ValueError("本人记录的答复必须是文字")
+            if any(
+                key in changes and not isinstance(changes[key], bool)
+                for key in ("important", "communicated")
+            ):
+                raise ValueError("标记状态必须为布尔值")
             question.update(changes)
             self._write(lists)
             return item
@@ -117,7 +130,7 @@ class VisitQuestionListStore:
         os.chmod(self.path, 0o600)
         content = json.loads(self.path.read_text(encoding="utf-8"))
         if not isinstance(content, list):
-            raise ValueError(f"{self.path}: 提问单数据必须是数组")
+            raise TypeError(f"{self.path}: 提问单数据必须是数组")
         return content
 
     def _write(self, lists: list[dict[str, Any]]) -> None:

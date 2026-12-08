@@ -28,6 +28,7 @@
       <a href="#symptomDiaryPanel" class="btn-secondary">症状日记</a>
       <a href="#medicationChecklistPanel" class="btn-secondary">服药清单</a>
       <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
+      <a href="#visitQuestionListPanel" class="btn-secondary">就诊提问单</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
       <a href="#familyHistoryPanel" class="btn-secondary">家族史</a>
       <button type="button" id="openEvidenceTableBtn" class="btn-secondary">论文证据对照表</button>
@@ -188,6 +189,31 @@
             </form>
           </div>
         </details>
+      </section>
+
+      <section id="visitQuestionListPanel" class="panel visit-question-panel" aria-labelledby="visitQuestionListTitle">
+        <div class="panel-header">
+          <h2 id="visitQuestionListTitle">就诊提问单</h2>
+          <span class="meta-text">整理就诊时想问的问题，打印后随身携带</span>
+        </div>
+        <p class="visit-question-notice">问题和答复由本人整理。记录的答复仅作个人笔记，请与医生核对，不作为新增医嘱。</p>
+        <div class="visit-question-controls">
+          <label>当前患者的提问单<select id="visitQuestionListSelect" aria-label="选择提问单"></select></label>
+          <button type="button" id="printVisitQuestionListBtn" class="btn-secondary" disabled>打印提问单</button>
+          <a id="downloadVisitQuestionListLink" class="btn-secondary" hidden>下载离线 HTML</a>
+        </div>
+        <form id="visitQuestionListForm" class="visit-question-create-form">
+          <label>就诊日期<input id="visitQuestionDate" type="date"></label>
+          <label>就诊主题<input id="visitQuestionTopic" type="text" maxlength="200" placeholder="如：复诊、检查结果咨询"></label>
+          <button type="submit" class="btn-primary">新建提问单</button>
+        </form>
+        <form id="visitQuestionAddForm" class="visit-question-add-form">
+          <label for="visitQuestionText">添加问题</label>
+          <textarea id="visitQuestionText" maxlength="1000" rows="2" placeholder="写下想向医生确认的问题" required></textarea>
+          <button type="submit" class="btn-secondary">添加问题</button>
+        </form>
+        <p id="visitQuestionStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <div id="visitQuestionItems" class="visit-question-items" aria-live="polite"></div>
       </section>
 
       <details id="visitSummaryPanel" class="panel visit-summary-panel" open>

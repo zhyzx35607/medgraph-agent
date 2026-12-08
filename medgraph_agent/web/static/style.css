@@ -354,6 +354,28 @@ select:focus {
 .patient-brief-panel .action-bar a { text-decoration: none; }
 .family-history-panel { scroll-margin-top: 12px; }
 .medication-timeline-panel { scroll-margin-top: 12px; }
+.medication-checklist-panel { border-color: #9ac8bd; scroll-margin-top: 12px; }
+.medication-checklist-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }
+.medication-checklist-notice { margin: 8px 0 12px; padding: 9px 11px; border-left: 3px solid #0f766e; background: #effaf7; color: #31534e; font-size: 12.5px; }
+.medication-checklist-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.medication-checklist-controls label { display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; }
+.checklist-plan-form { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: #fbfdff; }
+.checklist-plan-form h3, .checklist-plan-list h3, .checklist-day-heading { margin: 0 0 8px; font-size: 14px; }
+.checklist-plan-fields { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 8px; }
+.checklist-plan-fields label, .checklist-record-fields label { display: grid; gap: 4px; min-width: 0; color: #334155; font-size: 12px; font-weight: 600; }
+.checklist-plan-form .action-bar { margin-top: 8px; }
+.checklist-plan-form .btn-primary { flex: 0 0 auto; }
+.checklist-plan-list { display: grid; gap: 8px; margin: 12px 0; }
+.checklist-plan-card, .checklist-dose-card { padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
+.checklist-plan-card p, .checklist-dose-card p { margin: 5px 0; color: #475569; font-size: 12px; overflow-wrap: anywhere; }
+.checklist-plan-card a, .checklist-dose-card a { color: var(--primary); }
+.checklist-day-list { display: grid; gap: 8px; }
+.checklist-dose-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.checklist-dose-heading > span { color: var(--muted); font-size: 12px; }
+.checklist-record-fields { display: grid; grid-template-columns: 130px minmax(180px, 1fr) minmax(180px, 1fr) auto; align-items: end; gap: 8px; margin-top: 8px; }
+.checklist-record-fields input, .checklist-record-fields select { min-width: 0; }
+.checklist-record-fields .btn-secondary { white-space: nowrap; }
+.checklist-day-heading { margin-top: 16px; }
 .medication-timeline-notice { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
 .medication-timeline-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
 .medication-timeline-controls label { display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; }
@@ -376,6 +398,10 @@ select:focus {
 .medication-note-actions { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
 
 @media (max-width: 700px) {
+  .checklist-plan-fields, .checklist-record-fields { grid-template-columns: 1fr; }
+  .medication-checklist-controls label, .medication-checklist-controls input, .medication-checklist-controls select { width: 100%; }
+  .medication-checklist-controls .btn-primary, .medication-checklist-controls .btn-secondary { flex: 1 1 auto; text-align: center; }
+  .checklist-record-fields .btn-secondary { width: 100%; }
   .medication-record-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .medication-timeline-controls label, .medication-timeline-controls input, .medication-timeline-controls select { width: 100%; }
   .medication-timeline-controls .btn-primary, .medication-timeline-controls .btn-secondary { flex: 1 1 auto; text-align: center; }

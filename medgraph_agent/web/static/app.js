@@ -895,6 +895,310 @@
     }
   }
 
+  function initMedicationChecklist() {
+    const patientSelect = el("checklistPatientSelect");
+    const planForm = el("checklistPlanForm");
+    const statusEl = el("checklistStatus");
+    const today = new Date();
+    const localDate = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const localDateTime = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    el("checklistDate").value = localDate(today);
+    el("checklistStartDate").value = localDate(today);
+    el("checklistEndDate").value = localDate(today);
+
+    const request = async (url, options) => {
+      const response = await fetch(url, options);
+      const contentType = response.headers.get("content-type") || "";
+      const body = contentType.includes("application/json") ? await response.json().catch(() => ({})) : await response.text();
+      if (!response.ok) throw new Error(typeof body === "object" ? (body.detail || `HTTP ${response.status}`) : `HTTP ${response.status}`);
+      return body;
+    };
+    const jsonOptions = (method, payload) => ({
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const selectedPatient = () => patientSelect.value;
+    const labelForSource = (source) => source.label || source.title || source.source_label || source.name || source.record_id || source.id;
+    let plans = [];
+    let dayItems = [];
+    let sources = [];
+
+    const resetPlanForm = () => {
+      planForm.reset();
+      el("checklistEditingPlanId").value = "";
+      el("checklistStartDate").value = localDate(new Date());
+      el("checklistEndDate").value = localDate(new Date());
+      el("checklistPlanFormTitle").textContent = "新增服药计划";
+      el("saveChecklistPlanBtn").textContent = "保存计划";
+      el("cancelChecklistPlanEditBtn").hidden = true;
+    };
+
+    const loadSources = async () => {
+      const patientId = selectedPatient();
+      if (!patientId) return;
+      const query = new URLSearchParams({ patient_id: patientId });
+      const result = await request(`/api/medication-checklist/sources?${query}`);
+      sources = Array.isArray(result) ? result : (result.sources || result.items || []);
+      const select = el("checklistSourceSelect");
+      const selected = select.value;
+      select.innerHTML = `<option value="">不关联来源</option>${sources.map((source) => {
+        const id = source.source_id || source.record_id || source.id;
+        return `<option value="${escapeText(id)}">${escapeText(labelForSource(source) || "医嘱来源")}</option>`;
+      }).join("")}`;
+      if (sources.some((source) => String(source.source_id || source.record_id || source.id) === selected)) select.value = selected;
+    };
+
+    const renderPlans = () => {
+      const container = el("checklistPlanList");
+      if (!plans.length) {
+        container.innerHTML = "<p class='empty-hint'>暂无服药计划。请按已有医嘱手动填写；本页不会推荐药物或调整剂量。</p>";
+        return;
+      }
+      container.innerHTML = `<h3>已保存计划</h3>${plans.map((plan) => {
+        const times = Array.isArray(plan.daily_times) ? plan.daily_times.join("、") : plan.daily_times;
+        const source = sources.find((item) => String(item.source_id || item.record_id || item.id) === String(plan.source_id));
+        const sourceLabel = plan.source_label || (source && labelForSource(source));
+        const sourceHref = plan.source_record_id || plan.source_id;
+        const sourceHtml = sourceLabel
+          ? `<span>来源：${sourceHref ? `<a href="/api/medication-timeline/sources/${encodeURIComponent(sourceHref)}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)} · 查看原文</a>` : escapeText(sourceLabel)}</span>`
+          : "<span>来源：未关联</span>";
+        return `<article class="checklist-plan-card">
+          <div><strong>${escapeText(plan.medication_name)}</strong> · ${escapeText(plan.dose_text)}</div>
+          <p>每天 ${escapeText(times || "未填写")} · ${escapeText(plan.start_date)} 至 ${escapeText(plan.end_date)}</p>
+          <p>${sourceHtml}</p>
+          <button type="button" class="btn-link" data-checklist-edit-plan="${escapeText(plan.plan_id || plan.id)}">编辑计划</button>
+        </article>`;
+      }).join("")}`;
+    };
+
+    const renderDay = () => {
+      const container = el("checklistDayList");
+      if (!dayItems.length) {
+        container.innerHTML = "<p class='empty-hint'>所选日期没有适用的服药计划。未记录仅表示没有记录，不代表漏服。</p>";
+        return;
+      }
+      const statusNames = { taken: "已服", skipped: "跳过", unrecorded: "未记录" };
+      container.innerHTML = dayItems.map((item) => {
+        const planId = item.plan_id || item.plan?.plan_id || item.plan?.id;
+        const scheduledDate = item.scheduled_date || item.date || el("checklistDate").value;
+        const scheduledTime = item.scheduled_time || item.time || "";
+        const key = `${planId}|${scheduledDate}|${scheduledTime}`;
+        const currentStatus = statusNames[item.status] ? item.status : "unrecorded";
+        const takenAt = item.taken_at ? localDateTime(new Date(item.taken_at)) : (currentStatus === "taken" ? localDateTime(new Date()) : "");
+        const name = item.medication_name || item.plan?.medication_name || "药名未记录";
+        const doseText = item.dose_text || item.plan?.dose_text || "剂量文字未记录";
+        const sourceId = item.source_record_id || item.source_id || item.plan?.source_id;
+        const sourceLabel = item.source_label || item.plan?.source_label;
+        const sourceHtml = sourceLabel
+          ? `<a href="/api/medication-timeline/sources/${encodeURIComponent(sourceId || "")}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)} · 查看来源</a>`
+          : "未关联来源";
+        return `<article class="checklist-dose-card" data-checklist-key="${escapeText(key)}">
+          <div class="checklist-dose-heading"><strong>${escapeText(name)}</strong><span>${escapeText(scheduledTime)} · ${statusNames[currentStatus]}</span></div>
+          <p>剂量原文：${escapeText(doseText)}</p>
+          <p>医嘱来源：${sourceHtml}</p>
+          <div class="checklist-record-fields">
+            <label>状态<select data-checklist-field="status">
+              <option value="unrecorded" ${currentStatus === "unrecorded" ? "selected" : ""}>未记录</option>
+              <option value="taken" ${currentStatus === "taken" ? "selected" : ""}>已服</option>
+              <option value="skipped" ${currentStatus === "skipped" ? "selected" : ""}>跳过</option>
+            </select></label>
+            <label>实际服用时间（仅已服时填写）<input data-checklist-field="taken-at" type="datetime-local" value="${escapeText(takenAt)}"></label>
+            <label>备注（可选）<input data-checklist-field="notes" maxlength="2000" value="${escapeText(item.notes || "")}" placeholder="记录实际情况"></label>
+            <button type="button" class="btn-secondary" data-checklist-save="${escapeText(key)}">保存 / 更正</button>
+          </div>
+        </article>`;
+      }).join("");
+    };
+
+    const loadChecklist = async () => {
+      const patientId = selectedPatient();
+      if (!patientId) return;
+      statusEl.textContent = "正在读取服药计划与当天记录…";
+      try {
+        const query = new URLSearchParams({ patient_id: patientId });
+        const [planResult, dayResult] = await Promise.all([
+          request(`/api/medication-checklist/plans?${query}`),
+          request(`/api/medication-checklist?${query}&on_date=${encodeURIComponent(el("checklistDate").value)}`)
+        ]);
+        plans = Array.isArray(planResult) ? planResult : (planResult.plans || planResult.items || []);
+        dayItems = Array.isArray(dayResult) ? dayResult : (dayResult.items || dayResult.entries || dayResult.records || []);
+        renderPlans();
+        renderDay();
+        statusEl.textContent = `${el("checklistDate").value} 的服药清单已更新。`;
+      } catch (error) {
+        statusEl.textContent = `读取失败：${error.message}`;
+      }
+    };
+
+    const editPlan = (planId) => {
+      const plan = plans.find((item) => String(item.plan_id || item.id) === String(planId));
+      if (!plan) return;
+      el("checklistEditingPlanId").value = plan.plan_id || plan.id;
+      el("checklistMedicationName").value = plan.medication_name || "";
+      el("checklistDoseText").value = plan.dose_text || "";
+      el("checklistDailyTimes").value = Array.isArray(plan.daily_times) ? plan.daily_times.join(", ") : (plan.daily_times || "");
+      el("checklistStartDate").value = plan.start_date || "";
+      el("checklistEndDate").value = plan.end_date || "";
+      el("checklistSourceSelect").value = plan.source_id || "";
+      el("checklistPlanFormTitle").textContent = "修改服药计划";
+      el("saveChecklistPlanBtn").textContent = "保存修改";
+      el("cancelChecklistPlanEditBtn").hidden = false;
+      el("checklistPlanForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    planForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const rawTimes = el("checklistDailyTimes").value.split(/[,，、;；\s]+/).map((value) => value.trim()).filter(Boolean);
+      const times = [...new Set(rawTimes)];
+      if (!times.length || times.some((value) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(value))) {
+        statusEl.textContent = "请用 24 小时制填写每天固定时间，例如 08:00, 20:00。";
+        return;
+      }
+      const payload = {
+        patient_id: selectedPatient(),
+        medication_name: el("checklistMedicationName").value.trim(),
+        dose_text: el("checklistDoseText").value.trim(),
+        daily_times: times,
+        start_date: el("checklistStartDate").value,
+        end_date: el("checklistEndDate").value,
+        source_id: el("checklistSourceSelect").value || ""
+      };
+      const editingId = el("checklistEditingPlanId").value;
+      const button = el("saveChecklistPlanBtn");
+      button.disabled = true;
+      statusEl.textContent = "正在保存服药计划…";
+      try {
+        const url = editingId
+          ? `/api/medication-checklist/plans/${encodeURIComponent(editingId)}?patient_id=${encodeURIComponent(selectedPatient())}`
+          : "/api/medication-checklist/plans";
+        await request(url, jsonOptions(editingId ? "PATCH" : "POST", payload));
+        resetPlanForm();
+        await loadChecklist();
+        statusEl.textContent = "服药计划已保存。请继续以医嘱为准。";
+      } catch (error) {
+        statusEl.textContent = `保存失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    el("cancelChecklistPlanEditBtn").addEventListener("click", resetPlanForm);
+    el("diaryCreateChecklistPlanBtn").addEventListener("click", async () => {
+      const diaryPatientId = el("diaryPatientSelect").value;
+      if (!diaryPatientId) {
+        statusEl.textContent = "请先在个人记录中选择患者。";
+        return;
+      }
+      const matchingPatient = [...patientSelect.options].find((option) => option.value === diaryPatientId);
+      if (!matchingPatient) {
+        statusEl.textContent = "患者清单仍在加载，请稍后再试。";
+        return;
+      }
+      patientSelect.value = diaryPatientId;
+      resetPlanForm();
+      el("medicationChecklistPanel").open = true;
+      statusEl.textContent = "正在打开当前患者的服药计划…";
+      try {
+        await loadSources();
+        await loadChecklist();
+        planForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (error) {
+        statusEl.textContent = `读取患者服药资料失败：${error.message}`;
+      }
+    });
+    el("checklistPlanList").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-checklist-edit-plan]");
+      if (button) editPlan(button.getAttribute("data-checklist-edit-plan"));
+    });
+    el("checklistDayList").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-checklist-save]");
+      if (!button) return;
+      const item = dayItems.find((entry) => {
+        const planId = entry.plan_id || entry.plan?.plan_id || entry.plan?.id;
+        const date = entry.scheduled_date || entry.date || el("checklistDate").value;
+        const time = entry.scheduled_time || entry.time || "";
+        return `${planId}|${date}|${time}` === button.getAttribute("data-checklist-save");
+      });
+      if (!item) return;
+      const card = button.closest(".checklist-dose-card");
+      const status = card.querySelector('[data-checklist-field="status"]').value;
+      const takenAtValue = card.querySelector('[data-checklist-field="taken-at"]').value;
+      const notes = card.querySelector('[data-checklist-field="notes"]').value.trim();
+      const planId = item.plan_id || item.plan?.plan_id || item.plan?.id;
+      button.disabled = true;
+      try {
+        await request("/api/medication-checklist/records", jsonOptions("POST", {
+          patient_id: selectedPatient(),
+          plan_id: planId,
+          scheduled_date: item.scheduled_date || item.date || el("checklistDate").value,
+          scheduled_time: item.scheduled_time || item.time || "",
+          status,
+          taken_at: status === "taken" && takenAtValue ? new Date(takenAtValue).toISOString() : null,
+          notes
+        }));
+        statusEl.textContent = "记录已保存；如需更正，可再次选择状态并保存。";
+        await loadChecklist();
+      } catch (error) {
+        statusEl.textContent = `记录保存失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    el("loadChecklistBtn").addEventListener("click", () => { void loadChecklist(); });
+    el("checklistDate").addEventListener("change", () => { void loadChecklist(); });
+    patientSelect.addEventListener("change", async () => {
+      resetPlanForm();
+      try {
+        await loadSources();
+        await loadChecklist();
+      } catch (error) {
+        statusEl.textContent = `读取患者来源失败：${error.message}`;
+      }
+    });
+    el("printChecklistBtn").addEventListener("click", async () => {
+      if (!selectedPatient()) return;
+      const preview = window.open("about:blank", "_blank");
+      if (!preview) {
+        statusEl.textContent = "浏览器阻止了新窗口，请允许此页面打开打印预览。";
+        return;
+      }
+      const endDate = el("checklistDate").value || localDate(new Date());
+      const query = new URLSearchParams({ patient_id: selectedPatient(), end_date: endDate });
+      statusEl.textContent = "正在生成最近七天的打印预览…";
+      try {
+        const html = await request(`/api/medication-checklist/print?${query}`);
+        preview.document.open();
+        preview.document.write(typeof html === "string" ? html : (html.html || ""));
+        preview.document.close();
+        statusEl.textContent = "打印预览已打开。报告只整理记录事实；“未记录”不表示漏服。";
+      } catch (error) {
+        preview.close();
+        statusEl.textContent = `打印预览生成失败：${error.message}`;
+      }
+    });
+
+    fetch("/api/medication-timeline/patients").then(async (response) => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+      return Array.isArray(result) ? result : (result.patients || []);
+    }).then(async (patients) => {
+      patientSelect.innerHTML = patients.length ? patients.map((patient) => {
+        const id = patient.patient_id || patient.id;
+        return `<option value="${escapeText(id)}">${escapeText(patient.name || patient.display_name || patient.title || id)}</option>`;
+      }).join("") : "<option value=''>暂无虚构患者</option>";
+      if (!patients.length) {
+        statusEl.textContent = "暂无可选患者。";
+        return;
+      }
+      await loadSources();
+      await loadChecklist();
+    }).catch((error) => {
+      patientSelect.innerHTML = "<option value=''>无法加载患者</option>";
+      statusEl.textContent = `患者列表读取失败：${error.message}`;
+    });
+  }
+
   function initMedicationTimeline() {
     const patientSelect = el("medicationPatientSelect");
     const status = el("medicationTimelineStatus");
@@ -2625,6 +2929,7 @@ This example demonstrates terminology lookup only and contains no patient-specif
 
   document.addEventListener("DOMContentLoaded", () => {
     initSymptomDiary();
+    initMedicationChecklist();
     initMedicationTimeline();
     initLabResultTrends();
     initVisitSummary();

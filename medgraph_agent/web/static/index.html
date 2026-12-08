@@ -26,6 +26,7 @@
     </div>
     <div class="header-actions">
       <a href="#symptomDiaryPanel" class="btn-secondary">症状日记</a>
+      <a href="#medicationChecklistPanel" class="btn-secondary">服药清单</a>
       <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
       <a href="#familyHistoryPanel" class="btn-secondary">家族史</a>
@@ -253,6 +254,7 @@
           <label for="diaryPatientSelect">记录所属患者
             <select id="diaryPatientSelect"><option value="">正在加载虚构患者…</option></select>
           </label>
+          <button id="diaryCreateChecklistPlanBtn" type="button" class="btn-secondary">为当前患者建立服药计划</button>
           <span class="meta-text">记录按患者分别保存；示例患者与记录均为虚构内容。</span>
         </div>
         <form id="symptomDiaryForm">
@@ -293,6 +295,38 @@
           <p id="diarySummaryStatus" class="meta-text" role="status" aria-live="polite"></p>
           <pre id="diarySummaryPreview" class="diary-summary-preview" hidden></pre>
         </section>
+      </details>
+
+      <details id="medicationChecklistPanel" class="panel medication-checklist-panel" open>
+        <summary>按医嘱记录服药情况</summary>
+        <p class="medication-checklist-notice"><strong>请以医嘱为准。</strong>本清单仅保存您手动填写的药名、剂量原文、时间和实际记录，不推荐药物，也不计算或调整剂量。“未记录”仅表示没有保存记录，不代表漏服。</p>
+        <div class="medication-checklist-controls">
+          <label>患者<select id="checklistPatientSelect"><option value="">正在加载虚构患者…</option></select></label>
+          <label>查看日期<input id="checklistDate" type="date"></label>
+          <button id="loadChecklistBtn" type="button" class="btn-primary">查看当天清单</button>
+          <button id="printChecklistBtn" type="button" class="btn-secondary">打印最近七天</button>
+        </div>
+        <p id="checklistStatus" class="meta-text" role="status" aria-live="polite"></p>
+
+        <form id="checklistPlanForm" class="checklist-plan-form">
+          <input id="checklistEditingPlanId" type="hidden">
+          <h3 id="checklistPlanFormTitle">新增服药计划</h3>
+          <div class="checklist-plan-fields">
+            <label>药名<input id="checklistMedicationName" maxlength="200" required placeholder="按医嘱原文填写"></label>
+            <label>剂量文字<input id="checklistDoseText" maxlength="200" required placeholder="例如：每次半片（按医嘱原文填写）"></label>
+            <label>每天固定时间（24 小时制，逗号分隔）<input id="checklistDailyTimes" required placeholder="例如：08:00, 20:00"></label>
+            <label>开始日期<input id="checklistStartDate" type="date" required></label>
+            <label>结束日期<input id="checklistEndDate" type="date" required></label>
+            <label>关联医嘱来源（可选）<select id="checklistSourceSelect"><option value="">不关联来源</option></select></label>
+          </div>
+          <div class="action-bar">
+            <button id="saveChecklistPlanBtn" type="submit" class="btn-primary">保存计划</button>
+            <button id="cancelChecklistPlanEditBtn" type="button" class="btn-secondary" hidden>取消修改</button>
+          </div>
+        </form>
+        <div id="checklistPlanList" class="checklist-plan-list" aria-label="服药计划"></div>
+        <h3 class="checklist-day-heading">当天服药清单</h3>
+        <div id="checklistDayList" class="checklist-day-list" aria-live="polite"></div>
       </details>
 
       <details id="medicationTimelinePanel" class="panel medication-timeline-panel" open>

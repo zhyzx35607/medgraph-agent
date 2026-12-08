@@ -1071,6 +1071,29 @@
       el("checklistPlanForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
+    const openPlanForPatient = async (patientId) => {
+      if (!patientId) {
+        statusEl.textContent = "请先选择患者。";
+        return;
+      }
+      const matchingPatient = [...patientSelect.options].find((option) => option.value === patientId);
+      if (!matchingPatient) {
+        statusEl.textContent = "患者清单仍在加载，请稍后再试。";
+        return;
+      }
+      patientSelect.value = patientId;
+      resetPlanForm();
+      el("medicationChecklistPanel").open = true;
+      statusEl.textContent = "正在打开当前患者的服药计划…";
+      try {
+        await loadSources();
+        await loadChecklist();
+        planForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (error) {
+        statusEl.textContent = `读取患者服药资料失败：${error.message}`;
+      }
+    };
+
     planForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const rawTimes = el("checklistDailyTimes").value.split(/[,，、;；\s]+/).map((value) => value.trim()).filter(Boolean);
@@ -1108,28 +1131,16 @@
     });
 
     el("cancelChecklistPlanEditBtn").addEventListener("click", resetPlanForm);
-    el("diaryCreateChecklistPlanBtn").addEventListener("click", async () => {
-      const diaryPatientId = el("diaryPatientSelect").value;
-      if (!diaryPatientId) {
+    el("diaryCreateChecklistPlanBtn").addEventListener("click", () => {
+      const patientId = el("diaryPatientSelect").value;
+      if (!patientId) {
         statusEl.textContent = "请先在个人记录中选择患者。";
         return;
       }
-      const matchingPatient = [...patientSelect.options].find((option) => option.value === diaryPatientId);
-      if (!matchingPatient) {
-        statusEl.textContent = "患者清单仍在加载，请稍后再试。";
-        return;
-      }
-      patientSelect.value = diaryPatientId;
-      resetPlanForm();
-      el("medicationChecklistPanel").open = true;
-      statusEl.textContent = "正在打开当前患者的服药计划…";
-      try {
-        await loadSources();
-        await loadChecklist();
-        planForm.scrollIntoView({ behavior: "smooth", block: "center" });
-      } catch (error) {
-        statusEl.textContent = `读取患者服药资料失败：${error.message}`;
-      }
+      void openPlanForPatient(patientId);
+    });
+    el("timelineCreateChecklistPlanBtn").addEventListener("click", () => {
+      void openPlanForPatient(el("medicationPatientSelect").value);
     });
     el("checklistPlanList").addEventListener("click", (event) => {
       const button = event.target.closest("[data-checklist-edit-plan]");

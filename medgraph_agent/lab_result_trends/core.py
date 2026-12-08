@@ -17,6 +17,7 @@ EXPORT_HEADERS = (
     "检验指标",
     "检验结果",
     "单位",
+    "检验机构",
     "参考范围",
     "来源报告",
     "来源记录",
@@ -81,6 +82,15 @@ def load_sample_dataset(path: str | Path = SAMPLE_PATH) -> dict[str, Any]:
                     "qualitative" if qualitative_value else "missing"
                 ),
                 "unit": result.unit,
+                "institution": str(
+                    raw.get("institution")
+                    or raw.get("organization")
+                    or raw.get("institution_name")
+                    or raw.get("机构")
+                    or raw.get("医疗机构")
+                    or raw.get("医院")
+                    or ""
+                ),
                 "reference_low": result.reference_low,
                 "reference_high": result.reference_high,
                 "reference_text": raw.get("reference_text", ""),
@@ -129,6 +139,7 @@ def export_csv(records: list[dict[str, Any]]) -> str:
                 record["analyte"],
                 "" if record["result_kind"] == "missing" else record["result_text"],
                 record["unit"],
+                record.get("institution", ""),
                 "" if record["reference_display"] == "—" else record["reference_display"],
                 record["report_title"],
                 record["source_row"],

@@ -1250,6 +1250,7 @@
         <td>${escapeText(record.date)}</td>
         <td>${escapeText(record.result_text)}</td>
         <td>${escapeText(record.unit || "—")}</td>
+        <td>${escapeText(record.institution || "—")}</td>
         <td>${escapeText(record.reference_display || "—")}</td>
         <td>${escapeText(record.result_kind === "qualitative" ? "定性结果" : record.result_kind === "missing" ? "未记录数值" : "数值")}</td>
         <td>${sourceLink}</td>
@@ -1260,7 +1261,7 @@
     return `<section class="lab-trend-table-section">
       <h3>原始数值表</h3>
       <div class="lab-trend-table-scroll"><table class="lab-trend-table">
-        <thead><tr><th>采样日期</th><th>检验结果</th><th>单位</th><th>本次报告参考范围</th><th>结果类型</th><th>来源报告 / 原始记录</th>${actionHeading}</tr></thead>
+        <thead><tr><th>采样日期</th><th>检验结果</th><th>单位</th><th>检验机构</th><th>本次报告参考范围</th><th>结果类型</th><th>来源报告 / 原始记录</th>${actionHeading}</tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
     </section>`;
@@ -1414,6 +1415,7 @@
       <label>项目<input name="analyte" value="${escapeText(record.original_analyte || record.analyte || "")}" required></label>
       <label>结果<input name="value" value="${escapeText(record.value ?? record.qualitative_value ?? "")}"></label>
       <label>单位<input name="unit" value="${escapeText(record.unit || "")}"></label>
+      <label>检验机构<input name="institution" value="${escapeText(record.institution || "")}"></label>
       <label>参考下限<input name="reference_low" type="number" step="any" value="${escapeText(record.reference_low ?? "")}"></label>
       <label>参考上限<input name="reference_high" type="number" step="any" value="${escapeText(record.reference_high ?? "")}"></label>
       <label>报告参考范围文字<input name="reference_text" value="${escapeText(record.reference_text || "")}"></label>
@@ -1441,6 +1443,7 @@
       analyte: String(fields.get("analyte") || "").trim(),
       value: labValueFromInput(String(fields.get("value") || "")),
       unit: String(fields.get("unit") || "").trim(),
+      institution: String(fields.get("institution") || "").trim(),
       reference_low: low,
       reference_high: high,
       reference_text: String(fields.get("reference_text") || "").trim()
@@ -1575,7 +1578,7 @@
       const record = labTrendRecords.find((item) => String(item.record_id) === button.dataset.recordId);
       const row = button.closest("tr");
       if (!record || !row) return;
-      row.innerHTML = `<td colspan="7"><form class="lab-edit-form" data-record-id="${escapeText(record.record_id)}">
+      row.innerHTML = `<td colspan="8"><form class="lab-edit-form" data-record-id="${escapeText(record.record_id)}">
         ${labEditableFields(record)}
         <div class="action-bar"><button type="submit" class="btn-primary">保存修改</button><button type="button" class="btn-secondary lab-cancel-edit">取消</button></div>
         <p class="meta-text lab-edit-status" role="status"></p>

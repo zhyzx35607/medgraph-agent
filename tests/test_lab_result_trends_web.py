@@ -43,7 +43,7 @@ def test_fictional_patient_trends_keep_units_gaps_qualitative_rows_and_sources()
         params={"patient_id": patient["patient_id"], "analyte": "尿蛋白"},
     )
     rows = list(csv.DictReader(io.StringIO(exported.content.decode("utf-8-sig"))))
-    assert list(rows[0]) == ["采样日期", "检验指标", "检验结果", "单位", "参考范围", "来源报告", "来源记录"]
+    assert list(rows[0]) == ["采样日期", "检验指标", "检验结果", "单位", "检验机构", "参考范围", "来源报告", "来源记录"]
     assert [row["检验结果"] for row in rows] == ["0.10", "微量", "", "0.08", "阴性"]
     assert rows[0]["参考范围"] != rows[3]["参考范围"]
 

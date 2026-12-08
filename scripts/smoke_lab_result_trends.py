@@ -45,20 +45,41 @@ def main() -> int:
         environment["MEDGRAPH_MEDICATION_TIMELINE_NOTES"] = str(Path(scratch) / "med-notes.json")
         environment["MEDGRAPH_SYMPTOM_DIARY_DB"] = str(Path(scratch) / "diary.sqlite3")
         environment["MEDGRAPH_LAB_RESULT_TRENDS_PATH"] = str(Path(scratch) / "lab-trends.json")
-        log_descriptor, log_name = tempfile.mkstemp(prefix="medgraph-lab-trends-", suffix=".log", dir="/tmp")
+        log_descriptor, log_name = tempfile.mkstemp(
+            prefix="medgraph-lab-trends-", suffix=".log", dir=scratch
+        )
         os.close(log_descriptor)
         server_log_path = Path(log_name)
-        server_log = server_log_path.open("w", encoding="utf-8")
-        process = subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "medgraph_agent.web.app:app", "--host", "127.0.0.1", "--port", str(port)],
-            cwd=ROOT,
-            env=environment,
-            stdout=server_log,
-            stderr=subprocess.STDOUT,
-        )
-        server_log.close()
         base_url = f"http://127.0.0.1:{port}"
-        try:
+
+        def start_workbench() -> subprocess.Popen:
+            with server_log_path.open("w", encoding="utf-8") as server_log:
+                return subprocess.Popen(
+                    [
+                        sys.executable,
+                        "-m",
+                        "uvicorn",
+                        "medgraph_agent.web.app:app",
+                        "--host",
+                        "127.0.0.1",
+                        "--port",
+                        str(port),
+                    ],
+                    cwd=ROOT,
+                    env=environment,
+                    stdout=server_log,
+                    stderr=subprocess.STDOUT,
+                )
+
+        def stop_workbench(process: subprocess.Popen) -> None:
+            process.terminate()
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+
+        def wait_for_workbench(process: subprocess.Popen) -> None:
             deadline = time.monotonic() + 90
             last_error = ""
             while True:
@@ -69,7 +90,7 @@ def main() -> int:
                     )
                 try:
                     request(base_url, "/api/health")
-                    break
+                    return
                 except (OSError, URLError) as error:
                     last_error = str(error)
                     if time.monotonic() >= deadline:
@@ -79,12 +100,19 @@ def main() -> int:
                         )
                     time.sleep(0.2)
 
+        process = start_workbench()
+        try:
+            wait_for_workbench(process)
+
             _, page = request(base_url, "/")
             assert b"labResultTrendPanel" in page and b"/static/app.js" in page
             assert "仅整理原始记录，不生成诊断或用药建议".encode("utf-8") in page
             assert b"printLabTrendBtn" in page and b"saveLabTrendCsvBtn" in page
             _, client_script = request(base_url, "/static/app.js")
             assert b"window.print()" in client_script and b"lab-trend-unit" in client_script
+            assert b"record.unit === unit" in client_script
+            _, stylesheet = request(base_url, "/static/style.css")
+            assert b"@media print" in stylesheet and b"#labResultTrendPanel .lab-trend-table" in stylesheet
             _, patient_data = request(base_url, "/api/lab-result-trends/patients")
             patient = json.loads(patient_data)["patients"][0]
             assert patient["patient_id"] == "demo-linlan" and "虚构" in patient["name"]
@@ -115,7 +143,7 @@ def main() -> int:
                 f"/api/lab-result-trends/export?patient_id={patient['patient_id']}&analyte=%E5%B0%BF%E8%9B%8B%E7%99%BD",
             )
             rows = list(csv.DictReader(StringIO(export.decode("utf-8-sig"))))
-            assert list(rows[0]) == ["采样日期", "检验指标", "检验结果", "单位", "参考范围", "来源报告", "来源记录"]
+            assert list(rows[0]) == ["采样日期", "检验指标", "检验结果", "单位", "检验机构", "参考范围", "来源报告", "来源记录"]
             assert [row["检验结果"] for row in rows] == ["0.10", "微量", "", "0.08", "阴性"]
 
             alias = "白蛋白（模拟录入名称）"
@@ -126,6 +154,7 @@ def main() -> int:
                 "analyte": alias,
                 "value": "4.2",
                 "unit": "g/dL",
+                "institution": "虚构市医学中心",
                 "reference_low": 3.5,
                 "reference_high": 5.0,
                 "reference_text": "3.5–5.0 g/dL",
@@ -152,10 +181,33 @@ def main() -> int:
             _, manual_source = request(base_url, manual["source_url"])
             assert "2025-02-05" in manual_source.decode("utf-8")
             assert "3.6–4.8 g/dL" in manual_source.decode("utf-8")
+            assert "虚构市医学中心" in manual_source.decode("utf-8")
+            _, canonical_response = request(
+                base_url,
+                "/api/lab-result-trends/entries",
+                {
+                    "patient_id": patient["patient_id"],
+                    "date": "2025-02-06",
+                    "analyte": canonical,
+                    "value": "42",
+                    "unit": "g/L",
+                    "institution": "虚构市医学中心",
+                    "reference_low": 35,
+                    "reference_high": 50,
+                    "reference_text": "35-50 g/L",
+                },
+            )
+            canonical_record = json.loads(canonical_response)["record"]
+            assert canonical_record["original_analyte"] == canonical
+            assert canonical_record["reference_display"] == "35-50 g/L"
 
             csv_text = (
-                "date,analyte,value,unit,reference_low,reference_high,reference_range,source_row\n"
-                "2025-02-06,白蛋白,42,g/L,35,50,35-50 g/L,FICTIONAL-ALB-001\n"
+                "date,analyte,value,unit,institution,reference_low,reference_high,reference_range,source_row\n"
+                "2025-04-03,肌酐,0.90,mg/dL,虚构市医学中心,0.55,1.02,0.55-1.02 mg/dL,FICTIONAL-CREA-003\n"
+                "2025-01-10,肌酐,0.82,mg/dL,虚构市医学中心,0.53,0.97,0.53-0.97 mg/dL,FICTIONAL-CREA-001\n"
+                "2025-03-01,肌酐,0.86,mg/dL,虚构市医学中心,0.54,1.00,0.54-1.00 mg/dL,FICTIONAL-CREA-002\n"
+                "2025-02-12,肌酐,0.84,mg/dL,虚构市医学中心,0.52,0.98,0.52-0.98 mg/dL,FICTIONAL-CREA-004\n"
+                "2025-05-06,肌酐,79,µmol/L,虚构市医学中心,44,97,44-97 µmol/L,FICTIONAL-CREA-005\n"
             )
             _, preview_response = request(
                 base_url,
@@ -167,28 +219,54 @@ def main() -> int:
                 },
             )
             preview = json.loads(preview_response)
-            assert len(preview["records"]) == 1
-            assert preview["records"][0]["value"] == 42
-            assert preview["records"][0]["reference_display"] == "35-50 g/L"
+            assert len(preview["records"]) == 5
+            assert [row["date"] for row in preview["records"]] == [
+                "2025-04-03", "2025-01-10", "2025-03-01", "2025-02-12", "2025-05-06"
+            ]
+            assert preview["records"][0]["value"] == 0.9
+            assert preview["records"][0]["institution"] == "虚构市医学中心"
+            assert preview["records"][0]["reference_display"] == "0.55-1.02 mg/dL"
             _, save_response = request(
                 base_url,
                 "/api/lab-result-trends/import/save",
                 {"patient_id": patient["patient_id"], "preview_id": preview["preview_id"]},
             )
-            imported = json.loads(save_response)["records"][0]
-            assert imported["original_source_row"] == "FICTIONAL-ALB-001"
-            assert imported["reference_display"] == "35-50 g/L"
+            imported_records = json.loads(save_response)["records"]
+            assert len(imported_records) == 5
+            imported = next(
+                record for record in imported_records
+                if record["original_source_row"] == "FICTIONAL-CREA-001"
+            )
+            assert imported["reference_display"] == "0.53-0.97 mg/dL"
+            assert imported["institution"] == "虚构市医学中心"
 
             def lab_records(analyte: str) -> list[dict]:
                 query = urlencode({"patient_id": patient["patient_id"], "analyte": analyte})
                 _, response = request(base_url, f"/api/lab-result-trends?{query}")
                 return json.loads(response)["records"]
 
+            creatinine = lab_records("肌酐")
+            by_unit = {
+                unit: [record for record in creatinine if record["unit"] == unit]
+                for unit in {record["unit"] for record in creatinine}
+            }
+            assert set(by_unit) == {"mg/dL", "µmol/L"}
+            assert [record["date"] for record in by_unit["mg/dL"]] == [
+                "2025-01-10", "2025-02-12", "2025-03-01", "2025-04-03"
+            ]
+            assert [record["date"] for record in by_unit["µmol/L"]] == ["2025-05-06"]
+            assert [record["reference_display"] for record in by_unit["mg/dL"]] == [
+                "0.53-0.97 mg/dL", "0.52-0.98 mg/dL", "0.54-1.00 mg/dL", "0.55-1.02 mg/dL"
+            ]
+            assert [record["reference_display"] for record in by_unit["µmol/L"]] == [
+                "44-97 µmol/L"
+            ]
+
             assert [row["original_analyte"] for row in lab_records(alias)] == [alias]
             assert [row["original_analyte"] for row in lab_records(canonical)] == [canonical]
             _, imported_source = request(base_url, imported["source_url"])
-            assert "2025-02-06" in imported_source.decode("utf-8")
-            assert "FICTIONAL-ALB-001" in imported_source.decode("utf-8")
+            assert "2025-01-10" in imported_source.decode("utf-8")
+            assert "FICTIONAL-CREA-001" in imported_source.decode("utf-8")
 
             _, merge_response = request(
                 base_url,
@@ -210,29 +288,54 @@ def main() -> int:
             _, edit_response = request(
                 base_url,
                 f"/api/lab-result-trends/entries/{imported['record_id']}",
-                {"date": "2025-02-07", "value": "43"},
+                {"date": "2024-12-31", "value": "0.80"},
                 method="PATCH",
             )
             edited = json.loads(edit_response)["record"]
-            assert edited["date"] == "2025-02-07" and edited["value"] == 43
-            assert edited["reference_display"] == "35-50 g/L"
-            merged = lab_records(canonical)
-            assert {row["reference_display"] for row in merged} == {
-                "3.6–4.8 g/dL", "35-50 g/L"
-            }
+            assert edited["date"] == "2024-12-31" and edited["value"] == 0.8
+            assert edited["reference_display"] == "0.53-0.97 mg/dL"
+            assert [record["date"] for record in lab_records("肌酐") if record["unit"] == "mg/dL"] == [
+                "2024-12-31", "2025-02-12", "2025-03-01", "2025-04-03"
+            ]
 
             _, merged_export = request(
                 base_url,
                 "/api/lab-result-trends/export?"
-                + urlencode({"patient_id": patient["patient_id"], "analyte": canonical}),
+                + urlencode({"patient_id": patient["patient_id"], "analyte": "肌酐"}),
             )
             exported = list(csv.DictReader(StringIO(merged_export.decode("utf-8-sig"))))
-            assert len(exported) == 2
-            assert {row["单位"] for row in exported} == {"g/dL", "g/L"}
+            assert len(exported) == 5
+            assert {row["单位"] for row in exported} == {"mg/dL", "µmol/L"}
             assert {row["参考范围"] for row in exported} == {
-                "3.6–4.8 g/dL", "35-50 g/L"
+                "0.53-0.97 mg/dL", "0.52-0.98 mg/dL", "0.54-1.00 mg/dL",
+                "0.55-1.02 mg/dL", "44-97 µmol/L"
             }
-            assert {row["检验结果"] for row in exported} == {"4.2", "43"}
+            assert {row["检验机构"] for row in exported} == {"虚构市医学中心"}
+            assert {row["检验结果"] for row in exported} == {"0.80", "0.84", "0.86", "0.90", "79"}
+
+            _, printable_styles = request(base_url, "/static/style.css")
+            assert b"#labResultTrendPanel .lab-trend-table-section" in printable_styles
+            assert b'class="lab-trend-table"' in client_script
+            assert "来源报告 / 原始记录".encode("utf-8") in client_script
+
+            stop_workbench(process)
+            process = start_workbench()
+            wait_for_workbench(process)
+            persisted_creatinine = lab_records("肌酐")
+            persisted_edited = next(
+                record for record in persisted_creatinine
+                if record["record_id"] == imported["record_id"]
+            )
+            assert persisted_edited["date"] == "2024-12-31"
+            assert persisted_edited["value"] == 0.8
+            assert persisted_edited["result_text"] == "0.80"
+            assert persisted_edited["reference_display"] == "0.53-0.97 mg/dL"
+            assert {record["original_analyte"] for record in lab_records(canonical)} == {
+                alias, canonical
+            }
+            _, persisted_source = request(base_url, persisted_edited["source_url"])
+            assert "2024-12-31" in persisted_source.decode("utf-8")
+            assert "FICTIONAL-CREA-001" in persisted_source.decode("utf-8")
 
             _, medication = request(base_url, "/api/medication-timeline?patient_id=demo-linlan")
             assert json.loads(medication)["records"]
@@ -245,17 +348,12 @@ def main() -> int:
             )
             assert json.loads(summary_data)["packet"]["sources"]
             print(
-                "工作台趋势、9 条来源跳转、单位/缺值/定性记录、手动录入、CSV 预览与保存、"
-                "明确合并、单位分组数据、编辑、来源打开、打印控件/分图和中文导出均通过。"
+                "工作台趋势、来源跳转、四次同单位与一次异单位导入、日期排序和逐次参考范围、"
+                "手动录入、CSV 预览与保存、明确合并、编辑重启持久化、可打印明细和中文导出均通过。"
             )
-            print(f"工作台日志：{server_log_path}")
         finally:
-            process.terminate()
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait(timeout=5)
+            if process.poll() is None:
+                stop_workbench(process)
     return 0
 
 

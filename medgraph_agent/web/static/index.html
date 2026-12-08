@@ -151,13 +151,14 @@
             <form id="labManualEntryForm" class="lab-entry-form">
               <h3>手动录入</h3>
               <div class="lab-entry-fields">
-                <label>采样日期<input id="labEntryDate" type="date" required></label>
-                <label>检验项目<input id="labEntryAnalyte" list="labTrendAnalyteOptions" required></label>
-                <label>结果（数值或文字，可留空表示缺失）<input id="labEntryValue"></label>
-                <label>单位<input id="labEntryUnit" placeholder="如 mmol/L"></label>
-                <label>参考下限<input id="labEntryReferenceLow" type="number" step="any"></label>
-                <label>参考上限<input id="labEntryReferenceHigh" type="number" step="any"></label>
-                <label class="lab-entry-reference-text">报告中的参考范围文字<input id="labEntryReferenceText" placeholder="可选；保留原报告表述"></label>
+                <label>采样日期<input id="labEntryDate" name="date" type="date" required></label>
+                <label>检验项目<input id="labEntryAnalyte" name="analyte" list="labTrendAnalyteOptions" required></label>
+                <label>结果（数值或文字，可留空表示缺失）<input id="labEntryValue" name="value"></label>
+                <label>单位<input id="labEntryUnit" name="unit" placeholder="如 mmol/L"></label>
+                <label>检验机构<input id="labEntryInstitution" name="institution" placeholder="报告上的机构名称"></label>
+                <label>参考下限<input id="labEntryReferenceLow" name="reference_low" type="number" step="any"></label>
+                <label>参考上限<input id="labEntryReferenceHigh" name="reference_high" type="number" step="any"></label>
+                <label class="lab-entry-reference-text">报告中的参考范围文字<input id="labEntryReferenceText" name="reference_text" placeholder="可选；保留原报告表述"></label>
               </div>
               <button type="submit" class="btn-primary">保存记录</button>
               <p id="labManualEntryStatus" class="meta-text" role="status" aria-live="polite"></p>

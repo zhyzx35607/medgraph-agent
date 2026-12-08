@@ -27,6 +27,38 @@ def test_csv_trend_keeps_missing_gap_and_change_markers():
     assert "范围状态" in report and "低于参考范围" in report
 
 
+def test_group_trends_separates_units_and_calculates_changes_independently(tmp_path):
+    path = tmp_path / "labs.json"
+    path.write_text(json.dumps({"results": [
+        {
+            "date": "2025-03-01", "analyte": "Hemoglobin", "value": 12,
+            "unit": "g/dL", "reference_low": 11.5, "reference_high": 15,
+        },
+        {
+            "date": "2025-02-01", "analyte": "Hemoglobin", "value": 130,
+            "unit": "g/L", "reference_low": 120, "reference_high": 160,
+        },
+        {
+            "date": "2025-01-01", "analyte": "Hemoglobin", "value": 14,
+            "unit": "g/dL", "reference_low": 12, "reference_high": 16,
+        },
+    ]}), encoding="utf-8")
+
+    trends = group_trends(load_results(path))
+
+    assert set(trends) == {"Hemoglobin（g/dL）", "Hemoglobin（g/L）"}
+    per_dl = trends["Hemoglobin（g/dL）"]
+    assert [point.date for point in per_dl] == ["2025-01-01", "2025-03-01"]
+    assert [(point.reference_low, point.reference_high) for point in per_dl] == [
+        (12, 16), (11.5, 15)
+    ]
+    assert [point.change for point in per_dl] == [None, -2]
+    per_liter = trends["Hemoglobin（g/L）"]
+    assert [(point.date, point.change, point.reference_low, point.reference_high) for point in per_liter] == [
+        ("2025-02-01", None, 120, 160)
+    ]
+
+
 def test_empty_report_is_localized():
     report = render_report([])
 

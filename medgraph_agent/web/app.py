@@ -90,6 +90,7 @@ class LabResultEntryRequest(BaseModel):
     analyte: str = Field(min_length=1, max_length=240)
     value: str | float | None = None
     unit: str = Field(default="", max_length=80)
+    institution: str = Field(default="", max_length=240)
     reference_low: float | None = None
     reference_high: float | None = None
     reference_text: str = Field(default="", max_length=240)
@@ -100,6 +101,7 @@ class LabResultEntryEditRequest(BaseModel):
     analyte: str | None = Field(default=None, min_length=1, max_length=240)
     value: str | float | None = None
     unit: str | None = Field(default=None, max_length=80)
+    institution: str | None = Field(default=None, max_length=240)
     reference_low: float | None = None
     reference_high: float | None = None
     reference_text: str | None = Field(default=None, max_length=240)
@@ -403,6 +405,7 @@ def create_app(
             record["original_analyte"] = original
             record["analyte_original"] = original
             record["analyte"] = effective_lab_analyte(original)
+            record["institution"] = str(record.get("institution") or "")
             displayed.append(record)
         return displayed
 
@@ -417,6 +420,7 @@ def create_app(
         reference_low: float | None,
         reference_high: float | None,
         reference_text: str,
+        institution: str = "",
         report_id: str,
         report_title: str,
         source_row: str,
@@ -469,9 +473,13 @@ def create_app(
             status = "high"
         else:
             status = "in_range"
-        result_text = qualitative_value or (
-            "—" if normalized_value is None else f"{normalized_value:g}"
-        )
+        if normalized_value is None:
+            numeric_text = "—"
+        elif isinstance(value, str):
+            numeric_text = value.strip()
+        else:
+            numeric_text = f"{normalized_value:g}"
+        result_text = qualitative_value or numeric_text
         return {
             "record_id": record_id,
             "patient_id": patient_id,
@@ -486,6 +494,7 @@ def create_app(
                 "qualitative" if qualitative_value else "missing"
             ),
             "unit": unit,
+            "institution": institution.strip(),
             "reference_low": low,
             "reference_high": high,
             "reference_text": reference_text.strip(),
@@ -545,7 +554,11 @@ def create_app(
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        return [record for record in records if not analyte or record["analyte"] == analyte]
+        selected = [
+            record for record in records if not analyte or record["analyte"] == analyte
+        ]
+        selected.sort(key=lambda record: (record["date"], record["source_row"]))
+        return selected
 
     def require_lab_patient(patient_id: str) -> None:
         if patient_id != application.state.lab_trend_dataset["patient"]["patient_id"]:
@@ -563,9 +576,10 @@ def create_app(
         value = record["result_text"]
         unit = f" {record['unit']}" if record["unit"] else ""
         reference = record["reference_display"]
+        institution = f"\n检验机构：{record['institution']}" if record.get("institution") else ""
         reference_note = f"；本次报告参考范围：{reference}" if reference != "—" else ""
         return (
-            f"采样日期：{record['date']}\n{record['original_analyte']}：{value}{unit}"
+            f"采样日期：{record['date']}{institution}\n{record['original_analyte']}：{value}{unit}"
             f"{reference_note}。"
         )
 
@@ -583,6 +597,7 @@ def create_app(
                 analyte=entry_request.analyte,
                 value=entry_request.value,
                 unit=entry_request.unit,
+                institution=entry_request.institution,
                 reference_low=entry_request.reference_low,
                 reference_high=entry_request.reference_high,
                 reference_text=entry_request.reference_text,
@@ -641,6 +656,7 @@ def create_app(
                     else current.get("qualitative_value") or current.get("value")
                 ),
                 unit=str(changes.get("unit", current.get("unit")) or ""),
+                institution=str(changes.get("institution", current.get("institution")) or ""),
                 reference_low=changes.get("reference_low", current.get("reference_low")),
                 reference_high=changes.get("reference_high", current.get("reference_high")),
                 reference_text=str(
@@ -693,6 +709,15 @@ def create_app(
                     analyte=parsed.analyte,
                     value=value,
                     unit=parsed.unit,
+                    institution=str(
+                        raw.get("institution")
+                        or raw.get("organization")
+                        or raw.get("institution_name")
+                        or raw.get("机构")
+                        or raw.get("医疗机构")
+                        or raw.get("医院")
+                        or ""
+                    ),
                     reference_low=parsed.reference_low,
                     reference_high=parsed.reference_high,
                     reference_text=str(raw.get("reference_text") or raw.get("reference_range") or ""),
@@ -805,8 +830,10 @@ def create_app(
         report_title = report["title"] if report else record["report_title"]
         report_date = report["date"] if report else record["date"]
         report_text = report["text"] if report else record["source_quote"]
+        institution = record.get("institution") or ""
         return PlainTextResponse(
-            f"{report_title}\n采样日期：{report_date}\n患者：{dataset['patient']['name']}\n\n"
+            f"{report_title}\n采样日期：{report_date}\n患者：{dataset['patient']['name']}\n"
+            f"检验机构：{institution or '未记录'}\n\n"
             f"{report_text}\n\n当前记录：{record['source_row']}\n{record['source_quote']}"
         )
 

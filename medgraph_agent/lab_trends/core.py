@@ -207,13 +207,16 @@ def load_results(path: str | Path) -> list[LabResult]:
 
 
 def group_trends(results: list[LabResult]) -> dict[str, list[TrendPoint]]:
-    """Group chronologically by analyte, retaining missing values as plot gaps."""
-    groups: dict[str, list[LabResult]] = {}
+    """Group chronologically by analyte and unit, retaining missing-value gaps."""
+    groups: dict[tuple[str, str], list[LabResult]] = {}
+    units_by_analyte: dict[str, set[str]] = {}
     for result in results:
-        groups.setdefault(result.analyte, []).append(result)
+        group_key = (result.analyte, result.unit)
+        groups.setdefault(group_key, []).append(result)
+        units_by_analyte.setdefault(result.analyte, set()).add(result.unit)
 
     trends: dict[str, list[TrendPoint]] = {}
-    for analyte, rows in groups.items():
+    for (analyte, unit), rows in groups.items():
         rows.sort(key=lambda result: (result.date, result.row_number))
         previous_value: float | None = None
         points = []
@@ -227,5 +230,10 @@ def group_trends(results: list[LabResult]) -> dict[str, list[TrendPoint]]:
                         percent_change = change / abs(previous_value) * 100
                 previous_value = result.value
             points.append(TrendPoint(result, change, percent_change))
-        trends[analyte] = points
+        if len(units_by_analyte[analyte]) > 1:
+            unit_label = unit or "单位未注明"
+            trend_name = f"{analyte}（{unit_label}）"
+        else:
+            trend_name = analyte
+        trends[trend_name] = points
     return trends

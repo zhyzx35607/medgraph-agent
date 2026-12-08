@@ -65,6 +65,17 @@ def test_visit_question_list_keeps_lab_source_answers_order_and_printable_export
     )
     assert edited.status_code == 200
 
+    other_list = client.post(
+        "/api/visit-question-lists",
+        json={"patient_id": patient_id, "visit_date": "2026-12-20", "topic": "未选中的清单"},
+    )
+    other_list_id = other_list.json()["list"]["id"]
+    unselected = client.post(
+        f"/api/visit-question-lists/{other_list_id}/questions",
+        json={"patient_id": patient_id, "text": "不应出现在当前提问单的导出中"},
+    )
+    assert unselected.status_code == 200
+
     saved = client.get(
         f"/api/visit-question-lists/{list_id}", params={"patient_id": patient_id}
     ).json()["list"]
@@ -86,3 +97,10 @@ def test_visit_question_list_keeps_lab_source_answers_order_and_printable_export
     assert "本人记录：医生建议结合复查结果再讨论。" in downloaded.text
     assert "已沟通" in downloaded.text and "重要" in downloaded.text
     assert "HGB-003" in downloaded.text and "打开来源原文" in downloaded.text
+    for export in (printed.text, downloaded.text):
+        assert "HGB-003" in export
+        assert "不应出现在当前提问单的导出中" not in export
+        assert all(
+            record_id not in export
+            for record_id in ("HGB-001", "HGB-002", "UP-001", "UP-002", "HGB-004", "UP-004", "UP-005")
+        )

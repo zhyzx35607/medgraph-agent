@@ -24,6 +24,7 @@
       <span class="metric-chip">图谱加载中...</span>
     </div>
     <div class="header-actions">
+      <a href="#symptomDiaryPanel" class="btn-secondary">症状日记</a>
       <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
       <a href="#familyHistoryPanel" class="btn-secondary">Family history</a>
@@ -201,17 +202,24 @@
       <div id="llmBriefCard" class="panel brief-panel" hidden></div>
 
       <details id="symptomDiaryPanel" class="panel symptom-diary-panel" open>
-        <summary>症状日记 · Patient-reported observations</summary>
-        <p class="diary-notice">仅记录您自己的观察。图表和就诊摘要不会生成诊断或治疗建议。</p>
+        <summary>症状日记</summary>
+        <p class="diary-notice">记录患者本人对症状的观察，不会自动写入已核对的医疗结论，也不提供诊断或用药建议。</p>
+        <div class="diary-patient-row">
+          <label for="diaryPatientSelect">记录所属患者
+            <select id="diaryPatientSelect"><option value="">正在加载虚构患者…</option></select>
+          </label>
+          <span class="meta-text">记录按患者分别保存；示例患者与记录均为虚构内容。</span>
+        </div>
         <form id="symptomDiaryForm">
           <input id="diaryEditingId" type="hidden" />
           <div class="diary-entry-grid">
             <label>症状<input id="diarySymptom" type="text" maxlength="120" required placeholder="例如：头痛" /></label>
             <label>观察时间<input id="diaryOccurredAt" type="datetime-local" required /></label>
-            <label>严重程度（0–10，可选）<input id="diarySeverity" type="number" min="0" max="10" step="1" /></label>
+            <label>主观影响程度（用户自述，0–10，可选）<input id="diarySeverity" type="number" min="0" max="10" step="1" /></label>
             <label>持续时间（分钟，可选）<input id="diaryDuration" type="number" min="0" max="100000" step="1" /></label>
             <label class="diary-notes-field">您的备注（可选）<textarea id="diaryNotes" rows="2" maxlength="2000" placeholder="只写您希望记录的感受和背景"></textarea></label>
           </div>
+          <p class="diary-severity-help">程度参考：0 无影响；1–3 轻微；4–6 中等；7–9 明显；10 最严重。请按个人感受记录。</p>
           <div class="action-bar">
             <button id="saveDiaryEntryBtn" type="submit" class="btn-primary">记录症状</button>
             <button id="cancelDiaryEditBtn" type="button" class="btn-secondary" hidden>取消编辑</button>
@@ -221,17 +229,20 @@
         <div class="diary-range-row">
           <label>从<input id="diaryStartDate" type="date" /></label>
           <label>到<input id="diaryEndDate" type="date" /></label>
+          <label>筛选症状<select id="diarySymptomFilter"><option value="">全部症状</option></select></label>
           <button id="loadDiaryBtn" type="button" class="btn-secondary">查看记录</button>
+          <button id="printDiaryBtn" type="button" class="btn-secondary">打印原始记录</button>
+          <button id="exportDiaryCsvBtn" type="button" class="btn-secondary">下载 CSV</button>
         </div>
         <div class="diary-trend-header">
-          <h3>严重程度趋势</h3>
-          <label>症状<select id="diaryTrendSymptom"><option value="">暂无症状</option></select></label>
+          <h3>用户自述影响程度趋势</h3>
+          <label>趋势症状<select id="diaryTrendSymptom"><option value="">暂无症状</option></select></label>
         </div>
         <div id="diaryTrendChart" class="diary-chart" aria-live="polite"></div>
         <div id="diaryEntries" class="diary-entry-list" aria-label="症状日记记录"></div>
         <section class="diary-summary-section">
           <h3>就诊摘要</h3>
-          <p class="meta-text">勾选想随摘要分享的备注；首次和最近观察及该日期范围内的记录数会自动包含。</p>
+          <p class="meta-text">勾选希望分享的备注；首次和最近观察及所选日期范围内的记录数会自动包含。</p>
           <div id="diaryNoteSelections" class="diary-note-selections"></div>
           <button id="exportDiarySummaryBtn" type="button" class="btn-secondary">下载就诊摘要</button>
           <p id="diarySummaryStatus" class="meta-text" role="status" aria-live="polite"></p>

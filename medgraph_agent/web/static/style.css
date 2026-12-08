@@ -391,13 +391,18 @@ select:focus {
 .symptom-diary-panel { border-color: #b7c8df; }
 .symptom-diary-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }
 .diary-notice { margin: 8px 0 12px; color: var(--muted); font-size: 12px; }
+.diary-patient-row { display: flex; align-items: end; gap: 12px; margin: 0 0 12px; }
+.diary-patient-row label { display: grid; gap: 4px; min-width: 220px; font-size: 12px; font-weight: 600; color: #334155; }
+.diary-patient-row .meta-text { margin: 0 0 8px; }
 .diary-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
 .diary-entry-grid label, .diary-range-row label, .diary-trend-header label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: #334155; }
 .diary-notes-field { grid-column: 1 / -1; }
+.diary-severity-help { margin: 6px 0 8px; color: var(--muted); font-size: 12px; }
 .symptom-diary-panel form .action-bar { margin-top: 8px; }
 .symptom-diary-panel form .btn-primary { flex: initial; }
-.diary-range-row { display: flex; align-items: end; gap: 8px; margin: 12px 0; }
+.diary-range-row { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .diary-range-row label { min-width: 140px; }
+.diary-range-row label:nth-child(3) { min-width: 180px; }
 .diary-trend-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
 .diary-trend-header h3, .diary-summary-section h3 { margin: 0; font-size: 14px; }
 .diary-trend-header label { width: min(260px, 60%); }
@@ -428,6 +433,9 @@ select:focus {
   .brief-edit-grid { grid-template-columns: minmax(0, 1fr); }
   .family-entry-form, .family-relative-fields, .family-condition-fields, .family-add-condition { grid-template-columns: minmax(0, 1fr); }
   .family-history-actions { width: 100%; }
+  .diary-patient-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .diary-patient-row label, .diary-range-row label { width: 100%; }
+  .diary-range-row > button { flex: 1 1 auto; }
   .visit-summary-record-choices { grid-template-columns: minmax(0, 1fr); }
   .lab-trend-controls label, .lab-trend-controls input, .lab-trend-controls select { width: 100%; }
   .lab-trend-controls .btn-primary, .lab-trend-controls .btn-secondary { flex: 1 1 auto; text-align: center; }

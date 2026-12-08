@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import threading
@@ -85,6 +86,7 @@ class MedicationNoteRequest(BaseModel):
 
 
 class SymptomEntryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
     symptom: str = Field(min_length=1, max_length=120)
     occurred_at: datetime
     severity: int | None = Field(default=None, ge=0, le=10)
@@ -101,6 +103,7 @@ class SymptomEntryUpdateRequest(BaseModel):
 
 
 class SymptomVisitSummaryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
     start_date: date
     end_date: date
     selected_entry_ids: list[str] = Field(default_factory=list, max_length=500)
@@ -344,6 +347,78 @@ def create_app(
             headers={"Content-Disposition": 'attachment; filename="lab-results.csv"'},
         )
 
+    @application.get("/api/visit-summary/sample")
+    def visit_summary_sample() -> dict:
+        fixture_path = Path(__file__).resolve().parents[1] / "visit_summary" / "fixtures" / "riley"
+        try:
+            return {"records": discover_records(fixture_path)}
+        except (OSError, TypeError, ValueError) as exc:
+            raise HTTPException(status_code=500, detail="无法读取虚构就诊摘要示例") from exc
+
+    @application.post("/api/visit-summary")
+    def create_visit_summary(request: VisitSummaryRequest) -> dict:
+        try:
+            packet = assemble_visit_summary(
+                request.records,
+                request.start_date,
+                request.end_date,
+                edits=request.edits,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "packet": packet,
+            "markdown": render_visit_summary_markdown(packet),
+            "html": render_visit_summary_html(packet),
+        }
+
+    def symptom_patient(patient_id: str) -> dict:
+        if patient_id == "unassigned":
+            return {"patient_id": "unassigned", "name": "历史日记（未关联患者）"}
+        patient = next(
+            (item for item in application.state.medication_patients if item["patient_id"] == patient_id),
+            None,
+        )
+        if patient is None:
+            raise HTTPException(status_code=404, detail="未找到所选虚构患者")
+        return patient
+
+    @application.get("/api/symptom-diary/patients")
+    def symptom_diary_patients() -> dict:
+        patients = list(application.state.medication_patients)
+        if application.state.symptom_diary.list_entries(patient_id="unassigned"):
+            patients.append({"patient_id": "unassigned", "name": "历史日记（未关联患者）"})
+        return {"patients": patients}
+
+    def symptom_print_html(patient: dict, entries: list, start_date: date, end_date: date, symptom: str | None) -> str:
+        title = f"{patient['name']} 症状日记原始记录（用户自述）"
+        filter_text = f" · 症状：{escape(symptom)}" if symptom else ""
+        rows = []
+        for entry in entries:
+            severity = "未记录" if entry.severity is None else f"{entry.severity}/10（用户自述）"
+            duration = "未记录" if entry.duration_minutes is None else f"{entry.duration_minutes} 分钟"
+            rows.append(
+                "<tr>"
+                f"<td>{escape(entry.occurred_at)}</td><td>{escape(entry.symptom)}</td>"
+                f"<td>{escape(duration)}</td><td>{escape(severity)}</td>"
+                f"<td>{escape(entry.notes) or '—'}</td></tr>"
+            )
+        empty = '<tr><td colspan="5">此范围内没有记录。</td></tr>' if not rows else "".join(rows)
+        return (
+            '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+            f"<title>{escape(title)}</title><style>body{{font:16px sans-serif;margin:2rem;color:#162235}}"
+            "button{padding:.5rem 1rem}table{border-collapse:collapse;width:100%;margin-top:1rem}"
+            "th,td{border:1px solid #9aa7b8;padding:.5rem;text-align:left;vertical-align:top}"
+            "@media print{body{margin:0}button{display:none}tr{break-inside:avoid}}</style>"
+            f"<h1>{escape(title)}</h1><p>日期范围：{start_date.isoformat()} 至 {end_date.isoformat()}"
+            f"{filter_text} · 共 {len(entries)} 条</p>"
+            "<p>以下内容为患者本人记录，不是已核对的医疗结论。</p>"
+            '<button type="button" onclick="window.print()">打印</button>'
+            "<table><thead><tr><th>记录时间</th><th>症状</th><th>持续时间</th>"
+            "<th>主观影响程度</th><th>补充说明</th></tr></thead>"
+            f"<tbody>{empty}</tbody></table></html>"
+        )
+
     @application.post("/api/symptom-diary/entries")
     def create_symptom_entry(request: SymptomEntryRequest) -> dict:
         try:
@@ -353,13 +428,23 @@ def create_app(
         return {"entry": jsonable_encoder(entry)}
 
     @application.get("/api/symptom-diary/entries")
-    def list_symptom_entries(start_date: date | None = None, end_date: date | None = None) -> dict:
+    def list_symptom_entries(
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        symptom: str | None = None,
+    ) -> dict:
         try:
+            symptom_patient(patient_id)
             diary = application.state.symptom_diary
-            entries = diary.list_entries(start_date=start_date, end_date=end_date)
+            all_entries = diary.list_entries(
+                start_date=start_date, end_date=end_date, patient_id=patient_id
+            )
+            entries = [entry for entry in all_entries if symptom is None or entry.symptom == symptom]
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        symptoms = sorted({entry.symptom for entry in entries}, key=str.casefold)
+        symptoms = sorted({entry.symptom for entry in all_entries}, key=str.casefold)
+        filtered_symptoms = sorted({entry.symptom for entry in entries}, key=str.casefold)
         trends = [
             {
                 "symptom": symptom,
@@ -369,20 +454,25 @@ def create_app(
                         "occurred_at": point["occurred_at"],
                         "severity": point["severity"],
                     }
-                    for point in diary.trend_points(symptom, start_date, end_date)
+                    for point in diary.trend_points(
+                        symptom, start_date, end_date, patient_id=patient_id
+                    )
                 ],
             }
-            for symptom in symptoms
+            for symptom in filtered_symptoms
         ]
-        return {"entries": jsonable_encoder(entries), "trends": trends}
+        return {"entries": jsonable_encoder(entries), "symptoms": symptoms, "trends": trends}
 
     @application.patch("/api/symptom-diary/entries/{entry_id}")
-    def update_symptom_entry(entry_id: str, request: SymptomEntryUpdateRequest) -> dict:
+    def update_symptom_entry(
+        entry_id: str, request: SymptomEntryUpdateRequest, patient_id: str
+    ) -> dict:
+        symptom_patient(patient_id)
         changes = request.model_dump(exclude_unset=True)
         if any(changes.get(field) is None for field in ("symptom", "occurred_at") if field in changes):
             raise HTTPException(status_code=422, detail="symptom and occurred_at cannot be cleared")
         try:
-            entry = application.state.symptom_diary.update(entry_id, **changes)
+            entry = application.state.symptom_diary.update(entry_id, patient_id=patient_id, **changes)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         if entry is None:
@@ -390,16 +480,20 @@ def create_app(
         return {"entry": jsonable_encoder(entry)}
 
     @application.delete("/api/symptom-diary/entries/{entry_id}")
-    def delete_symptom_entry(entry_id: str) -> dict:
-        if not application.state.symptom_diary.delete(entry_id):
+    def delete_symptom_entry(entry_id: str, patient_id: str) -> dict:
+        symptom_patient(patient_id)
+        if not application.state.symptom_diary.delete(entry_id, patient_id=patient_id):
             raise HTTPException(status_code=404, detail="Symptom entry not found")
         return {"deleted": True}
 
     @application.post("/api/symptom-diary/summary")
     def symptom_visit_summary(request: SymptomVisitSummaryRequest) -> dict:
         try:
+            symptom_patient(request.patient_id)
             diary = application.state.symptom_diary
-            entries = diary.list_entries(start_date=request.start_date, end_date=request.end_date)
+            entries = diary.list_entries(
+                start_date=request.start_date, end_date=request.end_date, patient_id=request.patient_id
+            )
             summary = build_visit_summary(
                 entries,
                 request.start_date,
@@ -412,6 +506,50 @@ def create_app(
             "summary": jsonable_encoder(summary),
             "markdown": render_visit_summary(summary),
         }
+
+    @application.get("/api/symptom-diary/export")
+    def export_symptom_diary(
+        patient_id: str,
+        start_date: date,
+        end_date: date,
+        format: str = "csv",
+        symptom: str | None = None,
+    ) -> Response:
+        patient = symptom_patient(patient_id)
+        if start_date > end_date:
+            raise HTTPException(status_code=422, detail="开始日期必须早于或等于结束日期")
+        if format not in {"csv", "html"}:
+            raise HTTPException(status_code=422, detail="格式仅支持 csv 或 html")
+        try:
+            entries = application.state.symptom_diary.list_entries(
+                start_date=start_date,
+                end_date=end_date,
+                symptom=symptom,
+                patient_id=patient_id,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if format == "html":
+            return HTMLResponse(
+                symptom_print_html(patient, entries, start_date, end_date, symptom),
+                headers={"Content-Disposition": 'inline; filename="symptom-diary-print.html"'},
+            )
+        buffer = StringIO(newline="")
+        writer = csv.writer(buffer)
+        writer.writerow(("患者", "症状", "记录时间", "持续时间（分钟）", "主观影响程度（用户自述，0–10）", "补充说明"))
+        for entry in entries:
+            writer.writerow((
+                patient["name"], entry.symptom, entry.occurred_at,
+                "" if entry.duration_minutes is None else entry.duration_minutes,
+                "" if entry.severity is None else entry.severity,
+                entry.notes,
+            ))
+        filename = f"symptom-diary-{start_date.isoformat()}-to-{end_date.isoformat()}.csv"
+        return Response(
+            content="\ufeff" + buffer.getvalue(),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
 
     @application.get("/api/catalog")
     async def get_catalog() -> dict:

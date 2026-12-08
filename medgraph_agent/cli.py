@@ -272,27 +272,27 @@ def main(argv: list[str] | None = None) -> int:
     visit_export_p.add_argument("--format", choices=("markdown", "html"), default="markdown", help="导出格式")
     visit_export_p.add_argument("--output", type=Path, help="将内容写入文件（默认输出到终端）")
 
-    summary_p = sub.add_parser("visit-summary", help="Assemble and export an editable, source-linked visit packet")
+    summary_p = sub.add_parser("visit-summary", help="整理并导出可编辑且带来源链接的就诊资料包")
     summary_actions = summary_p.add_subparsers(dest="summary_action", required=True)
-    summary_list = summary_actions.add_parser("list", help="List selectable source records in a workspace")
-    summary_list.add_argument("--workspace", type=Path, required=True, help="Directory containing source-record JSON files")
+    summary_list = summary_actions.add_parser("list", help="列出工作目录中可选的来源记录")
+    summary_list.add_argument("--workspace", type=Path, required=True, help="包含来源记录 JSON 文件的目录")
 
-    summary_create = summary_actions.add_parser("create", help="Create a visit-summary draft from selected records")
-    summary_create.add_argument("--workspace", type=Path, required=True, help="Directory containing source-record JSON files")
-    summary_create.add_argument("--start-date", required=True, help="First included date (YYYY-MM-DD)")
-    summary_create.add_argument("--end-date", required=True, help="Last included date (YYYY-MM-DD)")
-    summary_create.add_argument("--select", action="append", default=[], help="Record ID to include (repeatable; defaults to all)")
-    summary_create.add_argument("--output", type=Path, required=True, help="Draft JSON path to create")
+    summary_create = summary_actions.add_parser("create", help="根据所选记录创建就诊摘要草稿")
+    summary_create.add_argument("--workspace", type=Path, required=True, help="包含来源记录 JSON 文件的目录")
+    summary_create.add_argument("--start-date", required=True, help="起始日期（YYYY-MM-DD）")
+    summary_create.add_argument("--end-date", required=True, help="结束日期（YYYY-MM-DD）")
+    summary_create.add_argument("--select", action="append", default=[], help="要纳入的记录 ID（可重复指定；默认纳入全部记录）")
+    summary_create.add_argument("--output", type=Path, required=True, help="新建草稿 JSON 文件的路径")
 
-    summary_edit = summary_actions.add_parser("edit", help="Add user-entered notes to a draft section")
-    summary_edit.add_argument("draft", type=Path, help="Visit-summary draft JSON")
-    summary_edit.add_argument("--section", required=True, help="Section ID, such as reason_for_visit")
-    summary_edit.add_argument("--text", required=True, help="User-entered section note")
+    summary_edit = summary_actions.add_parser("edit", help="为草稿中的某一部分添加用户填写的备注")
+    summary_edit.add_argument("draft", type=Path, help="就诊摘要草稿 JSON 文件")
+    summary_edit.add_argument("--section", required=True, help="部分 ID，例如 reason_for_visit")
+    summary_edit.add_argument("--text", required=True, help="用户填写的部分备注")
 
-    summary_export = summary_actions.add_parser("export", help="Export a draft as Markdown or print-friendly HTML")
-    summary_export.add_argument("draft", type=Path, help="Visit-summary draft JSON")
-    summary_export.add_argument("--format", choices=("markdown", "html"), default="markdown")
-    summary_export.add_argument("--output", type=Path, help="Write the packet to a file instead of stdout")
+    summary_export = summary_actions.add_parser("export", help="将草稿导出为 Markdown 或适合打印的 HTML")
+    summary_export.add_argument("draft", type=Path, help="就诊摘要草稿 JSON 文件")
+    summary_export.add_argument("--format", choices=("markdown", "html"), default="markdown", help="导出格式")
+    summary_export.add_argument("--output", type=Path, help="将资料包写入文件（默认输出到终端）")
 
     args = parser.parse_args(argv)
 
@@ -420,6 +420,56 @@ def main(argv: list[str] | None = None) -> int:
                     sys.stdout.write(rendered)
         except (KeyError, OSError, ValueError) as exc:
             print(f"medgraph family-history: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "visit-summary":
+        try:
+            if args.summary_action == "list":
+                records = discover_records(args.workspace)
+                if not records:
+                    print("未找到可用的来源记录。")
+                for record in records:
+                    print(
+                        f"{record['id']}\t{record['kind']}\t{record['date']}\t{record['source']}"
+                    )
+            elif args.summary_action == "create":
+                records = discover_records(args.workspace)
+                selected_ids = set(args.select)
+                if selected_ids:
+                    available_ids = {record["id"] for record in records}
+                    missing_ids = selected_ids - available_ids
+                    if missing_ids:
+                        raise ValueError(f"找不到来源记录 ID：{', '.join(sorted(missing_ids))}")
+                    records = [record for record in records if record["id"] in selected_ids]
+                packet = assemble_visit_summary(records, args.start_date, args.end_date)
+                args.output.write_text(
+                    json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                )
+                print(f"已创建就诊摘要草稿：{args.output}")
+            elif args.summary_action == "edit":
+                packet = json.loads(args.draft.read_text(encoding="utf-8"))
+                section = next(
+                    (item for item in packet.get("sections", []) if item.get("id") == args.section), None
+                )
+                if section is None:
+                    raise ValueError(f"找不到就诊摘要部分：{args.section}")
+                section["user_notes"] = args.text
+                args.draft.write_text(
+                    json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                )
+                print(f"已更新就诊摘要备注：{args.section}")
+            elif args.summary_action == "export":
+                packet = json.loads(args.draft.read_text(encoding="utf-8"))
+                render = render_visit_summary_html if args.format == "html" else render_visit_summary_markdown
+                rendered = render(packet)
+                if args.output:
+                    args.output.write_text(rendered, encoding="utf-8")
+                    print(f"已导出就诊摘要：{args.output}")
+                else:
+                    sys.stdout.write(rendered)
+        except (KeyError, OSError, TypeError, UnicodeError, ValueError) as exc:
+            print(f"就诊摘要操作失败：{exc}", file=sys.stderr)
             return 2
         return 0
 

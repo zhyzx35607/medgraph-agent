@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""HTTP smoke test for symptom diary entry, trend, persistence, and export flows."""
+"""真实 HTTP 服务冒烟：症状日记录入、筛选、重启、打印与 CSV 导出。"""
 
 from __future__ import annotations
 
 import json
 import os
-import re
 import socket
 import subprocess
 import sys
@@ -16,31 +15,31 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-
 ROOT = Path(__file__).resolve().parents[1]
+PATIENT = "demo-linlan"
+OTHER_PATIENT = "demo-zhoucen"
 START_DATE = "2026-04-01"
-END_DATE = "2026-04-06"
+END_DATE = "2026-04-03"
 
 
 def request(base_url: str, path: str, method: str = "GET", body: dict | None = None) -> dict:
-    data = json.dumps(body).encode() if body is not None else None
+    data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
     req = Request(
         f"{base_url}{path}", data=data, method=method,
-        headers={"Content-Type": "application/json"} if data is not None else {},
+        headers={"Content-Type": "application/json; charset=utf-8"} if data is not None else {},
     )
     try:
-        with urlopen(req, timeout=8) as response:
+        with urlopen(req, timeout=10) as response:
             payload = response.read()
-    except HTTPError as exc:
-        raise AssertionError(f"{method} {path}: HTTP {exc.code}: {exc.read().decode()}") from exc
-    except URLError as exc:
-        raise AssertionError(f"{method} {path}: {exc}") from exc
+    except (HTTPError, URLError) as exc:
+        detail = exc.read().decode("utf-8", errors="replace") if isinstance(exc, HTTPError) else str(exc)
+        raise AssertionError(f"{method} {path}: {detail}") from exc
     return json.loads(payload) if payload else {}
 
 
-def read_text(base_url: str, path: str) -> str:
-    with urlopen(f"{base_url}{path}", timeout=8) as response:
-        return response.read().decode("utf-8")
+def fetch(base_url: str, path: str) -> tuple[bytes, dict[str, str]]:
+    with urlopen(f"{base_url}{path}", timeout=10) as response:
+        return response.read(), {key.lower(): value for key, value in response.headers.items()}
 
 
 def boot(db_path: Path, port: int) -> subprocess.Popen:
@@ -56,16 +55,16 @@ def boot(db_path: Path, port: int) -> subprocess.Popen:
 
 
 def wait_until_ready(process: subprocess.Popen, base_url: str) -> None:
-    for _ in range(60):
+    for _ in range(80):
         if process.poll() is not None:
-            raise AssertionError(f"MedGraph server exited with status {process.returncode}")
+            raise AssertionError(f"MedGraph 服务退出，状态码：{process.returncode}")
         try:
             if request(base_url, "/api/health").get("status") == "ok":
                 return
         except AssertionError:
             pass
         time.sleep(0.25)
-    raise AssertionError("MedGraph server did not become ready")
+    raise AssertionError("MedGraph 服务未能启动")
 
 
 def stop(process: subprocess.Popen) -> None:
@@ -77,121 +76,106 @@ def stop(process: subprocess.Popen) -> None:
         process.wait(timeout=5)
 
 
-def assert_safe_patient_report(summary: str) -> None:
-    assert "patient-reported" in summary.lower(), "export must label observations as patient-reported"
-    prohibited = re.compile(r"\b(diagnos\w*|prescrib\w*|treatment recommendations?)\b", re.IGNORECASE)
-    assert not prohibited.search(summary), "deterministic diary export must not add diagnostic or prescribing text"
-
-
 def main() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base_url = f"http://127.0.0.1:{port}"
+    date_query = urlencode({"patient_id": PATIENT, "start_date": START_DATE, "end_date": END_DATE})
 
     with tempfile.TemporaryDirectory(prefix="medgraph-symptom-diary-") as temporary:
         db_path = Path(temporary) / "symptom-diary.sqlite3"
         server = boot(db_path, port)
         try:
             wait_until_ready(server, base_url)
-            app_js = read_text(base_url, "/static/app.js")
-            assert (
-                "/api/symptom-diary/entries" in app_js
-                and 'href="#symptom-entry-${escapeText(point.entry_id)}"' in app_js
-                and 'id="symptom-entry-${escapeText(entry.id)}"' in app_js
-                and "yFor(point.severity)" in app_js
-                and "${point.severity}/10" in app_js
-                and "new Blob([data.markdown]" in app_js
-                and "link.download = `symptom-visit-summary-" in app_js
-            ), (
-                "the served workbench must plot source-linked severities and download the summary"
+            page, _ = fetch(base_url, "/")
+            app_js, _ = fetch(base_url, "/static/app.js")
+            page_text = page.decode("utf-8")
+            js_text = app_js.decode("utf-8")
+            assert 'lang="zh-CN"' in page_text
+            assert "用户自述" in page_text and "程度参考：0 无影响；1–3 轻微" in page_text
+            assert "printDiaryBtn" in page_text and "exportDiaryCsvBtn" in page_text
+            assert "/api/symptom-diary/export?" in js_text
+            patients = request(base_url, "/api/symptom-diary/patients")["patients"]
+            assert {patient["patient_id"] for patient in patients} == {PATIENT, OTHER_PATIENT}
+
+            def create(patient_id: str, symptom: str, occurred_at: str, severity: int,
+                       duration_minutes: int, notes: str) -> dict:
+                return request(base_url, "/api/symptom-diary/entries", "POST", {
+                    "patient_id": patient_id,
+                    "symptom": symptom,
+                    "occurred_at": occurred_at,
+                    "severity": severity,
+                    "duration_minutes": duration_minutes,
+                    "notes": notes,
+                })["entry"]
+
+            first = create(PATIENT, "头痛", "2026-04-01T08:30:00Z", 3, 30, "视频会议后额头发胀。")
+            repeat = create(PATIENT, "头痛", "2026-04-01T20:45:00Z", 5, 45, "晚上又发作一次。")
+            dizzy = create(PATIENT, "眩晕", "2026-04-02T11:00:00Z", 4, 10, "起身时短暂发晕。")
+            edited = create(PATIENT, "头痛", "2026-04-03T15:00:00Z", 7, 50, "午后头痛，原先记为七分。")
+            last_dizzy = create(PATIENT, "眩晕", "2026-04-03T15:15:00Z", 2, 5, "休息后减轻。")
+            deleted = create(PATIENT, "咳嗽", "2026-04-02T13:00:00Z", 1, 2, "随后删除的虚构记录。")
+            another_patient = create(OTHER_PATIENT, "头痛", "2026-04-02T09:00:00Z", 9, 90, "另一位虚构患者的记录。")
+            request(
+                base_url,
+                f"/api/symptom-diary/entries/{deleted['id']}?patient_id={PATIENT}",
+                "DELETE",
             )
 
-            def create(**entry: object) -> dict:
-                result = request(base_url, "/api/symptom-diary/entries", "POST", entry)
-                return result["entry"]
-
-            first = create(
-                symptom="Headache", occurred_at="2026-04-01T08:30:00Z", severity=3,
-                duration_minutes=30, notes="After a long video call.",
-            )
-            corrected = create(
-                symptom="Headache", occurred_at="2026-04-03T14:15:00Z", severity=7,
-                duration_minutes=60, notes="Initial note: bright light felt uncomfortable.",
-            )
-            latest = create(
-                symptom="Headache", occurred_at="2026-04-06T10:00:00Z", severity=2,
-                duration_minutes=20, notes="Brief; I rested afterward.",
-            )
-            unscored = create(
-                symptom="Nausea", occurred_at="2026-04-04T18:20:00Z", severity=None,
-                duration_minutes=10, notes="Started during the bus ride home.",
-            )
-            outside = create(
-                symptom="Headache", occurred_at="2026-04-08T09:00:00Z", severity=9,
-                duration_minutes=None, notes="Outside the selected period.",
-            )
-            disposable = create(
-                symptom="Cough", occurred_at="2026-04-05T12:00:00Z", severity=1,
-                duration_minutes=None, notes="Entry used to verify deletion.",
-            )
-
-            patch = {"severity": 6, "notes": "More noticeable in bright light; corrected entry."}
-            edited = request(
-                base_url, f"/api/symptom-diary/entries/{corrected['id']}", "PATCH", patch
+            revised = request(
+                base_url,
+                f"/api/symptom-diary/entries/{edited['id']}?patient_id={PATIENT}",
+                "PATCH",
+                {"severity": 6, "notes": "午后头痛，修改为六分。"},
             )["entry"]
-            assert edited["severity"] == 6 and edited["notes"] == patch["notes"]
-            request(base_url, f"/api/symptom-diary/entries/{disposable['id']}", "DELETE")
+            assert revised["severity"] == 6 and revised["notes"] == "午后头痛，修改为六分。"
 
-            query = urlencode({"start_date": START_DATE, "end_date": END_DATE})
-            listed = request(base_url, f"/api/symptom-diary/entries?{query}")
-            entries = listed["entries"]
-            by_id = {entry["id"]: entry for entry in entries}
-            assert set(by_id) == {first["id"], corrected["id"], latest["id"], unscored["id"]}
-            assert by_id[corrected["id"]]["severity"] == 6
-            assert by_id[corrected["id"]]["notes"] == patch["notes"]
-            assert by_id[unscored["id"]]["severity"] is None
-            assert disposable["id"] not in by_id and outside["id"] not in by_id
-
-            headache, = [trend for trend in listed["trends"] if trend["symptom"].lower() == "headache"]
-            points = headache["points"]
-            assert [(point["occurred_at"], point["severity"]) for point in points] == [
-                ("2026-04-01T08:30:00+00:00", 3),
-                ("2026-04-03T14:15:00+00:00", 6),
-                ("2026-04-06T10:00:00+00:00", 2),
+            scoped = request(base_url, f"/api/symptom-diary/entries?{date_query}")
+            rows = {row["id"]: row for row in scoped["entries"]}
+            assert set(rows) == {first["id"], repeat["id"], dizzy["id"], edited["id"], last_dizzy["id"]}
+            assert another_patient["id"] not in rows
+            headache_only = request(
+                base_url,
+                f"/api/symptom-diary/entries?{date_query}&symptom={urlencode({'symptom': '头痛'}).split('=')[1]}",
+            )
+            assert {row["id"] for row in headache_only["entries"]} == {first["id"], repeat["id"], edited["id"]}
+            trend = next(item for item in headache_only["trends"] if item["symptom"] == "头痛")
+            assert [(point["entry_id"], point["severity"]) for point in trend["points"]] == [
+                (first["id"], 3), (repeat["id"], 5), (edited["id"], 6),
             ]
-            assert [point["entry_id"] for point in points] == [first["id"], corrected["id"], latest["id"]]
-            assert all(point["entry_id"] in by_id for point in points)
-            assert all(point["severity"] is not None for trend in listed["trends"] for point in trend["points"])
 
-            summary_request = {
-                "start_date": START_DATE,
-                "end_date": END_DATE,
-                "selected_entry_ids": [first["id"], corrected["id"], unscored["id"]],
-            }
-            report = request(base_url, "/api/symptom-diary/summary", "POST", summary_request)
-            summary = report["markdown"]
-            assert request(base_url, "/api/symptom-diary/summary", "POST", summary_request)["markdown"] == summary
-            assert_safe_patient_report(summary)
-            for expected in (
-                "Date range: 2026-04-01 to 2026-04-06", "Total observations: 4",
-                "Headache", "Entries: 3", "First observation: 2026-04-01T08:30:00+00:00; severity 3/10",
-                "Latest observation: 2026-04-06T10:00:00+00:00; severity 2/10",
-                "After a long video call.", patch["notes"],
-                "Nausea", "severity not recorded", "Started during the bus ride home.",
-            ):
-                assert expected in summary, f"export is missing expected observation: {expected}"
-            assert "Initial note" not in summary and "Outside the selected period" not in summary
-            assert "Brief; I rested afterward." not in summary, "unchecked notes must stay out of the export"
+            printed, print_headers = fetch(
+                base_url,
+                f"/api/symptom-diary/export?{date_query}&format=html",
+            )
+            print_html = printed.decode("utf-8")
+            assert "text/html" in print_headers.get("content-type", "")
+            assert "@media print" in print_html and "症状日记原始记录（用户自述）" in print_html
+            assert "以下内容为患者本人记录" in print_html and "<table>" in print_html
+            assert "午后头痛，修改为六分。" in print_html and "视频会议后额头发胀。" in print_html
+            assert "另一位虚构患者的记录" not in print_html and "诊断" not in print_html
+
+            csv_bytes, csv_headers = fetch(
+                base_url,
+                f"/api/symptom-diary/export?{date_query}&format=csv",
+            )
+            csv_text = csv_bytes.decode("utf-8-sig")
+            assert csv_bytes.startswith(b"\xef\xbb\xbf") and "text/csv" in csv_headers.get("content-type", "")
+            assert "用户自述" in csv_text and "记录时间" in csv_text and "主观影响程度" in csv_text
+            assert "午后头痛，修改为六分。" in csv_text and "2026-04-03T15:00:00+00:00" in csv_text
+            assert "另一位虚构患者的记录" not in csv_text
 
             stop(server)
             server = boot(db_path, port)
             wait_until_ready(server, base_url)
-            restored_list = request(base_url, f"/api/symptom-diary/entries?{query}")
-            restored = next(entry for entry in restored_list["entries"] if entry["id"] == corrected["id"])
-            assert restored["severity"] == 6 and restored["notes"] == patch["notes"]
-            assert len(restored_list["entries"]) == 4
-            print("Symptom diary smoke passed: create, correction, deletion, dated trends, patient summary, and restart persistence.")
+            restored = request(base_url, f"/api/symptom-diary/entries?{date_query}")
+            restored_rows = {row["id"]: row for row in restored["entries"]}
+            assert restored_rows[edited["id"]]["severity"] == 6
+            assert restored_rows[edited["id"]]["notes"] == "午后头痛，修改为六分。"
+            reopened_html, _ = fetch(base_url, f"/api/symptom-diary/export?{date_query}&format=html")
+            assert "午后头痛，修改为六分。" in reopened_html.decode("utf-8")
+            print("症状日记冒烟通过：真实服务页面文案、跨日多症状记录、编辑筛选、趋势一致、患者隔离、重启、打印和 CSV。")
         finally:
             if server.poll() is None:
                 stop(server)

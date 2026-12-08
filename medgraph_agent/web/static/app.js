@@ -332,6 +332,8 @@
     const form = el("symptomDiaryForm");
     const startDate = el("diaryStartDate");
     const endDate = el("diaryEndDate");
+    const patientSelect = el("diaryPatientSelect");
+    const symptomFilter = el("diarySymptomFilter");
     const now = new Date();
     const localDate = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString();
     endDate.value = localDate(now).slice(0, 10);
@@ -342,6 +344,7 @@
 
     let entries = [];
     let trends = [];
+    let symptoms = [];
     let summaryUrl = "";
 
     const request = async (url, options) => {
@@ -350,7 +353,18 @@
       if (!response.ok) throw new Error(body.detail || `HTTP ${response.status}`);
       return body;
     };
-    const currentRange = () => ({ start_date: startDate.value, end_date: endDate.value });
+    const currentRange = () => ({
+      patient_id: patientSelect.value,
+      start_date: startDate.value,
+      end_date: endDate.value
+    });
+    const symptomImpactLabel = (severity) => {
+      if (severity === 0) return "无影响";
+      if (severity <= 3) return "轻微";
+      if (severity <= 6) return "中等";
+      if (severity <= 9) return "明显";
+      return "最严重";
+    };
     const resetEntryForm = () => {
       form.reset();
       el("diaryEditingId").value = "";
@@ -385,18 +399,18 @@
         y: yFor(point.severity)
       }));
       const line = coordinates.map(({ x, y }) => `${x},${y}`).join(" ");
-      chart.innerHTML = `<svg class="diary-chart-svg" viewBox="0 0 ${width} 250" role="img" aria-label="${escapeText(selected)} 的患者报告严重程度趋势，0 到 10 分">
+      chart.innerHTML = `<svg class="diary-chart-svg" viewBox="0 0 ${width} 250" role="img" aria-label="${escapeText(selected)} 的用户自述主观影响程度趋势，0 到 10 分">
         <text x="4" y="28" class="diary-axis-label">10</text><text x="12" y="112" class="diary-axis-label">5</text><text x="18" y="204" class="diary-axis-label">0</text>
         <line x1="${left}" y1="${top}" x2="${width - right}" y2="${top}" class="diary-gridline" />
         <line x1="${left}" y1="${top + plotHeight / 2}" x2="${width - right}" y2="${top + plotHeight / 2}" class="diary-gridline" />
         <line x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}" class="diary-gridline" />
         <polyline points="${line}" class="diary-trend-line" />
         ${coordinates.map(({ point, x, y }) => {
-          const date = new Date(point.occurred_at).toLocaleDateString();
-          return `<a href="#symptom-entry-${escapeText(point.entry_id)}" data-entry-id="${escapeText(point.entry_id)}" aria-label="${escapeText(date)}，严重程度 ${point.severity}/10；跳转到原始记录"><circle cx="${x}" cy="${y}" r="6" class="diary-trend-point" /><title>${escapeText(date)} · ${point.severity}/10</title><text x="${x}" y="${Math.max(15, y - 10)}" text-anchor="middle" class="diary-point-label">${point.severity}/10</text></a>`;
+          const date = new Date(point.occurred_at).toLocaleDateString("zh-CN");
+          return `<a href="#symptom-entry-${escapeText(point.entry_id)}" data-entry-id="${escapeText(point.entry_id)}" aria-label="${escapeText(date)}，用户自述影响程度 ${point.severity}/10；跳转到原始记录"><circle cx="${x}" cy="${y}" r="6" class="diary-trend-point" /><title>${escapeText(date)} · 用户自述 ${point.severity}/10</title><text x="${x}" y="${Math.max(15, y - 10)}" text-anchor="middle" class="diary-point-label">${point.severity}/10</text></a>`;
         }).join("")}
-        <text x="${left}" y="238" class="diary-axis-label">${escapeText(new Date(points[0].occurred_at).toLocaleDateString())}</text>
-        <text x="${width - right}" y="238" text-anchor="end" class="diary-axis-label">${escapeText(new Date(points[points.length - 1].occurred_at).toLocaleDateString())}</text>
+        <text x="${left}" y="238" class="diary-axis-label">${escapeText(new Date(points[0].occurred_at).toLocaleDateString("zh-CN"))}</text>
+        <text x="${width - right}" y="238" text-anchor="end" class="diary-axis-label">${escapeText(new Date(points[points.length - 1].occurred_at).toLocaleDateString("zh-CN"))}</text>
       </svg>`;
     };
 
@@ -407,8 +421,8 @@
       } else {
         list.innerHTML = entries.map((entry) => `
           <article class="diary-entry" id="symptom-entry-${escapeText(entry.id)}" data-entry-id="${escapeText(entry.id)}">
-            <div class="diary-entry-heading"><strong>${escapeText(entry.symptom)}</strong><time datetime="${escapeText(entry.occurred_at)}">${escapeText(new Date(entry.occurred_at).toLocaleString())}</time></div>
-            <div class="diary-entry-values">${entry.severity == null ? "Severity not recorded" : `Severity ${entry.severity}/10`}${entry.duration_minutes == null ? "" : ` · ${entry.duration_minutes} min`}</div>
+            <div class="diary-entry-heading"><strong>${escapeText(entry.symptom)}</strong><time datetime="${escapeText(entry.occurred_at)}">${escapeText(new Date(entry.occurred_at).toLocaleString("zh-CN"))}</time></div>
+            <div class="diary-entry-values">${entry.severity == null ? "主观影响程度未记录" : `用户自述：${entry.severity}/10（${symptomImpactLabel(entry.severity)}）`}${entry.duration_minutes == null ? "" : ` · 持续 ${entry.duration_minutes} 分钟`}</div>
             ${entry.notes ? `<p>${escapeText(entry.notes)}</p>` : ""}
             <div class="diary-entry-actions"><button type="button" class="btn-link" data-diary-action="edit" data-entry-id="${escapeText(entry.id)}">编辑</button><button type="button" class="btn-link diary-delete" data-diary-action="delete" data-entry-id="${escapeText(entry.id)}">删除</button></div>
           </article>`).join("");
@@ -416,18 +430,28 @@
 
       const noteEntries = entries.filter((entry) => entry.notes && entry.notes.trim());
       el("diaryNoteSelections").innerHTML = noteEntries.length ? noteEntries.map((entry) => `
-        <label class="diary-note-choice"><input type="checkbox" data-summary-entry-id="${escapeText(entry.id)}" checked /><span>${escapeText(entry.symptom)} · ${escapeText(new Date(entry.occurred_at).toLocaleDateString())}: ${escapeText(entry.notes)}</span></label>`).join("") : "<span class=\"meta-text\">此日期范围内没有带备注的记录。</span>";
+        <label class="diary-note-choice"><input type="checkbox" data-summary-entry-id="${escapeText(entry.id)}" checked /><span>${escapeText(entry.symptom)} · ${escapeText(new Date(entry.occurred_at).toLocaleDateString("zh-CN"))}：${escapeText(entry.notes)}</span></label>`).join("") : "<span class=\"meta-text\">此日期范围内没有带备注的记录。</span>";
     };
 
     const loadDiary = async () => {
+      if (!patientSelect.value) {
+        el("diaryEntries").textContent = "请选择记录所属患者。";
+        return;
+      }
       const { start_date, end_date } = currentRange();
       if (start_date && end_date && start_date > end_date) throw new Error("开始日期必须早于或等于结束日期。");
       const query = new URLSearchParams();
       if (start_date) query.set("start_date", start_date);
       if (end_date) query.set("end_date", end_date);
+      query.set("patient_id", patientSelect.value);
+      if (symptomFilter.value) query.set("symptom", symptomFilter.value);
       const data = await request(`/api/symptom-diary/entries?${query}`);
       entries = data.entries;
       trends = data.trends;
+      symptoms = data.symptoms || [];
+      const selectedFilter = symptomFilter.value;
+      symptomFilter.innerHTML = `<option value="">全部症状</option>${symptoms.map((symptom) => `<option value="${escapeText(symptom)}">${escapeText(symptom)}</option>`).join("")}`;
+      if (symptoms.includes(selectedFilter)) symptomFilter.value = selectedFilter;
       const selectedBefore = el("diaryTrendSymptom").value;
       const symptomSelect = el("diaryTrendSymptom");
       symptomSelect.innerHTML = trends.length
@@ -446,6 +470,7 @@
       const severityRaw = el("diarySeverity").value;
       const payload = {
         symptom: el("diarySymptom").value.trim(),
+        patient_id: patientSelect.value,
         occurred_at: el("diaryOccurredAt").value,
         severity: severityRaw === "" ? null : Number(severityRaw),
         duration_minutes: durationRaw === "" ? null : Number(durationRaw),
@@ -453,7 +478,9 @@
       };
       status.textContent = "正在保存…";
       try {
-        const data = await request(editingId ? `/api/symptom-diary/entries/${encodeURIComponent(editingId)}` : "/api/symptom-diary/entries", {
+        if (!payload.patient_id) throw new Error("请先选择记录所属患者。");
+        const patientQuery = `?patient_id=${encodeURIComponent(payload.patient_id)}`;
+        const data = await request(editingId ? `/api/symptom-diary/entries/${encodeURIComponent(editingId)}${patientQuery}` : "/api/symptom-diary/entries", {
           method: editingId ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -468,6 +495,14 @@
 
     el("cancelDiaryEditBtn").addEventListener("click", resetEntryForm);
     el("loadDiaryBtn").addEventListener("click", () => {
+      loadDiary().catch((error) => { el("diaryEntryStatus").textContent = error.message; });
+    });
+    symptomFilter.addEventListener("change", () => {
+      loadDiary().catch((error) => { el("diaryEntryStatus").textContent = error.message; });
+    });
+    patientSelect.addEventListener("change", () => {
+      resetEntryForm();
+      symptomFilter.value = "";
       loadDiary().catch((error) => { el("diaryEntryStatus").textContent = error.message; });
     });
     el("diaryTrendSymptom").addEventListener("change", renderChart);
@@ -490,7 +525,7 @@
       }
       if (!window.confirm(`删除 ${entry.symptom} 的这条日记记录？`)) return;
       try {
-        await request(`/api/symptom-diary/entries/${encodeURIComponent(entry.id)}`, { method: "DELETE" });
+        await request(`/api/symptom-diary/entries/${encodeURIComponent(entry.id)}?patient_id=${encodeURIComponent(patientSelect.value)}`, { method: "DELETE" });
         el("diaryEntryStatus").textContent = "记录已删除。";
         await loadDiary();
       } catch (error) {
@@ -500,7 +535,7 @@
 
     el("exportDiarySummaryBtn").addEventListener("click", async () => {
       const status = el("diarySummaryStatus");
-      const { start_date, end_date } = currentRange();
+      const { patient_id, start_date, end_date } = currentRange();
       const selected_entry_ids = [...el("diaryNoteSelections").querySelectorAll("input:checked")]
         .map((input) => input.dataset.summaryEntryId);
       status.textContent = "正在生成摘要…";
@@ -508,7 +543,7 @@
         const data = await request("/api/symptom-diary/summary", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ start_date, end_date, selected_entry_ids })
+          body: JSON.stringify({ patient_id, start_date, end_date, selected_entry_ids })
         });
         el("diarySummaryPreview").textContent = data.markdown;
         el("diarySummaryPreview").hidden = false;
@@ -516,7 +551,7 @@
         summaryUrl = URL.createObjectURL(new Blob([data.markdown], { type: "text/markdown;charset=utf-8" }));
         const link = document.createElement("a");
         link.href = summaryUrl;
-        link.download = `symptom-visit-summary-${start_date}-to-${end_date}.md`;
+        link.download = `症状日记就诊摘要-${start_date}-至-${end_date}.md`;
         link.click();
         status.textContent = "患者自述摘要已下载。";
       } catch (error) {
@@ -524,7 +559,42 @@
       }
     });
 
-    loadDiary().catch((error) => { el("diaryEntryStatus").textContent = `无法加载症状日记：${error.message}`; });
+    const exportQuery = (format) => {
+      const { patient_id, start_date, end_date } = currentRange();
+      if (!patient_id || !start_date || !end_date) throw new Error("请选择患者和完整的开始、结束日期。");
+      const query = new URLSearchParams({ patient_id, start_date, end_date, format });
+      if (symptomFilter.value) query.set("symptom", symptomFilter.value);
+      return `/api/symptom-diary/export?${query}`;
+    };
+    el("printDiaryBtn").addEventListener("click", () => {
+      try {
+        window.open(exportQuery("html"), "_blank");
+      } catch (error) {
+        el("diaryEntryStatus").textContent = error.message;
+      }
+    });
+    el("exportDiaryCsvBtn").addEventListener("click", () => {
+      try {
+        const link = document.createElement("a");
+        link.href = exportQuery("csv");
+        link.download = `症状日记-${startDate.value}-至-${endDate.value}.csv`;
+        link.click();
+      } catch (error) {
+        el("diaryEntryStatus").textContent = error.message;
+      }
+    });
+    request("/api/symptom-diary/patients")
+      .then((data) => {
+        const patients = data.patients || [];
+        patientSelect.innerHTML = patients.length
+          ? patients.map((patient) => `<option value="${escapeText(patient.patient_id)}">${escapeText(patient.name)}</option>`).join("")
+          : "<option value=\"\">暂无可选患者</option>";
+        if (patients.length) loadDiary();
+      })
+      .catch((error) => {
+        patientSelect.innerHTML = "<option value=\"\">无法加载患者</option>";
+        el("diaryEntryStatus").textContent = `无法加载症状日记患者列表：${error.message}`;
+      });
   }
 
   function initTreatmentTimeline() {

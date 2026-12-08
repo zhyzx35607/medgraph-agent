@@ -1,10 +1,7 @@
-# Synthetic symptom diary
+# 症状日记虚构示例
 
-[`sample-entries.json`](sample-entries.json) contains fictional observations for
-demonstration and software checks only. It includes repeated headache entries
-over several dates and a nausea entry without a severity rating. The notes are
-written from the observer's point of view; they do not describe a real person.
+`sample-entries.json` 中的头痛、恶心、日期、分数和说明均为完全虚构的演示内容，不对应任何真实患者。示例覆盖三天内的两类症状，并展示同一天可以记录多次发作。
 
-Use the dates to try a visit summary for 2026-04-01 through 2026-04-06. The
-summary should report patient observations and should not generate a diagnosis
-or treatment recommendation.
+`severity` 是可选的 0–10 分用户自述影响程度：0 表示当时没有影响，10 表示影响极大；它不是医学测量或诊断依据。缺少该字段表示没有评分。`occurred_at` 使用 ISO 8601 UTC 时间，`duration_minutes` 表示持续分钟数，`notes` 保存补充说明。
+
+此 JSON 仅用于说明记录字段，不是导入命令的输入文件。实际使用时，可在虚构患者林岚的患者详情中打开“症状日记”表单逐条录入；选择 2026-04-01 至 2026-04-06 可查看趋势与原始记录，并按需打印或导出 CSV。导出的日记只包含所选的用户原始记录，不会生成诊断或用药建议。

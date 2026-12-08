@@ -1,32 +1,40 @@
 {
-  "notice": "Synthetic example only; these are not real patient observations.",
+  "notice": "完全虚构的症状日记示例，不对应任何真实患者。",
   "entries": [
     {
-      "symptom": "Headache",
+      "symptom": "头痛",
       "occurred_at": "2026-04-01T08:30:00Z",
       "severity": 3,
       "duration_minutes": 30,
-      "notes": "After a long video call."
+      "notes": "视频会议较久后出现。"
     },
     {
-      "symptom": "Headache",
+      "symptom": "头痛",
       "occurred_at": "2026-04-03T14:15:00Z",
       "severity": 6,
       "duration_minutes": 60,
-      "notes": "More noticeable in bright light."
+      "notes": "光线较亮时感觉更明显。"
     },
     {
-      "symptom": "Headache",
+      "symptom": "头痛",
+      "occurred_at": "2026-04-03T19:40:00Z",
+      "severity": 4,
+      "duration_minutes": 25,
+      "notes": "晚些时候再次出现，休息后缓解。"
+    },
+    {
+      "symptom": "恶心",
+      "occurred_at": "2026-04-03T18:20:00Z",
+      "severity": 2,
+      "duration_minutes": 10,
+      "notes": "乘车回家途中开始。"
+    },
+    {
+      "symptom": "头痛",
       "occurred_at": "2026-04-06T10:00:00Z",
       "severity": 2,
       "duration_minutes": 20,
-      "notes": "Brief; I rested afterward."
-    },
-    {
-      "symptom": "Nausea",
-      "occurred_at": "2026-04-04T18:20:00Z",
-      "duration_minutes": 10,
-      "notes": "Started during the bus ride home."
+      "notes": "持续时间较短，之后休息了一会儿。"
     }
   ]
 }

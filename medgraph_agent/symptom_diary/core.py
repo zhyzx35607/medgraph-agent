@@ -16,6 +16,7 @@ from uuid import uuid4
 @dataclass(frozen=True)
 class SymptomObservation:
     id: str
+    patient_id: str
     symptom: str
     occurred_at: str
     duration_minutes: int | None
@@ -117,6 +118,7 @@ def _validate_duration(value: int | None) -> int | None:
 def _observation(row: sqlite3.Row) -> SymptomObservation:
     return SymptomObservation(
         id=row["id"],
+        patient_id=row["patient_id"],
         symptom=row["symptom"],
         occurred_at=row["occurred_at"],
         duration_minutes=row["duration_minutes"],
@@ -137,6 +139,7 @@ class SymptomDiary:
             connection.execute(
                 """CREATE TABLE IF NOT EXISTS symptom_observations (
                     id TEXT PRIMARY KEY,
+                    patient_id TEXT NOT NULL DEFAULT 'unassigned',
                     symptom TEXT NOT NULL,
                     occurred_at TEXT NOT NULL,
                     duration_minutes INTEGER,
@@ -148,9 +151,17 @@ class SymptomDiary:
                     CHECK (severity IS NULL OR severity BETWEEN 0 AND 10)
                 )"""
             )
+            columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(symptom_observations)")
+            }
+            if "patient_id" not in columns:
+                connection.execute(
+                    "ALTER TABLE symptom_observations "
+                    "ADD COLUMN patient_id TEXT NOT NULL DEFAULT 'unassigned'"
+                )
             connection.execute(
-                "CREATE INDEX IF NOT EXISTS symptom_observations_date "
-                "ON symptom_observations(occurred_at, symptom)"
+                "CREATE INDEX IF NOT EXISTS symptom_observations_patient_date "
+                "ON symptom_observations(patient_id, occurred_at, symptom)"
             )
         self.db_path.chmod(0o600)
 
@@ -166,9 +177,11 @@ class SymptomDiary:
         duration_minutes: int | None = None,
         severity: int | None = None,
         notes: str = "",
+        patient_id: str = "unassigned",
     ) -> SymptomObservation:
         entry = SymptomObservation(
             id=str(uuid4()),
+            patient_id=str(patient_id).strip() or "unassigned",
             symptom=_validate_symptom(symptom),
             occurred_at=_parse_occurrence(occurred_at),
             duration_minutes=_validate_duration(duration_minutes),
@@ -180,28 +193,31 @@ class SymptomDiary:
         with closing(self._connect()) as connection, connection:
             connection.execute(
                 """INSERT INTO symptom_observations
-                   (id, symptom, occurred_at, duration_minutes, severity, notes, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                   (id, patient_id, symptom, occurred_at, duration_minutes, severity, notes, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
-                    entry.id, entry.symptom, entry.occurred_at, entry.duration_minutes,
+                    entry.id, entry.patient_id, entry.symptom, entry.occurred_at, entry.duration_minutes,
                     entry.severity, entry.notes, entry.created_at, entry.updated_at,
                 ),
             )
         return entry
 
-    def get(self, entry_id: str) -> SymptomObservation | None:
+    def get(self, entry_id: str, patient_id: str = "unassigned") -> SymptomObservation | None:
         with closing(self._connect()) as connection, connection:
             row = connection.execute(
-                "SELECT * FROM symptom_observations WHERE id = ?", (entry_id,)
+                "SELECT * FROM symptom_observations WHERE id = ? AND patient_id = ?",
+                (entry_id, patient_id),
             ).fetchone()
         return _observation(row) if row else None
 
-    def update(self, entry_id: str, **changes: Any) -> SymptomObservation | None:
+    def update(
+        self, entry_id: str, patient_id: str = "unassigned", **changes: Any
+    ) -> SymptomObservation | None:
         allowed = {"symptom", "occurred_at", "duration_minutes", "severity", "notes"}
         unknown = changes.keys() - allowed
         if unknown:
             raise ValueError(f"unsupported fields: {', '.join(sorted(unknown))}")
-        current = self.get(entry_id)
+        current = self.get(entry_id, patient_id)
         if current is None:
             return None
         values: dict[str, Any] = {
@@ -222,19 +238,22 @@ class SymptomDiary:
             result = connection.execute(
                 """UPDATE symptom_observations
                    SET symptom = ?, occurred_at = ?, duration_minutes = ?, severity = ?, notes = ?, updated_at = ?
-                   WHERE id = ?""",
+                   WHERE id = ? AND patient_id = ?""",
                 (
                     values["symptom"], values["occurred_at"], values["duration_minutes"],
-                    values["severity"], values["notes"], updated_at, entry_id,
+                    values["severity"], values["notes"], updated_at, entry_id, patient_id,
                 ),
             )
             if not result.rowcount:
                 return None
-        return self.get(entry_id)
+        return self.get(entry_id, patient_id)
 
-    def delete(self, entry_id: str) -> bool:
+    def delete(self, entry_id: str, patient_id: str = "unassigned") -> bool:
         with closing(self._connect()) as connection, connection:
-            result = connection.execute("DELETE FROM symptom_observations WHERE id = ?", (entry_id,))
+            result = connection.execute(
+                "DELETE FROM symptom_observations WHERE id = ? AND patient_id = ?",
+                (entry_id, patient_id),
+            )
         return bool(result.rowcount)
 
     def list_entries(
@@ -242,10 +261,11 @@ class SymptomDiary:
         start_date: str | date | None = None,
         end_date: str | date | None = None,
         symptom: str | None = None,
+        patient_id: str = "unassigned",
     ) -> list[SymptomObservation]:
         start, end = _date_range(start_date, end_date)
-        clauses: list[str] = []
-        params: list[Any] = []
+        clauses: list[str] = ["patient_id = ?"]
+        params: list[Any] = [patient_id]
         if start:
             clauses.append("substr(occurred_at, 1, 10) >= ?")
             params.append(start)
@@ -269,11 +289,14 @@ class SymptomDiary:
         symptom: str,
         start_date: str | date | None = None,
         end_date: str | date | None = None,
+        patient_id: str = "unassigned",
     ) -> list[dict[str, str | int]]:
         """Return severity points carrying the source entry ID used by the diary list."""
         return [
             {"id": entry.id, "occurred_at": entry.occurred_at, "severity": entry.severity}
-            for entry in self.list_entries(start_date, end_date, symptom)
+            for entry in self.list_entries(
+                start_date, end_date, symptom, patient_id=patient_id
+            )
             if entry.severity is not None
         ]
 
@@ -333,6 +356,7 @@ def _as_observation(row: object) -> SymptomObservation:
         return row
     return SymptomObservation(
         id=str(_field(row, "id", "")),
+        patient_id=str(_field(row, "patient_id", "unassigned")),
         symptom=str(_field(row, "symptom", "")),
         occurred_at=_parse_occurrence(_field(row, "occurred_at")),
         duration_minutes=_field(row, "duration_minutes"),
@@ -345,7 +369,9 @@ def _as_observation(row: object) -> SymptomObservation:
 
 def _describe(entry: SymptomObservation) -> str:
     values = [entry.occurred_at]
-    values.append(f"severity {entry.severity}/10" if entry.severity is not None else "severity not recorded")
+    values.append(
+        f"用户自述程度 {entry.severity}/10" if entry.severity is not None else "用户自述程度未记录"
+    )
     values.append(
         f"duration {entry.duration_minutes} minutes"
         if entry.duration_minutes is not None else "duration not recorded"
@@ -356,22 +382,22 @@ def _describe(entry: SymptomObservation) -> str:
 def render_visit_summary(summary: SymptomVisitSummary) -> str:
     """Render a deterministic plain-text export made only from recorded observations."""
     lines = [
-        "Patient-reported symptom summary",
-        f"Date range: {summary.start_date} to {summary.end_date}",
-        f"Total observations: {summary.entry_count}",
+        "症状日记（用户自述）",
+        f"日期范围：{summary.start_date} 至 {summary.end_date}",
+        f"记录总数：{summary.entry_count}",
     ]
     if not summary.symptoms:
-        lines.extend(("", "No observations were recorded in this date range."))
+        lines.extend(("", "此日期范围内没有记录。"))
     for section in summary.symptoms:
         lines.extend((
             "",
             f"{section.symptom}",
-            f"Entries: {section.entry_count}",
-            f"First observation: {_describe(section.first)}",
-            f"Latest observation: {_describe(section.latest)}",
+            f"记录次数：{section.entry_count}",
+            f"首次记录：{_describe(section.first)}",
+            f"最近记录：{_describe(section.latest)}",
         ))
         if section.selected_notes:
-            lines.append("Selected notes:")
+            lines.append("已选择的备注：")
             for entry in section.selected_notes:
                 lines.append(f"- {entry.occurred_at}: {entry.notes}")
     return "\n".join(lines) + "\n"

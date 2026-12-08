@@ -323,6 +323,26 @@ select:focus {
 .lab-trend-qualitative { margin-top: 10px; padding: 9px; border-left: 3px solid #7c83bc; background: #f7f7ff; }
 .lab-trend-qualitative h3 { margin: 0 0 6px; font-size: 13px; }
 .lab-trend-empty { margin: 6px 0; color: var(--muted); font-size: 12px; }
+.lab-entry-tools { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+.lab-entry-tools > summary { color: var(--primary); cursor: pointer; font-size: 13px; font-weight: 700; }
+.lab-entry-workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.lab-entry-form { min-width: 0; padding: 11px; border: 1px solid var(--border); border-radius: 8px; background: #fbfdff; }
+.lab-entry-form h3 { margin: 0 0 6px; font-size: 14px; }
+.lab-entry-form > label { display: grid; gap: 4px; margin: 8px 0; font-size: 12px; font-weight: 600; }
+.lab-entry-form input { min-width: 0; width: 100%; }
+.lab-entry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 8px 0; }
+.lab-entry-fields label, .lab-edit-fields label { display: grid; min-width: 0; gap: 4px; color: #334155; font-size: 11.5px; font-weight: 600; }
+.lab-entry-fields input, .lab-edit-fields input { width: 100%; min-width: 0; font-size: 12px; }
+.lab-entry-reference-text { grid-column: 1 / -1; }
+.lab-entry-form .btn-primary, .lab-entry-form .btn-secondary { flex: 0 0 auto; }
+.lab-synonym-form { grid-column: 1 / -1; }
+.lab-synonym-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
+.lab-csv-preview { max-width: 100%; overflow: auto; }
+.lab-csv-preview .lab-trend-table { min-width: 700px; }
+.lab-edit-fields { display: grid; grid-template-columns: repeat(4, minmax(100px, 1fr)); gap: 7px; }
+.lab-edit-form .action-bar { margin-top: 8px; }
+.lab-edit-form .btn-primary, .lab-edit-form .btn-secondary { flex: 0 0 auto; }
+.lab-trend-table td .btn-link { padding: 0; }
 
 .patient-brief-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }
 .patient-brief-panel { border-color: #b7c8df; }
@@ -440,6 +460,27 @@ select:focus {
   .lab-trend-controls label, .lab-trend-controls input, .lab-trend-controls select { width: 100%; }
   .lab-trend-controls .btn-primary, .lab-trend-controls .btn-secondary { flex: 1 1 auto; text-align: center; }
   .lab-trend-chart { min-width: 680px; }
+  .lab-entry-workspace { grid-template-columns: minmax(0, 1fr); }
+  .lab-synonym-form { grid-column: auto; }
+  .lab-entry-fields, .lab-synonym-fields { grid-template-columns: minmax(0, 1fr); }
+  .lab-edit-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  #labResultTrendPanel, #labResultTrendPanel * { visibility: visible !important; }
+  #labResultTrendPanel {
+    position: absolute; inset: 0; display: block; width: 100%; margin: 0; padding: 0;
+    border: 0; box-shadow: none; background: #fff;
+  }
+  #labResultTrendPanel .lab-entry-tools, #labResultTrendPanel .lab-trend-controls,
+  #labResultTrendPanel #labTrendStatus, #labResultTrendPanel .lab-edit-record { display: none !important; }
+  #labResultTrendPanel .lab-trend-results { display: block; }
+  #labResultTrendPanel .lab-trend-unit, #labResultTrendPanel .lab-trend-table-section { break-inside: avoid; margin-bottom: 10px; }
+  #labResultTrendPanel .lab-trend-chart-scroll, #labResultTrendPanel .lab-trend-table-scroll { overflow: visible; }
+  #labResultTrendPanel .lab-trend-chart { width: 100%; min-width: 0; max-width: 100%; }
+  #labResultTrendPanel .lab-trend-table { min-width: 0; font-size: 9px; }
+  #labResultTrendPanel .lab-trend-table th, #labResultTrendPanel .lab-trend-table td { padding: 4px; }
 }
 
 .btn-primary {

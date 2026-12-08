@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import os
+import tempfile
 import threading
 import uuid
 from dataclasses import replace
 from datetime import date, datetime, timezone
+from datetime import date as Date
 from html import escape
 from io import StringIO
 from pathlib import Path
@@ -29,6 +32,7 @@ from medgraph_agent.family_history import render_markdown as render_family_histo
 from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.lab_result_trends import export_csv as export_lab_results_csv
 from medgraph_agent.lab_result_trends import load_sample_dataset, select_results
+from medgraph_agent.lab_trends.core import load_results
 from medgraph_agent.medication_timeline import (
     MedicationTimelineStore,
     parse_medication_records,
@@ -77,6 +81,44 @@ class CohortQueryRequest(BaseModel):
 class TreatmentTimelineRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1_000_000)
     source: str = Field(default="", max_length=500)
+
+
+class LabResultEntryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    date: Date
+    analyte: str = Field(min_length=1, max_length=240)
+    value: str | float | None = None
+    unit: str = Field(default="", max_length=80)
+    reference_low: float | None = None
+    reference_high: float | None = None
+    reference_text: str = Field(default="", max_length=240)
+
+
+class LabResultEntryEditRequest(BaseModel):
+    date: Date | None = None
+    analyte: str | None = Field(default=None, min_length=1, max_length=240)
+    value: str | float | None = None
+    unit: str | None = Field(default=None, max_length=80)
+    reference_low: float | None = None
+    reference_high: float | None = None
+    reference_text: str | None = Field(default=None, max_length=240)
+
+
+class LabResultCsvPreviewRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    csv_text: str = Field(min_length=1, max_length=5_000_000)
+    filename: str = Field(default="检验记录.csv", max_length=240)
+
+
+class LabResultCsvSaveRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    preview_id: str = Field(min_length=1, max_length=120)
+
+
+class LabResultSynonymRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    source_analyte: str = Field(min_length=1, max_length=240)
+    target_analyte: str = Field(min_length=1, max_length=240)
 
 
 class MedicationNoteRequest(BaseModel):
@@ -189,6 +231,7 @@ def create_app(
     llm_transport: httpx.AsyncBaseTransport | None = None,
     report_glossary_path: Path | None = None,
     medication_notes_path: Path | None = None,
+    lab_trends_path: Path | None = None,
 ) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -238,6 +281,183 @@ def create_app(
         ),
     )
     application.state.lab_trend_dataset = load_sample_dataset()
+    for record in application.state.lab_trend_dataset["records"]:
+        record["record_id"] = f"fixture-{record['source_row']}"
+        record["original_analyte"] = record["analyte"]
+    application.state.lab_import_previews = {}
+    application.state.lab_trend_lock = threading.Lock()
+    application.state.lab_trend_path = lab_trends_path or Path(
+        os.environ.get(
+            "MEDGRAPH_LAB_RESULT_TRENDS_PATH",
+            Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+            / "medgraph-agent"
+            / "lab-result-trends.json",
+        )
+    )
+    lab_storage_path = application.state.lab_trend_path
+    if lab_storage_path.exists():
+        os.chmod(lab_storage_path, 0o600)
+        stored_lab_data = json.loads(lab_storage_path.read_text(encoding="utf-8"))
+        if not isinstance(stored_lab_data, dict):
+            raise ValueError(f"{lab_storage_path}: stored lab trends must be an object")
+        custom_records = stored_lab_data.get("records", [])
+        synonyms = stored_lab_data.get("synonyms", {})
+        if not isinstance(custom_records, list) or any(
+            not isinstance(record, dict) for record in custom_records
+        ):
+            raise ValueError(f"{lab_storage_path}: stored lab records must be an array")
+        if not isinstance(synonyms, dict) or any(
+            not isinstance(key, str) or not isinstance(value, str)
+            for key, value in synonyms.items()
+        ):
+            raise ValueError(f"{lab_storage_path}: stored lab synonyms must be a string map")
+    else:
+        custom_records = []
+        synonyms = {}
+    application.state.lab_trend_custom_records = custom_records
+    application.state.lab_trend_synonyms = synonyms
+
+    def persist_lab_trends() -> None:
+        path = application.state.lab_trend_path
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        temporary_path = path.with_suffix(path.suffix + ".tmp")
+        file_descriptor = os.open(
+            temporary_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600
+        )
+        with os.fdopen(file_descriptor, "w", encoding="utf-8") as storage_file:
+            json.dump(
+                {
+                    "records": application.state.lab_trend_custom_records,
+                    "synonyms": application.state.lab_trend_synonyms,
+                },
+                storage_file,
+                ensure_ascii=False,
+                indent=2,
+            )
+        os.replace(temporary_path, path)
+        os.chmod(path, 0o600)
+
+    def all_lab_trend_records() -> list[dict]:
+        return [
+            *application.state.lab_trend_dataset["records"],
+            *application.state.lab_trend_custom_records,
+        ]
+
+    def effective_lab_analyte(analyte: str) -> str:
+        current = analyte
+        visited = set()
+        while current in application.state.lab_trend_synonyms and current not in visited:
+            visited.add(current)
+            current = application.state.lab_trend_synonyms[current]
+        return current
+
+    def displayed_lab_records() -> list[dict]:
+        displayed = []
+        for source_record in all_lab_trend_records():
+            record = dict(source_record)
+            original = str(
+                record.get("analyte_original")
+                or record.get("original_analyte")
+                or record["analyte"]
+            )
+            record["original_analyte"] = original
+            record["analyte_original"] = original
+            record["analyte"] = effective_lab_analyte(original)
+            displayed.append(record)
+        return displayed
+
+    def normalized_lab_record(
+        *,
+        record_id: str,
+        patient_id: str,
+        sample_date: str,
+        analyte: str,
+        value: str | float | None,
+        unit: str,
+        reference_low: float | None,
+        reference_high: float | None,
+        reference_text: str,
+        report_id: str,
+        report_title: str,
+        source_row: str,
+        source_quote: str,
+        source_kind: str,
+        original_source_row: str = "",
+    ) -> dict:
+        original_analyte = analyte.strip()
+        if not original_analyte:
+            raise ValueError("analyte is required")
+        normalized_value = None
+        qualitative_value = ""
+        if value is not None and str(value).strip().lower() not in {
+            "",
+            "na",
+            "n/a",
+            "null",
+            "none",
+            "--",
+            "—",
+            ".",
+        }:
+            try:
+                normalized_value = float(value)
+            except (TypeError, ValueError):
+                qualitative_value = str(value).strip()
+            else:
+                if not math.isfinite(normalized_value):
+                    raise ValueError("value must be finite")
+        low = None if reference_low is None else float(reference_low)
+        high = None if reference_high is None else float(reference_high)
+        if (low is not None and not math.isfinite(low)) or (
+            high is not None and not math.isfinite(high)
+        ):
+            raise ValueError("reference bounds must be finite")
+        if low is not None and high is not None and low > high:
+            raise ValueError("reference_low must not exceed reference_high")
+        unit = unit.strip()
+        if reference_text.strip():
+            reference_display = reference_text.strip()
+        elif low is not None and high is not None:
+            reference_display = f"{low:g}–{high:g}{f' {unit}' if unit else ''}"
+        else:
+            reference_display = "—"
+        if normalized_value is None or low is None or high is None:
+            status = "unknown"
+        elif normalized_value < low:
+            status = "low"
+        elif normalized_value > high:
+            status = "high"
+        else:
+            status = "in_range"
+        result_text = qualitative_value or (
+            "—" if normalized_value is None else f"{normalized_value:g}"
+        )
+        return {
+            "record_id": record_id,
+            "patient_id": patient_id,
+            "date": sample_date,
+            "analyte": original_analyte,
+            "original_analyte": original_analyte,
+            "analyte_original": original_analyte,
+            "value": normalized_value,
+            "qualitative_value": qualitative_value,
+            "result_text": result_text,
+            "result_kind": "numeric" if normalized_value is not None else (
+                "qualitative" if qualitative_value else "missing"
+            ),
+            "unit": unit,
+            "reference_low": low,
+            "reference_high": high,
+            "reference_text": reference_text.strip(),
+            "reference_display": reference_display,
+            "status": status,
+            "report_id": report_id,
+            "report_title": report_title,
+            "source_row": source_row,
+            "original_source_row": original_source_row,
+            "source_quote": source_quote,
+            "source_kind": source_kind,
+        }
 
     def family_history_store() -> FamilyHistoryStore:
         return FamilyHistoryStore(default_store_path())
@@ -278,14 +498,238 @@ def create_app(
         if patient_id != patient["patient_id"]:
             raise HTTPException(status_code=404, detail="未找到所选患者")
         try:
-            return select_results(
-                application.state.lab_trend_dataset["records"],
-                analyte=analyte,
+            records = select_results(
+                displayed_lab_records(),
                 start_date=start_date.isoformat() if start_date else None,
                 end_date=end_date.isoformat() if end_date else None,
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return [record for record in records if not analyte or record["analyte"] == analyte]
+
+    def require_lab_patient(patient_id: str) -> None:
+        if patient_id != application.state.lab_trend_dataset["patient"]["patient_id"]:
+            raise HTTPException(status_code=404, detail="未找到所选患者")
+
+    def lab_source_url(request: Request, record: dict) -> dict:
+        return {
+            **record,
+            "source_url": str(
+                request.url_for("lab_result_trend_source", source_row=record["source_row"])
+            ),
+        }
+
+    def lab_source_quote(record: dict) -> str:
+        value = record["result_text"]
+        unit = f" {record['unit']}" if record["unit"] else ""
+        reference = record["reference_display"]
+        reference_note = f"；本次报告参考范围：{reference}" if reference != "—" else ""
+        return (
+            f"采样日期：{record['date']}\n{record['original_analyte']}：{value}{unit}"
+            f"{reference_note}。"
+        )
+
+    @application.post("/api/lab-result-trends/entries")
+    def create_lab_result_entry(
+        request: Request, entry_request: LabResultEntryRequest
+    ) -> dict:
+        require_lab_patient(entry_request.patient_id)
+        record_id = uuid.uuid4().hex
+        try:
+            record = normalized_lab_record(
+                record_id=record_id,
+                patient_id=entry_request.patient_id,
+                sample_date=entry_request.date.isoformat(),
+                analyte=entry_request.analyte,
+                value=entry_request.value,
+                unit=entry_request.unit,
+                reference_low=entry_request.reference_low,
+                reference_high=entry_request.reference_high,
+                reference_text=entry_request.reference_text,
+                report_id=f"manual-{record_id}",
+                report_title="手动录入",
+                source_row=f"manual-{record_id}",
+                source_quote="",
+                source_kind="manual",
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        record["source_quote"] = lab_source_quote(record)
+        with application.state.lab_trend_lock:
+            application.state.lab_trend_custom_records.append(record)
+            persist_lab_trends()
+        return {"record": lab_source_url(request, {**record, "analyte": effective_lab_analyte(record["original_analyte"])})}
+
+    @application.patch("/api/lab-result-trends/entries/{record_id}")
+    def edit_lab_result_entry(
+        request: Request, record_id: str, edit_request: LabResultEntryEditRequest
+    ) -> dict:
+        record = next(
+            (
+                item
+                for item in application.state.lab_trend_custom_records
+                if item["record_id"] == record_id
+            ),
+            None,
+        )
+        if record is None:
+            raise HTTPException(status_code=404, detail="未找到可编辑的手动或导入记录")
+        changes = edit_request.model_dump(exclude_unset=True)
+        current = dict(record)
+        current.update(
+            {
+                key: value.isoformat() if isinstance(value, date) else value
+                for key, value in changes.items()
+            }
+        )
+        try:
+            updated = normalized_lab_record(
+                record_id=record_id,
+                patient_id=str(current["patient_id"]),
+                sample_date=str(current["date"]),
+                analyte=str(
+                    changes.get(
+                        "analyte",
+                        current.get("analyte_original")
+                        or current.get("original_analyte")
+                        or current["analyte"],
+                    )
+                ),
+                value=(
+                    changes["value"]
+                    if "value" in changes
+                    else current.get("qualitative_value") or current.get("value")
+                ),
+                unit=str(changes.get("unit", current.get("unit")) or ""),
+                reference_low=changes.get("reference_low", current.get("reference_low")),
+                reference_high=changes.get("reference_high", current.get("reference_high")),
+                reference_text=str(
+                    changes.get("reference_text", current.get("reference_text")) or ""
+                ),
+                report_id=str(current["report_id"]),
+                report_title=str(current["report_title"]),
+                source_row=str(current["source_row"]),
+                source_quote=str(current.get("source_quote") or ""),
+                source_kind=str(current.get("source_kind") or "import"),
+                original_source_row=str(current.get("original_source_row") or ""),
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if updated["source_kind"] == "manual":
+            updated["source_quote"] = lab_source_quote(updated)
+        with application.state.lab_trend_lock:
+            record.clear()
+            record.update(updated)
+            persist_lab_trends()
+        return {"record": lab_source_url(request, {**updated, "analyte": effective_lab_analyte(updated["original_analyte"])})}
+
+    @application.post("/api/lab-result-trends/import/preview")
+    def preview_lab_result_csv(preview_request: LabResultCsvPreviewRequest) -> dict:
+        require_lab_patient(preview_request.patient_id)
+        filename = Path(preview_request.filename).name.strip() or "检验记录.csv"
+        if not filename.lower().endswith(".csv"):
+            raise HTTPException(status_code=422, detail="仅支持 CSV 文件预览")
+        preview_id = uuid.uuid4().hex
+        try:
+            with tempfile.TemporaryDirectory(prefix="medgraph-lab-preview-") as temporary_dir:
+                source_path = Path(temporary_dir) / "input.csv"
+                source_path.write_text(preview_request.csv_text, encoding="utf-8")
+                parsed_results = load_results(source_path)
+            if not parsed_results:
+                raise ValueError("CSV 中没有检验记录")
+            preview_records = []
+            for index, parsed in enumerate(parsed_results, start=1):
+                raw = parsed.raw
+                raw_value = raw.get("value")
+                if isinstance(raw_value, str) and raw_value.strip():
+                    value: str | float | None = raw_value
+                else:
+                    value = parsed.value if parsed.value is not None else raw_value
+                source_row = str(raw.get("source_row") or raw.get("row_id") or parsed.source_row)
+                record = normalized_lab_record(
+                    record_id=f"preview-{preview_id}-{index}",
+                    patient_id=preview_request.patient_id,
+                    sample_date=parsed.date,
+                    analyte=parsed.analyte,
+                    value=value,
+                    unit=parsed.unit,
+                    reference_low=parsed.reference_low,
+                    reference_high=parsed.reference_high,
+                    reference_text=str(raw.get("reference_text") or raw.get("reference_range") or ""),
+                    report_id=f"preview-{preview_id}",
+                    report_title=filename,
+                    source_row=source_row,
+                    source_quote=json.dumps(raw, ensure_ascii=False, sort_keys=True),
+                    source_kind="import",
+                    original_source_row=source_row,
+                )
+                record["analyte"] = effective_lab_analyte(record["original_analyte"])
+                preview_records.append(record)
+        except (OSError, TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        application.state.lab_import_previews[preview_id] = {
+            "patient_id": preview_request.patient_id,
+            "filename": filename,
+            "records": preview_records,
+        }
+        return {"preview_id": preview_id, "records": preview_records}
+
+    @application.post("/api/lab-result-trends/import/save")
+    def save_lab_result_csv(
+        request: Request, save_request: LabResultCsvSaveRequest
+    ) -> dict:
+        require_lab_patient(save_request.patient_id)
+        preview = application.state.lab_import_previews.get(save_request.preview_id)
+        if preview is None or preview["patient_id"] != save_request.patient_id:
+            raise HTTPException(status_code=404, detail="CSV 预览已失效，请重新预览")
+        saved_records = []
+        for preview_record in preview["records"]:
+            record_id = uuid.uuid4().hex
+            record = dict(preview_record)
+            record.update(
+                {
+                    "record_id": record_id,
+                    "report_id": f"import-{record_id}",
+                    "source_row": f"import-{record_id}",
+                    "analyte": record["original_analyte"],
+                }
+            )
+            saved_records.append(record)
+        with application.state.lab_trend_lock:
+            application.state.lab_trend_custom_records.extend(saved_records)
+            persist_lab_trends()
+        del application.state.lab_import_previews[save_request.preview_id]
+        return {
+            "records": [
+                lab_source_url(request, {**record, "analyte": effective_lab_analyte(record["original_analyte"])})
+                for record in saved_records
+            ]
+        }
+
+    @application.post("/api/lab-result-trends/synonyms")
+    def merge_lab_result_synonyms(merge_request: LabResultSynonymRequest) -> dict:
+        require_lab_patient(merge_request.patient_id)
+        source = merge_request.source_analyte.strip()
+        target = merge_request.target_analyte.strip()
+        if not source or not target or source == target:
+            raise HTTPException(status_code=422, detail="请选择两个不同的检验项目名称")
+        known_names = {
+            str(record.get("original_analyte") or record["analyte"])
+            for record in all_lab_trend_records()
+        }
+        if source not in known_names or target not in known_names:
+            raise HTTPException(status_code=422, detail="待合并名称必须对应已有检验项目")
+        target_effective = effective_lab_analyte(target)
+        if target_effective == source:
+            raise HTTPException(status_code=422, detail="该合并会形成循环映射")
+        with application.state.lab_trend_lock:
+            synonyms = application.state.lab_trend_synonyms
+            for alias, mapped_target in list(synonyms.items()):
+                if effective_lab_analyte(mapped_target) == source:
+                    synonyms[alias] = target_effective
+            synonyms[source] = target_effective
+            persist_lab_trends()
+        return {"mapping": {"source_analyte": source, "target_analyte": target_effective}}
 
     @application.get("/api/lab-result-trends")
     def lab_result_trends(
@@ -295,21 +739,13 @@ def create_app(
         end_date: date | None = None,
         analyte: str = "",
     ) -> dict:
-        records = [
-            {
-                **record,
-                "source_url": str(
-                    request.url_for("lab_result_trend_source", source_row=record["source_row"])
-                ),
-            }
-            for record in lab_trend_records(patient_id, start_date, end_date, analyte)
-        ]
+        records = lab_trend_records(patient_id, start_date, end_date, analyte)
         return {
             "patient": application.state.lab_trend_dataset["patient"],
             "analytes": sorted(
-                {record["analyte"] for record in application.state.lab_trend_dataset["records"]}
+                {record["analyte"] for record in displayed_lab_records()}
             ),
-            "records": records,
+            "records": [lab_source_url(request, record) for record in records],
         }
 
     @application.get(
@@ -319,17 +755,19 @@ def create_app(
     )
     def lab_result_trend_source(source_row: str) -> PlainTextResponse:
         dataset = application.state.lab_trend_dataset
-        record = next(
-            (item for item in dataset["records"] if item["source_row"] == source_row), None
-        )
+        record = next((item for item in all_lab_trend_records() if item["source_row"] == source_row), None)
         if record is None:
             raise HTTPException(status_code=404, detail="未找到原始检验记录")
         report = next(
-            item for item in dataset["reports"] if item["report_id"] == record["report_id"]
+            (item for item in dataset["reports"] if item["report_id"] == record["report_id"]),
+            None,
         )
+        report_title = report["title"] if report else record["report_title"]
+        report_date = report["date"] if report else record["date"]
+        report_text = report["text"] if report else record["source_quote"]
         return PlainTextResponse(
-            f"{report['title']}\n采样日期：{report['date']}\n患者：{dataset['patient']['name']}\n\n"
-            f"{report['text']}\n\n当前记录：{record['source_row']}\n{record['source_quote']}"
+            f"{report_title}\n采样日期：{report_date}\n患者：{dataset['patient']['name']}\n\n"
+            f"{report_text}\n\n当前记录：{record['source_row']}\n{record['source_quote']}"
         )
 
     @application.get("/api/lab-result-trends/export")

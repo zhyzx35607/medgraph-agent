@@ -10,6 +10,9 @@
   let latestTimeline = null;
   let medicationTimelineState = { patientId: "", records: [], filters: {} };
   let labTrendRecordCount = 0;
+  let labTrendRecords = [];
+  let labCsvPreviewId = "";
+  let labCsvPreviewPatientId = "";
   let patientBriefHtmlUrl = "";
   let visitSummaryRecords = [];
   let visitSummaryEdits = {};
@@ -931,11 +934,14 @@
       : null;
   }
 
-  function labResultTable(records) {
+  function labResultTable(records, allowEdit = true) {
     const rows = records.map((record) => {
       const sourceLink = record.source_url
         ? `<a href="${escapeText(record.source_url)}" target="_blank" rel="noopener noreferrer">${escapeText(record.report_title)} · ${escapeText(record.source_row)} · 查看原始报告</a>`
         : `${escapeText(record.report_title)} · ${escapeText(record.source_row)}`;
+      const actions = allowEdit && record.record_id && ["manual", "import"].includes(record.source_kind)
+        ? `<td><button type="button" class="btn-link lab-edit-record" data-record-id="${escapeText(record.record_id)}">编辑</button></td>`
+        : "";
       return `<tr>
         <td>${escapeText(record.date)}</td>
         <td>${escapeText(record.result_text)}</td>
@@ -943,12 +949,14 @@
         <td>${escapeText(record.reference_display || "—")}</td>
         <td>${escapeText(record.result_kind === "qualitative" ? "定性结果" : record.result_kind === "missing" ? "未记录数值" : "数值")}</td>
         <td>${sourceLink}</td>
+        ${actions}
       </tr>`;
     }).join("");
+    const actionHeading = allowEdit && records.some((record) => ["manual", "import"].includes(record.source_kind)) ? "<th>操作</th>" : "";
     return `<section class="lab-trend-table-section">
       <h3>原始数值表</h3>
       <div class="lab-trend-table-scroll"><table class="lab-trend-table">
-        <thead><tr><th>采样日期</th><th>检验结果</th><th>单位</th><th>本次报告参考范围</th><th>结果类型</th><th>来源报告 / 原始记录</th></tr></thead>
+        <thead><tr><th>采样日期</th><th>检验结果</th><th>单位</th><th>本次报告参考范围</th><th>结果类型</th><th>来源报告 / 原始记录</th>${actionHeading}</tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
     </section>`;
@@ -1028,6 +1036,7 @@
 
   function renderLabTrend(records, analyte, patientName) {
     const output = el("labTrendResults");
+    labTrendRecords = records;
     if (!analyte) {
       output.innerHTML = "<p class='lab-trend-empty'>请选择或搜索一个检验指标。</p>";
       return;
@@ -1063,6 +1072,238 @@
     return params;
   }
 
+  async function labTrendJson(url, options = {}) {
+    const response = await fetch(url, options);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+    return result;
+  }
+
+  async function refreshLabTrendAnalytes() {
+    const patientId = el("labTrendPatient").value;
+    if (!patientId) return [];
+    const data = await labTrendJson(`/api/lab-result-trends?patient_id=${encodeURIComponent(patientId)}`);
+    const analytes = Array.isArray(data.analytes) ? data.analytes : [];
+    if (el("labTrendPatient").value !== patientId) return [];
+    el("labTrendAnalyteOptions").innerHTML = analytes.map((name) => `<option value="${escapeText(name)}"></option>`).join("");
+    return analytes;
+  }
+
+  async function updateLabTrendForSelectedPatient() {
+    const patientId = el("labTrendPatient").value;
+    const analytes = await refreshLabTrendAnalytes();
+    if (el("labTrendPatient").value !== patientId) return;
+    const analyteInput = el("labTrendAnalyte");
+    if (!analytes.includes(analyteInput.value.trim())) analyteInput.value = analytes[0] || "";
+    updateLabTrendExport([]);
+    if (analyteInput.value.trim()) {
+      await loadLabTrend();
+    } else {
+      el("labTrendResults").innerHTML = "<p class='lab-trend-empty'>此患者没有检验记录。</p>";
+      el("labTrendStatus").textContent = "此患者没有检验记录。";
+    }
+  }
+
+  function labEditableFields(record) {
+    return `<div class="lab-edit-fields">
+      <label>日期<input name="date" type="date" value="${escapeText(record.date || "")}" required></label>
+      <label>项目<input name="analyte" value="${escapeText(record.original_analyte || record.analyte || "")}" required></label>
+      <label>结果<input name="value" value="${escapeText(record.value ?? record.qualitative_value ?? "")}"></label>
+      <label>单位<input name="unit" value="${escapeText(record.unit || "")}"></label>
+      <label>参考下限<input name="reference_low" type="number" step="any" value="${escapeText(record.reference_low ?? "")}"></label>
+      <label>参考上限<input name="reference_high" type="number" step="any" value="${escapeText(record.reference_high ?? "")}"></label>
+      <label>报告参考范围文字<input name="reference_text" value="${escapeText(record.reference_text || "")}"></label>
+    </div>`;
+  }
+
+  function labValueFromInput(raw) {
+    const value = raw.trim();
+    if (!value) return "";
+    return Number.isFinite(Number(value)) ? Number(value) : value;
+  }
+
+  function labRecordPayload(form) {
+    const fields = new FormData(form);
+    const lowText = String(fields.get("reference_low") || "").trim();
+    const highText = String(fields.get("reference_high") || "").trim();
+    const low = lowText ? Number(lowText) : null;
+    const high = highText ? Number(highText) : null;
+    if ((lowText && !Number.isFinite(low)) || (highText && !Number.isFinite(high))) {
+      throw new Error("参考范围上下限必须是数字。");
+    }
+    if (low !== null && high !== null && low > high) throw new Error("参考下限不能高于上限。");
+    return {
+      date: String(fields.get("date") || "").trim(),
+      analyte: String(fields.get("analyte") || "").trim(),
+      value: labValueFromInput(String(fields.get("value") || "")),
+      unit: String(fields.get("unit") || "").trim(),
+      reference_low: low,
+      reference_high: high,
+      reference_text: String(fields.get("reference_text") || "").trim()
+    };
+  }
+
+  async function refreshAfterLabMutation(analyte) {
+    await refreshLabTrendAnalytes();
+    if (analyte) el("labTrendAnalyte").value = analyte;
+    if (el("labTrendAnalyte").value.trim()) await loadLabTrend();
+  }
+
+  function initLabEntryTools() {
+    const manualForm = el("labManualEntryForm");
+    const manualStatus = el("labManualEntryStatus");
+    manualForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      manualStatus.textContent = "正在保存…";
+      const button = manualForm.querySelector("button[type='submit']");
+      button.disabled = true;
+      try {
+        const payload = labRecordPayload(manualForm);
+        payload.patient_id = el("labTrendPatient").value;
+        if (!payload.patient_id) throw new Error("请选择患者。");
+        await labTrendJson("/api/lab-result-trends/entries", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        manualStatus.textContent = "记录已保存，原参考范围随本次结果保留。";
+        const analyte = payload.analyte;
+        manualForm.reset();
+        await refreshAfterLabMutation(analyte);
+      } catch (error) {
+        manualStatus.textContent = `保存失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    const previewButton = el("previewLabTrendCsvBtn");
+    const saveButton = el("saveLabTrendCsvBtn");
+    const csvStatus = el("labCsvImportStatus");
+    previewButton.addEventListener("click", async () => {
+      const file = el("labTrendCsvFile").files[0];
+      const patientId = el("labTrendPatient").value;
+      if (!patientId) { csvStatus.textContent = "请先选择患者。"; return; }
+      if (!file) { csvStatus.textContent = "请选择 CSV 文件。"; return; }
+      previewButton.disabled = true;
+      saveButton.disabled = true;
+      csvStatus.textContent = "正在解析并预览…";
+      try {
+        const preview = await labTrendJson("/api/lab-result-trends/import/preview", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ patient_id: patientId, csv_text: await file.text(), filename: file.name })
+        });
+        if (patientId !== el("labTrendPatient").value) {
+          csvStatus.textContent = "患者已更改，本次预览已取消。";
+          return;
+        }
+        labCsvPreviewId = preview.preview_id || "";
+        labCsvPreviewPatientId = patientId;
+        const records = Array.isArray(preview.records) ? preview.records : [];
+        el("labCsvPreview").innerHTML = records.length
+          ? labResultTable(records, false)
+          : "<p class='lab-trend-empty'>CSV 中没有可导入的记录。</p>";
+        saveButton.disabled = !labCsvPreviewId || !records.length;
+        csvStatus.textContent = records.length
+          ? `已预览 ${records.length} 条记录。请核对日期、项目、结果、单位及每次报告的参考范围后保存。`
+          : "没有可保存的预览记录。";
+      } catch (error) {
+        labCsvPreviewId = "";
+        labCsvPreviewPatientId = "";
+        el("labCsvPreview").innerHTML = "";
+        csvStatus.textContent = `预览失败：${error.message}`;
+      } finally {
+        previewButton.disabled = false;
+      }
+    });
+    el("labTrendCsvFile").addEventListener("change", () => {
+      labCsvPreviewId = "";
+      labCsvPreviewPatientId = "";
+      saveButton.disabled = true;
+      el("labCsvPreview").innerHTML = "";
+      csvStatus.textContent = "文件已更改，请重新预览。";
+    });
+    saveButton.addEventListener("click", async () => {
+      if (!labCsvPreviewId) return;
+      saveButton.disabled = true;
+      csvStatus.textContent = "正在保存预览记录…";
+      try {
+        const saved = await labTrendJson("/api/lab-result-trends/import/save", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ patient_id: labCsvPreviewPatientId, preview_id: labCsvPreviewId })
+        });
+        const records = Array.isArray(saved.records) ? saved.records : [];
+        labCsvPreviewId = "";
+        labCsvPreviewPatientId = "";
+        el("labCsvPreview").innerHTML = "";
+        el("labTrendCsvFile").value = "";
+        csvStatus.textContent = `已保存 ${records.length} 条记录；原参考范围已按各次报告保留。`;
+        await refreshAfterLabMutation(el("labTrendAnalyte").value.trim());
+      } catch (error) {
+        csvStatus.textContent = `保存失败：${error.message}`;
+        saveButton.disabled = false;
+      }
+    });
+
+    el("labSynonymForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = el("labSynonymStatus");
+      const source = el("labSynonymSource").value.trim();
+      const target = el("labSynonymTarget").value.trim();
+      if (!el("labTrendPatient").value) { status.textContent = "请先选择患者。"; return; }
+      if (!source || !target || source === target) { status.textContent = "请输入两个不同的项目名称。"; return; }
+      status.textContent = "正在合并项目名称…";
+      try {
+        await labTrendJson("/api/lab-result-trends/synonyms", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ patient_id: el("labTrendPatient").value, source_analyte: source, target_analyte: target })
+        });
+        status.textContent = `已将“${source}”明确合并为“${target}”；原名称和记录仍保留。`;
+        el("labTrendAnalyte").value = target;
+        await refreshAfterLabMutation(target);
+      } catch (error) {
+        status.textContent = `合并失败：${error.message}`;
+      }
+    });
+
+    const resultPanel = el("labTrendResults");
+    resultPanel.addEventListener("click", (event) => {
+      const button = event.target.closest(".lab-edit-record");
+      if (!button) return;
+      const record = labTrendRecords.find((item) => String(item.record_id) === button.dataset.recordId);
+      const row = button.closest("tr");
+      if (!record || !row) return;
+      row.innerHTML = `<td colspan="7"><form class="lab-edit-form" data-record-id="${escapeText(record.record_id)}">
+        ${labEditableFields(record)}
+        <div class="action-bar"><button type="submit" class="btn-primary">保存修改</button><button type="button" class="btn-secondary lab-cancel-edit">取消</button></div>
+        <p class="meta-text lab-edit-status" role="status"></p>
+      </form></td>`;
+    });
+    resultPanel.addEventListener("click", (event) => {
+      if (!event.target.closest(".lab-cancel-edit")) return;
+      renderLabTrend(labTrendRecords, el("labTrendAnalyte").value.trim(), el("labTrendPatient").selectedOptions[0]?.textContent || "患者");
+    });
+    resultPanel.addEventListener("submit", async (event) => {
+      const form = event.target.closest(".lab-edit-form");
+      if (!form) return;
+      event.preventDefault();
+      const status = form.querySelector(".lab-edit-status");
+      const button = form.querySelector("button[type='submit']");
+      button.disabled = true;
+      status.textContent = "正在保存修改…";
+      try {
+        const payload = labRecordPayload(form);
+        await labTrendJson(`/api/lab-result-trends/entries/${encodeURIComponent(form.dataset.recordId)}`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        status.textContent = "记录已更新，参考范围随本次结果保留。";
+        await refreshAfterLabMutation(payload.analyte);
+      } catch (error) {
+        status.textContent = `修改失败：${error.message}`;
+        button.disabled = false;
+      }
+    });
+    el("printLabTrendBtn").addEventListener("click", () => window.print());
+  }
+
   function updateLabTrendExport(records) {
     const link = el("exportLabTrendBtn");
     const query = labTrendQuery();
@@ -1091,9 +1332,7 @@
     button.disabled = true;
     status.textContent = "正在读取检验记录…";
     try {
-      const response = await fetch(`/api/lab-result-trends?${labTrendQuery().toString()}`);
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+      const result = await labTrendJson(`/api/lab-result-trends?${labTrendQuery().toString()}`);
       const records = Array.isArray(result.records) ? result.records : [];
       renderLabTrend(records, analyte, result.patient?.name || patientId);
       status.textContent = `已载入 ${result.patient?.name || patientId} 的 ${records.length} 条“${analyte}”记录。每个数据点可打开对应原始报告。`;
@@ -1112,6 +1351,7 @@
     const analyteInput = el("labTrendAnalyte");
     const status = el("labTrendStatus");
     el("loadLabTrendBtn").addEventListener("click", () => { void loadLabTrend(); });
+    initLabEntryTools();
     analyteInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter") void loadLabTrend();
     });
@@ -1121,9 +1361,20 @@
     });
     analyteInput.addEventListener("input", () => updateLabTrendExport([]));
     analyteInput.addEventListener("change", () => updateLabTrendExport([]));
-    patientSelect.addEventListener("change", () => {
-      updateLabTrendExport([]);
-      if (analyteInput.value.trim()) void loadLabTrend();
+    patientSelect.addEventListener("change", async () => {
+      if (labCsvPreviewId && labCsvPreviewPatientId !== patientSelect.value) {
+        labCsvPreviewId = "";
+        labCsvPreviewPatientId = "";
+        el("labCsvPreview").innerHTML = "";
+        el("saveLabTrendCsvBtn").disabled = true;
+        el("labCsvImportStatus").textContent = "患者已更改，请重新预览 CSV。";
+      }
+      status.textContent = "正在读取所选患者的检验项目…";
+      try {
+        await updateLabTrendForSelectedPatient();
+      } catch (error) {
+        status.textContent = `项目列表读取失败：${error.message}`;
+      }
     });
     fetch("/api/lab-result-trends/patients")
       .then(async (response) => {
@@ -1140,17 +1391,7 @@
           status.textContent = "暂无可查看的检验记录。";
           return;
         }
-        const response = await fetch(`/api/lab-result-trends?patient_id=${encodeURIComponent(patients[0].patient_id)}`);
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
-        const analytes = Array.isArray(data.analytes) ? data.analytes : [];
-        el("labTrendAnalyteOptions").innerHTML = analytes.map((name) => `<option value="${escapeText(name)}"></option>`).join("");
-        if (analytes.length) {
-          analyteInput.value = analytes[0];
-          await loadLabTrend();
-        } else {
-          status.textContent = "此患者没有检验记录。";
-        }
+        await updateLabTrendForSelectedPatient();
       })
       .catch((error) => {
         patientSelect.innerHTML = "<option value=''>无法加载患者</option>";

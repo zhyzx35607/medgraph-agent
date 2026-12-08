@@ -10,6 +10,7 @@
   <div class="disclaimer-bar" role="banner">
     <span class="badge-research">研究演示</span>
     <span lang="zh-CN">免责声明：本框架为医疗 AI 工程架构与算法研究演示系统，内置公开教科书级合成表型知识图谱样例，所有推理分数、追问建议与质控提示仅供科研与软件工程参考，不构成真实临床诊断或处方建议。</span>
+    <span lang="en">Research and education demo. This system is for research and software engineering reference only, not for clinical diagnosis or treatment.</span>
   </div>
 
   <header class="top-header">
@@ -138,9 +139,53 @@
           <label>结束日期<input id="labTrendEndDate" type="date"></label>
           <button id="loadLabTrendBtn" type="button" class="btn-primary">查看趋势</button>
           <a id="exportLabTrendBtn" class="btn-secondary" hidden>导出当前指标记录</a>
+          <button id="printLabTrendBtn" type="button" class="btn-secondary">打印当前趋势</button>
         </div>
         <p id="labTrendStatus" class="meta-text" role="status" aria-live="polite"></p>
         <div id="labTrendResults" class="lab-trend-results" aria-live="polite"></div>
+
+        <details class="lab-entry-tools">
+          <summary>录入、导入或整理检验记录</summary>
+          <div class="lab-entry-workspace">
+            <form id="labManualEntryForm" class="lab-entry-form">
+              <h3>手动录入</h3>
+              <div class="lab-entry-fields">
+                <label>采样日期<input id="labEntryDate" type="date" required></label>
+                <label>检验项目<input id="labEntryAnalyte" list="labTrendAnalyteOptions" required></label>
+                <label>结果（数值或文字，可留空表示缺失）<input id="labEntryValue"></label>
+                <label>单位<input id="labEntryUnit" placeholder="如 mmol/L"></label>
+                <label>参考下限<input id="labEntryReferenceLow" type="number" step="any"></label>
+                <label>参考上限<input id="labEntryReferenceHigh" type="number" step="any"></label>
+                <label class="lab-entry-reference-text">报告中的参考范围文字<input id="labEntryReferenceText" placeholder="可选；保留原报告表述"></label>
+              </div>
+              <button type="submit" class="btn-primary">保存记录</button>
+              <p id="labManualEntryStatus" class="meta-text" role="status" aria-live="polite"></p>
+            </form>
+
+            <section class="lab-entry-form" aria-labelledby="labCsvImportTitle">
+              <h3 id="labCsvImportTitle">CSV 预览并导入</h3>
+              <p class="meta-text">先预览识别出的记录，确认后再保存。每条记录保留自己的参考范围。</p>
+              <label>CSV 文件<input id="labTrendCsvFile" type="file" accept=".csv,text/csv"></label>
+              <div class="action-bar">
+                <button id="previewLabTrendCsvBtn" type="button" class="btn-secondary">预览 CSV</button>
+                <button id="saveLabTrendCsvBtn" type="button" class="btn-primary" disabled>保存预览记录</button>
+              </div>
+              <p id="labCsvImportStatus" class="meta-text" role="status" aria-live="polite"></p>
+              <div id="labCsvPreview" class="lab-csv-preview"></div>
+            </section>
+
+            <form id="labSynonymForm" class="lab-entry-form lab-synonym-form">
+              <h3>明确合并同义项目</h3>
+              <p class="meta-text">合并只统一趋势中的项目名称；原始项目名称、各次结果和参考范围仍分别保留。单位不同的记录会分组显示。</p>
+              <div class="lab-entry-fields lab-synonym-fields">
+                <label>要合并的项目<input id="labSynonymSource" list="labTrendAnalyteOptions" required></label>
+                <label>统一显示为<input id="labSynonymTarget" list="labTrendAnalyteOptions" required></label>
+              </div>
+              <button type="submit" class="btn-secondary">确认合并名称</button>
+              <p id="labSynonymStatus" class="meta-text" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </details>
       </section>
 
       <details id="visitSummaryPanel" class="panel visit-summary-panel" open>

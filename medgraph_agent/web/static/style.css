@@ -334,6 +334,38 @@ select:focus {
 .patient-brief-panel .action-bar a { text-decoration: none; }
 .family-history-panel { scroll-margin-top: 12px; }
 .medication-timeline-panel { scroll-margin-top: 12px; }
+.current-medication-list-panel { scroll-margin-top: 12px; }
+.current-medication-list-actions,
+.medication-list-entry-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.current-medication-list-actions a { text-decoration: none; }
+.current-medication-list-panel .panel-header { align-items: flex-start; flex-wrap: wrap; }
+.medication-list-notice { color: var(--muted); font-size: 13px; }
+.medication-list-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.medication-list-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; }
+.medication-list-form input,
+.medication-list-form textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; color: var(--text); background: #fbfdff; }
+.medication-list-form .medication-list-notes-field,
+.medication-list-form .action-bar { grid-column: 1 / -1; }
+.medication-list-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.medication-list-groups h3 { margin: 0 0 8px; font-size: 15px; }
+.medication-list-entries { display: grid; gap: 10px; }
+.medication-list-entry { border: 1px solid var(--border); border-radius: 9px; padding: 12px; }
+.medication-list-entry-header { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.medication-list-entry-header h4 { margin: 0; font-size: 15px; }
+.medication-list-entry dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 10px 0; }
+.medication-list-entry dl div { min-width: 0; }
+.medication-list-entry dt { color: var(--muted); font-size: 11px; }
+.medication-list-entry dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .medication-list-form,
+  .medication-list-groups { grid-template-columns: 1fr; }
+  .medication-list-form .medication-list-notes-field,
+  .medication-list-form .action-bar { grid-column: auto; }
+}
 .medication-timeline-notice { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
 .medication-timeline-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
 .medication-timeline-controls label { display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; }

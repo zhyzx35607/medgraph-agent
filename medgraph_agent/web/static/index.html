@@ -268,6 +268,41 @@
         <div id="medicationTimelineList" class="medication-timeline-list" aria-live="polite"></div>
       </details>
 
+      <section id="currentMedicationListPanel" class="panel current-medication-list-panel" aria-labelledby="currentMedicationListTitle">
+        <div class="panel-header">
+          <h2 id="currentMedicationListTitle">我的当前用药清单</h2>
+          <div class="current-medication-list-actions">
+            <button type="button" id="printMedicationListBtn" class="btn-secondary">打印清单</button>
+            <a id="downloadMedicationListCsvBtn" class="btn-secondary" download="当前用药清单.csv" hidden>导出 CSV</a>
+          </div>
+        </div>
+        <p class="medication-list-notice">由用户记录。就诊时请与医生核对。此处保留您填写的用量和频次原文，不换算剂量或推断服药时间，也不提供用药建议。</p>
+        <form id="medicationListForm" class="medication-list-form">
+          <input id="medicationListEditingId" type="hidden" />
+          <label>药名<input id="medicationListName" type="text" maxlength="200" required></label>
+          <label>单次用量（按原文填写）<input id="medicationListDose" type="text" maxlength="200" required placeholder="例如：半片、5 mg、1 粒"></label>
+          <label>频次（按原文填写）<input id="medicationListFrequency" type="text" maxlength="200" required placeholder="例如：每日两次、需要时"></label>
+          <label>开始日期<input id="medicationListStartDate" type="text" maxlength="100" placeholder="按您掌握的日期填写"></label>
+          <label class="medication-list-notes-field">备注<textarea id="medicationListNotes" rows="2" maxlength="2000"></textarea></label>
+          <div class="action-bar">
+            <button id="saveMedicationListEntryBtn" type="submit" class="btn-primary">新增用药</button>
+            <button id="cancelMedicationListEditBtn" type="button" class="btn-secondary" hidden>取消编辑</button>
+          </div>
+        </form>
+        <p id="medicationListStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <p id="medicationListUpdatedAt" class="meta-text"></p>
+        <div class="medication-list-groups">
+          <section aria-labelledby="currentMedicationHeading">
+            <h3 id="currentMedicationHeading">当前使用</h3>
+            <div id="currentMedicationList" class="medication-list-entries" aria-live="polite"></div>
+          </section>
+          <section aria-labelledby="discontinuedMedicationHeading">
+            <h3 id="discontinuedMedicationHeading">已停用</h3>
+            <div id="discontinuedMedicationList" class="medication-list-entries" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
       <details class="panel treatment-timeline-panel">
         <summary>治疗时间线</summary>
         <form id="timelineForm">

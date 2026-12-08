@@ -29,6 +29,15 @@ from medgraph_agent.family_history import render_markdown as render_family_histo
 from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.lab_result_trends import export_csv as export_lab_results_csv
 from medgraph_agent.lab_result_trends import load_sample_dataset, select_results
+from medgraph_agent.medication_lists import (
+    MedicationListStore,
+)
+from medgraph_agent.medication_lists import (
+    render_csv as render_medication_list_csv,
+)
+from medgraph_agent.medication_lists import (
+    render_print_html as render_medication_list_html,
+)
 from medgraph_agent.medication_timeline import (
     MedicationTimelineStore,
     parse_medication_records,
@@ -83,6 +92,28 @@ class MedicationNoteRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=120)
     record_id: str = Field(min_length=1, max_length=120)
     note: str = Field(default="", max_length=2_000)
+
+
+class MedicationListCreateRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    medication_name: str = Field(min_length=1, max_length=200)
+    single_dose: str = Field(min_length=1, max_length=200)
+    frequency: str = Field(min_length=1, max_length=200)
+    start_date: str = Field(default="", max_length=100)
+    notes: str = Field(default="", max_length=2_000)
+
+
+class MedicationListUpdateRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    medication_name: str | None = Field(default=None, min_length=1, max_length=200)
+    single_dose: str | None = Field(default=None, min_length=1, max_length=200)
+    frequency: str | None = Field(default=None, min_length=1, max_length=200)
+    start_date: str | None = Field(default=None, max_length=100)
+    notes: str | None = Field(default=None, max_length=2_000)
+
+
+class MedicationListPatientRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
 
 
 class SymptomEntryRequest(BaseModel):
@@ -189,6 +220,7 @@ def create_app(
     llm_transport: httpx.AsyncBaseTransport | None = None,
     report_glossary_path: Path | None = None,
     medication_notes_path: Path | None = None,
+    medication_lists_path: Path | None = None,
 ) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -238,6 +270,15 @@ def create_app(
         ),
     )
     application.state.lab_trend_dataset = load_sample_dataset()
+    application.state.medication_lists = MedicationListStore(
+        medication_lists_path
+        or os.environ.get(
+            "MEDGRAPH_MEDICATION_LISTS_DB",
+            Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+            / "medgraph-agent"
+            / "medication-lists.sqlite3",
+        )
+    )
 
     def family_history_store() -> FamilyHistoryStore:
         return FamilyHistoryStore(default_store_path())
@@ -900,6 +941,72 @@ def create_app(
             content = f"# {patient['name']}用药清单\n\n" + render_medication_markdown(source_linked_records, notes)
             media_type = "text/markdown; charset=utf-8"
         return PlainTextResponse(content, media_type=media_type)
+
+    def medication_list_patient(patient_id: str) -> dict:
+        patients = {patient["patient_id"]: patient for patient in application.state.medication_patients}
+        patient = patients.get(patient_id)
+        if patient is None:
+            raise HTTPException(status_code=404, detail="未找到所选患者")
+        return patient
+
+    @application.get("/api/medication-lists")
+    def list_medication_list(patient_id: str) -> dict:
+        patient = medication_list_patient(patient_id)
+        records = application.state.medication_lists.list_for_patient(patient_id)
+        return {"patient": patient, "records": jsonable_encoder(records)}
+
+    @application.post("/api/medication-lists")
+    def create_medication_list_entry(request: MedicationListCreateRequest) -> dict:
+        medication_list_patient(request.patient_id)
+        try:
+            record = application.state.medication_lists.create(**request.model_dump())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"record": jsonable_encoder(record)}
+
+    @application.patch("/api/medication-lists/{record_id}")
+    def update_medication_list_entry(record_id: str, request: MedicationListUpdateRequest) -> dict:
+        medication_list_patient(request.patient_id)
+        changes = request.model_dump(exclude_unset=True, exclude={"patient_id"})
+        try:
+            record = application.state.medication_lists.update_for_patient(
+                request.patient_id, record_id, **changes
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if record is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        return {"record": jsonable_encoder(record)}
+
+    @application.post("/api/medication-lists/{record_id}/discontinue")
+    def discontinue_medication_list_entry(
+        record_id: str, request: MedicationListPatientRequest
+    ) -> dict:
+        medication_list_patient(request.patient_id)
+        record = application.state.medication_lists.discontinue_for_patient(request.patient_id, record_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        return {"record": jsonable_encoder(record)}
+
+    @application.get("/api/medication-lists/export.csv")
+    def export_medication_list_csv(patient_id: str) -> Response:
+        medication_list_patient(patient_id)
+        records = application.state.medication_lists.list_for_patient(patient_id)
+        content = render_medication_list_csv(records)
+        return Response(
+            content=content.encode("utf-8-sig"),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="current-medication-list.csv"'},
+        )
+
+    @application.get("/api/medication-lists/print", response_class=HTMLResponse)
+    def print_medication_list(patient_id: str) -> HTMLResponse:
+        patient = medication_list_patient(patient_id)
+        records = application.state.medication_lists.list_for_patient(patient_id)
+        last_updated = max((record.updated_at for record in records), default="未记录")
+        return HTMLResponse(
+            render_medication_list_html(patient["name"], records, last_updated)
+        )
 
     @application.post("/api/patient-brief")
     def patient_brief(request: PatientBriefRequest) -> dict:

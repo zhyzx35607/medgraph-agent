@@ -10,6 +10,7 @@
   let latestTimeline = null;
   let medicationTimelineState = { patientId: "", records: [], filters: {} };
   let labTrendRecordCount = 0;
+  let medicationListRecords = [];
   let patientBriefHtmlUrl = "";
   let visitSummaryRecords = [];
   let visitSummaryEdits = {};
@@ -741,6 +742,154 @@
     return value === null || value === undefined || String(value).trim() === "" ? "未记录" : String(value);
   }
 
+  function medicationListQuery() {
+    const params = new URLSearchParams();
+    const patientId = el("medicationPatientSelect").value;
+    if (patientId) params.set("patient_id", patientId);
+    return params;
+  }
+
+  function renderMedicationListEntries() {
+    const active = medicationListRecords.filter((record) => !record.discontinued_at);
+    const stopped = medicationListRecords.filter((record) => record.discontinued_at);
+    const renderGroup = (records, emptyText) => records.length ? records.map((record) => {
+      const recordId = escapeText(record.id);
+      return `<article class="medication-list-entry" data-record-id="${recordId}">
+        <div class="medication-list-entry-header"><h4>${escapeText(record.medication_name)}</h4><span class="meta-text">最后更新时间：${escapeText(record.updated_at)}</span></div>
+        <dl><div><dt>单次用量</dt><dd>${escapeText(medicationValue(record.single_dose))}</dd></div>
+          <div><dt>频次</dt><dd>${escapeText(medicationValue(record.frequency))}</dd></div>
+          <div><dt>开始日期</dt><dd>${escapeText(medicationValue(record.start_date))}</dd></div>
+          ${record.discontinued_at ? `<div><dt>停用记录时间</dt><dd>${escapeText(record.discontinued_at)}</dd></div>` : ""}
+          <div><dt>备注</dt><dd>${escapeText(medicationValue(record.notes))}</dd></div></dl>
+        <div class="medication-list-entry-actions"><button type="button" class="btn-secondary medication-list-edit" data-record-id="${recordId}">编辑</button>
+          ${record.discontinued_at ? "" : `<button type="button" class="btn-secondary medication-list-discontinue" data-record-id="${recordId}">停用</button>`}</div>
+      </article>`;
+    }).join("") : `<p class="empty-hint">${emptyText}</p>`;
+    el("currentMedicationList").innerHTML = renderGroup(active, "暂无当前使用记录。");
+    el("discontinuedMedicationList").innerHTML = renderGroup(stopped, "暂无已停用记录。");
+    const updatedValues = medicationListRecords.map((record) => record.updated_at).sort();
+    const latest = updatedValues[updatedValues.length - 1];
+    el("medicationListUpdatedAt").textContent = latest ? `清单最后更新时间：${latest}` : "清单最后更新时间：暂无记录";
+    document.querySelectorAll(".medication-list-edit").forEach((button) => {
+      button.addEventListener("click", () => {
+        const record = medicationListRecords.find((item) => item.id === button.dataset.recordId);
+        if (!record) return;
+        el("medicationListEditingId").value = record.id;
+        el("medicationListName").value = record.medication_name;
+        el("medicationListDose").value = record.single_dose;
+        el("medicationListFrequency").value = record.frequency;
+        el("medicationListStartDate").value = record.start_date;
+        el("medicationListNotes").value = record.notes;
+        el("saveMedicationListEntryBtn").textContent = "保存修改";
+        el("cancelMedicationListEditBtn").hidden = false;
+        el("medicationListName").focus();
+      });
+    });
+    document.querySelectorAll(".medication-list-discontinue").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const status = el("medicationListStatus");
+        const patientId = el("medicationPatientSelect").value;
+        button.disabled = true;
+        try {
+          const response = await fetch(`/api/medication-lists/${encodeURIComponent(button.dataset.recordId)}/discontinue`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ patient_id: patientId })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+          status.textContent = "已将该条目标记为停用。";
+          await loadMedicationList();
+        } catch (error) {
+          status.textContent = `停用记录失败：${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+  }
+
+  function resetMedicationListForm() {
+    el("medicationListForm").reset();
+    el("medicationListEditingId").value = "";
+    el("saveMedicationListEntryBtn").textContent = "新增用药";
+    el("cancelMedicationListEditBtn").hidden = true;
+  }
+
+  async function loadMedicationList() {
+    const status = el("medicationListStatus");
+    const params = medicationListQuery();
+    if (!params.has("patient_id")) {
+      medicationListRecords = [];
+      renderMedicationListEntries();
+      el("downloadMedicationListCsvBtn").hidden = true;
+      status.textContent = "请先选择患者。";
+      return;
+    }
+    status.textContent = "正在读取用药清单…";
+    try {
+      const response = await fetch(`/api/medication-lists?${params}`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+      medicationListRecords = result.records || [];
+      renderMedicationListEntries();
+      const patientName = result.patient?.name || params.get("patient_id");
+      status.textContent = `已读取${patientName}的 ${medicationListRecords.length} 条用户记录。`;
+      el("downloadMedicationListCsvBtn").href = `/api/medication-lists/export.csv?${params}`;
+      el("downloadMedicationListCsvBtn").hidden = false;
+    } catch (error) {
+      medicationListRecords = [];
+      renderMedicationListEntries();
+      status.textContent = `读取清单失败：${error.message}`;
+    }
+  }
+
+  function initMedicationList() {
+    el("medicationListForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const patientId = el("medicationPatientSelect").value;
+      const recordId = el("medicationListEditingId").value;
+      const status = el("medicationListStatus");
+      if (!patientId) {
+        status.textContent = "请先选择患者。";
+        return;
+      }
+      const payload = {
+        patient_id: patientId,
+        medication_name: el("medicationListName").value,
+        single_dose: el("medicationListDose").value,
+        frequency: el("medicationListFrequency").value,
+        start_date: el("medicationListStartDate").value,
+        notes: el("medicationListNotes").value
+      };
+      const button = el("saveMedicationListEntryBtn");
+      button.disabled = true;
+      try {
+        const response = await fetch(recordId ? `/api/medication-lists/${encodeURIComponent(recordId)}` : "/api/medication-lists", {
+          method: recordId ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        resetMedicationListForm();
+        status.textContent = recordId ? "用药记录已更新。" : "用药记录已保存。";
+        await loadMedicationList();
+      } catch (error) {
+        status.textContent = `保存失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    el("cancelMedicationListEditBtn").addEventListener("click", resetMedicationListForm);
+    el("printMedicationListBtn").addEventListener("click", () => {
+      const params = medicationListQuery();
+      if (!params.has("patient_id")) {
+        el("medicationListStatus").textContent = "请先选择患者。";
+        return;
+      }
+      window.open(`/api/medication-lists/print?${params}`, "_blank", "noopener");
+    });
+  }
+
   function medicationSourceHref(value) {
     if (!value) return "";
     try {
@@ -900,7 +1049,11 @@
       el(id).addEventListener("change", updateMedicationExportLinks);
       el(id).addEventListener("input", updateMedicationExportLinks);
     });
-    patientSelect.addEventListener("change", () => { updateMedicationExportLinks(); });
+    patientSelect.addEventListener("change", () => {
+      resetMedicationListForm();
+      updateMedicationExportLinks();
+      void loadMedicationList();
+    });
     fetch("/api/medication-timeline/patients")
       .then(async (response) => {
         const result = await response.json();
@@ -916,7 +1069,10 @@
             return `<option value="${escapeText(id)}">${escapeText(label)}</option>`;
           }).join("")
           : "<option value=''>暂无患者</option>";
-        if (patients.length) void loadMedicationTimeline();
+        if (patients.length) {
+          void loadMedicationTimeline();
+          void loadMedicationList();
+        }
         else status.textContent = "暂无可选患者。";
       })
       .catch((error) => {
@@ -2387,6 +2543,7 @@ This example demonstrates terminology lookup only and contains no patient-specif
     initMedicationTimeline();
     initLabResultTrends();
     initVisitSummary();
+    initMedicationList();
     initTreatmentTimeline();
     initFamilyHistory();
     init().catch(() => { el("consultationStatus").textContent = "无法加载工作台目录。"; });

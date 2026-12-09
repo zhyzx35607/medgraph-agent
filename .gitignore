@@ -25,6 +25,7 @@ htmlcov/
 
 # Local runtime data and logs
 .tmp/
+.medication-*-smoke-*/
 
 # Environment & IDE
 .env

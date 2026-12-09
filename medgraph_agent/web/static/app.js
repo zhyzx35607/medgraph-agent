@@ -1229,8 +1229,12 @@
         return `<article class="checklist-plan-card">
           <div><strong>${escapeText(plan.medication_name)}</strong> · ${escapeText(plan.dose_text)}</div>
           <p>每天 ${escapeText(times || "未填写")} · ${escapeText(plan.start_date)} 至 ${escapeText(plan.end_date)}</p>
+          <p>${plan.is_active === false ? `已停用（计划生效至 ${escapeText(plan.active_through || "未记录")}）` : "计划启用中"}</p>
           <p>${sourceHtml}</p>
           <button type="button" class="btn-link" data-checklist-edit-plan="${escapeText(plan.plan_id || plan.id)}">编辑计划</button>
+          ${plan.is_active === false
+            ? `<button type="button" class="btn-link" data-checklist-reactivate-plan="${escapeText(plan.plan_id || plan.id)}">恢复计划</button>`
+            : `<button type="button" class="btn-link" data-checklist-deactivate-plan="${escapeText(plan.plan_id || plan.id)}">停用计划</button>`}
         </article>`;
       }).join("")}`;
     };
@@ -1385,6 +1389,33 @@
       const button = event.target.closest("[data-checklist-edit-plan]");
       if (button) editPlan(button.getAttribute("data-checklist-edit-plan"));
     });
+    el("checklistPlanList").addEventListener("click", async (event) => {
+      const deactivateButton = event.target.closest("[data-checklist-deactivate-plan]");
+      const reactivateButton = event.target.closest("[data-checklist-reactivate-plan]");
+      const button = deactivateButton || reactivateButton;
+      if (!button) return;
+      const planId = button.getAttribute("data-checklist-deactivate-plan")
+        || button.getAttribute("data-checklist-reactivate-plan");
+      const query = new URLSearchParams({ patient_id: selectedPatient() });
+      const activeThrough = el("checklistDate").value || localDate(new Date());
+      if (deactivateButton && !window.confirm(`停用后，计划会保留至 ${activeThrough}，之后不再生成清单。确认停用吗？`)) return;
+      const path = deactivateButton
+        ? `/api/medication-checklist/plans/${encodeURIComponent(planId)}/deactivate?${query}&active_through=${encodeURIComponent(activeThrough)}`
+        : `/api/medication-checklist/plans/${encodeURIComponent(planId)}/reactivate?${query}`;
+      button.disabled = true;
+      statusEl.textContent = deactivateButton ? "正在停用服药计划…" : "正在恢复服药计划…";
+      try {
+        await request(path, { method: "POST" });
+        await loadChecklist();
+        statusEl.textContent = deactivateButton
+          ? `计划已停用，所选日期之后不再生成清单。`
+          : "计划已恢复，并按原定周期生成清单。";
+      } catch (error) {
+        statusEl.textContent = `计划状态更新失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
     el("checklistDayList").addEventListener("click", async (event) => {
       const button = event.target.closest("[data-checklist-save]");
       if (!button) return;
@@ -1449,6 +1480,27 @@
       } catch (error) {
         preview.close();
         statusEl.textContent = `打印预览生成失败：${error.message}`;
+      }
+    });
+    el("printChecklistDayBtn").addEventListener("click", async () => {
+      if (!selectedPatient()) return;
+      const preview = window.open("about:blank", "_blank");
+      if (!preview) {
+        statusEl.textContent = "浏览器阻止了新窗口，请允许此页面打开打印预览。";
+        return;
+      }
+      const onDate = el("checklistDate").value || localDate(new Date());
+      const query = new URLSearchParams({ patient_id: selectedPatient(), on_date: onDate });
+      statusEl.textContent = "正在生成当天打印预览…";
+      try {
+        const html = await request(`/api/medication-checklist/print-day?${query}`);
+        preview.document.open();
+        preview.document.write(typeof html === "string" ? html : (html.html || ""));
+        preview.document.close();
+        statusEl.textContent = "当天打印预览已打开。清单仅整理记录事实，不提供诊断或用药建议。";
+      } catch (error) {
+        preview.close();
+        statusEl.textContent = `当天打印预览生成失败：${error.message}`;
       }
     });
 

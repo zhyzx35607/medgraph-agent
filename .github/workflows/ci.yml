@@ -50,6 +50,9 @@ jobs:
       - name: 运行个人用药清单冒烟验证
         run: python scripts/smoke_medication_list.py
 
+      - name: 运行每日服药计划与完成清单冒烟验证
+        run: python3 scripts/smoke_medication_checklist.py
+
       - name: 运行检验结果趋势冒烟验证
         run: python scripts/smoke_lab_result_trends.py
 

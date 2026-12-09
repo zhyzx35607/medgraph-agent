@@ -261,14 +261,24 @@ try {
     await devtools.send("Target.activateTarget", { targetId });
     const buttonPoint = await devtools.evaluate(`(() => {
       const button = document.querySelector('#printPersonalMedicationBtn');
-      button.scrollIntoView({ block: 'center' });
-      const rect = button.getBoundingClientRect();
-      return {
-        x: rect.x + rect.width / 2,
-        y: rect.y + rect.height / 2,
-        visible: rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight,
-      };
+      button.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return new Promise((resolve) => requestAnimationFrame(() => {
+        const rect = button.getBoundingClientRect();
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        resolve({
+          x,
+          y,
+          visible: rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight,
+          hitButton: hit === button || button.contains(hit),
+          hitTarget: hit ? hit.tagName.toLowerCase() + "#" + hit.id + "." + hit.className : null,
+        });
+      }));
     })()`, pageSession);
+    if (!buttonPoint.visible || !buttonPoint.hitButton) {
+      throw new Error(`打印按钮当前不可点击：${JSON.stringify(buttonPoint)}`);
+    }
     await devtools.send("Input.dispatchMouseEvent", {
       type: "mouseMoved", x: buttonPoint.x, y: buttonPoint.y,
     }, pageSession);

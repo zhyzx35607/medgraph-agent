@@ -132,6 +132,14 @@ python3 scripts/smoke_medication_timeline.py
 
 服药清单会在患者详情中单独保存计划和逐次记录，打印预览覆盖七天并支持更正后重新查看；相关页面使用虚构患者与临时数据库验证。
 
+个人用药清单使用真实 Chromium 浏览器验证新增、保存、重启服务后重新打开、查看记录和打印摘要：
+
+```bash
+node scripts/smoke_medication_list.mjs
+```
+
+本次验证通过（Chrome 159.0.8154.6），并成功生成 PDF。脚本使用虚构患者 `demo-linlan`、合成药品内容及临时 SQLite 数据库。
+
 ## 其他离线演示
 
 ```bash

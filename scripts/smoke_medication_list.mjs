@@ -222,6 +222,26 @@ try {
     pageSession, "查看记录并核对完整字段",
   );
 
+  await devtools.evaluate(`(() => {
+    document.querySelector('.personal-medication-edit').click();
+    const patient = document.querySelector('#personalMedicationPatient');
+    patient.value = 'demo-zhoucen';
+    patient.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, pageSession);
+  await devtools.waitFor(
+    "document.querySelector('#personalMedicationStatus').textContent.includes('已载入 0 条记录') && document.querySelector('#personalMedicationEditingId').value === '' && document.querySelector('#personalMedicationFormTitle').textContent === '新增用药记录' && document.querySelector('#personalMedicationEntries').innerText.includes('暂无用药记录')",
+    pageSession, "切换患者后自动读取独立记录并取消原患者的编辑状态",
+  );
+  await devtools.evaluate(`(() => {
+    const patient = document.querySelector('#personalMedicationPatient');
+    patient.value = 'demo-linlan';
+    patient.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#personalMedicationStatus').textContent.includes('已载入 1 条记录') && document.querySelector('#personalMedicationEntries').innerText.includes(${JSON.stringify(synthetic.name)})`,
+    pageSession, "切回原患者后自动重新读取已保存记录",
+  );
+
   const beforeTargets = await devtools.send("Target.getTargets");
   const buttonPoint = await devtools.evaluate(`(() => {
     const button = document.querySelector('#printPersonalMedicationBtn');

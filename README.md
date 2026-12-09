@@ -137,6 +137,14 @@ python scripts/smoke_medication_list.py
 python3 scripts/smoke_visit_timeline.py
 ```
 
+如需在真实 Chromium 浏览器中操作筛选、打开来源页面并检查打印预览和 PDF，可运行：
+
+```bash
+node scripts/smoke_visit_timeline_browser.mjs
+```
+
+该浏览器脚本需要 Chromium；如浏览器不在默认路径，可设置 `CHROME_BIN` 指向可执行文件。
+
 脚本只使用仓库内的合成患者和临时目录，不会访问生产服务或真实患者资料。
 
 化验指标趋势示例会实际启动工作台，逐条核对趋势记录与报告来源，并检查不同单位、参考范围、定性结果及缺失值；同一脚本也会确认就诊摘要接口仍可打开：

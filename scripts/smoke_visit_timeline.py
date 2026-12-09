@@ -124,7 +124,8 @@ def main() -> int:
                     "reference_high": 16,
                 },
             )
-            lab_record_id = json.loads(lab_body)["record"]["record_id"]
+            lab_record = json.loads(lab_body)["record"]
+            lab_record_id = f"lab:{lab_record['source_row']}"
             _, symptom_body = request(
                 base_url,
                 "/api/symptom-diary/entries",
@@ -137,7 +138,7 @@ def main() -> int:
                     "notes": "仅用于时间线冒烟验证",
                 },
             )
-            symptom_entry_id = json.loads(symptom_body)["entry"]["id"]
+            symptom_entry_id = f"symptom:{json.loads(symptom_body)['entry']['id']}"
             request(
                 base_url,
                 "/api/symptom-diary/entries",

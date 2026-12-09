@@ -3,7 +3,6 @@
 // 在真实 Chromium 中检查时间线筛选、来源链接和打印预览。
 import { spawn } from "node:child_process";
 import { mkdtemp, rm, access } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
 
@@ -157,7 +156,7 @@ async function waitForNewPage(devtools, previousIds, pathPart) {
   throw new Error(`点击来源或打印入口后未打开页面：${pathPart}`);
 }
 
-const temporary = await mkdtemp(join(tmpdir(), "medgraph-visit-timeline-browser-"));
+const temporary = await mkdtemp(join(root, ".visit-timeline-browser-"));
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;
@@ -271,6 +270,7 @@ try {
   );
   const timelineView = await devtools.evaluate(`document.querySelector('#visitTimelineRecords').innerText`, pageSession);
   if (!timelineView.includes("2024-03-12") || !timelineView.includes("2024-03-19")
+    || timelineView.indexOf("2024-03-12") > timelineView.indexOf("2024-03-19")
     || timelineView.includes("范围外记录")) throw new Error(`时间线日期或记录范围不正确：${timelineView}`);
 
   const sourceLinks = await devtools.evaluate(`Array.from(document.querySelectorAll('#visitTimelineRecords .visit-timeline-source a'))
@@ -290,19 +290,39 @@ try {
     sourceTargetIds.pop();
   }
 
+  await devtools.evaluate(`(() => {
+    const choices = Array.from(document.querySelectorAll('#visitTimelineRecords .visit-timeline-record-select'));
+    choices.forEach((input) => { input.checked = false; input.dispatchEvent(new Event('change', { bubbles: true })); });
+    choices[0].checked = true;
+    choices[0].dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, pageSession);
+  const selection = await devtools.evaluate(`({
+    status: document.querySelector('#visitTimelineStatus').textContent,
+    disabled: document.querySelector('#printVisitTimelineBtn').disabled
+  })`, pageSession);
+  if (!selection.status.includes("已选择 1 条") || selection.disabled) {
+    throw new Error(`单条记录选择没有正确更新打印状态：${JSON.stringify(selection)}`);
+  }
+
   const previous = await devtools.send("Target.getTargets");
   const previousIds = new Set(previous.targetInfos.map((target) => target.targetId));
   await clickSelector(devtools, pageSession, "#printVisitTimelineBtn");
   const printPage = await waitForNewPage(devtools, previousIds, "/api/visit-timeline/print");
   printTargetId = printPage.target.targetId;
   await devtools.waitFor(
-    `document.readyState === 'complete' && document.body.innerText.includes('浏览器烟测虚构血红蛋白') && document.body.innerText.includes('浏览器烟测虚构头痛')`,
-    printPage.sessionId, "打印页面展示所选时间线记录",
+    `document.readyState === 'complete' && document.body.innerText.includes('浏览器烟测虚构血红蛋白')`,
+    printPage.sessionId, "打印页面展示勾选的时间线记录",
   );
   const printText = await devtools.evaluate("document.body.innerText", printPage.sessionId);
-  for (const value of ["2024-03-12", "2024-03-19", "虚构社区医院", "浏览器烟测虚构症状原文"]) {
+  for (const value of ["2024-03-12", "虚构社区医院", "浏览器烟测虚构血红蛋白"]) {
     if (!printText.includes(value)) throw new Error(`打印预览缺少日期、摘要或来源信息：${value}`);
   }
+  const printedSources = await devtools.evaluate(`Array.from(document.querySelectorAll('a[href]'))
+    .map((link) => link.getAttribute('href'))`, printPage.sessionId);
+  if (!printedSources.length || !printedSources[0].startsWith("/api/")) {
+    throw new Error(`打印预览没有保留原始记录来源链接：${JSON.stringify(printedSources)}`);
+  }
+  if (printText.includes("浏览器烟测虚构头痛")) throw new Error("打印预览包含未勾选的症状记录");
   if (printText.includes("范围外记录")) throw new Error("打印预览包含日期范围之外的记录");
   await devtools.send("Emulation.setEmulatedMedia", { media: "print" }, printPage.sessionId);
   const pdf = await devtools.send("Page.printToPDF", { printBackground: true }, printPage.sessionId);

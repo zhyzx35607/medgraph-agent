@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import quote, urlparse
 
 import httpx
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -69,6 +69,8 @@ from medgraph_agent.temporal_graph.core import TemporalGraph
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
 from medgraph_agent.visit_question_lists import VisitQuestionListStore
 from medgraph_agent.visit_question_lists import render_html as render_visit_question_list_html
+from medgraph_agent.visit_timeline.core import filter_records as filter_visit_timeline_records
+from medgraph_agent.visit_timeline.core import render_html as render_visit_timeline_html
 from medgraph_agent.visit_summary import assemble_visit_summary, discover_records
 from medgraph_agent.visit_summary import render_html as render_visit_summary_html
 from medgraph_agent.visit_summary import render_markdown as render_visit_summary_markdown
@@ -670,7 +672,7 @@ def create_app(
             **record,
             "source_url": str(
                 request.url_for("lab_result_trend_source", source_row=record["source_row"])
-            ),
+            ) + f"?patient_id={quote(str(record.get('patient_id') or ''), safe='')}",
         }
 
     def lab_source_quote(record: dict) -> str:
@@ -976,9 +978,11 @@ def create_app(
         response_class=PlainTextResponse,
         name="lab_result_trend_source",
     )
-    def lab_result_trend_source(source_row: str) -> PlainTextResponse:
+    def lab_result_trend_source(
+        source_row: str, patient_id: str | None = None
+    ) -> PlainTextResponse:
         record = next((item for item in all_lab_trend_records() if item["source_row"] == source_row), None)
-        if record is None:
+        if record is None or (patient_id is not None and record.get("patient_id") != patient_id):
             raise HTTPException(status_code=404, detail="未找到原始检验记录")
         patient = lab_patient(str(record.get("patient_id") or ""))
         report = next(
@@ -2109,6 +2113,164 @@ def create_app(
                 "Connection": "keep-alive",
                 "X-Accel-Buffering": "no",
             },
+        )
+
+    def visit_timeline_records(patient_id: str, request: Request) -> list[dict]:
+        patient = lab_patient(patient_id)
+        records: list[dict] = []
+
+        for question_list in application.state.visit_question_lists.list_for_patient(patient_id):
+            questions = [str(item.get("text") or "").strip() for item in question_list["questions"]]
+            summary = "；".join(question for question in questions if question)
+            topic = question_list.get("topic") or "就诊提问单"
+            source_url = str(
+                request.url_for("print_visit_question_list", list_id=question_list["id"])
+            ) + f"?patient_id={quote(patient_id, safe='')}"
+            records.append(
+                {
+                    "id": f"visit:{question_list['id']}",
+                    "patient_id": patient_id,
+                    "date": question_list.get("visit_date") or "",
+                    "kind": "visit",
+                    "title": topic,
+                    "summary": summary or "尚未添加就诊问题。",
+                    "source": "就诊提问单",
+                    "source_url": source_url,
+                }
+            )
+
+        for lab_record in displayed_lab_records(patient_id):
+            source_record = lab_source_url(request, lab_record)
+            unit = f" {lab_record['unit']}" if lab_record["unit"] else ""
+            reference = lab_record["reference_display"]
+            reference_text = f"；参考范围：{reference}" if reference != "—" else ""
+            records.append(
+                {
+                    "id": f"lab:{lab_record['source_row']}",
+                    "patient_id": patient_id,
+                    "date": lab_record["date"],
+                    "kind": "lab",
+                    "title": lab_record["analyte"],
+                    "summary": f"结果：{lab_record['result_text']}{unit}{reference_text}",
+                    "source": f"{lab_record['report_title']} · {lab_record['source_row']}",
+                    "source_url": source_record["source_url"],
+                }
+            )
+
+        for medication in application.state.medication_timeline.records(patient_id=patient_id):
+            medication_data = medication_record_payload(medication, request)
+            details = [
+                f"剂量：{medication.dose}",
+                f"频次：{medication.frequency}",
+            ]
+            if medication.source_quote:
+                details.append(f"原文：{medication.source_quote}")
+            records.append(
+                {
+                    "id": f"medication:{medication.id}",
+                    "patient_id": patient_id,
+                    "date": medication.date,
+                    "kind": "medication",
+                    "title": medication.medication_name,
+                    "summary": "；".join(details),
+                    "source": medication.source_reference or medication.id,
+                    "source_url": medication_data["source_url"],
+                }
+            )
+
+        for entry in application.state.symptom_diary.list_entries(patient_id=patient_id):
+            details = []
+            if entry.severity is not None:
+                details.append(f"程度：{entry.severity}/10（本人自述）")
+            if entry.duration_minutes is not None:
+                details.append(f"持续：{entry.duration_minutes} 分钟")
+            if entry.notes:
+                details.append(entry.notes)
+            source_url = str(
+                request.url_for("visit_timeline_symptom_source", entry_id=entry.id)
+            ) + f"?patient_id={quote(patient_id, safe='')}"
+            records.append(
+                {
+                    "id": f"symptom:{entry.id}",
+                    "patient_id": patient_id,
+                    "date": entry.occurred_at,
+                    "kind": "symptom",
+                    "title": entry.symptom,
+                    "summary": "；".join(details) or "未补充说明。",
+                    "source": "症状日记（本人自述）",
+                    "source_url": source_url,
+                }
+            )
+
+        return records
+
+    @application.get("/api/visit-timeline/patients")
+    def get_visit_timeline_patients() -> dict:
+        return {"patients": application.state.medication_patients}
+
+    @application.get("/api/visit-timeline")
+    def get_visit_timeline(
+        request: Request,
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        kind: list[str] | None = Query(default=None),
+    ) -> dict:
+        records = visit_timeline_records(patient_id, request)
+        try:
+            selected = filter_visit_timeline_records(
+                records,
+                start_date=start_date,
+                end_date=end_date,
+                record_types=kind,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"patient": lab_patient(patient_id), "records": selected}
+
+    @application.get("/api/visit-timeline/print", response_class=HTMLResponse)
+    def print_visit_timeline(
+        request: Request,
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        record_ids: list[str] | None = Query(default=None),
+        kind: list[str] | None = Query(default=None),
+    ) -> HTMLResponse:
+        patient = lab_patient(patient_id)
+        records = visit_timeline_records(patient_id, request)
+        try:
+            html = render_visit_timeline_html(
+                patient["name"],
+                records,
+                selected_ids=record_ids,
+                start_date=start_date,
+                end_date=end_date,
+                record_types=kind,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return HTMLResponse(
+            html,
+            headers={"Content-Disposition": 'inline; filename="visit-timeline-print.html"'},
+        )
+
+    @application.get(
+        "/api/visit-timeline/symptoms/{entry_id}/source",
+        response_class=PlainTextResponse,
+    )
+    def visit_timeline_symptom_source(entry_id: str, patient_id: str) -> PlainTextResponse:
+        symptom_patient(patient_id)
+        entry = application.state.symptom_diary.get(entry_id, patient_id=patient_id)
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的症状日记原始记录")
+        severity = "未记录" if entry.severity is None else f"{entry.severity}/10（本人自述）"
+        duration = "未记录" if entry.duration_minutes is None else f"{entry.duration_minutes} 分钟"
+        return PlainTextResponse(
+            f"症状日记原始记录（本人自述）\n记录时间：{entry.occurred_at}\n"
+            f"症状：{entry.symptom}\n主观影响程度：{severity}\n持续时间：{duration}\n"
+            f"补充说明：{entry.notes or '未记录'}",
+            headers={"Content-Disposition": 'inline; filename="symptom-source.txt"'},
         )
 
     return application

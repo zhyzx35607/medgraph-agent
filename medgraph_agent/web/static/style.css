@@ -379,13 +379,19 @@ select:focus {
 .visit-question-controls select { min-width: 220px; max-width: min(100%, 420px); }
 .visit-question-add-form { display: grid; gap: 6px; margin: 12px 0; }
 .visit-question-add-form > label { font-size: 12px; font-weight: 700; }
-.visit-question-add-form textarea, .visit-question-answer textarea { width: 100%; min-height: 2.8rem; font: inherit; font-size: 12.5px; }
+.visit-question-add-form input, .visit-question-edit input, .visit-question-edit textarea, .visit-question-add-form textarea, .visit-question-answer textarea { width: 100%; min-height: 2.8rem; font: inherit; font-size: 12.5px; }
 .visit-question-items { display: grid; gap: 9px; margin-top: 10px; }
+.visit-question-group { display: grid; gap: 8px; }
+.visit-question-group > h3 { margin: 0; padding: 2px 0 4px; border-bottom: 1px solid var(--border); color: #334155; font-size: 13px; }
 .visit-question-card { min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fbfdff; }
 .visit-question-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .visit-question-card-header h3 { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
 .visit-question-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 .visit-question-actions .btn-link { padding: 2px 4px; white-space: nowrap; }
+.visit-question-edit { margin-top: 7px; color: var(--muted); font-size: 11.5px; }
+.visit-question-edit summary { width: fit-content; cursor: pointer; }
+.visit-question-edit form { display: grid; gap: 7px; margin-top: 7px; }
+.visit-question-edit form label { display: grid; gap: 4px; color: #334155; font-weight: 600; }
 .visit-question-important { display: inline-block; padding: 1px 5px; border-radius: 999px; background: #fff0d7; color: #8a4b00; font-size: 10px; vertical-align: middle; }
 .visit-question-source { margin: 8px 0; padding: 8px 10px; border-left: 3px solid #7b9ac2; background: #f1f5f9; font-size: 11.5px; overflow-wrap: anywhere; }
 .visit-question-source p { margin: 4px 0; white-space: pre-wrap; }

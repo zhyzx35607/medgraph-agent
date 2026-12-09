@@ -180,13 +180,16 @@ class VisitQuestionListCreateRequest(BaseModel):
 class VisitQuestionAddRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=120)
     text: str = Field(min_length=1, max_length=1_000)
+    topic: str = Field(default="", max_length=80)
     source_record_id: str | None = Field(default=None, max_length=120)
 
 
 class VisitQuestionEditRequest(BaseModel):
-    answer: str = Field(default="", max_length=2_000)
-    important: bool = False
-    communicated: bool = False
+    text: str | None = Field(default=None, min_length=1, max_length=1_000)
+    topic: str | None = Field(default=None, max_length=80)
+    answer: str | None = Field(default=None, max_length=2_000)
+    important: bool | None = None
+    communicated: bool | None = None
 
 
 class VisitQuestionOrderRequest(BaseModel):
@@ -1304,6 +1307,7 @@ def create_app(
                 list_id,
                 add_request.text,
                 source,
+                add_request.topic,
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -1329,6 +1333,18 @@ def create_app(
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if item is None:
+            raise HTTPException(status_code=404, detail="未找到此提问单中的问题")
+        return {"list": item}
+
+    @application.delete("/api/visit-question-lists/{list_id}/questions/{question_id}")
+    def delete_visit_question(list_id: str, question_id: str, patient_id: str) -> dict:
+        visit_question_list_or_404(patient_id, list_id)
+        item = application.state.visit_question_lists.delete_question(
+            patient_id,
+            list_id,
+            question_id,
+        )
         if item is None:
             raise HTTPException(status_code=404, detail="未找到此提问单中的问题")
         return {"list": item}

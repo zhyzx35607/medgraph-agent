@@ -56,6 +56,7 @@ class VisitQuestionListStore:
         list_id: str,
         text: str,
         source: dict[str, str] | None = None,
+        topic: str | None = None,
     ) -> dict[str, Any] | None:
         text = text.strip()
         if not text:
@@ -65,9 +66,11 @@ class VisitQuestionListStore:
             item = self._find(lists, patient_id, list_id)
             if item is None:
                 return None
+            question_topic = self._topic(topic, item.get("topic"))
             question = {
                 "id": uuid.uuid4().hex,
                 "text": text,
+                "topic": question_topic,
                 "answer": "",
                 "important": False,
                 "communicated": False,
@@ -95,9 +98,16 @@ class VisitQuestionListStore:
             )
             if question is None:
                 return None
-            allowed = {"answer", "important", "communicated"}
+            allowed = {"text", "topic", "answer", "important", "communicated"}
             if set(changes) - allowed:
-                raise ValueError("只能更新答复、重要标记和沟通状态")
+                raise ValueError("只能更新问题、主题、本人记录的答复和状态")
+            if "text" in changes:
+                text = changes["text"]
+                if not isinstance(text, str) or not text.strip():
+                    raise ValueError("问题内容不能为空")
+                changes["text"] = text.strip()
+            if "topic" in changes:
+                changes["topic"] = self._topic(changes["topic"], item.get("topic"))
             if "answer" in changes and not isinstance(changes["answer"], str):
                 raise ValueError("本人记录的答复必须是文字")
             if any(
@@ -106,6 +116,26 @@ class VisitQuestionListStore:
             ):
                 raise ValueError("标记状态必须为布尔值")
             question.update(changes)
+            self._write(lists)
+            return item
+
+    def delete_question(
+        self, patient_id: str, list_id: str, question_id: str
+    ) -> dict[str, Any] | None:
+        with self._lock:
+            lists = self._read()
+            item = self._find(lists, patient_id, list_id)
+            if item is None:
+                return None
+            original_count = len(item["questions"])
+            item["questions"] = [
+                question for question in item["questions"]
+                if question["id"] != question_id
+            ]
+            if len(item["questions"]) == original_count:
+                return None
+            for order, question in enumerate(item["questions"]):
+                question["order"] = order
             self._write(lists)
             return item
 
@@ -131,7 +161,24 @@ class VisitQuestionListStore:
         content = json.loads(self.path.read_text(encoding="utf-8"))
         if not isinstance(content, list):
             raise TypeError(f"{self.path}: 提问单数据必须是数组")
+        # Older lists stored a single topic on the whole list. Keep them usable
+        # and let the next edit persist the new per-question field.
+        for item in content:
+            for question in item.get("questions", []):
+                question.setdefault("topic", self._topic(None, item.get("topic")))
+                question.setdefault("answer", "")
+                question.setdefault("important", False)
+                question.setdefault("communicated", False)
         return content
+
+    @staticmethod
+    def _topic(value: Any, fallback: Any = None) -> str:
+        if value is not None and not isinstance(value, str):
+            raise ValueError("主题必须是文字")
+        topic = (value or "").strip() or (str(fallback or "").strip()) or "未分类"
+        if len(topic) > 80:
+            raise ValueError("主题不能超过 80 个字符")
+        return topic
 
     def _write(self, lists: list[dict[str, Any]]) -> None:
         self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)

@@ -3,7 +3,7 @@
 from fastapi.testclient import TestClient
 
 from medgraph_agent.visit_question_lists import VisitQuestionListStore
-from medgraph_agent.web.app import app
+from medgraph_agent.web.app import app, create_app
 
 
 def test_visit_question_list_keeps_lab_source_answers_order_and_printable_export(
@@ -104,3 +104,88 @@ def test_visit_question_list_keeps_lab_source_answers_order_and_printable_export
             record_id not in export
             for record_id in ("HGB-001", "HGB-002", "UP-001", "UP-002", "HGB-004", "UP-004", "UP-005")
         )
+
+
+def test_appointment_questions_edit_delete_topic_sort_patient_scope_and_reopen(tmp_path):
+    database = tmp_path / "appointment-questions.json"
+    application = create_app(visit_question_lists_path=database)
+    patient_id = "demo-linlan"
+    other_patient_id = next(
+        patient["patient_id"]
+        for patient in application.state.medication_patients
+        if patient["patient_id"] != patient_id
+    )
+
+    with TestClient(application) as client:
+        created = client.post(
+            "/api/visit-question-lists",
+            json={"patient_id": patient_id, "visit_date": "2026-12-12", "topic": "复诊准备"},
+        )
+        assert created.status_code == 200
+        list_id = created.json()["list"]["id"]
+
+        later_topic = client.post(
+            f"/api/visit-question-lists/{list_id}/questions",
+            json={
+                "patient_id": patient_id,
+                "text": "待修改的问题",
+                "topic": "乙主题",
+            },
+        )
+        first_topic = client.post(
+            f"/api/visit-question-lists/{list_id}/questions",
+            json={"patient_id": patient_id, "text": "甲主题问题", "topic": "甲主题"},
+        )
+        removable = client.post(
+            f"/api/visit-question-lists/{list_id}/questions",
+            json={"patient_id": patient_id, "text": "应删除的问题", "topic": "丙主题"},
+        )
+        assert later_topic.status_code == first_topic.status_code == removable.status_code == 200
+        later_id = later_topic.json()["list"]["questions"][0]["id"]
+        first_id = first_topic.json()["list"]["questions"][1]["id"]
+        removable_id = removable.json()["list"]["questions"][2]["id"]
+
+        edited = client.patch(
+            f"/api/visit-question-lists/{list_id}/questions/{later_id}",
+            params={"patient_id": patient_id},
+            json={"text": "修改后的乙主题问题", "topic": "乙主题", "communicated": True},
+        )
+        assert edited.status_code == 200
+        assert edited.json()["list"]["questions"][0]["text"] == "修改后的乙主题问题"
+
+        deleted = client.delete(
+            f"/api/visit-question-lists/{list_id}/questions/{removable_id}",
+            params={"patient_id": patient_id},
+        )
+        assert deleted.status_code == 200
+        assert all(
+            question["id"] != removable_id
+            for question in deleted.json()["list"]["questions"]
+        )
+        assert client.get(
+            f"/api/visit-question-lists/{list_id}", params={"patient_id": other_patient_id}
+        ).status_code == 404
+
+        printed = client.get(
+            f"/api/visit-question-lists/{list_id}/print", params={"patient_id": patient_id}
+        )
+        assert printed.status_code == 200
+        html = printed.text
+        first_heading = '<h2 class="topic">乙主题</h2>'
+        second_heading = '<h2 class="topic">甲主题</h2>'
+        assert html.index(first_heading) < html.index("修改后的乙主题问题") < html.index(second_heading)
+        assert html.index(second_heading) < html.index("甲主题问题")
+        assert "已沟通" in html and "待沟通" in html
+        assert "待修改的问题" not in html and "应删除的问题" not in html
+        assert "window.print()" in html and "@media print" in html
+
+    with TestClient(create_app(visit_question_lists_path=database)) as reopened_client:
+        reopened = reopened_client.get(
+            f"/api/visit-question-lists/{list_id}", params={"patient_id": patient_id}
+        )
+        assert reopened.status_code == 200
+        questions = reopened.json()["list"]["questions"]
+        assert [question["id"] for question in questions] == [later_id, first_id]
+        saved = next(question for question in questions if question["id"] == later_id)
+        assert saved["text"] == "修改后的乙主题问题"
+        assert saved["topic"] == "乙主题" and saved["communicated"] is True

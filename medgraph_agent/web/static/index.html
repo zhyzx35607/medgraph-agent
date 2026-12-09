@@ -270,6 +270,16 @@
           <button type="submit" class="btn-primary">新建提问单</button>
         </form>
         <form id="visitQuestionAddForm" class="visit-question-add-form">
+          <label for="visitQuestionCategory">问题主题</label>
+          <input id="visitQuestionCategory" type="text" maxlength="80" list="visitQuestionCategories" placeholder="如症状变化、检查结果、治疗方案">
+          <datalist id="visitQuestionCategories">
+            <option value="症状变化"></option>
+            <option value="检查结果"></option>
+            <option value="治疗方案"></option>
+            <option value="药物使用"></option>
+            <option value="复诊安排"></option>
+            <option value="其他"></option>
+          </datalist>
           <label for="visitQuestionText">添加问题</label>
           <textarea id="visitQuestionText" maxlength="1000" rows="2" placeholder="写下想向医生确认的问题" required></textarea>
           <button type="submit" class="btn-secondary">添加问题</button>

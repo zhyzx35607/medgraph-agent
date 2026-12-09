@@ -1870,6 +1870,12 @@
     return `/api/visit-question-lists${path}${path.includes("?") ? "&" : "?"}${query.toString()}`;
   }
 
+  function compareVisitQuestionTopics(left, right) {
+    const foldedLeft = left.toLowerCase();
+    const foldedRight = right.toLowerCase();
+    return foldedLeft < foldedRight ? -1 : foldedLeft > foldedRight ? 1 : 0;
+  }
+
   function renderVisitQuestionList() {
     const selector = el("visitQuestionListSelect");
     const addForm = el("visitQuestionAddForm");
@@ -1895,20 +1901,44 @@
     downloadLink.href = `${base}/download?${query.toString()}`;
     downloadLink.download = "就诊提问单.html";
     const questions = Array.isArray(visitQuestionList.questions) ? visitQuestionList.questions : [];
+    const topicFor = (question) => (question.topic || visitQuestionList.topic || "未分类").trim() || "未分类";
+    const sortedQuestions = [...questions].sort((left, right) => {
+      const leftTopic = topicFor(left);
+      const rightTopic = topicFor(right);
+      const topicOrder = compareVisitQuestionTopics(leftTopic, rightTopic);
+      return topicOrder || (left.order || 0) - (right.order || 0);
+    });
+    const groups = new Map();
+    for (const question of sortedQuestions) {
+      const topic = topicFor(question);
+      if (!groups.has(topic)) groups.set(topic, []);
+      groups.get(topic).push(question);
+    }
     el("visitQuestionItems").innerHTML = questions.length
-      ? questions.map((question, index) => {
+      ? [...groups.entries()].map(([topic, topicQuestions]) => `<section class="visit-question-group" data-question-topic="${escapeText(topic)}">
+          <h3>${escapeText(topic)}</h3>
+          ${topicQuestions.map((question, index) => {
         const source = question.source
           ? `<div class="visit-question-source"><strong>关联记录 · ${escapeText(question.source.label)}</strong><p>${escapeText(question.source.summary)}</p><a href="${escapeText(question.source.url)}" target="_blank" rel="noopener noreferrer">打开来源原文</a></div>`
           : "";
         return `<article class="visit-question-card" data-question-id="${escapeText(question.id)}">
           <div class="visit-question-card-header"><h3><span>${index + 1}.</span> ${escapeText(question.text)} ${question.important ? "<span class='visit-question-important'>重要</span>" : ""}</h3>
-            <div class="visit-question-actions"><button type="button" class="btn-link" data-question-action="up" ${index === 0 ? "disabled" : ""} aria-label="将问题上移">上移</button><button type="button" class="btn-link" data-question-action="down" ${index === questions.length - 1 ? "disabled" : ""} aria-label="将问题下移">下移</button><button type="button" class="btn-link" data-question-action="important" aria-pressed="${Boolean(question.important)}">${question.important ? "取消重要" : "标记重要"}</button></div>
+            <div class="visit-question-actions"><button type="button" class="btn-link" data-question-action="up" ${index === 0 ? "disabled" : ""} aria-label="将问题上移">上移</button><button type="button" class="btn-link" data-question-action="down" ${index === topicQuestions.length - 1 ? "disabled" : ""} aria-label="将问题下移">下移</button><button type="button" class="btn-link" data-question-action="important" aria-pressed="${Boolean(question.important)}">${question.important ? "取消重要" : "标记重要"}</button><button type="button" class="btn-link" data-question-action="delete">删除</button></div>
           </div>
+          <details class="visit-question-edit">
+            <summary>编辑问题或主题</summary>
+            <form data-question-edit-form>
+              <label>问题内容<textarea name="text" maxlength="1000" rows="2" required>${escapeText(question.text)}</textarea></label>
+              <label>问题主题<input name="topic" type="text" maxlength="80" list="visitQuestionCategories" value="${escapeText(topic)}" required></label>
+              <button type="submit" class="btn-secondary">保存更改</button>
+            </form>
+          </details>
           ${source}
           <label class="visit-question-answer">本人记录的医生答复<textarea data-question-answer maxlength="2000" rows="2" placeholder="就诊后记录医生答复">${escapeText(question.answer || "")}</textarea></label>
           <label class="visit-question-communicated"><input type="checkbox" data-question-communicated ${question.communicated ? "checked" : ""}> 已与医生沟通</label>
         </article>`;
-      }).join("")
+          }).join("")}
+        </section>`).join("")
       : "<p class='lab-trend-empty'>尚未添加问题。可手动添加，或从上方化验记录加入。</p>";
   }
 
@@ -1939,11 +1969,11 @@
     renderVisitQuestionList();
   }
 
-  async function addVisitQuestion(text, sourceRecordId = "") {
+  async function addVisitQuestion(text, sourceRecordId = "", topic = "") {
     const patientId = el("labTrendPatient").value;
     if (!patientId) throw new Error("请先选择患者。");
     if (!visitQuestionListId) throw new Error("请先新建或选择提问单。");
-    const body = { patient_id: patientId, text };
+    const body = { patient_id: patientId, text, topic };
     if (sourceRecordId) body.source_record_id = sourceRecordId;
     const response = await labTrendJson(visitQuestionListUrl(`/${encodeURIComponent(visitQuestionListId)}/questions`), {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
@@ -2003,7 +2033,7 @@
       button.disabled = true;
       status.textContent = "正在添加问题…";
       try {
-        await addVisitQuestion(text, visitQuestionDraftSourceId);
+        await addVisitQuestion(text, visitQuestionDraftSourceId, el("visitQuestionCategory").value.trim());
         visitQuestionDraftSourceId = "";
         input.value = "";
         status.textContent = "问题已添加。";
@@ -2025,12 +2055,27 @@
           const question = visitQuestionList.questions.find((item) => item.id === questionId);
           await updateVisitQuestion(questionId, { important: !question.important });
           status.textContent = "重要标记已更新。";
-        } else {
-          const index = visitQuestionList.questions.findIndex((item) => item.id === questionId);
+        } else if (button.dataset.questionAction === "delete") {
+          if (!window.confirm("确定删除这个问题吗？")) return;
+          const response = await labTrendJson(visitQuestionListUrl(`/${encodeURIComponent(visitQuestionListId)}/questions/${encodeURIComponent(questionId)}`), { method: "DELETE" });
+          applyVisitQuestionList(response.list);
+          status.textContent = "问题已删除。";
+        } else if (["up", "down"].includes(button.dataset.questionAction)) {
+          const cardTopic = card.closest("[data-question-topic]")?.dataset.questionTopic || "未分类";
+          const topicFor = (question) => (question.topic || visitQuestionList.topic || "未分类").trim() || "未分类";
+          const sortedQuestions = [...visitQuestionList.questions].sort((left, right) => {
+            const topicOrder = compareVisitQuestionTopics(topicFor(left), topicFor(right));
+            return topicOrder || (left.order || 0) - (right.order || 0);
+          });
+          const topicQuestions = sortedQuestions.filter((question) => topicFor(question) === cardTopic);
+          const index = topicQuestions.findIndex((question) => question.id === questionId);
           const targetIndex = index + (button.dataset.questionAction === "up" ? -1 : 1);
-          if (targetIndex < 0 || targetIndex >= visitQuestionList.questions.length) return;
-          const ids = visitQuestionList.questions.map((item) => item.id);
-          [ids[index], ids[targetIndex]] = [ids[targetIndex], ids[index]];
+          if (index < 0 || targetIndex < 0 || targetIndex >= topicQuestions.length) return;
+          const [before, after] = [topicQuestions[index], topicQuestions[targetIndex]];
+          const ids = sortedQuestions.map((question) => question.id);
+          const beforeIndex = ids.indexOf(before.id);
+          const afterIndex = ids.indexOf(after.id);
+          [ids[beforeIndex], ids[afterIndex]] = [ids[afterIndex], ids[beforeIndex]];
           const response = await labTrendJson(visitQuestionListUrl(`/${encodeURIComponent(visitQuestionListId)}/order`), {
             method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question_ids: ids })
           });
@@ -2039,6 +2084,27 @@
         }
       } catch (error) {
         status.textContent = `更新失败：${error.message}`;
+      }
+    });
+    items.addEventListener("submit", async (event) => {
+      const form = event.target.closest("[data-question-edit-form]");
+      if (!form) return;
+      event.preventDefault();
+      const card = form.closest("[data-question-id]");
+      const questionId = card?.dataset.questionId;
+      if (!questionId) return;
+      const button = form.querySelector("button[type='submit']");
+      button.disabled = true;
+      try {
+        await updateVisitQuestion(questionId, {
+          text: form.elements.text.value.trim(),
+          topic: form.elements.topic.value.trim(),
+        });
+        status.textContent = "问题内容和主题已更新。";
+      } catch (error) {
+        status.textContent = `更新失败：${error.message}`;
+      } finally {
+        button.disabled = false;
       }
     });
     items.addEventListener("change", async (event) => {

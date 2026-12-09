@@ -38,7 +38,7 @@ def render_html(
             for entry in active_entries
         )
         content = (
-            "<table><thead><tr><th>药品名称</th><th>剂量</th><th>频次</th><th>备注</th></tr></thead>"
+            "<table><thead><tr><th>药品名称</th><th>剂量</th><th>使用时间 / 频次</th><th>备注</th></tr></thead>"
             f"<tbody>{rows}</tbody></table>"
         )
     else:

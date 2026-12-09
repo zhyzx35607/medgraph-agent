@@ -1913,6 +1913,14 @@ def create_app(
             raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
         return {"entry": entry}
 
+    @application.delete("/api/medication-list/entries/{entry_id}")
+    def delete_medication_list_entry(entry_id: str, patient_id: str) -> dict:
+        checklist_patient(patient_id)
+        entry = application.state.medication_list.delete_entry(entry_id, patient_id)
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        return {"entry": entry}
+
     @application.get("/api/medication-list/print", response_class=HTMLResponse)
     def print_medication_list(patient_id: str) -> HTMLResponse:
         patient = checklist_patient(patient_id)

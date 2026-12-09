@@ -78,3 +78,45 @@ def test_medication_list_persists_edits_deactivates_and_prints_user_entries(tmp_
         )
         assert printed.status_code == 200
         assert "二甲双胍" not in printed.text
+
+
+def test_medication_list_delete_is_patient_scoped(tmp_path):
+    app = create_app(medication_list_path=tmp_path / "medication-list.sqlite3")
+    patient_id = "demo-linlan"
+    other_patient_id = next(
+        patient["patient_id"]
+        for patient in app.state.medication_patients
+        if patient["patient_id"] != patient_id
+    )
+
+    with TestClient(app) as client:
+        created = client.post(
+            "/api/medication-list",
+            json={
+                "patient_id": patient_id,
+                "medication_name": "虚构测试药品",
+                "dose": "每次 1 片",
+                "frequency": "晚间",
+            },
+        )
+        assert created.status_code == 200
+        entry_id = created.json()["entry"]["id"]
+
+        wrong_patient_delete = client.delete(
+            f"/api/medication-list/entries/{entry_id}",
+            params={"patient_id": other_patient_id},
+        )
+        assert wrong_patient_delete.status_code == 404
+        assert client.get(
+            "/api/medication-list", params={"patient_id": patient_id}
+        ).json()["entries"]
+
+        deleted = client.delete(
+            f"/api/medication-list/entries/{entry_id}",
+            params={"patient_id": patient_id},
+        )
+        assert deleted.status_code == 200
+        assert deleted.json()["entry"]["medication_name"] == "虚构测试药品"
+        assert client.get(
+            "/api/medication-list", params={"patient_id": patient_id}
+        ).json()["entries"] == []

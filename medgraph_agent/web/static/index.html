@@ -440,7 +440,7 @@
 
       <details id="personalMedicationPanel" class="panel medication-checklist-panel" open>
         <summary>个人用药清单</summary>
-        <p class="medication-checklist-notice">请按本人正在使用的情况填写药品名称、剂量、频次和备注。以下内容仅整理您录入的信息，不提供诊断或用药建议。</p>
+        <p class="medication-checklist-notice">请按本人正在使用的情况填写药品名称、剂量、使用时间 / 频次和备注（例如早晨或睡前、每日 1 次）。以下内容仅整理您录入的信息，不提供诊断或用药建议。</p>
         <div class="medication-checklist-controls">
           <label>患者<select id="personalMedicationPatient"><option value="">正在加载患者…</option></select></label>
           <button id="loadPersonalMedicationBtn" type="button" class="btn-primary">查看记录</button>
@@ -453,7 +453,7 @@
           <div class="checklist-plan-fields">
             <label>药品名称<input id="personalMedicationName" maxlength="240" required placeholder="按本人实际使用情况填写"></label>
             <label>剂量<input id="personalMedicationDose" maxlength="500" required placeholder="例如：每次 1 片"></label>
-            <label>频次<input id="personalMedicationFrequency" maxlength="240" required placeholder="例如：每日 1 次"></label>
+            <label>使用时间 / 频次<input id="personalMedicationFrequency" maxlength="240" required placeholder="例如：早晨或睡前；每日 1 次"></label>
             <label>备注<textarea id="personalMedicationNotes" maxlength="2000" rows="2" placeholder="可填写本人备注"></textarea></label>
           </div>
           <div class="action-bar">

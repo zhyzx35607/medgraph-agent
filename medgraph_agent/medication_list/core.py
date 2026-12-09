@@ -192,6 +192,24 @@ class MedicationListStore:
             )
         return {**current, "active": False, "updated_at": timestamp}
 
+    def delete_entry(self, entry_id: str, patient_id: str) -> dict[str, Any] | None:
+        """Permanently remove one entry, scoped to its patient."""
+        patient = _text(patient_id, "patient_id")
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT * FROM medication_list_entries WHERE id = ? AND patient_id = ?",
+                (entry_id, patient),
+            ).fetchone()
+            if row is None:
+                return None
+            entry = self._entry(row)
+            connection.execute(
+                "DELETE FROM medication_list_entries WHERE id = ? AND patient_id = ?",
+                (entry_id, patient),
+            )
+        return entry
+
     def summary_updated_at(self, patient_id: str) -> str | None:
         with closing(self._connect()) as connection:
             row = connection.execute(

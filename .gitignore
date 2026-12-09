@@ -35,3 +35,6 @@ htmlcov/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Temporary review database
+.tmp_health_review.sqlite3

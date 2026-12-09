@@ -929,6 +929,7 @@
     const status = el("personalMedicationStatus");
     const list = el("personalMedicationEntries");
     let entries = [];
+    let loadVersion = 0;
 
     const request = async (url, options) => {
       const response = await fetch(url, options);
@@ -1013,6 +1014,7 @@
 
     const loadEntries = async () => {
       const patientId = patientSelect.value;
+      const version = ++loadVersion;
       if (!patientId) {
         entries = [];
         renderEntries();
@@ -1023,11 +1025,13 @@
       const query = new URLSearchParams({ patient_id: patientId });
       try {
         const result = await request(`/api/medication-list?${query}`);
+        if (version !== loadVersion || patientSelect.value !== patientId) return;
         entries = Array.isArray(result.entries) ? result.entries : [];
         renderEntries();
         const activeCount = entries.filter((entry) => entry.active).length;
         status.textContent = `已载入 ${entries.length} 条记录，正在使用 ${activeCount} 条。`;
       } catch (error) {
+        if (version !== loadVersion || patientSelect.value !== patientId) return;
         entries = [];
         renderEntries();
         status.textContent = `读取失败：${error.message}`;
@@ -1082,6 +1086,8 @@
     el("loadPersonalMedicationBtn").addEventListener("click", () => { void loadEntries(); });
     patientSelect.addEventListener("change", () => {
       resetForm();
+      entries = [];
+      renderEntries();
       void loadEntries();
     });
     el("printPersonalMedicationBtn").addEventListener("click", async () => {

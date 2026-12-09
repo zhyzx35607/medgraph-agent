@@ -1,0 +1,326 @@
+#!/usr/bin/env node
+
+// 在真实 Chromium 中检查时间线筛选、来源链接和打印预览。
+import { spawn } from "node:child_process";
+import { mkdtemp, rm, access } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createServer } from "node:net";
+
+const root = process.cwd();
+const patientId = "demo-linlan";
+
+async function freePort() {
+  const server = createServer();
+  await new Promise((resolve, reject) => server.listen(0, "127.0.0.1", resolve).once("error", reject));
+  const { port } = server.address();
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  return port;
+}
+
+async function findChrome() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/root/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+    "/root/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    try { await access(candidate); return candidate; } catch { /* try next */ }
+  }
+  throw new Error("未找到 Chromium。请安装 Chromium，或设置 CHROME_BIN。");
+}
+
+class DevTools {
+  constructor(url) {
+    this.socket = new WebSocket(url);
+    this.nextId = 0;
+    this.pending = new Map();
+    this.ready = new Promise((resolve, reject) => {
+      this.socket.addEventListener("open", resolve, { once: true });
+      this.socket.addEventListener("error", reject, { once: true });
+    });
+    this.socket.addEventListener("message", (event) => {
+      const message = JSON.parse(event.data);
+      if (message.id && this.pending.has(message.id)) {
+        const { resolve, reject } = this.pending.get(message.id);
+        this.pending.delete(message.id);
+        if (message.error) reject(new Error(message.error.message));
+        else resolve(message.result || {});
+      }
+    });
+  }
+
+  async send(method, params = {}, sessionId) {
+    await this.ready;
+    const id = ++this.nextId;
+    const response = new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+    this.socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    return response;
+  }
+
+  async attach(targetId) {
+    const { sessionId } = await this.send("Target.attachToTarget", { targetId, flatten: true });
+    await Promise.all([
+      this.send("Page.enable", {}, sessionId),
+      this.send("Runtime.enable", {}, sessionId),
+    ]);
+    return sessionId;
+  }
+
+  async evaluate(expression, sessionId) {
+    const response = await this.send("Runtime.evaluate", {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    }, sessionId);
+    if (response.exceptionDetails) {
+      throw new Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
+    }
+    return response.result?.value;
+  }
+
+  async waitFor(expression, sessionId, description) {
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline) {
+      if (await this.evaluate(expression, sessionId)) return;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+    throw new Error(`等待超时：${description}`);
+  }
+}
+
+async function waitForServer(baseUrl, process, details) {
+  const deadline = Date.now() + 90000;
+  while (Date.now() < deadline) {
+    if (process.exitCode !== null) throw new Error(`工作台提前退出，退出码 ${process.exitCode}\n${details()}`);
+    try {
+      const response = await fetch(`${baseUrl}/api/health`, { signal: AbortSignal.timeout(1000) });
+      if (response.ok && (await response.json()).status === "ok") return;
+    } catch { /* wait for the server */ }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`工作台在 90 秒内未就绪\n${details()}`);
+}
+
+async function stop(process) {
+  if (!process || process.exitCode !== null) return;
+  process.kill("SIGTERM");
+  await Promise.race([
+    new Promise((resolve) => process.once("exit", resolve)),
+    new Promise((resolve) => setTimeout(() => { process.kill("SIGKILL"); resolve(); }, 5000)),
+  ]);
+}
+
+async function addSyntheticRecord(baseUrl, path, record) {
+  const response = await fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ patient_id: patientId, ...record }),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(`${path} 返回 HTTP ${response.status}：${JSON.stringify(result)}`);
+  return result;
+}
+
+async function clickSelector(devtools, sessionId, selector, index = 0) {
+  const point = await devtools.evaluate(`(() => {
+    const element = document.querySelectorAll(${JSON.stringify(selector)})[${index}];
+    if (!element) return null;
+    element.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const rect = element.getBoundingClientRect();
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  })()`, sessionId);
+  if (!point) throw new Error(`找不到可点击的元素：${selector}`);
+  await devtools.send("Input.dispatchMouseEvent", {
+    type: "mouseMoved", x: point.x, y: point.y,
+  }, sessionId);
+  await devtools.send("Input.dispatchMouseEvent", {
+    type: "mousePressed", x: point.x, y: point.y, button: "left", clickCount: 1,
+  }, sessionId);
+  await devtools.send("Input.dispatchMouseEvent", {
+    type: "mouseReleased", x: point.x, y: point.y, button: "left", clickCount: 1,
+  }, sessionId);
+}
+
+async function waitForNewPage(devtools, previousIds, pathPart) {
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline) {
+    const { targetInfos } = await devtools.send("Target.getTargets");
+    const target = targetInfos.find((item) => item.type === "page"
+      && !previousIds.has(item.targetId) && item.url.includes(pathPart));
+    if (target) return { target, sessionId: await devtools.attach(target.targetId) };
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error(`点击来源或打印入口后未打开页面：${pathPart}`);
+}
+
+const temporary = await mkdtemp(join(tmpdir(), "medgraph-visit-timeline-browser-"));
+const appPort = await freePort();
+const debugPort = await freePort();
+const baseUrl = `http://127.0.0.1:${appPort}`;
+const debugUrl = `http://127.0.0.1:${debugPort}`;
+const kinds = ["lab", "symptom"];
+let app;
+let chrome;
+let devtools;
+let appStderr = "";
+let printTargetId;
+let sourceTargetIds = [];
+
+try {
+  const environment = {
+    ...process.env,
+    XDG_DATA_HOME: join(temporary, "data"),
+    MEDGRAPH_REPORT_GLOSSARY_PATH: join(temporary, "report-glossaries.json"),
+    MEDGRAPH_SYMPTOM_DIARY_DB: join(temporary, "symptom-diary.sqlite3"),
+    MEDGRAPH_VISIT_QUESTION_LISTS_PATH: join(temporary, "visit-question-lists.json"),
+    MEDGRAPH_MEDICATION_TIMELINE_NOTES: join(temporary, "medication-notes.json"),
+    MEDGRAPH_MEDICATION_LIST_DB: join(temporary, "medication-list.sqlite3"),
+    MEDGRAPH_MEDICATION_CHECKLIST_DB: join(temporary, "medication-checklist.sqlite3"),
+    MEDGRAPH_LAB_RESULT_TRENDS_PATH: join(temporary, "lab-trends.json"),
+  };
+  app = spawn("python3", ["-m", "uvicorn", "medgraph_agent.web.app:app", "--host", "127.0.0.1", "--port", String(appPort)], {
+    cwd: root, env: environment, stdio: ["ignore", "ignore", "pipe"],
+  });
+  app.stderr.setEncoding("utf8").on("data", (chunk) => { appStderr = `${appStderr}${chunk}`.slice(-5000); });
+  await waitForServer(baseUrl, app, () => appStderr.trim());
+
+  const lab = await addSyntheticRecord(baseUrl, "/api/lab-result-trends/entries", {
+    date: "2024-03-12",
+    analyte: "浏览器烟测虚构血红蛋白",
+    value: 13.4,
+    unit: "g/dL",
+    institution: "虚构社区医院",
+    reference_low: 12,
+    reference_high: 16,
+  });
+  await addSyntheticRecord(baseUrl, "/api/symptom-diary/entries", {
+    symptom: "浏览器烟测虚构头痛",
+    occurred_at: "2024-03-19T10:30:00",
+    severity: 3,
+    duration_minutes: 20,
+    notes: "浏览器烟测虚构症状原文",
+  });
+  await addSyntheticRecord(baseUrl, "/api/symptom-diary/entries", {
+    symptom: "浏览器烟测范围外记录",
+    occurred_at: "2024-04-02T08:00:00",
+    notes: "不应出现在三月时间线",
+  });
+
+  const chromeBinary = await findChrome();
+  let chromeStderr = "";
+  chrome = spawn(chromeBinary, [
+    "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
+    "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
+    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(temporary, "chrome-profile")}`, "about:blank",
+  ], { stdio: ["ignore", "ignore", "pipe"] });
+  chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
+  let version;
+  const chromeDeadline = Date.now() + 45000;
+  while (Date.now() < chromeDeadline) {
+    if (chrome.exitCode !== null) throw new Error(`Chromium提前退出，退出码 ${chrome.exitCode}\n${chromeStderr.trim()}`);
+    try {
+      const response = await fetch(`${debugUrl}/json/version`, { signal: AbortSignal.timeout(500) });
+      if (response.ok) { version = await response.json(); break; }
+    } catch { /* Chromium is starting */ }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  if (!version?.webSocketDebuggerUrl) throw new Error(`Chromium DevTools 未就绪\n${chromeStderr.trim()}`);
+
+  devtools = new DevTools(version.webSocketDebuggerUrl);
+  const { targetId } = await devtools.send("Target.createTarget", { url: "about:blank" });
+  const pageSession = await devtools.attach(targetId);
+  await devtools.send("Page.navigate", { url: `${baseUrl}/` }, pageSession);
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.querySelector('#visitTimelinePatient option[value="${patientId}"]')`,
+    pageSession, "虚构患者加载到时间线筛选器",
+  );
+
+  await devtools.evaluate(`(() => {
+    document.querySelector('#visitTimelinePatient').value = ${JSON.stringify(patientId)};
+    document.querySelector('#visitTimelineStartDate').value = '2024-03-01';
+    document.querySelector('#visitTimelineEndDate').value = '2024-03-31';
+    document.querySelectorAll('input[name="visitTimelineKind"]').forEach((input) => {
+      input.checked = input.value === 'lab';
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    document.querySelector('#loadVisitTimelineBtn').click();
+  })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#visitTimelineStatus').textContent.includes('已载入') && document.querySelector('#visitTimelineRecords').innerText.includes('浏览器烟测虚构血红蛋白')`,
+    pageSession, "按日期和检验类型筛选记录",
+  );
+  const labView = await devtools.evaluate(`document.querySelector('#visitTimelineRecords').innerText`, pageSession);
+  if (!labView.includes("2024-03-12") || labView.includes("浏览器烟测虚构头痛") || labView.includes("范围外记录")) {
+    throw new Error(`检验类型或日期筛选结果不正确：${labView}`);
+  }
+
+  await devtools.evaluate(`(() => {
+    document.querySelectorAll('input[name="visitTimelineKind"]').forEach((input) => {
+      input.checked = ['lab', 'symptom'].includes(input.value);
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    document.querySelector('#loadVisitTimelineBtn').click();
+  })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#visitTimelineStatus').textContent.includes('已载入') && document.querySelector('#visitTimelineRecords').innerText.includes('浏览器烟测虚构头痛')`,
+    pageSession, "加载所选的检验和症状记录",
+  );
+  const timelineView = await devtools.evaluate(`document.querySelector('#visitTimelineRecords').innerText`, pageSession);
+  if (!timelineView.includes("2024-03-12") || !timelineView.includes("2024-03-19")
+    || timelineView.includes("范围外记录")) throw new Error(`时间线日期或记录范围不正确：${timelineView}`);
+
+  const sourceLinks = await devtools.evaluate(`Array.from(document.querySelectorAll('#visitTimelineRecords .visit-timeline-source a'))
+    .map((link) => ({ href: link.href, text: link.innerText }))`, pageSession);
+  if (sourceLinks.length !== 2) throw new Error(`预期有两条可打开的来源链接，实际为 ${sourceLinks.length}`);
+  for (const [index, expectedText] of ["浏览器烟测虚构血红蛋白", "浏览器烟测虚构症状原文"].entries()) {
+    const previous = await devtools.send("Target.getTargets");
+    const previousIds = new Set(previous.targetInfos.map((target) => target.targetId));
+    await clickSelector(devtools, pageSession, "#visitTimelineRecords .visit-timeline-source a", index);
+    const opened = await waitForNewPage(devtools, previousIds, "/api/");
+    sourceTargetIds.push(opened.target.targetId);
+    await devtools.waitFor(
+      `document.readyState === 'complete' && document.body.innerText.includes(${JSON.stringify(expectedText)})`,
+      opened.sessionId, `打开第 ${index + 1} 条记录的原始来源`,
+    );
+    await devtools.send("Target.closeTarget", { targetId: opened.target.targetId });
+    sourceTargetIds.pop();
+  }
+
+  const previous = await devtools.send("Target.getTargets");
+  const previousIds = new Set(previous.targetInfos.map((target) => target.targetId));
+  await clickSelector(devtools, pageSession, "#printVisitTimelineBtn");
+  const printPage = await waitForNewPage(devtools, previousIds, "/api/visit-timeline/print");
+  printTargetId = printPage.target.targetId;
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.body.innerText.includes('浏览器烟测虚构血红蛋白') && document.body.innerText.includes('浏览器烟测虚构头痛')`,
+    printPage.sessionId, "打印页面展示所选时间线记录",
+  );
+  const printText = await devtools.evaluate("document.body.innerText", printPage.sessionId);
+  for (const value of ["2024-03-12", "2024-03-19", "虚构社区医院", "浏览器烟测虚构症状原文"]) {
+    if (!printText.includes(value)) throw new Error(`打印预览缺少日期、摘要或来源信息：${value}`);
+  }
+  if (printText.includes("范围外记录")) throw new Error("打印预览包含日期范围之外的记录");
+  await devtools.send("Emulation.setEmulatedMedia", { media: "print" }, printPage.sessionId);
+  const pdf = await devtools.send("Page.printToPDF", { printBackground: true }, printPage.sessionId);
+  const pdfBytes = Buffer.from(pdf.data, "base64");
+  if (pdfBytes.subarray(0, 4).toString() !== "%PDF" || pdfBytes.length < 1000) {
+    throw new Error("时间线打印预览未生成有效 PDF");
+  }
+
+  console.log("真实 Chromium 烟测通过：日期与记录类型筛选、两条来源原文查看、时间线打印预览和 PDF 均正常。");
+  console.log(`验证环境：${version.Browser}；记录均为虚构数据，存储位于临时目录。打印 PDF ${pdfBytes.length} 字节。`);
+} finally {
+  if (devtools?.socket.readyState === WebSocket.OPEN) {
+    for (const targetIdToClose of [...sourceTargetIds, ...(printTargetId ? [printTargetId] : [])]) {
+      await devtools.send("Target.closeTarget", { targetId: targetIdToClose }).catch(() => {});
+    }
+    devtools.socket.close();
+  }
+  await stop(chrome);
+  await stop(app);
+  await rm(temporary, { recursive: true, force: true });
+}

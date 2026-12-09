@@ -108,6 +108,7 @@ def render_html(
     patient_name: str,
     records: Iterable[Mapping[str, Any]],
     *,
+    selected_ids: Sequence[str] | None = None,
     start_date: date | str | None = None,
     end_date: date | str | None = None,
     record_types: Sequence[str] | None = None,
@@ -116,6 +117,7 @@ def render_html(
 
     visible = filter_records(
         records,
+        selected_ids=selected_ids,
         start_date=start_date,
         end_date=end_date,
         record_types=record_types,

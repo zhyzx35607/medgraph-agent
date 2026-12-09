@@ -99,6 +99,17 @@ class DevTools {
     }
     throw new Error(`等待超时：${description}${lastError ? `（最近错误：${lastError.message}）` : ""}`);
   }
+
+  async waitForEvent(method, sessionId, description) {
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      const index = this.events.findIndex((event) => event.method === method
+        && (!sessionId || event.sessionId === sessionId));
+      if (index >= 0) return this.events.splice(index, 1)[0];
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error(`等待超时：${description}`);
+  }
 }
 
 async function waitForServer(url, process, label, details = () => "") {
@@ -311,7 +322,7 @@ try {
     printSession, "打印摘要页面展示药名和更新时间",
   );
   const printChecks = await devtools.evaluate("document.body.innerText", printSession);
-  for (const value of [edited.dose, synthetic.frequency, edited.notes, "供就诊时核对", "用户自行录入", "信息更新时间"]) {
+  for (const value of [edited.dose, synthetic.frequency, edited.notes, "使用时间 / 频次", "供就诊时核对", "用户自行录入", "信息更新时间"]) {
     if (!printChecks.includes(value)) throw new Error(`打印摘要缺少内容：${value}`);
   }
   for (const value of ["建议服用", "请调整剂量"]) {
@@ -342,9 +353,25 @@ try {
   const html = await rawPrintResponse.text();
   if (!rawPrintResponse.ok || !html.includes("@media print") || html.includes(synthetic.name)
     || !html.includes("暂无正在使用的用药记录")) throw new Error("停用后的打印页面内容或打印样式不正确");
-  console.log("真实浏览器冒烟验证通过：新增与保存、重启后查看、界面编辑、打印摘要与 PDF、界面停用及停用后摘要均正常。");
+
+  const deleteClick = devtools.evaluate("document.querySelector('.personal-medication-delete').click()", pageSession);
+  await devtools.waitForEvent("Page.javascriptDialogOpening", pageSession, "永久删除确认框");
+  await devtools.send("Page.handleJavaScriptDialog", { accept: true }, pageSession);
+  await deleteClick;
+  await devtools.waitFor(
+    `document.querySelector('#personalMedicationStatus').textContent.includes('记录已删除') && !document.querySelector('.personal-medication-card')`,
+    pageSession, "确认永久删除并从记录列表移除",
+  );
+  const remaining = await fetch(`${baseUrl}/api/medication-list?patient_id=demo-linlan`).then((response) => response.json());
+  if (!remaining.entries || remaining.entries.length !== 0) throw new Error("永久删除后 API 仍返回用药记录");
+  const deletedPrint = await fetch(`${baseUrl}/api/medication-list/print?patient_id=demo-linlan`);
+  const deletedHtml = await deletedPrint.text();
+  if (!deletedPrint.ok || deletedHtml.includes(synthetic.name)
+    || !deletedHtml.includes("暂无正在使用的用药记录")) throw new Error("永久删除后的打印摘要仍包含该记录");
+
+  console.log("真实浏览器冒烟验证通过：新增与保存、重启后查看、界面编辑、打印摘要与 PDF、停用及确认永久删除均正常。");
   console.log(`验证环境：${version.Browser}；测试记录使用虚构患者 demo-linlan 和临时 SQLite 存储。`);
-  console.log(`打印验证：摘要含药名、编辑后的剂量和备注、频次、更新时间与核对提示；PDF ${pdfBytes.length} 字节；停用后药品不再显示。`);
+  console.log(`打印验证：摘要含药名、编辑后的剂量和备注、使用时间 / 频次、更新时间与核对提示；PDF ${pdfBytes.length} 字节；停用或删除后药品均不再显示。`);
 } finally {
   if (devtools?.socket.readyState === WebSocket.OPEN) devtools.socket.close();
   await stop(chrome);

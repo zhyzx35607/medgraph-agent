@@ -15,6 +15,7 @@ from datetime import date as Date
 from html import escape
 from io import StringIO
 from pathlib import Path
+from typing import Annotated
 from urllib.parse import quote, urlparse
 
 import httpx
@@ -69,11 +70,11 @@ from medgraph_agent.temporal_graph.core import TemporalGraph
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
 from medgraph_agent.visit_question_lists import VisitQuestionListStore
 from medgraph_agent.visit_question_lists import render_html as render_visit_question_list_html
-from medgraph_agent.visit_timeline.core import filter_records as filter_visit_timeline_records
-from medgraph_agent.visit_timeline.core import render_html as render_visit_timeline_html
 from medgraph_agent.visit_summary import assemble_visit_summary, discover_records
 from medgraph_agent.visit_summary import render_html as render_visit_summary_html
 from medgraph_agent.visit_summary import render_markdown as render_visit_summary_markdown
+from medgraph_agent.visit_timeline.core import filter_records as filter_visit_timeline_records
+from medgraph_agent.visit_timeline.core import render_html as render_visit_timeline_html
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -1674,6 +1675,14 @@ def create_app(
             raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
         return {"entry": entry}
 
+    @application.delete("/api/medication-list/entries/{entry_id}")
+    def delete_medication_list_entry(entry_id: str, patient_id: str) -> dict:
+        checklist_patient(patient_id)
+        entry = application.state.medication_list.delete_entry(entry_id, patient_id)
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        return {"entry": entry}
+
     @application.get("/api/medication-list/print", response_class=HTMLResponse)
     def print_medication_list(patient_id: str) -> HTMLResponse:
         patient = checklist_patient(patient_id)
@@ -2116,7 +2125,7 @@ def create_app(
         )
 
     def visit_timeline_records(patient_id: str, request: Request) -> list[dict]:
-        patient = lab_patient(patient_id)
+        lab_patient(patient_id)
         records: list[dict] = []
 
         for question_list in application.state.visit_question_lists.list_for_patient(patient_id):
@@ -2214,7 +2223,7 @@ def create_app(
         patient_id: str,
         start_date: date | None = None,
         end_date: date | None = None,
-        kind: list[str] | None = Query(default=None),
+        kind: Annotated[list[str] | None, Query()] = None,
     ) -> dict:
         records = visit_timeline_records(patient_id, request)
         try:
@@ -2234,8 +2243,8 @@ def create_app(
         patient_id: str,
         start_date: date | None = None,
         end_date: date | None = None,
-        record_ids: list[str] | None = Query(default=None),
-        kind: list[str] | None = Query(default=None),
+        record_ids: Annotated[list[str] | None, Query()] = None,
+        kind: Annotated[list[str] | None, Query()] = None,
     ) -> HTMLResponse:
         patient = lab_patient(patient_id)
         records = visit_timeline_records(patient_id, request)

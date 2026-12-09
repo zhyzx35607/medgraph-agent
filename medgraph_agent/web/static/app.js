@@ -967,12 +967,13 @@
           </div>
           <dl class="medication-record-facts">
             <div><dt>剂量</dt><dd>${escapeText(entry.dose || "")}</dd></div>
-            <div><dt>频次</dt><dd>${escapeText(entry.frequency || "")}</dd></div>
+            <div><dt>使用时间 / 频次</dt><dd>${escapeText(entry.frequency || "")}</dd></div>
             <div><dt>备注</dt><dd>${escapeText(entry.notes || "—")}</dd></div>
           </dl>
           <div class="action-bar">
             <button type="button" class="btn-secondary personal-medication-edit" data-entry-id="${id}">编辑</button>
             ${active ? `<button type="button" class="btn-secondary personal-medication-deactivate" data-entry-id="${id}">停用</button>` : ""}
+            <button type="button" class="btn-secondary personal-medication-delete" data-entry-id="${id}">永久删除</button>
           </div>
         </article>`;
       }).join("");
@@ -1006,6 +1007,25 @@
             status.textContent = "记录已停用。";
           } catch (error) {
             status.textContent = `停用失败：${error.message}`;
+            button.disabled = false;
+          }
+        });
+      });
+
+      list.querySelectorAll(".personal-medication-delete").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const patientId = patientSelect.value;
+          if (!patientId || !window.confirm("永久删除这条用药记录？删除后无法恢复。")) return;
+          button.disabled = true;
+          status.textContent = "正在删除用药记录…";
+          const query = new URLSearchParams({ patient_id: patientId });
+          try {
+            await request(`/api/medication-list/entries/${encodeURIComponent(button.dataset.entryId)}?${query}`, { method: "DELETE" });
+            if (el("personalMedicationEditingId").value === button.dataset.entryId) resetForm();
+            await loadEntries();
+            status.textContent = "记录已删除。";
+          } catch (error) {
+            status.textContent = `删除失败：${error.message}`;
             button.disabled = false;
           }
         });

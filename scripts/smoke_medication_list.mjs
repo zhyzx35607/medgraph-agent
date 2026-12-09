@@ -87,11 +87,17 @@ class DevTools {
 
   async waitFor(expression, sessionId, description) {
     const deadline = Date.now() + 15000;
+    let lastError;
     while (Date.now() < deadline) {
-      if (await this.evaluate(expression, sessionId)) return;
+      try {
+        if (await this.evaluate(expression, sessionId)) return;
+        lastError = undefined;
+      } catch (error) {
+        lastError = error;
+      }
       await new Promise((resolve) => setTimeout(resolve, 150));
     }
-    throw new Error(`等待超时：${description}`);
+    throw new Error(`等待超时：${description}${lastError ? `（最近错误：${lastError.message}）` : ""}`);
   }
 }
 
@@ -222,53 +228,84 @@ try {
     pageSession, "查看记录并核对完整字段",
   );
 
-  const beforeTargets = await devtools.send("Target.getTargets");
-  const buttonPoint = await devtools.evaluate(`(() => {
-    const button = document.querySelector('#printPersonalMedicationBtn');
-    button.scrollIntoView({ block: 'center' });
-    const rect = button.getBoundingClientRect();
-    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  const edited = {
+    dose: "每次2片",
+    notes: "自动化验证编辑后的虚构备注",
+  };
+  await devtools.evaluate(`document.querySelector('.personal-medication-edit').click()`, pageSession);
+  const editForm = await devtools.evaluate(`(() => ({
+    title: document.querySelector('#personalMedicationFormTitle').textContent,
+    name: document.querySelector('#personalMedicationName').value,
+    dose: document.querySelector('#personalMedicationDose').value,
+    frequency: document.querySelector('#personalMedicationFrequency').value,
+    notes: document.querySelector('#personalMedicationNotes').value,
+    entryId: document.querySelector('#personalMedicationEditingId').value,
+  }))()`, pageSession);
+  if (editForm.title !== "编辑用药记录" || editForm.name !== synthetic.name
+    || editForm.dose !== synthetic.dose || editForm.frequency !== synthetic.frequency
+    || editForm.notes !== synthetic.notes || !editForm.entryId) {
+    throw new Error(`编辑表单未载入原始记录：${JSON.stringify(editForm)}`);
+  }
+  await devtools.evaluate(`(() => {
+    document.querySelector('#personalMedicationDose').value = ${JSON.stringify(edited.dose)};
+    document.querySelector('#personalMedicationNotes').value = ${JSON.stringify(edited.notes)};
+    document.querySelector('#personalMedicationForm').requestSubmit();
   })()`, pageSession);
-  await devtools.send("Input.dispatchMouseEvent", {
-    type: "mousePressed", x: buttonPoint.x, y: buttonPoint.y, button: "left", clickCount: 1,
-  }, pageSession);
-  await devtools.send("Input.dispatchMouseEvent", {
-    type: "mouseReleased", x: buttonPoint.x, y: buttonPoint.y, button: "left", clickCount: 1,
-  }, pageSession);
-
-  let printTarget;
-  const popupDeadline = Date.now() + 10000;
-  while (Date.now() < popupDeadline) {
-    const targets = await devtools.send("Target.getTargets");
-    printTarget = targets.targetInfos.find((target) => target.type === "page"
-      && !beforeTargets.targetInfos.some((prior) => prior.targetId === target.targetId));
-    if (printTarget) break;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  if (!printTarget) {
-    const printStatus = await devtools.evaluate("document.querySelector('#personalMedicationStatus').textContent", pageSession);
-    const targets = await devtools.send("Target.getTargets");
-    const pages = targets.targetInfos.filter((target) => target.type === "page").map((target) => ({
-      targetId: target.targetId, url: target.url,
-    }));
-    throw new Error(`点击打印摘要按钮后没有打开摘要页面（状态：${printStatus}；页面：${JSON.stringify(pages)}）`);
-  }
-
-  const printSession = await devtools.attach(printTarget.targetId);
   await devtools.waitFor(
-    `document.readyState === 'complete' && document.body.innerText.includes(${JSON.stringify(synthetic.name)}) && document.body.innerText.includes('更新时间')`,
+    `document.querySelector('#personalMedicationStatus').textContent.includes('用药记录已更新') && document.querySelector('#personalMedicationEntries').innerText.includes(${JSON.stringify(edited.dose)}) && document.querySelector('#personalMedicationEntries').innerText.includes(${JSON.stringify(edited.notes)})`,
+    pageSession, "通过工作台编辑记录并保存修改",
+  );
+
+  const openPrintPage = async () => {
+    const beforeTargets = await devtools.send("Target.getTargets");
+    await devtools.send("Target.activateTarget", { targetId });
+    const buttonPoint = await devtools.evaluate(`(() => {
+      const button = document.querySelector('#printPersonalMedicationBtn');
+      button.scrollIntoView({ block: 'center' });
+      const rect = button.getBoundingClientRect();
+      return {
+        x: rect.x + rect.width / 2,
+        y: rect.y + rect.height / 2,
+        visible: rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight,
+      };
+    })()`, pageSession);
+    await devtools.send("Input.dispatchMouseEvent", {
+      type: "mouseMoved", x: buttonPoint.x, y: buttonPoint.y,
+    }, pageSession);
+    await devtools.send("Input.dispatchMouseEvent", {
+      type: "mousePressed", x: buttonPoint.x, y: buttonPoint.y, button: "left", clickCount: 1,
+    }, pageSession);
+    await devtools.send("Input.dispatchMouseEvent", {
+      type: "mouseReleased", x: buttonPoint.x, y: buttonPoint.y, button: "left", clickCount: 1,
+    }, pageSession);
+
+    let target;
+    const popupDeadline = Date.now() + 10000;
+    while (Date.now() < popupDeadline) {
+      const targets = await devtools.send("Target.getTargets");
+      target = targets.targetInfos.find((candidate) => candidate.type === "page"
+        && !beforeTargets.targetInfos.some((prior) => prior.targetId === candidate.targetId));
+      if (target) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (!target) {
+      const printStatus = await devtools.evaluate("document.querySelector('#personalMedicationStatus').textContent", pageSession);
+      throw new Error(`点击打印摘要按钮后没有打开摘要页面（状态：${printStatus}；按钮坐标：${JSON.stringify(buttonPoint)}）`);
+    }
+    return { target, session: await devtools.attach(target.targetId) };
+  };
+
+  let { target: printTarget, session: printSession } = await openPrintPage();
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.body.innerText.includes(${JSON.stringify(synthetic.name)}) && document.body.innerText.includes('信息更新时间')`,
     printSession, "打印摘要页面展示药名和更新时间",
   );
-  const printChecks = await devtools.evaluate(`(() => ({
-    title: document.title,
-    body: document.body.innerText,
-    hasPrintStyles: [...document.styleSheets].some((sheet) => {
-      try { return [...sheet.cssRules].some((rule) => rule.conditionText?.includes('print')); }
-      catch { return false; }
-    }) || document.documentElement.innerHTML.includes('@media print'),
-  }))()`, printSession);
-  for (const value of [synthetic.dose, synthetic.frequency, synthetic.notes, "供就诊时核对"]) {
-    if (!printChecks.body.includes(value)) throw new Error(`打印摘要缺少内容：${value}`);
+  const printChecks = await devtools.evaluate("document.body.innerText", printSession);
+  for (const value of [edited.dose, synthetic.frequency, edited.notes, "供就诊时核对", "用户自行录入", "信息更新时间"]) {
+    if (!printChecks.includes(value)) throw new Error(`打印摘要缺少内容：${value}`);
+  }
+  for (const value of ["建议服用", "请调整剂量"]) {
+    if (printChecks.includes(value)) throw new Error(`打印摘要意外包含医疗建议：${value}`);
   }
   await devtools.send("Emulation.setEmulatedMedia", { media: "print" }, printSession);
   const pdf = await devtools.send("Page.printToPDF", { printBackground: true }, printSession);
@@ -276,13 +313,28 @@ try {
   if (pdfBytes.subarray(0, 4).toString() !== "%PDF" || pdfBytes.length < 1000) {
     throw new Error("打印摘要未能生成有效 PDF");
   }
+  await devtools.send("Target.closeTarget", { targetId: printTarget.targetId });
+
+  await devtools.evaluate(`document.querySelector('.personal-medication-deactivate').click()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#personalMedicationStatus').textContent.includes('记录已停用') && document.querySelector('.personal-medication-card')?.innerText.includes('已停用') && !document.querySelector('.personal-medication-deactivate')`,
+    pageSession, "通过工作台停用记录并查看停用状态",
+  );
+
+  ({ target: printTarget, session: printSession } = await openPrintPage());
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.body.innerText.includes('暂无正在使用的用药记录') && !document.body.innerText.includes(${JSON.stringify(synthetic.name)})`,
+    printSession, "停用后打印摘要不再列出该记录",
+  );
+  await devtools.send("Target.closeTarget", { targetId: printTarget.targetId });
 
   const rawPrintResponse = await fetch(`${baseUrl}/api/medication-list/print?patient_id=demo-linlan`);
   const html = await rawPrintResponse.text();
-  if (!rawPrintResponse.ok || !html.includes("@media print")) throw new Error("打印页面缺少打印样式");
-  console.log("真实浏览器冒烟验证通过：新增与保存、服务重启后重新打开、查看记录、打印摘要页面和 PDF 生成均正常。");
+  if (!rawPrintResponse.ok || !html.includes("@media print") || html.includes(synthetic.name)
+    || !html.includes("暂无正在使用的用药记录")) throw new Error("停用后的打印页面内容或打印样式不正确");
+  console.log("真实浏览器冒烟验证通过：新增与保存、重启后查看、界面编辑、打印摘要与 PDF、界面停用及停用后摘要均正常。");
   console.log(`验证环境：${version.Browser}；测试记录使用虚构患者 demo-linlan 和临时 SQLite 存储。`);
-  console.log(`打印验证：摘要含药名、剂量、频次、备注、更新时间与核对提示；PDF ${pdfBytes.length} 字节。`);
+  console.log(`打印验证：摘要含药名、编辑后的剂量和备注、频次、更新时间与核对提示；PDF ${pdfBytes.length} 字节；停用后药品不再显示。`);
 } finally {
   if (devtools?.socket.readyState === WebSocket.OPEN) devtools.socket.close();
   await stop(chrome);

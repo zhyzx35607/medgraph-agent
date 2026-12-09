@@ -38,7 +38,7 @@ from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.lab_result_trends import export_csv as export_lab_results_csv
 from medgraph_agent.lab_result_trends import load_sample_dataset, select_results
 from medgraph_agent.lab_trends.core import load_results
-from medgraph_agent.medication_checklist import MedicationChecklistStore, render_seven_day_html
+from medgraph_agent.medication_checklist import render_seven_day_html
 from medgraph_agent.medication_list import (
     MedicationListStore,
 )
@@ -46,6 +46,7 @@ from medgraph_agent.medication_list import (
     default_store_path as default_medication_list_path,
 )
 from medgraph_agent.medication_list import render_html as render_medication_list_html
+from medgraph_agent.medication_schedule import MedicationScheduleStore, render_day_html
 from medgraph_agent.medication_timeline import (
     MedicationTimelineStore,
     parse_medication_records,
@@ -418,7 +419,7 @@ def create_app(
             / "medication-timeline-notes.json",
         ),
     )
-    application.state.medication_checklist = MedicationChecklistStore(
+    application.state.medication_checklist = MedicationScheduleStore(
         medication_checklist_path
         or os.environ.get(
             "MEDGRAPH_MEDICATION_CHECKLIST_DB",
@@ -1987,6 +1988,29 @@ def create_app(
         checklist_patient(patient_id)
         return {"plans": application.state.medication_checklist.list_plans(patient_id)}
 
+    @application.post("/api/medication-checklist/plans/{plan_id}/deactivate")
+    def deactivate_medication_checklist_plan(
+        plan_id: str, patient_id: str, active_through: Date | None = None
+    ) -> dict:
+        checklist_patient(patient_id)
+        try:
+            plan = application.state.medication_checklist.deactivate_plan(
+                plan_id, patient_id, active_through
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if plan is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的服药计划")
+        return {"plan": plan}
+
+    @application.post("/api/medication-checklist/plans/{plan_id}/reactivate")
+    def reactivate_medication_checklist_plan(plan_id: str, patient_id: str) -> dict:
+        checklist_patient(patient_id)
+        plan = application.state.medication_checklist.reactivate_plan(plan_id, patient_id)
+        if plan is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的服药计划")
+        return {"plan": plan}
+
     @application.patch("/api/medication-checklist/plans/{plan_id}")
     def update_medication_checklist_plan(
         plan_id: str, patient_id: str, request: MedicationChecklistPlanEditRequest
@@ -2038,6 +2062,17 @@ def create_app(
         return HTMLResponse(
             render_seven_day_html(report),
             headers={"Content-Disposition": 'inline; filename="medication-checklist-seven-days.html"'},
+        )
+
+    @application.get("/api/medication-checklist/print-day", response_class=HTMLResponse)
+    def print_medication_checklist_day(
+        patient_id: str, on_date: Date | None = None
+    ) -> HTMLResponse:
+        checklist_patient(patient_id)
+        day = application.state.medication_checklist.get_day(patient_id, on_date)
+        return HTMLResponse(
+            render_day_html(day),
+            headers={"Content-Disposition": 'inline; filename="medication-checklist-day.html"'},
         )
 
     @application.get("/api/medication-timeline/patients")

@@ -30,6 +30,7 @@
       <a href="#personalMedicationPanel" class="btn-secondary">个人用药</a>
       <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
       <a href="#visitQuestionListPanel" class="btn-secondary">就诊提问单</a>
+      <a href="#visitTimelinePanel" class="btn-secondary">就诊时间线</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
       <a href="#familyHistoryPanel" class="btn-secondary">家族史</a>
       <button type="button" id="openEvidenceTableBtn" class="btn-secondary">论文证据对照表</button>
@@ -190,6 +191,31 @@
             </form>
           </div>
         </details>
+      </section>
+
+      <section id="visitTimelinePanel" class="panel visit-timeline-panel" aria-labelledby="visitTimelineTitle">
+        <div class="panel-header">
+          <h2 id="visitTimelineTitle">就诊时间线</h2>
+          <span class="meta-text">按日期整理已保存的个人记录</span>
+        </div>
+        <p class="visit-timeline-notice">选择患者、日期范围和记录类型，勾选要带去就诊的条目。就诊准备记录来自已保存的提问单，来源链接可打开对应原始记录。</p>
+        <div class="visit-timeline-controls">
+          <label>患者<select id="visitTimelinePatient"><option value="">正在加载患者…</option></select></label>
+          <label>开始日期<input id="visitTimelineStartDate" type="date" required></label>
+          <label>结束日期<input id="visitTimelineEndDate" type="date" required></label>
+          <button id="loadVisitTimelineBtn" type="button" class="btn-primary">查看记录</button>
+          <button id="printVisitTimelineBtn" type="button" class="btn-secondary" disabled>打印所选记录</button>
+        </div>
+        <fieldset class="visit-timeline-types">
+          <legend>记录类型</legend>
+          <label><input type="checkbox" name="visitTimelineKind" value="visit" checked> 就诊准备（提问单）</label>
+          <label><input type="checkbox" name="visitTimelineKind" value="lab" checked> 检验</label>
+          <label><input type="checkbox" name="visitTimelineKind" value="medication" checked> 用药</label>
+          <label><input type="checkbox" name="visitTimelineKind" value="symptom" checked> 症状日记</label>
+          <label class="visit-timeline-select-all"><input id="visitTimelineSelectAll" type="checkbox" checked> 全选当前结果</label>
+        </fieldset>
+        <p id="visitTimelineStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <div id="visitTimelineRecords" class="visit-timeline-records" aria-live="polite"></div>
       </section>
 
       <section id="visitQuestionListPanel" class="panel visit-question-panel" aria-labelledby="visitQuestionListTitle">

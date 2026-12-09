@@ -1486,6 +1486,212 @@
       });
   }
 
+  function initVisitTimeline() {
+    const patientSelect = el("visitTimelinePatient");
+    const startDateInput = el("visitTimelineStartDate");
+    const endDateInput = el("visitTimelineEndDate");
+    const status = el("visitTimelineStatus");
+    const recordsContainer = el("visitTimelineRecords");
+    const printButton = el("printVisitTimelineBtn");
+    const selectAll = el("visitTimelineSelectAll");
+    const kindLabels = { visit: "就诊准备（提问单）", lab: "检验", medication: "用药", symptom: "症状日记" };
+    let loadedFilters = null;
+
+    const selectedKinds = () => Array.from(document.querySelectorAll("input[name='visitTimelineKind']:checked"))
+      .map((input) => input.value);
+
+    const currentFilters = () => ({
+      patientId: patientSelect.value,
+      startDate: startDateInput.value,
+      endDate: endDateInput.value,
+      kinds: selectedKinds()
+    });
+
+    const filtersMatch = (left, right) => left && right
+      && left.patientId === right.patientId
+      && left.startDate === right.startDate
+      && left.endDate === right.endDate
+      && left.kinds.length === right.kinds.length
+      && left.kinds.every((kind, index) => kind === right.kinds[index]);
+
+    const invalidateResults = () => {
+      if (!loadedFilters) return;
+      loadedFilters = null;
+      recordsContainer.innerHTML = "";
+      printButton.disabled = true;
+      selectAll.checked = false;
+      selectAll.indeterminate = false;
+      status.textContent = "筛选条件已改变，请重新查看记录。";
+    };
+
+    const updateSelection = () => {
+      const choices = Array.from(recordsContainer.querySelectorAll(".visit-timeline-record-select"));
+      const selectedCount = choices.filter((input) => input.checked).length;
+      printButton.disabled = selectedCount === 0 || !filtersMatch(loadedFilters, currentFilters());
+      selectAll.checked = choices.length > 0 && selectedCount === choices.length;
+      selectAll.indeterminate = selectedCount > 0 && selectedCount < choices.length;
+      if (choices.length) status.textContent = `当前显示 ${choices.length} 条记录，已选择 ${selectedCount} 条。`;
+    };
+
+    const renderRecords = (records) => {
+      const sortedRecords = [...records].sort((left, right) => String(left.date).localeCompare(String(right.date)));
+      if (!sortedRecords.length) {
+        recordsContainer.innerHTML = "<p class='visit-timeline-empty'>此患者在所选日期和记录类型下没有记录。</p>";
+        printButton.disabled = true;
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+        return;
+      }
+
+      const groups = new Map();
+      sortedRecords.forEach((record) => {
+        const date = record.date || "日期未记录";
+        if (!groups.has(date)) groups.set(date, []);
+        groups.get(date).push(record);
+      });
+
+      recordsContainer.innerHTML = Array.from(groups, ([date, dayRecords]) => `
+        <section class="visit-timeline-day">
+          <h3>${escapeText(date)}</h3>
+          <div class="visit-timeline-day-records">
+            ${dayRecords.map((record) => {
+              const id = String(record.id ?? "");
+              const title = record.title || kindLabels[record.kind] || "健康记录";
+              const source = record.source || "来源信息未提供";
+              let sourceUrl = "";
+              if (record.source_url) {
+                try {
+                  const parsedUrl = new URL(record.source_url, window.location.origin);
+                  if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
+                    sourceUrl = record.source_url;
+                  }
+                } catch (_) {
+                  sourceUrl = "";
+                }
+              }
+              const sourceMarkup = sourceUrl
+                ? `<a href="${escapeText(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeText(source)} · 查看原始记录</a>`
+                : `<span>${escapeText(source)}</span>`;
+              return `<article class="visit-timeline-record">
+                <label class="visit-timeline-record-choice"><input class="visit-timeline-record-select" type="checkbox" data-record-id="${escapeText(id)}" checked><span>纳入打印</span></label>
+                <div class="visit-timeline-record-content">
+                  <div class="visit-timeline-record-heading"><strong>${escapeText(title)}</strong><span>${escapeText(kindLabels[record.kind] || record.kind || "其他")}</span></div>
+                  <p>${escapeText(record.summary || "无摘要")}</p>
+                  <div class="visit-timeline-source">来源：${sourceMarkup}</div>
+                </div>
+              </article>`;
+            }).join("")}
+          </div>
+        </section>`).join("");
+      recordsContainer.querySelectorAll(".visit-timeline-record-select").forEach((input) => {
+        input.addEventListener("change", updateSelection);
+      });
+      updateSelection();
+    };
+
+    const loadTimeline = async () => {
+      const filters = currentFilters();
+      const { patientId, startDate, endDate, kinds } = filters;
+      if (!patientId) {
+        status.textContent = "请先选择患者。";
+        return;
+      }
+      if (!startDate || !endDate) {
+        status.textContent = "请选择完整的开始和结束日期。";
+        return;
+      }
+      if (startDate > endDate) {
+        status.textContent = "开始日期不能晚于结束日期。";
+        return;
+      }
+      if (!kinds.length) {
+        status.textContent = "请至少选择一种记录类型。";
+        return;
+      }
+
+      const button = el("loadVisitTimelineBtn");
+      button.disabled = true;
+      status.textContent = "正在整理所选记录…";
+      printButton.disabled = true;
+      loadedFilters = null;
+      recordsContainer.innerHTML = "";
+      selectAll.checked = false;
+      selectAll.indeterminate = false;
+      try {
+        const query = new URLSearchParams({ patient_id: patientId, start_date: startDate, end_date: endDate });
+        kinds.forEach((kind) => query.append("kind", kind));
+        const response = await fetch(`/api/visit-timeline?${query.toString()}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        if (!filtersMatch(filters, currentFilters())) {
+          status.textContent = "筛选条件已改变，请重新查看记录。";
+          return;
+        }
+        const records = Array.isArray(result) ? result : (result.records || []);
+        loadedFilters = filters;
+        renderRecords(records);
+        status.textContent = `已载入 ${records.length} 条记录。`;
+      } catch (error) {
+        recordsContainer.innerHTML = "<p class='visit-timeline-empty'>暂时无法读取就诊时间线。</p>";
+        status.textContent = `读取失败：${error.message}`;
+        printButton.disabled = true;
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    el("loadVisitTimelineBtn").addEventListener("click", () => { void loadTimeline(); });
+    [patientSelect, startDateInput, endDateInput].forEach((input) => {
+      input.addEventListener("change", invalidateResults);
+      input.addEventListener("input", invalidateResults);
+    });
+    document.querySelectorAll("input[name='visitTimelineKind']").forEach((input) => {
+      input.addEventListener("change", invalidateResults);
+    });
+    selectAll.addEventListener("change", () => {
+      recordsContainer.querySelectorAll(".visit-timeline-record-select").forEach((input) => { input.checked = selectAll.checked; });
+      updateSelection();
+    });
+    printButton.addEventListener("click", () => {
+      const recordIds = Array.from(recordsContainer.querySelectorAll(".visit-timeline-record-select:checked"))
+        .map((input) => input.dataset.recordId);
+      if (!recordIds.length || !filtersMatch(loadedFilters, currentFilters())) {
+        status.textContent = "请至少选择一条记录后再打印。";
+        return;
+      }
+      const query = new URLSearchParams({
+        patient_id: loadedFilters.patientId,
+        start_date: loadedFilters.startDate,
+        end_date: loadedFilters.endDate
+      });
+      recordIds.forEach((recordId) => query.append("record_ids", recordId));
+      loadedFilters.kinds.forEach((kind) => query.append("kind", kind));
+      window.open(`/api/visit-timeline/print?${query.toString()}`, "_blank", "noopener,noreferrer");
+      status.textContent = `已打开 ${recordIds.length} 条记录的打印页面。`;
+    });
+
+    fetch("/api/visit-timeline/patients")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        return Array.isArray(result) ? result : (result.patients || []);
+      })
+      .then((patients) => {
+        patientSelect.innerHTML = patients.length
+          ? patients.map((patient) => {
+            const id = patient.patient_id || patient.id;
+            const label = patient.name || patient.display_name || patient.title || id;
+            return `<option value="${escapeText(id)}">${escapeText(label)}</option>`;
+          }).join("")
+          : "<option value=''>暂无患者</option>";
+        if (!patients.length) status.textContent = "暂无可选患者。";
+      })
+      .catch((error) => {
+        patientSelect.innerHTML = "<option value=''>无法加载患者</option>";
+        status.textContent = `患者列表读取失败：${error.message}`;
+      });
+  }
+
   function labNumber(value) {
     return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value))
       ? Number(value)
@@ -3424,6 +3630,7 @@ This example demonstrates terminology lookup only and contains no patient-specif
     initPersonalMedicationList();
     initMedicationTimeline();
     initLabResultTrends();
+    initVisitTimeline();
     initVisitSummary();
     initTreatmentTimeline();
     initFamilyHistory();

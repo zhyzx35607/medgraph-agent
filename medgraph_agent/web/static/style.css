@@ -366,6 +366,38 @@ select:focus {
 .visit-question-communicated { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11.5px; }
 .visit-question-communicated input { margin: 0; }
 
+.visit-timeline-panel { border-color: #9ac8bd; scroll-margin-top: 12px; }
+.visit-timeline-notice { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
+.visit-timeline-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.visit-timeline-controls label { display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; }
+.visit-timeline-controls select, .visit-timeline-controls input { min-width: 150px; }
+.visit-timeline-types { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.visit-timeline-types legend { padding: 0 5px; color: #334155; font-size: 12px; font-weight: 600; }
+.visit-timeline-types label { display: inline-flex; align-items: center; gap: 5px; color: #334155; font-size: 12px; }
+.visit-timeline-types input { margin: 0; }
+.visit-timeline-select-all { margin-left: auto; font-weight: 600; }
+.visit-timeline-records { display: grid; gap: 14px; margin-top: 12px; }
+.visit-timeline-day { border-left: 3px solid #7b9ac2; padding-left: 12px; }
+.visit-timeline-day h3 { margin: 0 0 8px; font-size: 14px; }
+.visit-timeline-day-records { display: grid; gap: 8px; }
+.visit-timeline-record { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fbfdff; }
+.visit-timeline-record-choice { display: flex; align-items: flex-start; gap: 6px; color: var(--muted); font-size: 11.5px; }
+.visit-timeline-record-choice input { margin: 2px 0 0; }
+.visit-timeline-record-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; }
+.visit-timeline-record-heading strong { font-size: 13px; }
+.visit-timeline-record-heading span { padding: 1px 6px; border-radius: 999px; background: #eef4fa; color: #475569; font-size: 10.5px; }
+.visit-timeline-record-content p { margin: 5px 0; color: #334155; font-size: 12.5px; white-space: pre-wrap; }
+.visit-timeline-source { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
+.visit-timeline-source a { color: var(--primary); }
+.visit-timeline-empty { margin: 0; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 700px) {
+  .visit-timeline-controls label, .visit-timeline-controls input, .visit-timeline-controls select { width: 100%; }
+  .visit-timeline-controls .btn-primary, .visit-timeline-controls .btn-secondary { flex: 1 1 auto; text-align: center; }
+  .visit-timeline-select-all { margin-left: 0; }
+  .visit-timeline-record { grid-template-columns: 1fr; }
+}
+
 .patient-brief-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }
 .patient-brief-panel { border-color: #b7c8df; }
 .brief-notice { padding: 10px 12px; border: 1px solid #f0c36d; border-left: 4px solid #c47a00; border-radius: 7px; background: #fff8e8; color: #633f00; }

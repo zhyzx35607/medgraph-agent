@@ -53,6 +53,9 @@ jobs:
       - name: 运行检验结果趋势冒烟验证
         run: python scripts/smoke_lab_result_trends.py
 
+      - name: 运行个人健康记录就诊时间线冒烟验证
+        run: python scripts/smoke_visit_timeline.py
+
   compose-smoke:
     runs-on: ubuntu-latest
     steps:

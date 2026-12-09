@@ -2400,6 +2400,213 @@
       });
   }
 
+  function renderHealthMetricChart(series) {
+    const points = series.points;
+    const width = 720;
+    const height = 262;
+    const left = 62;
+    const right = width - 32;
+    const top = 24;
+    const bottom = height - 40;
+    const values = points.map((point) => Number(point.value));
+    const lowest = Math.min(...values);
+    const highest = Math.max(...values);
+    const padding = (highest - lowest) * 0.15 || Math.max(Math.abs(highest) * 0.05, 1);
+    const low = lowest - padding;
+    const high = highest + padding;
+    const dates = points.map((point) => Date.parse(`${point.recorded_at}T00:00:00Z`));
+    const firstDate = dates[0];
+    const lastDate = dates[dates.length - 1];
+    const xAt = (date) => firstDate === lastDate
+      ? (left + right) / 2
+      : left + ((date - firstDate) * (right - left)) / (lastDate - firstDate);
+    const yAt = (value) => bottom - ((value - low) * (bottom - top)) / (high - low);
+    const fragments = [
+      `<svg class="health-metric-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeText(series.metric_name)}趋势，单位${escapeText(series.unit)}">`,
+      `<text class="health-metric-axis" x="8" y="15">${escapeText(series.unit)}</text>`
+    ];
+    for (let tick = 0; tick <= 4; tick += 1) {
+      const value = high - ((high - low) * tick) / 4;
+      const y = yAt(value);
+      fragments.push(`<line class="health-metric-grid" x1="${left}" y1="${y}" x2="${right}" y2="${y}" />`);
+      fragments.push(`<text class="health-metric-axis" x="${left - 8}" y="${y + 4}" text-anchor="end">${escapeText(Number(value.toPrecision(4)))}</text>`);
+    }
+    const coordinates = points.map((point, index) => `${xAt(dates[index])},${yAt(Number(point.value))}`).join(" ");
+    fragments.push(`<polyline class="health-metric-line" points="${coordinates}" />`);
+    points.forEach((point, index) => {
+      const label = `${point.recorded_at} · ${point.value} ${series.unit}`;
+      fragments.push(`<circle class="health-metric-point" cx="${xAt(dates[index])}" cy="${yAt(Number(point.value))}" r="5" tabindex="0" aria-label="${escapeText(label)}"><title>${escapeText(label)}</title></circle>`);
+    });
+    const uniqueDates = [...new Set(points.map((point) => point.recorded_at))];
+    const labelStep = Math.max(1, Math.ceil(uniqueDates.length / 5));
+    uniqueDates.forEach((date, index) => {
+      if (index % labelStep === 0 || index === uniqueDates.length - 1) {
+        fragments.push(`<text class="health-metric-axis" x="${xAt(Date.parse(`${date}T00:00:00Z`))}" y="${bottom + 23}" text-anchor="middle">${escapeText(date)}</text>`);
+      }
+    });
+    fragments.push("</svg>");
+    return fragments.join("");
+  }
+
+  function initHealthMetricTrends() {
+    const form = el("healthMetricEntryForm");
+    const patientSelect = el("healthMetricPatient");
+    const metricFilter = el("healthMetricFilter");
+    const status = el("healthMetricStatus");
+    const entryStatus = el("healthMetricEntryStatus");
+    const results = el("healthMetricResults");
+    const saveButton = el("saveHealthMetricBtn");
+    const loadButton = el("loadHealthMetricTrendBtn");
+    const printButton = el("printHealthMetricTrendBtn");
+    let entries = [];
+    let loadVersion = 0;
+
+    const resetEntryForm = () => {
+      const patientId = patientSelect.value;
+      form.reset();
+      patientSelect.value = patientId;
+      const now = new Date();
+      el("healthMetricDate").value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      el("healthMetricEditingId").value = "";
+      saveButton.textContent = "保存指标记录";
+      el("cancelHealthMetricEditBtn").hidden = true;
+    };
+    const currentQuery = (metricName = metricFilter.value) => {
+      const patientId = patientSelect.value;
+      const start = el("healthMetricStartDate").value;
+      const end = el("healthMetricEndDate").value;
+      if (!patientId) throw new Error("请选择患者。");
+      if (start && end && start > end) throw new Error("开始日期必须早于或等于结束日期。");
+      const query = new URLSearchParams({ patient_id: patientId });
+      if (metricName) query.set("metric_name", metricName);
+      if (start) query.set("start_date", start);
+      if (end) query.set("end_date", end);
+      return query;
+    };
+    const loadTrends = async (metricName = metricFilter.value) => {
+      const version = ++loadVersion;
+      loadButton.disabled = true;
+      printButton.disabled = true;
+      status.textContent = "正在读取健康指标记录…";
+      try {
+        const query = currentQuery(metricName);
+        const data = await labTrendJson(`/api/health-metric-trends?${query.toString()}`);
+        if (version !== loadVersion) return;
+        entries = data.entries || [];
+        printButton.disabled = false;
+        const metrics = data.metrics || [];
+        metricFilter.innerHTML = '<option value="">全部指标</option>' + metrics.map((name) => `<option value="${escapeText(name)}">${escapeText(name)}</option>`).join("");
+        metricFilter.value = metricName;
+        el("healthMetricOptions").innerHTML = metrics.map((name) => `<option value="${escapeText(name)}"></option>`).join("");
+        const patientName = data.patient?.name || patientSelect.value;
+        status.textContent = `已载入 ${patientName} 的 ${entries.length} 条健康指标记录。`;
+        if (!entries.length) {
+          results.innerHTML = '<p class="empty-hint">所选指标和日期范围内暂无记录，可在上方记录指标。</p>';
+          return;
+        }
+        const charts = (data.trends || []).map((series) => `<section class="health-metric-card"><h3>${escapeText(series.metric_name)} · ${escapeText(series.unit)}</h3><div class="health-metric-chart-scroll">${renderHealthMetricChart(series)}</div></section>`).join("");
+        const rows = entries.map((entry) => `<tr data-health-entry-id="${escapeText(entry.id)}"><td>${escapeText(entry.recorded_at)}</td><td>${escapeText(entry.metric_name)}</td><td>${escapeText(entry.value)}</td><td>${escapeText(entry.unit)}</td><td>${escapeText(entry.notes || "—")}</td><td><button type="button" class="btn-link health-metric-edit" data-edit-health-entry="${escapeText(entry.id)}">编辑</button></td></tr>`).join("");
+        results.innerHTML = `${charts}<section class="health-metric-card"><h3>记录明细</h3><div class="health-metric-table-scroll"><table class="health-metric-table"><thead><tr><th>记录日期</th><th>指标</th><th>数值</th><th>单位</th><th>备注</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+      } catch (error) {
+        if (version !== loadVersion) return;
+        entries = [];
+        results.replaceChildren();
+        status.textContent = `读取失败：${error.message}`;
+      } finally {
+        if (version === loadVersion) loadButton.disabled = false;
+      }
+    };
+
+    resetEntryForm();
+    printButton.disabled = true;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      Array.from(form.elements).forEach((control) => { control.disabled = true; });
+      entryStatus.textContent = "正在保存指标记录…";
+      const editingId = el("healthMetricEditingId").value;
+      const patientId = patientSelect.value;
+      const payload = {
+        metric_name: el("healthMetricName").value.trim(),
+        value: Number(el("healthMetricValue").value),
+        unit: el("healthMetricUnit").value.trim(),
+        recorded_at: el("healthMetricDate").value,
+        notes: el("healthMetricNotes").value.trim()
+      };
+      try {
+        if (!patientId) throw new Error("请选择患者。");
+        if (!editingId) payload.patient_id = patientId;
+        const url = editingId
+          ? `/api/health-metric-trends/entries/${encodeURIComponent(editingId)}?patient_id=${encodeURIComponent(patientId)}`
+          : "/api/health-metric-trends/entries";
+        const data = await labTrendJson(url, {
+          method: editingId ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        resetEntryForm();
+        entryStatus.textContent = editingId ? "指标记录已更新。" : "指标记录已保存。";
+        await loadTrends(data.entry.metric_name);
+      } catch (error) {
+        entryStatus.textContent = `保存失败：${error.message}`;
+      } finally {
+        Array.from(form.elements).forEach((control) => { control.disabled = false; });
+      }
+    });
+    el("cancelHealthMetricEditBtn").addEventListener("click", () => {
+      resetEntryForm();
+      entryStatus.textContent = "";
+    });
+    results.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-edit-health-entry]");
+      if (!button) return;
+      const entry = entries.find((item) => item.id === button.dataset.editHealthEntry);
+      if (!entry) return;
+      el("healthMetricEditingId").value = entry.id;
+      el("healthMetricName").value = entry.metric_name;
+      el("healthMetricDate").value = entry.recorded_at;
+      el("healthMetricValue").value = entry.value;
+      el("healthMetricUnit").value = entry.unit;
+      el("healthMetricNotes").value = entry.notes || "";
+      saveButton.textContent = "保存修改";
+      el("cancelHealthMetricEditBtn").hidden = false;
+      entryStatus.textContent = `正在编辑 ${entry.recorded_at} 的“${entry.metric_name}”记录。`;
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+      el("healthMetricValue").focus({ preventScroll: true });
+    });
+    patientSelect.addEventListener("change", () => {
+      resetEntryForm();
+      entryStatus.textContent = "";
+      metricFilter.innerHTML = '<option value="">全部指标</option>';
+      results.replaceChildren();
+      void loadTrends("");
+    });
+    metricFilter.addEventListener("change", () => { void loadTrends(); });
+    ["healthMetricStartDate", "healthMetricEndDate"].forEach((id) => {
+      el(id).addEventListener("change", () => { void loadTrends(); });
+    });
+    loadButton.addEventListener("click", () => { void loadTrends(); });
+    printButton.addEventListener("click", () => {
+      try {
+        const query = currentQuery();
+        window.open(`/api/health-metric-trends/print?${query.toString()}`, "_blank", "noopener");
+        status.textContent = "已打开当前指标和日期范围的打印页面。";
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    });
+    labTrendJson("/api/health-metric-trends/patients").then((data) => {
+      const patients = data.patients || [];
+      patientSelect.innerHTML = patients.length
+        ? patients.map((patient) => `<option value="${escapeText(patient.patient_id)}">${escapeText(patient.name || patient.patient_id)}</option>`).join("")
+        : '<option value="">暂无可选患者</option>';
+      if (patients.length) void loadTrends();
+      else status.textContent = "暂无可选患者。";
+    }).catch((error) => {
+      patientSelect.innerHTML = '<option value="">无法加载患者</option>';
+      status.textContent = `患者列表读取失败：${error.message}`;
+    });
+  }
+
   function initVisitSummary() {
     const choices = el("visitSummaryRecordChoices");
     const status = el("visitSummaryStatus");
@@ -3630,6 +3837,7 @@ This example demonstrates terminology lookup only and contains no patient-specif
     initPersonalMedicationList();
     initMedicationTimeline();
     initLabResultTrends();
+    initHealthMetricTrends();
     initVisitTimeline();
     initVisitSummary();
     initTreatmentTimeline();

@@ -323,6 +323,34 @@ select:focus {
 .lab-trend-qualitative { margin-top: 10px; padding: 9px; border-left: 3px solid #7c83bc; background: #f7f7ff; }
 .lab-trend-qualitative h3 { margin: 0 0 6px; font-size: 13px; }
 .lab-trend-empty { margin: 6px 0; color: var(--muted); font-size: 12px; }
+
+.health-metric-trend-panel { border-color: #a7b9dc; scroll-margin-top: 12px; }
+.health-metric-entry { padding: 10px; border: 1px solid var(--border); border-radius: 9px; background: #fbfdff; }
+.health-metric-entry h3 { margin: 0 0 8px; font-size: 14px; }
+.health-metric-entry-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.health-metric-entry-fields label, .health-metric-controls label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; }
+.health-metric-entry-fields input, .health-metric-entry-fields select, .health-metric-controls input, .health-metric-controls select { min-width: 0; }
+.health-metric-notes { grid-column: span 2; }
+.health-metric-entry-actions { display: flex; align-items: center; gap: 8px; }
+.health-metric-entry-actions button { flex: 0 0 auto; }
+.health-metric-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.health-metric-controls label { min-width: 145px; }
+.health-metric-controls button { flex: 0 0 auto; }
+.health-metric-results { display: grid; gap: 12px; margin-top: 10px; }
+.health-metric-card { min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 9px; background: #fbfdff; }
+.health-metric-card h3 { margin: 0 0 8px; font-size: 14px; }
+.health-metric-chart-scroll { max-width: 100%; overflow-x: auto; }
+.health-metric-chart { display: block; width: 100%; min-width: 520px; height: auto; }
+.health-metric-grid { stroke: #e2e8f0; stroke-width: 1; }
+.health-metric-axis { fill: #64748b; font-size: 11px; }
+.health-metric-line { fill: none; stroke: #147d68; stroke-width: 2.5; }
+.health-metric-point { fill: #147d68; stroke: white; stroke-width: 2; }
+.health-metric-table-scroll { max-width: 100%; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.health-metric-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 12px; }
+.health-metric-table th, .health-metric-table td { padding: 7px 8px; border: 1px solid #dce4ef; text-align: left; vertical-align: top; }
+.health-metric-table th { background: #f1f5f9; font-size: 11.5px; }
+.health-metric-table td:last-child { overflow-wrap: anywhere; }
+.health-metric-table .btn-link { padding: 0; }
 .lab-entry-tools { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
 .lab-entry-tools > summary { color: var(--primary); cursor: pointer; font-size: 13px; font-weight: 700; }
 .lab-entry-workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
@@ -548,6 +576,12 @@ select:focus {
   .lab-synonym-form { grid-column: auto; }
   .lab-entry-fields, .lab-synonym-fields { grid-template-columns: minmax(0, 1fr); }
   .lab-edit-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .health-metric-entry-fields { grid-template-columns: minmax(0, 1fr); }
+  .health-metric-notes { grid-column: auto; }
+  .health-metric-entry-actions { flex-wrap: wrap; }
+  .health-metric-controls label, .health-metric-controls input, .health-metric-controls select { width: 100%; }
+  .health-metric-controls button { flex: 1 1 auto; }
+  .health-metric-chart { min-width: 600px; }
 }
 
 @media print {

@@ -15,6 +15,7 @@ from datetime import date as Date
 from html import escape
 from io import StringIO
 from pathlib import Path
+from typing import Annotated
 from urllib.parse import quote, urlparse
 
 import httpx
@@ -22,13 +23,17 @@ from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from medgraph_agent.benchmark import cached_offline_report
 from medgraph_agent.evidence_table import extract_papers
 from medgraph_agent.family_history import FamilyHistoryStore, default_store_path
 from medgraph_agent.family_history import render_html as render_family_history_html
 from medgraph_agent.family_history import render_markdown as render_family_history_markdown
+from medgraph_agent.health_metric_trends import HealthMetricStore
+from medgraph_agent.health_metric_trends import (
+    default_store_path as default_health_metric_store_path,
+)
 from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.lab_result_trends import export_csv as export_lab_results_csv
 from medgraph_agent.lab_result_trends import load_sample_dataset, select_results
@@ -69,11 +74,11 @@ from medgraph_agent.temporal_graph.core import TemporalGraph
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
 from medgraph_agent.visit_question_lists import VisitQuestionListStore
 from medgraph_agent.visit_question_lists import render_html as render_visit_question_list_html
-from medgraph_agent.visit_timeline.core import filter_records as filter_visit_timeline_records
-from medgraph_agent.visit_timeline.core import render_html as render_visit_timeline_html
 from medgraph_agent.visit_summary import assemble_visit_summary, discover_records
 from medgraph_agent.visit_summary import render_html as render_visit_summary_html
 from medgraph_agent.visit_summary import render_markdown as render_visit_summary_markdown
+from medgraph_agent.visit_timeline.core import filter_records as filter_visit_timeline_records
+from medgraph_agent.visit_timeline.core import render_html as render_visit_timeline_html
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -105,6 +110,37 @@ class LabResultEntryRequest(BaseModel):
     reference_low: float | None = None
     reference_high: float | None = None
     reference_text: str = Field(default="", max_length=240)
+
+
+class HealthMetricEntryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    metric_name: str = Field(min_length=1, max_length=120)
+    value: float = Field(allow_inf_nan=False)
+    unit: str = Field(min_length=1, max_length=40)
+    recorded_at: Date
+    notes: str = Field(default="", max_length=2_000)
+
+    @field_validator("value", mode="before")
+    @classmethod
+    def reject_boolean_value(cls, value: object) -> object:
+        if isinstance(value, bool):
+            raise ValueError("指标数值必须为有限数字")  # noqa: TRY004
+        return value
+
+
+class HealthMetricEntryEditRequest(BaseModel):
+    metric_name: str | None = Field(default=None, min_length=1, max_length=120)
+    value: float | None = Field(default=None, allow_inf_nan=False)
+    unit: str | None = Field(default=None, min_length=1, max_length=40)
+    recorded_at: Date | None = None
+    notes: str | None = Field(default=None, max_length=2_000)
+
+    @field_validator("value", mode="before")
+    @classmethod
+    def reject_boolean_value(cls, value: object) -> object:
+        if isinstance(value, bool):
+            raise ValueError("指标数值必须为有限数字")  # noqa: TRY004
+        return value
 
 
 class LabResultEntryEditRequest(BaseModel):
@@ -316,6 +352,7 @@ def create_app(
     visit_question_lists_path: Path | None = None,
     symptom_diary_path: Path | None = None,
     medication_list_path: Path | None = None,
+    health_metric_trends_path: Path | None = None,
 ) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -365,6 +402,9 @@ def create_app(
         )
     )
     application.state.medication_patients = medication_demo["patients"]
+    application.state.health_metric_trends = HealthMetricStore(
+        health_metric_trends_path or default_health_metric_store_path()
+    )
     application.state.medication_list = MedicationListStore(
         medication_list_path or default_medication_list_path()
     )
@@ -614,6 +654,109 @@ def create_app(
             "source_kind": source_kind,
         }
 
+    def health_metric_trend_groups(entries: list[dict]) -> list[dict]:
+        grouped: dict[tuple[str, str], list[dict]] = {}
+        for entry in entries:
+            key = (str(entry["metric_name"]), str(entry.get("unit") or ""))
+            grouped.setdefault(key, []).append(
+                {
+                    "id": entry["id"],
+                    "recorded_at": entry["recorded_at"],
+                    "value": entry["value"],
+                    "unit": entry.get("unit") or "",
+                }
+            )
+        return [
+            {
+                "metric_name": metric_name,
+                "unit": unit,
+                "points": sorted(points, key=lambda point: (point["recorded_at"], point["id"])),
+            }
+            for (metric_name, unit), points in sorted(
+                grouped.items(), key=lambda item: (item[0][0].casefold(), item[0][1].casefold())
+            )
+        ]
+
+    def health_metric_print_html(
+        patient: dict,
+        entries: list[dict],
+        start_date: date | None,
+        end_date: date | None,
+        metric_name: str | None,
+    ) -> str:
+        charts = []
+        for series in health_metric_trend_groups(entries):
+            points = series["points"]
+            width, height, padding = 720, 220, 28
+            values = [float(point["value"]) for point in points]
+            dates = [date.fromisoformat(point["recorded_at"]) for point in points]
+            day_span = (dates[-1] - dates[0]).days
+            low, high = min(values), max(values)
+            spread = high - low or 1
+            coordinates = []
+            for recorded_at, value in zip(dates, values):
+                x = (
+                    padding + (recorded_at - dates[0]).days * (width - 2 * padding) / day_span
+                    if day_span
+                    else width / 2
+                )
+                y = height - padding - (value - low) * (height - 2 * padding) / spread
+                coordinates.append((x, y))
+            line_points = " ".join(f"{x:.1f},{y:.1f}" for x, y in coordinates)
+            circles = "".join(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4"><title>'
+                f"{escape(str(point['recorded_at']))}：{float(point['value']):g} {escape(series['unit'])}"
+                "</title></circle>"
+                for (x, y), point in zip(coordinates, points)
+            )
+            title = escape(series["metric_name"])
+            unit_label = escape(series["unit"])
+            charts.append(
+                f"<section><h2>{title}（{unit_label}）</h2>"
+                f'<svg class="trend" viewBox="0 0 {width} {height}" role="img" '
+                f'aria-label="{title}趋势，单位{unit_label}">'
+                f'<line x1="{padding}" y1="{height - padding}" x2="{width - padding}" '
+                f'y2="{height - padding}"/><polyline points="{line_points}"/>{circles}</svg>'
+                f'<p class="axis">{escape(str(points[0]["recorded_at"]))}　'
+                f"最低 {low:g}　最高 {high:g}　{escape(str(points[-1]['recorded_at']))}</p></section>"
+            )
+        chart_html = "".join(charts) or "<p>此范围内没有可绘制的指标记录。</p>"
+        rows = "".join(
+            "<tr>"
+            f"<td>{escape(str(entry['recorded_at']))}</td>"
+            f"<td>{escape(str(entry['metric_name']))}</td>"
+            f"<td>{float(entry['value']):g}</td>"
+            f"<td>{escape(str(entry.get('unit') or ''))}</td>"
+            f"<td>{escape(str(entry.get('notes') or '')) or '—'}</td></tr>"
+            for entry in entries
+        )
+        if not rows:
+            rows = '<tr><td colspan="5">此范围内没有记录。</td></tr>'
+        range_label = (
+            f"{start_date.isoformat() if start_date else '不限'} 至 "
+            f"{end_date.isoformat() if end_date else '不限'}"
+        )
+        metric_label = f" · 指标：{escape(metric_name)}" if metric_name else ""
+        return (
+            '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+            f"<title>{escape(patient['name'])}健康指标趋势</title>"
+            "<style>body{font:15px sans-serif;color:#172235;max-width:980px;margin:2rem auto}"
+            "button{padding:.55rem 1rem}section{break-inside:avoid;margin:1.5rem 0}"
+            ".trend{width:100%;max-height:300px}.trend line{stroke:#9aa7b8}"
+            ".trend polyline{fill:none;stroke:#176b87;stroke-width:3}.trend circle{fill:#176b87}"
+            ".axis{display:flex;justify-content:space-between;color:#4c5a6c;font-size:.85rem}"
+            "table{border-collapse:collapse;width:100%;margin-top:1rem}"
+            "th,td{border:1px solid #9aa7b8;padding:.5rem;text-align:left;vertical-align:top}"
+            "@media print{body{margin:0;max-width:none}button{display:none}tr{break-inside:avoid}}</style>"
+            f"<h1>{escape(patient['name'])}个人健康指标趋势</h1>"
+            f"<p>日期范围：{escape(range_label)}{metric_label} · 共 {len(entries)} 条</p>"
+            "<p>数据由本人记录，供就诊时参考。</p>"
+            '<button type="button" onclick="window.print()">打印</button>'
+            f"{chart_html}<h2>记录明细</h2><table><thead><tr>"
+            "<th>记录日期</th><th>指标</th><th>数值</th><th>单位</th><th>备注</th>"
+            f"</tr></thead><tbody>{rows}</tbody></table></html>"
+        )
+
     def family_history_store() -> FamilyHistoryStore:
         return FamilyHistoryStore(default_store_path())
 
@@ -638,6 +781,102 @@ def create_app(
             "disease_count": len(pipeline.reasoner.diseases),
             "disclaimer": MEDICAL_DISCLAIMER,
         }
+
+    @application.get("/api/health-metric-trends/patients")
+    def health_metric_trend_patients() -> dict:
+        return {"patients": application.state.medication_patients}
+
+    @application.post("/api/health-metric-trends/entries")
+    def create_health_metric_entry(request: HealthMetricEntryRequest) -> dict:
+        lab_patient(request.patient_id)
+        try:
+            entry = application.state.health_metric_trends.create_entry(
+                patient_id=request.patient_id,
+                metric_name=request.metric_name,
+                value=request.value,
+                unit=request.unit,
+                recorded_at=request.recorded_at,
+                notes=request.notes,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entry": entry}
+
+    @application.patch("/api/health-metric-trends/entries/{entry_id}")
+    def update_health_metric_entry(
+        entry_id: str,
+        patient_id: str,
+        request: HealthMetricEntryEditRequest,
+    ) -> dict:
+        lab_patient(patient_id)
+        changes = request.model_dump(exclude_unset=True)
+        if any(
+            changes.get(field) is None
+            for field in ("metric_name", "value", "unit", "recorded_at")
+            if field in changes
+        ):
+            raise HTTPException(status_code=422, detail="指标、数值、单位和日期不能为空")
+        try:
+            entry = application.state.health_metric_trends.update_entry(entry_id, patient_id, **changes)
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到此患者的健康指标记录")
+        return {"entry": entry}
+
+    @application.get("/api/health-metric-trends")
+    def health_metric_trends(
+        patient_id: str,
+        metric_name: str | None = None,
+        start_date: date | None = None,
+        end_date: date | None = None,
+    ) -> dict:
+        patient = lab_patient(patient_id)
+        if start_date and end_date and start_date > end_date:
+            raise HTTPException(status_code=422, detail="开始日期必须早于或等于结束日期")
+        try:
+            entries = application.state.health_metric_trends.list_entries(
+                patient_id,
+                metric_name=metric_name,
+                start_date=start_date,
+                end_date=end_date,
+            )
+            metrics = application.state.health_metric_trends.list_metrics(patient_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        trends = health_metric_trend_groups(entries)
+        trend = trends[0] if len(trends) == 1 else None
+        return {
+            "patient": patient,
+            "metrics": metrics,
+            "entries": entries,
+            "trends": trends,
+            "trend": trend,
+        }
+
+    @application.get("/api/health-metric-trends/print", response_class=HTMLResponse)
+    def print_health_metric_trends(
+        patient_id: str,
+        metric_name: str | None = None,
+        start_date: date | None = None,
+        end_date: date | None = None,
+    ) -> HTMLResponse:
+        patient = lab_patient(patient_id)
+        if start_date and end_date and start_date > end_date:
+            raise HTTPException(status_code=422, detail="开始日期必须早于或等于结束日期")
+        try:
+            entries = application.state.health_metric_trends.list_entries(
+                patient_id,
+                metric_name=metric_name,
+                start_date=start_date,
+                end_date=end_date,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return HTMLResponse(
+            health_metric_print_html(patient, entries, start_date, end_date, metric_name),
+            headers={"Content-Disposition": 'inline; filename="health-metric-trends-print.html"'},
+        )
 
     @application.get("/api/lab-result-trends/patients")
     def lab_result_trend_patients() -> dict:
@@ -2116,7 +2355,7 @@ def create_app(
         )
 
     def visit_timeline_records(patient_id: str, request: Request) -> list[dict]:
-        patient = lab_patient(patient_id)
+        lab_patient(patient_id)
         records: list[dict] = []
 
         for question_list in application.state.visit_question_lists.list_for_patient(patient_id):
@@ -2214,7 +2453,7 @@ def create_app(
         patient_id: str,
         start_date: date | None = None,
         end_date: date | None = None,
-        kind: list[str] | None = Query(default=None),
+        kind: Annotated[list[str] | None, Query()] = None,
     ) -> dict:
         records = visit_timeline_records(patient_id, request)
         try:
@@ -2234,8 +2473,8 @@ def create_app(
         patient_id: str,
         start_date: date | None = None,
         end_date: date | None = None,
-        record_ids: list[str] | None = Query(default=None),
-        kind: list[str] | None = Query(default=None),
+        record_ids: Annotated[list[str] | None, Query()] = None,
+        kind: Annotated[list[str] | None, Query()] = None,
     ) -> HTMLResponse:
         patient = lab_patient(patient_id)
         records = visit_timeline_records(patient_id, request)

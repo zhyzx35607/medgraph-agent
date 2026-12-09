@@ -29,6 +29,7 @@
       <a href="#medicationChecklistPanel" class="btn-secondary">服药清单</a>
       <a href="#personalMedicationPanel" class="btn-secondary">个人用药</a>
       <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
+      <a href="#healthMetricTrendPanel" class="btn-secondary">个人指标趋势</a>
       <a href="#visitQuestionListPanel" class="btn-secondary">就诊提问单</a>
       <a href="#visitTimelinePanel" class="btn-secondary">就诊时间线</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
@@ -191,6 +192,40 @@
             </form>
           </div>
         </details>
+      </section>
+
+      <section id="healthMetricTrendPanel" class="panel health-metric-trend-panel" aria-labelledby="healthMetricTrendTitle">
+        <div class="panel-header">
+          <h2 id="healthMetricTrendTitle">个人健康指标趋势</h2>
+          <span class="meta-text">记录个人测量值，按日期查看变化</span>
+        </div>
+        <div class="health-metric-entry">
+          <h3>记录指标</h3>
+          <form id="healthMetricEntryForm" class="health-metric-entry-fields">
+            <label>患者<select id="healthMetricPatient" required><option value="">正在加载患者…</option></select></label>
+            <label>指标名称<input id="healthMetricName" list="healthMetricOptions" placeholder="如 血压、体重、血糖" required></label>
+            <datalist id="healthMetricOptions"></datalist>
+            <label>记录日期<input id="healthMetricDate" type="date" required></label>
+            <label>数值<input id="healthMetricValue" type="number" step="any" required></label>
+            <label>单位<input id="healthMetricUnit" placeholder="如 mmHg、kg、mmol/L" required></label>
+            <label class="health-metric-notes">备注<input id="healthMetricNotes" maxlength="1000" placeholder="可选"></label>
+            <input id="healthMetricEditingId" type="hidden">
+            <div class="health-metric-entry-actions">
+              <button id="saveHealthMetricBtn" type="submit" class="btn-primary">保存指标记录</button>
+              <button id="cancelHealthMetricEditBtn" type="button" class="btn-secondary" hidden>取消编辑</button>
+            </div>
+          </form>
+          <p id="healthMetricEntryStatus" class="meta-text" role="status" aria-live="polite"></p>
+        </div>
+        <div class="health-metric-controls">
+          <label>按指标类型筛选<select id="healthMetricFilter"><option value="">全部指标</option></select></label>
+          <label>开始日期<input id="healthMetricStartDate" type="date"></label>
+          <label>结束日期<input id="healthMetricEndDate" type="date"></label>
+          <button id="loadHealthMetricTrendBtn" type="button" class="btn-primary">查看趋势</button>
+          <button id="printHealthMetricTrendBtn" type="button" class="btn-secondary">打印当前指标</button>
+        </div>
+        <p id="healthMetricStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <div id="healthMetricResults" class="health-metric-results" aria-live="polite"></div>
       </section>
 
       <section id="visitTimelinePanel" class="panel visit-timeline-panel" aria-labelledby="visitTimelineTitle">

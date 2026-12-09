@@ -27,6 +27,7 @@
     <div class="header-actions">
       <a href="#symptomDiaryPanel" class="btn-secondary">症状日记</a>
       <a href="#medicationChecklistPanel" class="btn-secondary">服药清单</a>
+      <a href="#personalMedicationPanel" class="btn-secondary">个人用药</a>
       <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
       <a href="#visitQuestionListPanel" class="btn-secondary">就诊提问单</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
@@ -374,6 +375,33 @@
         </div>
         <p id="medicationTimelineStatus" class="meta-text" role="status" aria-live="polite"></p>
         <div id="medicationTimelineList" class="medication-timeline-list" aria-live="polite"></div>
+      </details>
+
+      <details id="personalMedicationPanel" class="panel medication-checklist-panel" open>
+        <summary>个人用药清单</summary>
+        <p class="medication-checklist-notice">请按本人正在使用的情况填写药品名称、剂量、频次和备注。以下内容仅整理您录入的信息，不提供诊断或用药建议。</p>
+        <div class="medication-checklist-controls">
+          <label>患者<select id="personalMedicationPatient"><option value="">正在加载患者…</option></select></label>
+          <button id="loadPersonalMedicationBtn" type="button" class="btn-primary">查看记录</button>
+          <button id="printPersonalMedicationBtn" type="button" class="btn-secondary">打印就诊用药摘要</button>
+        </div>
+        <p id="personalMedicationStatus" class="meta-text" role="status" aria-live="polite"></p>
+        <form id="personalMedicationForm" class="checklist-plan-form">
+          <input id="personalMedicationEditingId" type="hidden">
+          <h3 id="personalMedicationFormTitle">新增用药记录</h3>
+          <div class="checklist-plan-fields">
+            <label>药品名称<input id="personalMedicationName" maxlength="240" required placeholder="按本人实际使用情况填写"></label>
+            <label>剂量<input id="personalMedicationDose" maxlength="500" required placeholder="例如：每次 1 片"></label>
+            <label>频次<input id="personalMedicationFrequency" maxlength="240" required placeholder="例如：每日 1 次"></label>
+            <label>备注<textarea id="personalMedicationNotes" maxlength="2000" rows="2" placeholder="可填写本人备注"></textarea></label>
+          </div>
+          <div class="action-bar">
+            <button id="savePersonalMedicationBtn" type="submit" class="btn-primary">保存记录</button>
+            <button id="cancelPersonalMedicationEditBtn" type="button" class="btn-secondary" hidden>取消修改</button>
+          </div>
+        </form>
+        <h3 class="checklist-day-heading">已记录用药</h3>
+        <div id="personalMedicationEntries" class="medication-timeline-list" aria-live="polite"></div>
       </details>
 
       <details class="panel treatment-timeline-panel">

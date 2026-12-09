@@ -34,6 +34,13 @@ from medgraph_agent.lab_result_trends import export_csv as export_lab_results_cs
 from medgraph_agent.lab_result_trends import load_sample_dataset, select_results
 from medgraph_agent.lab_trends.core import load_results
 from medgraph_agent.medication_checklist import MedicationChecklistStore, render_seven_day_html
+from medgraph_agent.medication_list import (
+    MedicationListStore,
+)
+from medgraph_agent.medication_list import (
+    default_store_path as default_medication_list_path,
+)
+from medgraph_agent.medication_list import render_html as render_medication_list_html
 from medgraph_agent.medication_timeline import (
     MedicationTimelineStore,
     parse_medication_records,
@@ -152,6 +159,21 @@ class MedicationNoteRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=120)
     record_id: str = Field(min_length=1, max_length=120)
     note: str = Field(default="", max_length=2_000)
+
+
+class MedicationListEntryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    medication_name: str = Field(min_length=1, max_length=240)
+    dose: str = Field(min_length=1, max_length=500)
+    frequency: str = Field(min_length=1, max_length=240)
+    notes: str = Field(default="", max_length=2_000)
+
+
+class MedicationListEntryEditRequest(BaseModel):
+    medication_name: str | None = Field(default=None, min_length=1, max_length=240)
+    dose: str | None = Field(default=None, min_length=1, max_length=500)
+    frequency: str | None = Field(default=None, min_length=1, max_length=240)
+    notes: str | None = Field(default=None, max_length=2_000)
 
 
 class MedicationChecklistPlanRequest(BaseModel):
@@ -291,6 +313,7 @@ def create_app(
     medication_checklist_path: Path | None = None,
     visit_question_lists_path: Path | None = None,
     symptom_diary_path: Path | None = None,
+    medication_list_path: Path | None = None,
 ) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -340,6 +363,9 @@ def create_app(
         )
     )
     application.state.medication_patients = medication_demo["patients"]
+    application.state.medication_list = MedicationListStore(
+        medication_list_path or default_medication_list_path()
+    )
     application.state.medication_timeline = MedicationTimelineStore(
         parse_medication_records(medication_demo["records"]),
         notes_path=medication_notes_path
@@ -1591,6 +1617,73 @@ def create_app(
         if patient is None:
             raise HTTPException(status_code=404, detail="未找到所选虚构患者")
         return patient
+
+    @application.get("/api/medication-list")
+    def get_medication_list(patient_id: str, active_only: bool = False) -> dict:
+        checklist_patient(patient_id)
+        store = application.state.medication_list
+        try:
+            entries = store.list_entries(patient_id, active_only=active_only)
+            updated_at = store.summary_updated_at(patient_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entries": entries, "updated_at": updated_at}
+
+    @application.post("/api/medication-list")
+    def create_medication_list_entry(request: MedicationListEntryRequest) -> dict:
+        checklist_patient(request.patient_id)
+        try:
+            entry = application.state.medication_list.create_entry(
+                patient_id=request.patient_id,
+                medication_name=request.medication_name,
+                dose=request.dose,
+                frequency=request.frequency,
+                notes=request.notes,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entry": entry}
+
+    @application.patch("/api/medication-list/entries/{entry_id}")
+    def update_medication_list_entry(
+        entry_id: str, patient_id: str, request: MedicationListEntryEditRequest
+    ) -> dict:
+        checklist_patient(patient_id)
+        changes = request.model_dump(exclude_unset=True)
+        if any(value is None for value in changes.values()):
+            raise HTTPException(status_code=422, detail="用药记录字段不能为空")
+        try:
+            entry = application.state.medication_list.update_entry(
+                entry_id, patient_id, **changes
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        return {"entry": entry}
+
+    @application.post("/api/medication-list/entries/{entry_id}/deactivate")
+    def deactivate_medication_list_entry(entry_id: str, patient_id: str) -> dict:
+        checklist_patient(patient_id)
+        entry = application.state.medication_list.deactivate_entry(entry_id, patient_id)
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        return {"entry": entry}
+
+    @application.get("/api/medication-list/print", response_class=HTMLResponse)
+    def print_medication_list(patient_id: str) -> HTMLResponse:
+        patient = checklist_patient(patient_id)
+        store = application.state.medication_list
+        entries = store.list_entries(patient_id)
+        html = render_medication_list_html(
+            entries,
+            patient["name"],
+            updated_at=store.summary_updated_at(patient_id),
+        )
+        return HTMLResponse(
+            html,
+            headers={"Content-Disposition": 'inline; filename="medication-list-print.html"'},
+        )
 
     def checklist_source(patient_id: str, source_id: str) -> tuple[str, str]:
         if not source_id:

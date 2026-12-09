@@ -1,0 +1,76 @@
+"""生成适合打印的个人用药摘要。"""
+
+from __future__ import annotations
+
+import html
+from collections.abc import Mapping, Sequence
+from datetime import datetime
+from typing import Any
+
+
+def _display_updated_at(value: str | None, entries: Sequence[Mapping[str, Any]]) -> str:
+    timestamp = value or max((str(entry.get("updated_at", "")) for entry in entries), default="")
+    if not timestamp:
+        return "暂无记录"
+    try:
+        return (
+            datetime.fromisoformat(timestamp.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
+        )
+    except ValueError:
+        return timestamp
+
+
+def render_html(
+    entries: Sequence[Mapping[str, Any]],
+    patient_name: str,
+    updated_at: str | None = None,
+) -> str:
+    """Render active, patient-entered medicines as a one-page Chinese handout."""
+    active_entries = [entry for entry in entries if entry.get("active", True)]
+    if active_entries:
+        rows = "".join(
+            "<tr>"
+            f"<td>{html.escape(str(entry.get('medication_name') or ''))}</td>"
+            f"<td>{html.escape(str(entry.get('dose') or ''))}</td>"
+            f"<td>{html.escape(str(entry.get('frequency') or ''))}</td>"
+            f"<td>{html.escape(str(entry.get('notes') or '')) or '—'}</td>"
+            "</tr>"
+            for entry in active_entries
+        )
+        content = (
+            "<table><thead><tr><th>药品名称</th><th>剂量</th><th>频次</th><th>备注</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>"
+        )
+    else:
+        content = '<p class="empty">暂无正在使用的用药记录</p>'
+    name = html.escape(patient_name or "未填写")
+    last_updated = html.escape(_display_updated_at(updated_at, entries))
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{name}的用药摘要</title>
+  <style>
+    @page {{ size: A4; margin: 16mm; }}
+    body {{ color: #20262c; font: 14px/1.55 "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; margin: 2rem auto; max-width: 48rem; padding: 0 1rem; }}
+    h1 {{ font-size: 1.7rem; margin: 0 0 .2rem; }}
+    .patient {{ color: #44515d; margin: 0 0 1rem; }}
+    .notice {{ background: #f1f5f7; border-left: 3px solid #71899a; margin: 1rem 0; padding: .55rem .75rem; }}
+    .updated {{ color: #59636d; font-size: .9rem; margin: 1rem 0; }}
+    table {{ border-collapse: collapse; table-layout: fixed; width: 100%; }}
+    th, td {{ border: 1px solid #b8c1c8; overflow-wrap: anywhere; padding: .55rem; text-align: left; vertical-align: top; }}
+    th {{ background: #edf1f3; }}
+    .empty {{ color: #59636d; padding: .5rem 0; }}
+    @media print {{ body {{ margin: 0; max-width: none; padding: 0; }} tr {{ break-inside: avoid; }} }}
+  </style>
+</head>
+<body>
+  <h1>个人用药摘要</h1>
+  <p class="patient">姓名：{name}</p>
+  <p class="notice">以下为用户自行录入的信息，供就诊时核对。</p>
+  {content}
+  <p class="updated">信息更新时间：{last_updated}</p>
+</body>
+</html>
+"""

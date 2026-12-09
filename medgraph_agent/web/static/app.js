@@ -923,6 +923,215 @@
     }
   }
 
+  function initPersonalMedicationList() {
+    const patientSelect = el("personalMedicationPatient");
+    const form = el("personalMedicationForm");
+    const status = el("personalMedicationStatus");
+    const list = el("personalMedicationEntries");
+    let entries = [];
+
+    const request = async (url, options) => {
+      const response = await fetch(url, options);
+      const contentType = response.headers.get("content-type") || "";
+      const body = contentType.includes("application/json")
+        ? await response.json().catch(() => ({}))
+        : await response.text();
+      if (!response.ok) {
+        throw new Error(typeof body === "object" ? (body.detail || `HTTP ${response.status}`) : `HTTP ${response.status}`);
+      }
+      return body;
+    };
+
+    const resetForm = () => {
+      form.reset();
+      el("personalMedicationEditingId").value = "";
+      el("personalMedicationFormTitle").textContent = "新增用药记录";
+      el("savePersonalMedicationBtn").textContent = "保存记录";
+      el("cancelPersonalMedicationEditBtn").hidden = true;
+    };
+
+    const renderEntries = () => {
+      if (!entries.length) {
+        list.innerHTML = "<p class='empty-hint'>暂无用药记录，可在上方新增。</p>";
+        return;
+      }
+      list.innerHTML = entries.map((entry) => {
+        const id = escapeText(entry.id || "");
+        const active = Boolean(entry.active);
+        const updatedAt = String(entry.updated_at || "").replace("T", " ");
+        return `<article class="medication-record-card personal-medication-card" data-entry-id="${id}">
+          <div class="medication-record-header">
+            <h3>${escapeText(entry.medication_name || "")}</h3>
+            <span class="medication-record-date">${active ? "正在使用" : "已停用"} · 更新时间：${escapeText(updatedAt || "未记录")}</span>
+          </div>
+          <dl class="medication-record-facts">
+            <div><dt>剂量</dt><dd>${escapeText(entry.dose || "")}</dd></div>
+            <div><dt>频次</dt><dd>${escapeText(entry.frequency || "")}</dd></div>
+            <div><dt>备注</dt><dd>${escapeText(entry.notes || "—")}</dd></div>
+          </dl>
+          <div class="action-bar">
+            <button type="button" class="btn-secondary personal-medication-edit" data-entry-id="${id}">编辑</button>
+            ${active ? `<button type="button" class="btn-secondary personal-medication-deactivate" data-entry-id="${id}">停用</button>` : ""}
+          </div>
+        </article>`;
+      }).join("");
+
+      list.querySelectorAll(".personal-medication-edit").forEach((button) => {
+        button.addEventListener("click", () => {
+          const entry = entries.find((item) => String(item.id) === button.dataset.entryId);
+          if (!entry) return;
+          el("personalMedicationEditingId").value = entry.id;
+          el("personalMedicationName").value = entry.medication_name || "";
+          el("personalMedicationDose").value = entry.dose || "";
+          el("personalMedicationFrequency").value = entry.frequency || "";
+          el("personalMedicationNotes").value = entry.notes || "";
+          el("personalMedicationFormTitle").textContent = "编辑用药记录";
+          el("savePersonalMedicationBtn").textContent = "保存修改";
+          el("cancelPersonalMedicationEditBtn").hidden = false;
+          form.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+
+      list.querySelectorAll(".personal-medication-deactivate").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const patientId = patientSelect.value;
+          if (!patientId) return;
+          button.disabled = true;
+          status.textContent = "正在停用用药记录…";
+          const query = new URLSearchParams({ patient_id: patientId });
+          try {
+            await request(`/api/medication-list/entries/${encodeURIComponent(button.dataset.entryId)}/deactivate?${query}`, { method: "POST" });
+            await loadEntries();
+            status.textContent = "记录已停用。";
+          } catch (error) {
+            status.textContent = `停用失败：${error.message}`;
+            button.disabled = false;
+          }
+        });
+      });
+    };
+
+    const loadEntries = async () => {
+      const patientId = patientSelect.value;
+      if (!patientId) {
+        entries = [];
+        renderEntries();
+        status.textContent = "请先选择患者。";
+        return;
+      }
+      status.textContent = "正在读取用药记录…";
+      const query = new URLSearchParams({ patient_id: patientId });
+      try {
+        const result = await request(`/api/medication-list?${query}`);
+        entries = Array.isArray(result.entries) ? result.entries : [];
+        renderEntries();
+        const activeCount = entries.filter((entry) => entry.active).length;
+        status.textContent = `已载入 ${entries.length} 条记录，正在使用 ${activeCount} 条。`;
+      } catch (error) {
+        entries = [];
+        renderEntries();
+        status.textContent = `读取失败：${error.message}`;
+      }
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const patientId = patientSelect.value;
+      if (!patientId) {
+        status.textContent = "请先选择患者。";
+        return;
+      }
+      const entryId = el("personalMedicationEditingId").value;
+      const payload = {
+        patient_id: patientId,
+        medication_name: el("personalMedicationName").value.trim(),
+        dose: el("personalMedicationDose").value.trim(),
+        frequency: el("personalMedicationFrequency").value.trim(),
+        notes: el("personalMedicationNotes").value.trim()
+      };
+      const button = el("savePersonalMedicationBtn");
+      button.disabled = true;
+      status.textContent = entryId ? "正在保存修改…" : "正在保存记录…";
+      try {
+        if (entryId) {
+          const query = new URLSearchParams({ patient_id: patientId });
+          delete payload.patient_id;
+          await request(`/api/medication-list/entries/${encodeURIComponent(entryId)}?${query}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          await request("/api/medication-list", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+        resetForm();
+        await loadEntries();
+        status.textContent = entryId ? "用药记录已更新。" : "用药记录已保存。";
+      } catch (error) {
+        status.textContent = `保存失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    el("cancelPersonalMedicationEditBtn").addEventListener("click", resetForm);
+    el("loadPersonalMedicationBtn").addEventListener("click", () => { void loadEntries(); });
+    patientSelect.addEventListener("change", () => {
+      resetForm();
+      void loadEntries();
+    });
+    el("printPersonalMedicationBtn").addEventListener("click", async () => {
+      const patientId = patientSelect.value;
+      if (!patientId) {
+        status.textContent = "请先选择患者。";
+        return;
+      }
+      const preview = window.open("about:blank", "_blank");
+      if (!preview) {
+        status.textContent = "浏览器阻止了新窗口，请允许此页面打开打印摘要。";
+        return;
+      }
+      status.textContent = "正在生成打印摘要…";
+      try {
+        const query = new URLSearchParams({ patient_id: patientId });
+        const html = await request(`/api/medication-list/print?${query}`);
+        preview.document.open();
+        preview.document.write(html);
+        preview.document.close();
+        status.textContent = "打印摘要已打开，可在摘要页面使用浏览器打印功能。";
+      } catch (error) {
+        preview.close();
+        status.textContent = `打印摘要生成失败：${error.message}`;
+      }
+    });
+
+    fetch("/api/medication-timeline/patients")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        return Array.isArray(result) ? result : (result.patients || []);
+      })
+      .then((patients) => {
+        patientSelect.innerHTML = patients.length
+          ? patients.map((patient) => {
+            const id = patient.patient_id || patient.id;
+            const label = patient.name || patient.display_name || patient.title || id;
+            return `<option value="${escapeText(id)}">${escapeText(label)}</option>`;
+          }).join("")
+          : "<option value=''>暂无患者</option>";
+        if (patients.length) void loadEntries();
+        else status.textContent = "暂无可选患者。";
+      })
+      .catch((error) => {
+        patientSelect.innerHTML = "<option value=''>无法加载患者</option>";
+        status.textContent = `患者列表读取失败：${error.message}`;
+      });
+  }
+
   function initMedicationChecklist() {
     const patientSelect = el("checklistPatientSelect");
     const planForm = el("checklistPlanForm");
@@ -3206,6 +3415,7 @@ This example demonstrates terminology lookup only and contains no patient-specif
   document.addEventListener("DOMContentLoaded", () => {
     initSymptomDiary();
     initMedicationChecklist();
+    initPersonalMedicationList();
     initMedicationTimeline();
     initLabResultTrends();
     initVisitSummary();

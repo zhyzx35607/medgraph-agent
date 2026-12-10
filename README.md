@@ -138,13 +138,15 @@ medgraph visit-summary export visit-summary.json --format html --output visit-su
 
 ## 冒烟验证
 
-就诊资料包的浏览器冒烟脚本会启动真实工作台，选择仓库中的虚构患者林岚，并从 `medgraph_agent/medication_timeline/demo.json` 读取她的阿司匹林示例记录及原始引用。脚本将引用写入临时个人就诊记录和用药记录，另建仅用于烟测的问题清单，核对预览分区、记录内容及原始详情链接，并走到浏览器打印流程：
+就诊资料包的浏览器冒烟脚本会启动真实工作台，选择仓库中的虚构患者林岚，并从 `medgraph_agent/medication_timeline/demo.json` 读取她的阿司匹林示例记录及原始引用。脚本将引用写入临时个人就诊记录和用药记录，另建仅用于烟测的问题清单；浏览器实际完成条目选择、预览、取消单条记录、打开原始详情，并生成有效 PDF：
 
 ```bash
 node scripts/smoke_visit_pack_browser.mjs
 ```
 
 该脚本需要 Chromium；如浏览器不在默认路径，可设置 `CHROME_BIN`。新增的个人记录、用药和问题均保存在临时目录，脚本结束后会清理。
+
+验证记录（2026-12-10）：Chromium 159.0.8154.6、患者 `demo-linlan`，全流程通过；打印得到 195,918 字节的有效 PDF。
 
 症状日记冒烟脚本会启动真实 FastAPI 服务，使用临时数据库完成记录新增、修改、删除、日期与症状筛选、趋势核对、患者隔离、重启持久化、打印页和 CSV 导出验证：
 

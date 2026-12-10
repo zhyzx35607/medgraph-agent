@@ -272,8 +272,22 @@ def render_day_html(day: dict[str, Any]) -> str:
 <script>window.addEventListener('load', () => window.print());</script></body></html>"""
 
 
+def _daypart(scheduled_time: str) -> str:
+    """按时钟时间给打印清单分段，不推断餐次或医嘱含义。"""
+    hour = int(scheduled_time[:2])
+    if hour < 5:
+        return "凌晨"
+    if hour < 11:
+        return "早晨"
+    if hour < 14:
+        return "中午"
+    if hour < 18:
+        return "下午"
+    return "晚上"
+
+
 def render_seven_day_html(report: dict[str, Any]) -> str:
-    """按日期打印一周计划，并保留个人用药记录中的备注原文。"""
+    """按日期及时段打印一周计划，并保留个人用药记录中的备注原文。"""
     rows: list[str] = []
     for day in report.get("days", []):
         label = html.escape(str(day.get("date", "")))
@@ -282,7 +296,12 @@ def render_seven_day_html(report: dict[str, Any]) -> str:
         if not items:
             rows.append('<tr><td colspan="9">当日无生效计划</td></tr>')
             continue
+        current_daypart = None
         for item in items:
+            daypart = _daypart(str(item.get("scheduled_time", "00:00")))
+            if daypart != current_daypart:
+                rows.append(f'<tr class="period-heading"><th colspan="9">{daypart}</th></tr>')
+                current_daypart = daypart
             status = {"taken": "已服", "skipped": "跳过", "unrecorded": "未记录"}.get(
                 item.get("status"), "未记录"
             )
@@ -305,7 +324,7 @@ def render_seven_day_html(report: dict[str, Any]) -> str:
     body_rows = "".join(rows)
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>一周服药时间表</title>
-<style>body{{font-family:system-ui,sans-serif;color:#17212b;margin:24px}}h1{{font-size:22px}}p{{line-height:1.5}}table{{border-collapse:collapse;width:100%;font-size:12px}}th,td{{border:1px solid #9aa4ad;padding:6px;text-align:left;vertical-align:top}}th{{background:#eef2f5}}.day-heading th{{background:#dce5eb}}@page{{size:landscape}}@media print{{body{{margin:10mm}}tr{{break-inside:avoid}}}}</style>
+<style>body{{font-family:system-ui,sans-serif;color:#17212b;margin:24px}}h1{{font-size:22px}}p{{line-height:1.5}}table{{border-collapse:collapse;width:100%;font-size:12px}}th,td{{border:1px solid #9aa4ad;padding:6px;text-align:left;vertical-align:top}}th{{background:#eef2f5}}.day-heading th{{background:#dce5eb}}.period-heading th{{background:#f3f6f8;font-weight:600}}@page{{size:landscape}}@media print{{body{{margin:10mm}}tr{{break-inside:avoid}}}}</style>
 </head><body><h1>一周服药时间表</h1><p>{start} 至 {end}　患者编号：{patient_id or "未指定"}</p>
 <p>请以医嘱为准。此表整理个人录入的安排与备注，不会改变处方内容。“未记录”表示尚未填写该次状态，不代表未服药。</p>
 <table><thead><tr><th>计划时间</th><th>药品名称</th><th>剂量记录</th><th>原记录频次</th><th>用药备注</th><th>完成状态</th><th>实际服用时间</th><th>本次备注</th><th>关联来源</th></tr></thead><tbody>{body_rows}</tbody></table>

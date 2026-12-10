@@ -134,6 +134,8 @@ def main() -> int:
                 assert report_day in report, f"一周打印视图缺少日期：{report_day}"
             for scheduled_time in edited_times:
                 assert report.count(scheduled_time) == 7, f"打印视图未在七天都显示时段：{scheduled_time}"
+            for daypart in ("早晨", "中午", "晚上"):
+                assert f"<th colspan=\"9\">{daypart}</th>" in report, f"打印视图缺少时段分组：{daypart}"
         finally:
             _stop_server(process)
 

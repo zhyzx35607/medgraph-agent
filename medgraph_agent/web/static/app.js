@@ -1234,6 +1234,17 @@
     let dayItems = [];
     let sources = [];
 
+    const daypartForTime = (time) => {
+      const match = /^(\d{2}):(\d{2})$/.exec(time);
+      if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return "";
+      const hour = Number(match[1]);
+      if (hour < 5) return "凌晨";
+      if (hour < 11) return "早晨";
+      if (hour < 14) return "中午";
+      if (hour < 18) return "下午";
+      return "晚上";
+    };
+
     const resetPlanForm = () => {
       planForm.reset();
       el("checklistEditingPlanId").value = "";
@@ -1269,7 +1280,14 @@
         return;
       }
       container.innerHTML = `<h3>已保存计划</h3>${plans.map((plan) => {
-        const times = Array.isArray(plan.daily_times) ? plan.daily_times.join("、") : plan.daily_times;
+        const scheduledTimes = Array.isArray(plan.daily_times)
+          ? plan.daily_times
+          : String(plan.daily_times || "").split(/[,，、;；\s]+/);
+        const times = scheduledTimes.map((value) => String(value).trim()).filter(Boolean)
+          .map((time) => {
+            const daypart = daypartForTime(time);
+            return `${daypart ? `${daypart} ` : ""}${time}`;
+          }).join("、");
         const medicationDetails = [
           plan.source_frequency && `原记录频次：${plan.source_frequency}`,
           plan.medication_notes && `用药备注：${plan.medication_notes}`

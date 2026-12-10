@@ -435,6 +435,7 @@ select:focus {
 .personal-visit-record-form h4 { margin: 0 0 9px; font-size: 13px; }
 .personal-visit-record-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }
 .personal-visit-record-fields input, .personal-visit-record-fields select, .personal-visit-record-fields textarea { width: 100%; min-width: 0; font: inherit; font-size: 12.5px; }
+.personal-visit-record-fields select[multiple] { min-height: 76px; }
 .personal-visit-record-fields textarea { resize: vertical; }
 .personal-visit-wide { grid-column: span 2; }
 .personal-visit-form-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }

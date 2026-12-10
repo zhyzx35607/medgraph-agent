@@ -236,6 +236,7 @@
         <section class="personal-visit-records" aria-labelledby="personalVisitRecordsTitle">
           <div class="personal-visit-records-header">
             <h3 id="personalVisitRecordsTitle">我的就诊、检查和治疗记录</h3>
+            <button id="printPersonalVisitHistoryBtn" type="button" class="btn-secondary">打印个人就诊历史</button>
             <label>患者<select id="visitTimelinePatient"><option value="">正在加载患者…</option></select></label>
             <label>按类型筛选
               <select id="personalVisitKindFilter">
@@ -246,7 +247,7 @@
               </select>
             </label>
           </div>
-          <p class="meta-text">记录按日期保存，可在此查看详情、修改或删除。</p>
+          <p class="meta-text">记录按日期保存，可在此查看详情、修改或删除。此处仅整理本人录入的信息，不生成诊断或治疗建议。</p>
           <form id="personalVisitRecordForm" class="personal-visit-record-form">
             <input id="personalVisitEditingId" type="hidden">
             <h4 id="personalVisitFormTitle">新增个人记录</h4>
@@ -257,10 +258,13 @@
                 <option value="exam">检查</option>
                 <option value="treatment">治疗</option>
               </select></label>
-              <label>标题<input id="personalVisitTitle" maxlength="240" required placeholder="例如：眼科复诊"></label>
+              <label>主要问题<input id="personalVisitTitle" maxlength="240" required placeholder="例如：眼科复诊"></label>
               <label>医疗机构<input id="personalVisitInstitution" maxlength="240" placeholder="可选"></label>
-              <label class="personal-visit-wide">摘要<textarea id="personalVisitSummary" maxlength="2000" rows="2" placeholder="记录主要经历或结果"></textarea></label>
+              <label>科室<input id="personalVisitDepartment" maxlength="160" placeholder="可选"></label>
+              <label class="personal-visit-wide">补充记录<textarea id="personalVisitSummary" maxlength="2000" rows="2" placeholder="可记录此次就诊的经过或结果"></textarea></label>
               <label class="personal-visit-wide">备注<textarea id="personalVisitNotes" maxlength="4000" rows="2" placeholder="可补充个人备注"></textarea></label>
+              <label class="personal-visit-wide">关联个人用药<select id="personalVisitMedicationEntries" multiple size="3" aria-describedby="personalVisitMedicationHint"></select><span id="personalVisitMedicationHint" class="meta-text">可选择与本次记录相关的本人用药</span></label>
+              <label class="personal-visit-wide">关联就诊提问单<select id="personalVisitQuestionLists" multiple size="3" aria-describedby="personalVisitQuestionHint"></select><span id="personalVisitQuestionHint" class="meta-text">可选择与本次记录相关的本人提问单</span></label>
             </div>
             <div class="personal-visit-form-actions">
               <button id="savePersonalVisitRecordBtn" type="submit" class="btn-primary">保存记录</button>
@@ -398,6 +402,7 @@
             <select id="diaryPatientSelect"><option value="">正在加载虚构患者…</option></select>
           </label>
           <button id="diaryViewLabResultsBtn" type="button" class="btn-secondary">查看当前患者检验记录</button>
+          <button id="diaryViewVisitRecordsBtn" type="button" class="btn-secondary">回看当前患者就诊记录</button>
           <button id="diaryCreateChecklistPlanBtn" type="button" class="btn-secondary">为当前患者建立服药计划</button>
           <span class="meta-text">记录按患者分别保存；示例患者与记录均为虚构内容。</span>
         </div>

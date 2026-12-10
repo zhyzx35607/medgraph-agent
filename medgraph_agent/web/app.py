@@ -82,6 +82,7 @@ from medgraph_agent.visit_timeline.core import PersonalTimelineStore
 from medgraph_agent.visit_timeline.core import default_store_path as default_visit_timeline_path
 from medgraph_agent.visit_timeline.core import filter_records as filter_visit_timeline_records
 from medgraph_agent.visit_timeline.core import render_html as render_visit_timeline_html
+from medgraph_agent.visit_timeline.print import render_personal_history_html
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -186,8 +187,11 @@ class PersonalTimelineEntryRequest(BaseModel):
     kind: str = Field(pattern="^(visit|exam|treatment)$")
     title: str = Field(min_length=1, max_length=240)
     institution: str = Field(default="", max_length=240)
+    department: str = Field(default="", max_length=160)
     summary: str = Field(default="", max_length=2_000)
     notes: str = Field(default="", max_length=5_000)
+    medication_entry_ids: list[str] = Field(default_factory=list, max_length=100)
+    visit_question_list_ids: list[str] = Field(default_factory=list, max_length=100)
 
 
 class PersonalTimelineEntryEditRequest(BaseModel):
@@ -195,8 +199,11 @@ class PersonalTimelineEntryEditRequest(BaseModel):
     kind: str | None = Field(default=None, pattern="^(visit|exam|treatment)$")
     title: str | None = Field(default=None, min_length=1, max_length=240)
     institution: str | None = Field(default=None, max_length=240)
+    department: str | None = Field(default=None, max_length=160)
     summary: str | None = Field(default=None, max_length=2_000)
     notes: str | None = Field(default=None, max_length=5_000)
+    medication_entry_ids: list[str] | None = Field(default=None, max_length=100)
+    visit_question_list_ids: list[str] | None = Field(default=None, max_length=100)
 
 
 class VisitQuestionAddRequest(BaseModel):
@@ -2553,9 +2560,34 @@ def create_app(
 
         return records
 
+    def validate_personal_timeline_relations(
+        patient_id: str,
+        *,
+        medication_entry_ids: list[str] | None = None,
+        visit_question_list_ids: list[str] | None = None,
+    ) -> None:
+        if medication_entry_ids is not None:
+            available_ids = {
+                item["id"] for item in application.state.medication_list.list_entries(patient_id)
+            }
+            if not set(medication_entry_ids).issubset(available_ids):
+                raise HTTPException(status_code=422, detail="所选个人用药记录不存在或不属于该患者")
+        if visit_question_list_ids is not None:
+            available_ids = {
+                item["id"]
+                for item in application.state.visit_question_lists.list_for_patient(patient_id)
+            }
+            if not set(visit_question_list_ids).issubset(available_ids):
+                raise HTTPException(status_code=422, detail="所选就诊问题清单不存在或不属于该患者")
+
     @application.post("/api/visit-timeline/entries")
     def create_personal_visit_timeline_entry(request: PersonalTimelineEntryRequest) -> dict:
         lab_patient(request.patient_id)
+        validate_personal_timeline_relations(
+            request.patient_id,
+            medication_entry_ids=request.medication_entry_ids,
+            visit_question_list_ids=request.visit_question_list_ids,
+        )
         try:
             entry = application.state.personal_visit_timeline.create(
                 **request.model_dump(exclude={"date"}),
@@ -2599,9 +2631,15 @@ def create_app(
         record_id: str, patient_id: str, request: PersonalTimelineEntryEditRequest
     ) -> dict:
         lab_patient(patient_id)
+        changes = request.model_dump(exclude_unset=True)
+        validate_personal_timeline_relations(
+            patient_id,
+            medication_entry_ids=changes.get("medication_entry_ids"),
+            visit_question_list_ids=changes.get("visit_question_list_ids"),
+        )
         try:
             entry = application.state.personal_visit_timeline.update(
-                record_id, patient_id, **request.model_dump(exclude_unset=True)
+                record_id, patient_id, **changes
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -2665,6 +2703,46 @@ def create_app(
         return HTMLResponse(
             html,
             headers={"Content-Disposition": 'inline; filename="visit-timeline-print.html"'},
+        )
+
+    @application.get("/api/visit-timeline/personal-history/print", response_class=HTMLResponse)
+    def print_personal_visit_history(
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+    ) -> HTMLResponse:
+        patient = lab_patient(patient_id)
+        entries = application.state.personal_visit_timeline.list_for_patient(patient_id)
+        medication_ids = {
+            entry_id for entry in entries for entry_id in entry.medication_entry_ids
+        }
+        medications = {
+            item["id"]: item
+            for item in application.state.medication_list.list_entries(patient_id)
+            if item["id"] in medication_ids
+        }
+        question_list_ids = {
+            list_id for entry in entries for list_id in entry.visit_question_list_ids
+        }
+        question_lists = {
+            item["id"]: item
+            for item in application.state.visit_question_lists.list_for_patient(patient_id)
+            if item["id"] in question_list_ids
+        }
+        try:
+            html = render_personal_history_html(
+                patient["name"],
+                entries,
+                medications=medications,
+                question_lists=question_lists,
+                start_date=start_date,
+                end_date=end_date,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return HTMLResponse(
+            html,
+            headers={"Content-Disposition": 'inline; filename="personal-visit-history.html"'},
         )
 
     @application.get(

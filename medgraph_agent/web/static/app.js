@@ -367,6 +367,27 @@
       }
       el("labResultTrendPanel").scrollIntoView({ behavior: "smooth", block: "start" });
     });
+    el("diaryViewVisitRecordsBtn").addEventListener("click", () => {
+      const patientId = patientSelect.value;
+      const timelinePatientSelect = el("visitTimelinePatient");
+      const recordsStatus = el("personalVisitRecordsStatus");
+      if (!patientId) {
+        recordsStatus.textContent = "请先选择患者。";
+      } else {
+        const matchingPatient = Array.from(timelinePatientSelect.options)
+          .find((option) => option.value === patientId);
+        if (matchingPatient) {
+          timelinePatientSelect.value = patientId;
+          timelinePatientSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          recordsStatus.textContent = "";
+        } else {
+          recordsStatus.textContent = timelinePatientSelect.options[0]?.textContent === "正在加载患者…"
+            ? "就诊记录患者列表仍在加载，请稍后重试。"
+            : "当前患者暂无可用的就诊记录。";
+        }
+      }
+      el("visitTimelinePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     endDate.value = localDate(now).slice(0, 10);
     const monthAgo = new Date(now);
     monthAgo.setDate(monthAgo.getDate() - 29);
@@ -1589,6 +1610,11 @@
     const dialog = el("personalVisitDetailDialog");
     const detailContent = el("personalVisitDetailContent");
     const kindLabels = { visit: "就诊", exam: "检查", treatment: "治疗" };
+    const medicationSelect = el("personalVisitMedicationEntries");
+    const questionListSelect = el("personalVisitQuestionLists");
+    let medicationEntries = [];
+    let questionLists = [];
+    let relationLoadVersion = 0;
 
     const request = async (url, options = {}) => {
       const response = await fetch(url, options);
@@ -1608,6 +1634,66 @@
       el("savePersonalVisitRecordBtn").textContent = "保存记录";
       el("cancelPersonalVisitEditBtn").hidden = true;
       formStatus.textContent = "";
+    };
+
+    const renderRelationOptions = () => {
+      medicationSelect.innerHTML = medicationEntries.length
+        ? medicationEntries.map((entry) => {
+          const id = String(entry.id || entry.entry_id || "");
+          const name = entry.medication_name || entry.name || "个人用药";
+          const date = entry.start_date ? ` · ${entry.start_date}` : "";
+          return `<option value="${escapeText(id)}">${escapeText(`${name}${date}`)}</option>`;
+        }).join("")
+        : "<option value='' disabled>暂无个人用药记录</option>";
+      questionListSelect.innerHTML = questionLists.length
+        ? questionLists.map((list) => {
+          const id = String(list.id || list.list_id || "");
+          const label = [list.visit_date, list.topic || "就诊提问单"].filter(Boolean).join(" · ");
+          return `<option value="${escapeText(id)}">${escapeText(label)}</option>`;
+        }).join("")
+        : "<option value='' disabled>暂无就诊提问单</option>";
+    };
+
+    const loadRelatedRecords = async () => {
+      const patientId = patientSelect.value;
+      const loadVersion = ++relationLoadVersion;
+      if (!patientId) {
+        medicationEntries = [];
+        questionLists = [];
+        renderRelationOptions();
+        return;
+      }
+      const query = new URLSearchParams({ patient_id: patientId });
+      try {
+        const [medicationResult, questionResult] = await Promise.all([
+          request(`/api/medication-list?${query}`),
+          request(`/api/visit-question-lists?${query}`)
+        ]);
+        if (loadVersion !== relationLoadVersion || patientId !== patientSelect.value) return;
+        medicationEntries = Array.isArray(medicationResult.entries) ? medicationResult.entries : [];
+        questionLists = Array.isArray(questionResult.lists) ? questionResult.lists : [];
+        renderRelationOptions();
+      } catch (error) {
+        if (loadVersion !== relationLoadVersion) return;
+        medicationEntries = [];
+        questionLists = [];
+        renderRelationOptions();
+        formStatus.textContent = `无法读取可关联的个人清单：${error.message}`;
+      }
+    };
+
+    const setSelectedValues = (select, values) => {
+      const selected = new Set(Array.isArray(values) ? values.map(String) : []);
+      Array.from(select.options).forEach((option) => { option.selected = selected.has(option.value); });
+    };
+
+    const selectedValues = (select) => Array.from(select.selectedOptions)
+      .map((option) => option.value)
+      .filter(Boolean);
+
+    const relatedNames = (ids, records, idFor, nameFor) => {
+      const namesById = new Map(records.map((record) => [String(idFor(record)), nameFor(record)]));
+      return (Array.isArray(ids) ? ids : []).map((id) => namesById.get(String(id))).filter(Boolean);
     };
 
     const renderRecords = (records) => {
@@ -1632,11 +1718,24 @@
             ${dayRecords.map((record) => {
               const id = String(record.id || record.entry_id || "");
               const kind = String(record.kind || "");
+              const linkedMedicationNames = relatedNames(
+                record.medication_entry_ids, medicationEntries,
+                (entry) => entry.id || entry.entry_id,
+                (entry) => entry.medication_name || entry.name || "个人用药"
+              );
+              const linkedQuestionNames = relatedNames(
+                record.visit_question_list_ids, questionLists,
+                (list) => list.id || list.list_id,
+                (list) => [list.visit_date, list.topic || "就诊提问单"].filter(Boolean).join(" · ")
+              );
               return `<article class="personal-visit-card">
                 <div class="personal-visit-card-main">
                   <div class="personal-visit-card-heading"><strong>${escapeText(record.title || "个人记录")}</strong><span>${escapeText(kindLabels[kind] || kind || "其他")}</span></div>
                   ${record.institution ? `<p class="personal-visit-institution">${escapeText(record.institution)}</p>` : ""}
+                  ${record.department ? `<p class="personal-visit-institution">${escapeText(record.department)}</p>` : ""}
                   ${record.summary ? `<p class="personal-visit-summary">${escapeText(record.summary)}</p>` : ""}
+                  ${linkedMedicationNames.length ? `<p class="personal-visit-summary">关联用药：${escapeText(linkedMedicationNames.join("、"))}</p>` : ""}
+                  ${linkedQuestionNames.length ? `<p class="personal-visit-summary">关联提问单：${escapeText(linkedQuestionNames.join("、"))}</p>` : ""}
                 </div>
                 <div class="personal-visit-card-actions">
                   <button type="button" class="btn-link personal-visit-detail" data-record-id="${escapeText(id)}">查看详情</button>
@@ -1650,10 +1749,12 @@
 
       recordsContainer.querySelectorAll(".personal-visit-detail").forEach((button) => {
         button.addEventListener("click", async () => {
-          const query = new URLSearchParams({ patient_id: patientSelect.value });
+          const patientId = patientSelect.value;
+          const query = new URLSearchParams({ patient_id: patientId });
           recordsStatus.textContent = "正在读取记录详情…";
           try {
             const result = await request(`/api/visit-timeline/entries/${encodeURIComponent(button.dataset.recordId)}?${query}`);
+            if (patientSelect.value !== patientId) return;
             const record = result.entry || result.record || result;
             el("personalVisitDetailTitle").textContent = record.title || "记录详情";
             detailContent.innerHTML = `
@@ -1661,8 +1762,19 @@
                 <dt>日期</dt><dd>${escapeText(record.date || "日期未记录")}</dd>
                 <dt>类型</dt><dd>${escapeText(kindLabels[record.kind] || record.kind || "其他")}</dd>
                 <dt>医疗机构</dt><dd>${escapeText(record.institution || "未填写")}</dd>
-                <dt>摘要</dt><dd>${escapeText(record.summary || "未填写")}</dd>
+                <dt>科室</dt><dd>${escapeText(record.department || "未填写")}</dd>
+                <dt>补充记录</dt><dd>${escapeText(record.summary || "未填写")}</dd>
                 <dt>备注</dt><dd>${escapeText(record.notes || "未填写")}</dd>
+                <dt>关联个人用药</dt><dd>${escapeText(relatedNames(
+                  record.medication_entry_ids, medicationEntries,
+                  (entry) => entry.id || entry.entry_id,
+                  (entry) => entry.medication_name || entry.name || "个人用药"
+                ).join("、") || "未关联")}</dd>
+                <dt>关联提问单</dt><dd>${escapeText(relatedNames(
+                  record.visit_question_list_ids, questionLists,
+                  (list) => list.id || list.list_id,
+                  (list) => [list.visit_date, list.topic || "就诊提问单"].filter(Boolean).join(" · ")
+                ).join("、") || "未关联")}</dd>
               </dl>`;
             dialog.showModal();
             recordsStatus.textContent = "";
@@ -1674,18 +1786,25 @@
 
       recordsContainer.querySelectorAll(".personal-visit-edit").forEach((button) => {
         button.addEventListener("click", async () => {
-          const query = new URLSearchParams({ patient_id: patientSelect.value });
+          const patientId = patientSelect.value;
+          const query = new URLSearchParams({ patient_id: patientId });
           recordsStatus.textContent = "正在读取记录…";
           try {
             const result = await request(`/api/visit-timeline/entries/${encodeURIComponent(button.dataset.recordId)}?${query}`);
+            if (patientSelect.value !== patientId) return;
             const record = result.entry || result.record || result;
             el("personalVisitEditingId").value = record.id || record.entry_id || button.dataset.recordId;
             el("personalVisitDate").value = record.date || "";
             el("personalVisitKind").value = record.kind || "visit";
             el("personalVisitTitle").value = record.title || "";
             el("personalVisitInstitution").value = record.institution || "";
+            el("personalVisitDepartment").value = record.department || "";
             el("personalVisitSummary").value = record.summary || "";
             el("personalVisitNotes").value = record.notes || "";
+            await loadRelatedRecords();
+            if (patientSelect.value !== patientId) return;
+            setSelectedValues(medicationSelect, record.medication_entry_ids);
+            setSelectedValues(questionListSelect, record.visit_question_list_ids);
             el("personalVisitFormTitle").textContent = "编辑个人记录";
             el("savePersonalVisitRecordBtn").textContent = "保存修改";
             el("cancelPersonalVisitEditBtn").hidden = false;
@@ -1751,8 +1870,11 @@
         kind: el("personalVisitKind").value,
         title: el("personalVisitTitle").value.trim(),
         institution: el("personalVisitInstitution").value.trim(),
+        department: el("personalVisitDepartment").value.trim(),
         summary: el("personalVisitSummary").value.trim(),
-        notes: el("personalVisitNotes").value.trim()
+        notes: el("personalVisitNotes").value.trim(),
+        medication_entry_ids: selectedValues(medicationSelect),
+        visit_question_list_ids: selectedValues(questionListSelect)
       };
       const button = el("savePersonalVisitRecordBtn");
       button.disabled = true;
@@ -1784,9 +1906,24 @@
     patientSelect.addEventListener("change", () => {
       resetForm();
       void loadRecords();
+      void loadRelatedRecords();
     });
     kindFilter.addEventListener("change", () => { void loadRecords(); });
     resetForm();
+    renderRelationOptions();
+    el("printPersonalVisitHistoryBtn").addEventListener("click", () => {
+      if (!patientSelect.value) {
+        recordsStatus.textContent = "请先选择患者。";
+        return;
+      }
+      const query = new URLSearchParams({ patient_id: patientSelect.value });
+      window.open(
+        `/api/visit-timeline/personal-history/print?${query.toString()}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+      recordsStatus.textContent = "已打开个人就诊历史打印页面。";
+    });
   }
 
   function initVisitTimeline() {

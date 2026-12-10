@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 from collections import OrderedDict
 from collections.abc import Iterable, Mapping, Sequence
 from contextlib import closing
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timezone
 from html import escape
 from pathlib import Path
@@ -47,6 +48,9 @@ class TimelineEntry:
     notes: str
     created_at: str
     updated_at: str
+    department: str = ""
+    medication_entry_ids: list[str] = field(default_factory=list)
+    visit_question_list_ids: list[str] = field(default_factory=list)
 
 
 class PersonalTimelineStore:
@@ -64,12 +68,30 @@ class PersonalTimelineStore:
                     kind TEXT NOT NULL CHECK (kind IN ('visit', 'exam', 'treatment')),
                     title TEXT NOT NULL,
                     institution TEXT NOT NULL DEFAULT '',
+                    department TEXT NOT NULL DEFAULT '',
                     summary TEXT NOT NULL DEFAULT '',
                     notes TEXT NOT NULL DEFAULT '',
+                    medication_entry_ids TEXT NOT NULL DEFAULT '[]',
+                    visit_question_list_ids TEXT NOT NULL DEFAULT '[]',
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 )"""
             )
+            columns = {
+                row["name"]
+                for row in connection.execute(
+                    "PRAGMA table_info(personal_visit_timeline)"
+                ).fetchall()
+            }
+            for field_name, column_type in (
+                ("department", "TEXT NOT NULL DEFAULT ''"),
+                ("medication_entry_ids", "TEXT NOT NULL DEFAULT '[]'"),
+                ("visit_question_list_ids", "TEXT NOT NULL DEFAULT '[]'"),
+            ):
+                if field_name not in columns:
+                    connection.execute(
+                        f"ALTER TABLE personal_visit_timeline ADD COLUMN {field_name} {column_type}"
+                    )
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS personal_visit_timeline_patient_date "
                 "ON personal_visit_timeline(patient_id, occurred_on, id)"
@@ -100,9 +122,29 @@ class PersonalTimelineStore:
         return text
 
     @classmethod
+    def _relation_ids(cls, values: Sequence[str] | None, field: str) -> list[str]:
+        if values is None:
+            return []
+        if isinstance(values, (str, bytes)):
+            raise TypeError(f"{field} must be a list of IDs")
+        result = []
+        for value in values:
+            relation_id = cls._text(value, field, 120, required=True)
+            if relation_id not in result:
+                result.append(relation_id)
+        return result
+
+    @staticmethod
+    def _decode_relation_ids(value: str) -> list[str]:
+        decoded = json.loads(value or "[]")
+        return [item for item in decoded if isinstance(item, str)] if isinstance(decoded, list) else []
+
+    @classmethod
     def _row(cls, row: sqlite3.Row) -> TimelineEntry:
         values = dict(row)
         values["date"] = values.pop("occurred_on")
+        for field_name in ("medication_entry_ids", "visit_question_list_ids"):
+            values[field_name] = cls._decode_relation_ids(values[field_name])
         return TimelineEntry(**values)
 
     @staticmethod
@@ -118,6 +160,9 @@ class PersonalTimelineStore:
         institution: str = "",
         summary: str = "",
         notes: str = "",
+        department: str = "",
+        medication_entry_ids: Sequence[str] | None = None,
+        visit_question_list_ids: Sequence[str] | None = None,
     ) -> TimelineEntry:
         normalized_kind = str(kind).strip().casefold()
         if normalized_kind not in TIMELINE_ENTRY_KINDS:
@@ -134,12 +179,16 @@ class PersonalTimelineStore:
             notes=self._text(notes, "notes", 5000),
             created_at=self._now(),
             updated_at=self._now(),
+            department=self._text(department, "department", 160),
+            medication_entry_ids=self._relation_ids(medication_entry_ids, "medication_entry_ids"),
+            visit_question_list_ids=self._relation_ids(visit_question_list_ids, "visit_question_list_ids"),
         )
         with closing(self._connect()) as connection, connection:
             connection.execute(
                 """INSERT INTO personal_visit_timeline
-                   (id, patient_id, occurred_on, kind, title, institution, summary, notes, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   (id, patient_id, occurred_on, kind, title, institution, department, summary, notes,
+                    medication_entry_ids, visit_question_list_ids, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     entry.id,
                     entry.patient_id,
@@ -147,8 +196,11 @@ class PersonalTimelineStore:
                     entry.kind,
                     entry.title,
                     entry.institution,
+                    entry.department,
                     entry.summary,
                     entry.notes,
+                    json.dumps(entry.medication_entry_ids, ensure_ascii=False),
+                    json.dumps(entry.visit_question_list_ids, ensure_ascii=False),
                     entry.created_at,
                     entry.updated_at,
                 ),
@@ -173,7 +225,10 @@ class PersonalTimelineStore:
         return [self._row(row) for row in rows]
 
     def update(self, entry_id: str, patient_id: str, **changes: Any) -> TimelineEntry | None:
-        allowed = {"date", "kind", "title", "institution", "summary", "notes"}
+        allowed = {
+            "date", "kind", "title", "institution", "department", "summary", "notes",
+            "medication_entry_ids", "visit_question_list_ids",
+        }
         unknown = changes.keys() - allowed
         if unknown:
             raise ValueError(f"unsupported fields: {', '.join(sorted(unknown))}")
@@ -193,16 +248,27 @@ class PersonalTimelineStore:
                 raise ValueError("kind must be visit, exam, or treatment")
             values["title"] = self._text(values["title"], "title", 240, required=True)
             values["institution"] = self._text(values["institution"], "institution", 240)
+            values["department"] = self._text(values["department"], "department", 160)
             values["summary"] = self._text(values["summary"], "summary", 2000)
             values["notes"] = self._text(values["notes"], "notes", 5000)
+            values["medication_entry_ids"] = self._relation_ids(
+                values["medication_entry_ids"], "medication_entry_ids"
+            )
+            values["visit_question_list_ids"] = self._relation_ids(
+                values["visit_question_list_ids"], "visit_question_list_ids"
+            )
             values["updated_at"] = self._now()
             result = connection.execute(
                 """UPDATE personal_visit_timeline SET occurred_on = ?, kind = ?, title = ?,
-                   institution = ?, summary = ?, notes = ?, updated_at = ?
+                   institution = ?, department = ?, summary = ?, notes = ?, medication_entry_ids = ?,
+                   visit_question_list_ids = ?, updated_at = ?
                    WHERE id = ? AND patient_id = ?""",
                 (
                     values["date"], values["kind"], values["title"], values["institution"],
-                    values["summary"], values["notes"], values["updated_at"], entry_id, patient_id,
+                    values["department"], values["summary"], values["notes"],
+                    json.dumps(values["medication_entry_ids"], ensure_ascii=False),
+                    json.dumps(values["visit_question_list_ids"], ensure_ascii=False),
+                    values["updated_at"], entry_id, patient_id,
                 ),
             )
             if result.rowcount == 0:

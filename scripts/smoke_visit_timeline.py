@@ -184,6 +184,36 @@ def main() -> int:
             medication_record = next(record for record in records if record["kind"] == "medication")
             assert all("2024-03" in record["date"] for record in records)
 
+            _, medication_list_body = request(
+                base_url,
+                "/api/medication-list",
+                {
+                    "patient_id": PATIENT_ID,
+                    "medication_name": "烟测个人用药记录",
+                    "dose": "虚构剂量不应打印",
+                    "frequency": "虚构频次不应打印",
+                    "start_date": "2024-03-01",
+                    "notes": "烟测用药个人备注",
+                },
+            )
+            medication_entry_id = json.loads(medication_list_body)["entry"]["id"]
+            _, question_list_body = request(
+                base_url,
+                "/api/visit-question-lists",
+                {
+                    "patient_id": PATIENT_ID,
+                    "visit_date": "2024-03-13",
+                    "topic": "烟测就诊问题清单",
+                },
+            )
+            question_list_id = json.loads(question_list_body)["list"]["id"]
+            _, question_body = request(
+                base_url,
+                f"/api/visit-question-lists/{question_list_id}/questions",
+                {"patient_id": PATIENT_ID, "text": "烟测本人录入的问题"},
+            )
+            assert "烟测本人录入的问题" in question_body.decode("utf-8")
+
             personal_records = [
                 {
                     "patient_id": PATIENT_ID,
@@ -191,6 +221,7 @@ def main() -> int:
                     "kind": "visit",
                     "title": "烟测复诊",
                     "institution": "虚构社区医院",
+                    "department": "虚构全科门诊",
                     "summary": "复诊情况稳定",
                     "notes": "记录复诊内容",
                 },
@@ -200,8 +231,11 @@ def main() -> int:
                     "kind": "exam",
                     "title": "烟测影像检查",
                     "institution": "虚构影像中心",
+                    "department": "虚构影像科",
                     "summary": "检查结果待复核",
                     "notes": "检查记录详情",
+                    "medication_entry_ids": [medication_entry_id],
+                    "visit_question_list_ids": [question_list_id],
                 },
                 {
                     "patient_id": PATIENT_ID,
@@ -209,6 +243,7 @@ def main() -> int:
                     "kind": "treatment",
                     "title": "烟测康复治疗",
                     "institution": "虚构社区医院",
+                    "department": "虚构康复科",
                     "summary": "完成一周治疗",
                     "notes": "治疗记录详情",
                 },
@@ -254,9 +289,23 @@ def main() -> int:
             )
             edited_entry = json.loads(edit_body)["entry"]
             assert edited_entry["title"] == "烟测影像检查已编辑"
+            assert edited_entry["department"] == "虚构影像科"
+            assert edited_entry["medication_entry_ids"] == [medication_entry_id]
+            assert edited_entry["visit_question_list_ids"] == [question_list_id]
+            _, deleted_record_body = request(
+                base_url,
+                "/api/visit-timeline/entries",
+                {
+                    "patient_id": PATIENT_ID,
+                    "date": "2024-03-20",
+                    "kind": "visit",
+                    "title": "烟测待删除记录",
+                },
+            )
+            deleted_entry_id = json.loads(deleted_record_body)["entry"]["id"]
             _, _ = request(
                 base_url,
-                f"/api/visit-timeline/entries/{created_entries[0]['id']}?{patient_query}",
+                f"/api/visit-timeline/entries/{deleted_entry_id}?{patient_query}",
                 expected_status=204,
                 method="DELETE",
             )
@@ -308,16 +357,55 @@ def main() -> int:
             assert "阿司匹林" not in print_html, "打印页不应包含未勾选的用药记录"
             assert "source" in print_html.lower() or "来源" in print_html
 
+            history_query = encoded_query(
+                patient_id=PATIENT_ID,
+                start_date="2024-03-01",
+                end_date="2024-03-31",
+            )
+            history_type, history_body = request(
+                base_url,
+                f"/api/visit-timeline/personal-history/print?{history_query}",
+            )
+            history_html = history_body.decode("utf-8")
+            assert history_type == "text/html"
+            for expected_text in (
+                "烟测复诊",
+                "烟测影像检查已编辑",
+                "烟测康复治疗",
+                "虚构全科门诊",
+                "虚构影像科",
+                "烟测个人用药记录",
+                "烟测用药个人备注",
+                "烟测就诊问题清单",
+                "烟测本人录入的问题",
+            ):
+                assert expected_text in history_html, f"个人历史摘要缺少 {expected_text}"
+            assert history_html.index("2024-03-11") < history_html.index("2024-03-13")
+            assert history_html.index("2024-03-13") < history_html.index("2024-03-18")
+            for excluded_text in (
+                "烟测待删除记录",
+                "虚构血红蛋白",
+                "虚构头痛",
+                "阿司匹林",
+                "虚构剂量不应打印",
+                "虚构频次不应打印",
+                "诊断建议",
+                "剂量建议",
+                "治疗建议",
+            ):
+                assert excluded_text not in history_html, f"个人历史摘要不应包含 {excluded_text}"
+
             stop_workbench(process)
             process = start_workbench(port, environment, log_path)
             wait_for_workbench(process, base_url, log_path)
             _, reopened_body = request(base_url, f"/api/visit-timeline/entries?{personal_query}")
             reopened_entries = json.loads(reopened_body)["entries"]
             assert [entry["title"] for entry in reopened_entries] == [
+                "烟测复诊",
                 "烟测影像检查已编辑",
                 "烟测康复治疗",
             ]
-            assert reopened_entries[0]["notes"] == "重新打开后仍需保留"
+            assert reopened_entries[1]["notes"] == "重新打开后仍需保留"
             _, reopened_timeline_body = request(
                 base_url,
                 f"/api/visit-timeline?{encoded_query(patient_id=PATIENT_ID, kind='exam')}",
@@ -336,7 +424,7 @@ def main() -> int:
         finally:
             stop_workbench(process)
 
-    print("就诊时间线冒烟验证通过：综合时间线、个人记录增删改查、类型筛选及重启持久化均正常。")
+    print("就诊时间线冒烟验证通过：综合时间线、个人记录增删改查、关联资料、个人历史打印和重启持久化均正常。")
     return 0
 
 

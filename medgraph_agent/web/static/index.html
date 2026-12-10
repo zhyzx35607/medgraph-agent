@@ -237,6 +237,7 @@
           <div class="personal-visit-records-header">
             <h3 id="personalVisitRecordsTitle">我的就诊、检查和治疗记录</h3>
             <button id="printPersonalVisitHistoryBtn" type="button" class="btn-secondary">打印个人就诊历史</button>
+            <button id="openVisitPackBtn" type="button" class="btn-primary">准备就诊资料</button>
             <label>患者<select id="visitTimelinePatient"><option value="">正在加载患者…</option></select></label>
             <label>按类型筛选
               <select id="personalVisitKindFilter">
@@ -280,6 +281,33 @@
               <button id="closePersonalVisitDetailBtn" type="button" class="btn-secondary">关闭</button>
             </div>
             <div id="personalVisitDetailContent"></div>
+          </dialog>
+          <dialog id="visitPackDialog" class="visit-pack-dialog" aria-labelledby="visitPackTitle">
+            <div class="panel-header">
+              <h3 id="visitPackTitle">准备就诊资料</h3>
+              <button id="closeVisitPackBtn" type="button" class="btn-secondary">关闭</button>
+            </div>
+            <p class="visit-pack-notice">资料仅整理本人已保存的信息。选择时间范围和要携带的条目；生成预览后仍可返回此处调整。</p>
+            <div class="visit-pack-dates">
+              <label>记录开始日期<input id="visitPackStartDate" type="date" required></label>
+              <label>记录结束日期<input id="visitPackEndDate" type="date" required></label>
+            </div>
+            <p id="visitPackStatus" class="meta-text" role="status" aria-live="polite"></p>
+            <section class="visit-pack-choice-section" aria-labelledby="visitPackRecordsTitle">
+              <div class="visit-pack-choice-heading"><h4 id="visitPackRecordsTitle">近期记录</h4><button type="button" class="btn-link" data-visit-pack-select-all="visitPackRecords">全选</button></div>
+              <div id="visitPackRecords" class="visit-pack-choices" aria-live="polite"></div>
+            </section>
+            <section class="visit-pack-choice-section" aria-labelledby="visitPackMedicationsTitle">
+              <div class="visit-pack-choice-heading"><h4 id="visitPackMedicationsTitle">当前用药</h4><button type="button" class="btn-link" data-visit-pack-select-all="visitPackMedications">全选</button></div>
+              <div id="visitPackMedications" class="visit-pack-choices" aria-live="polite"></div>
+            </section>
+            <section class="visit-pack-choice-section" aria-labelledby="visitPackQuestionsTitle">
+              <div class="visit-pack-choice-heading"><h4 id="visitPackQuestionsTitle">待问问题</h4><button type="button" class="btn-link" data-visit-pack-select-all="visitPackQuestions">全选</button></div>
+              <div id="visitPackQuestions" class="visit-pack-choices" aria-live="polite"></div>
+            </section>
+            <div class="visit-pack-actions">
+              <button id="generateVisitPackBtn" type="button" class="btn-primary" disabled>生成打印预览</button>
+            </div>
           </dialog>
         </section>
         <p class="visit-timeline-notice">选择患者、日期范围和记录类型，勾选要带去就诊的条目。就诊准备记录来自已保存的提问单，来源链接可打开对应原始记录。</p>

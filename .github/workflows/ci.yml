@@ -62,6 +62,22 @@ jobs:
       - name: 运行就诊问题清单冒烟验证
         run: python scripts/smoke_appointment_questions.py
 
+      - name: 设置 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装 Chromium
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: 运行就诊资料包浏览器打印冒烟验证
+        run: node scripts/smoke_visit_pack_browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
   compose-smoke:
     runs-on: ubuntu-latest
     steps:

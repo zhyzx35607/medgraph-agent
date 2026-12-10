@@ -952,22 +952,33 @@
     };
 
     const renderEntries = () => {
-      if (!entries.length) {
-        list.innerHTML = "<p class='empty-hint'>暂无用药记录，可在上方新增。</p>";
+      const filter = el("personalMedicationStatusFilter").value;
+      const visibleEntries = entries.filter((entry) => {
+        if (filter === "active") return Boolean(entry.active);
+        if (filter === "history") return !entry.active;
+        return true;
+      });
+      if (!visibleEntries.length) {
+        const message = entries.length
+          ? (filter === "active" ? "暂无当前用药记录。" : "暂无历史用药记录。")
+          : "暂无用药记录，可在上方新增。";
+        list.innerHTML = `<p class='empty-hint'>${message}</p>`;
         return;
       }
-      list.innerHTML = entries.map((entry) => {
+      list.innerHTML = visibleEntries.map((entry) => {
         const id = escapeText(entry.id || "");
         const active = Boolean(entry.active);
         const updatedAt = String(entry.updated_at || "").replace("T", " ");
         return `<article class="medication-record-card personal-medication-card" data-entry-id="${id}">
           <div class="medication-record-header">
             <h3>${escapeText(entry.medication_name || "")}</h3>
-            <span class="medication-record-date">${active ? "正在使用" : "已停用"} · 更新时间：${escapeText(updatedAt || "未记录")}</span>
+            <span class="medication-record-date">${active ? "当前用药" : "历史用药"} · 更新时间：${escapeText(updatedAt || "未记录")}</span>
           </div>
           <dl class="medication-record-facts">
-            <div><dt>剂量</dt><dd>${escapeText(entry.dose || "")}</dd></div>
+            <div><dt>用法 / 剂量</dt><dd>${escapeText(entry.dose || "")}</dd></div>
             <div><dt>使用时间 / 频次</dt><dd>${escapeText(entry.frequency || "")}</dd></div>
+            <div><dt>开始日期</dt><dd>${escapeText(entry.start_date || "未记录")}</dd></div>
+            <div><dt>停用日期</dt><dd>${escapeText(entry.end_date || (active ? "仍在使用" : "未记录"))}</dd></div>
             <div><dt>备注</dt><dd>${escapeText(entry.notes || "—")}</dd></div>
           </dl>
           <div class="action-bar">
@@ -986,6 +997,9 @@
           el("personalMedicationName").value = entry.medication_name || "";
           el("personalMedicationDose").value = entry.dose || "";
           el("personalMedicationFrequency").value = entry.frequency || "";
+          el("personalMedicationStartDate").value = entry.start_date || "";
+          el("personalMedicationEndDate").value = entry.end_date || "";
+          el("personalMedicationEntryStatus").value = entry.active ? "active" : "history";
           el("personalMedicationNotes").value = entry.notes || "";
           el("personalMedicationFormTitle").textContent = "编辑用药记录";
           el("savePersonalMedicationBtn").textContent = "保存修改";
@@ -1049,7 +1063,7 @@
         entries = Array.isArray(result.entries) ? result.entries : [];
         renderEntries();
         const activeCount = entries.filter((entry) => entry.active).length;
-        status.textContent = `已载入 ${entries.length} 条记录，正在使用 ${activeCount} 条。`;
+        status.textContent = `已载入 ${entries.length} 条记录，其中当前用药 ${activeCount} 条、历史用药 ${entries.length - activeCount} 条。`;
       } catch (error) {
         if (version !== loadVersion || patientSelect.value !== patientId) return;
         entries = [];
@@ -1071,6 +1085,9 @@
         medication_name: el("personalMedicationName").value.trim(),
         dose: el("personalMedicationDose").value.trim(),
         frequency: el("personalMedicationFrequency").value.trim(),
+        start_date: el("personalMedicationStartDate").value,
+        end_date: el("personalMedicationEndDate").value,
+        active: el("personalMedicationEntryStatus").value === "active",
         notes: el("personalMedicationNotes").value.trim()
       };
       const button = el("savePersonalMedicationBtn");
@@ -1104,6 +1121,7 @@
 
     el("cancelPersonalMedicationEditBtn").addEventListener("click", resetForm);
     el("loadPersonalMedicationBtn").addEventListener("click", () => { void loadEntries(); });
+    el("personalMedicationStatusFilter").addEventListener("change", renderEntries);
     patientSelect.addEventListener("change", () => {
       resetForm();
       entries = [];

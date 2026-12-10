@@ -10,12 +10,22 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-_ENTRY_FIELDS = {"medication_name", "dose", "frequency", "notes"}
+_ENTRY_FIELDS = {
+    "medication_name",
+    "dose",
+    "frequency",
+    "start_date",
+    "end_date",
+    "notes",
+    "active",
+}
 _FIELD_LIMITS = {
     "patient_id": 120,
     "medication_name": 240,
     "dose": 500,
     "frequency": 240,
+    "start_date": 10,
+    "end_date": 10,
     "notes": 2_000,
 }
 
@@ -31,6 +41,16 @@ def _text(value: Any, field: str, *, required: bool = True) -> str:
     if len(result) > _FIELD_LIMITS[field]:
         raise ValueError(f"{field} must be at most {_FIELD_LIMITS[field]} characters")
     return result
+
+
+def _date(value: Any, field: str) -> str:
+    result = _text(value, field, required=False)
+    if not result:
+        return ""
+    try:
+        return datetime.strptime(result, "%Y-%m-%d").date().isoformat()
+    except ValueError as exc:
+        raise ValueError(f"{field} must use YYYY-MM-DD format") from exc
 
 
 def default_store_path() -> Path:
@@ -61,6 +81,17 @@ class MedicationListStore:
                     updated_at TEXT NOT NULL
                 )"""
             )
+            columns = {
+                row["name"]
+                for row in connection.execute(
+                    "PRAGMA table_info(medication_list_entries)"
+                ).fetchall()
+            }
+            for field in ("start_date", "end_date"):
+                if field not in columns:
+                    connection.execute(
+                        f"ALTER TABLE medication_list_entries ADD COLUMN {field} TEXT NOT NULL DEFAULT ''"
+                    )
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS medication_list_patient ON medication_list_entries(patient_id, active, medication_name)"
             )
@@ -83,7 +114,10 @@ class MedicationListStore:
         medication_name: str,
         dose: str,
         frequency: str,
+        start_date: str = "",
+        end_date: str = "",
         notes: str = "",
+        active: bool = True,
     ) -> dict[str, Any]:
         entry = {
             "id": uuid4().hex,
@@ -91,23 +125,28 @@ class MedicationListStore:
             "medication_name": _text(medication_name, "medication_name"),
             "dose": _text(dose, "dose"),
             "frequency": _text(frequency, "frequency"),
+            "start_date": _date(start_date, "start_date"),
+            "end_date": _date(end_date, "end_date"),
             "notes": _text(notes, "notes", required=False),
-            "active": True,
+            "active": bool(active),
             "created_at": _now(),
         }
         entry["updated_at"] = entry["created_at"]
         with closing(self._connect()) as connection, connection:
             connection.execute(
                 """INSERT INTO medication_list_entries
-                   (id, patient_id, medication_name, dose, frequency, notes, active, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)""",
+                   (id, patient_id, medication_name, dose, frequency, start_date, end_date, notes, active, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     entry["id"],
                     entry["patient_id"],
                     entry["medication_name"],
                     entry["dose"],
                     entry["frequency"],
+                    entry["start_date"],
+                    entry["end_date"],
                     entry["notes"],
+                    int(entry["active"]),
                     entry["created_at"],
                     entry["updated_at"],
                 ),
@@ -151,19 +190,31 @@ class MedicationListStore:
                 return current
             updated = {field: current[field] for field in _ENTRY_FIELDS}
             updated.update(changes)
-            updated = {
-                field: _text(value, field, required=field != "notes") for field, value in updated.items()
-            }
+            for field, value in updated.items():
+                if field in {"start_date", "end_date"}:
+                    updated[field] = _date(value, field)
+                elif field == "active":
+                    if not isinstance(value, bool):
+                        raise ValueError("active must be a boolean")
+                else:
+                    updated[field] = _text(value, field, required=field != "notes")
+            if "active" in changes and not updated["active"] and not updated["end_date"]:
+                updated["end_date"] = datetime.now().date().isoformat()
+            elif "active" in changes and updated["active"] and "end_date" not in changes:
+                updated["end_date"] = ""
             timestamp = _now()
             connection.execute(
                 """UPDATE medication_list_entries
-                   SET medication_name = ?, dose = ?, frequency = ?, notes = ?, updated_at = ?
+                   SET medication_name = ?, dose = ?, frequency = ?, start_date = ?, end_date = ?, notes = ?, active = ?, updated_at = ?
                    WHERE id = ? AND patient_id = ?""",
                 (
                     updated["medication_name"],
                     updated["dose"],
                     updated["frequency"],
+                    updated["start_date"],
+                    updated["end_date"],
                     updated["notes"],
+                    int(updated["active"]),
                     timestamp,
                     entry_id,
                     patient,
@@ -185,12 +236,13 @@ class MedicationListStore:
             if not current["active"]:
                 return current
             timestamp = _now()
+            stopped_on = current["end_date"] or datetime.now().date().isoformat()
             connection.execute(
-                """UPDATE medication_list_entries SET active = 0, updated_at = ?
+                """UPDATE medication_list_entries SET active = 0, end_date = ?, updated_at = ?
                    WHERE id = ? AND patient_id = ?""",
-                (timestamp, entry_id, patient),
+                (stopped_on, timestamp, entry_id, patient),
             )
-        return {**current, "active": False, "updated_at": timestamp}
+        return {**current, "active": False, "end_date": stopped_on, "updated_at": timestamp}
 
     def delete_entry(self, entry_id: str, patient_id: str) -> dict[str, Any] | None:
         """Permanently remove one entry, scoped to its patient."""

@@ -18,24 +18,44 @@ def test_medication_list_persists_edits_deactivates_and_prints_user_entries(tmp_
                 "medication_name": "二甲双胍",
                 "dose": "500 毫克",
                 "frequency": "每日两次",
+                "start_date": "2024-10-01",
                 "notes": "早餐和晚餐后",
             },
         )
         assert created.status_code == 200
         entry = created.json()["entry"]
+        assert entry["start_date"] == "2024-10-01"
+
+        historical = client.post(
+            "/api/medication-list",
+            json={
+                "patient_id": patient_id,
+                "medication_name": "氨氯地平",
+                "dose": "5 毫克",
+                "frequency": "每日一次",
+                "start_date": "2023-05-02",
+                "end_date": "2024-09-20",
+                "active": False,
+                "notes": "历史记录备注",
+            },
+        )
+        assert historical.status_code == 200
+        historical_entry = historical.json()["entry"]
+        assert historical_entry["active"] is False
 
         saved = client.get("/api/medication-list", params={"patient_id": patient_id})
         assert saved.status_code == 200
-        assert saved.json()["entries"] == [entry]
+        assert saved.json()["entries"] == [entry, historical_entry]
 
         edited = client.patch(
             f"/api/medication-list/entries/{entry['id']}",
             params={"patient_id": patient_id},
-            json={"dose": "850 毫克", "notes": "早餐和晚餐后，已核对包装"},
+            json={"dose": "850 毫克", "start_date": "2024-10-02", "notes": "早餐和晚餐后，已核对包装"},
         )
         assert edited.status_code == 200
         updated = edited.json()["entry"]
         assert updated["dose"] == "850 毫克"
+        assert updated["start_date"] == "2024-10-02"
         assert updated["notes"] == "早餐和晚餐后，已核对包装"
         assert updated["updated_at"] >= entry["updated_at"]
 
@@ -43,11 +63,19 @@ def test_medication_list_persists_edits_deactivates_and_prints_user_entries(tmp_
         assert printed.status_code == 200
         assert "@media print" in printed.text
         assert "以下为用户自行录入的信息，供就诊时核对。" in printed.text
-        assert "更新时间" in printed.text
+        assert "信息更新时间" in printed.text
+        assert "清单生成日期" in printed.text
+        assert "当前用药" in printed.text
+        assert "历史用药" in printed.text
         assert "二甲双胍" in printed.text
         assert "850 毫克" in printed.text
         assert "每日两次" in printed.text
+        assert "2024-10-02" in printed.text
         assert "早餐和晚餐后，已核对包装" in printed.text
+        assert "氨氯地平" in printed.text
+        assert "2023-05-02" in printed.text
+        assert "2024-09-20" in printed.text
+        assert "历史记录备注" in printed.text
         assert "建议服用" not in printed.text
         assert "请调整剂量" not in printed.text
 
@@ -57,6 +85,7 @@ def test_medication_list_persists_edits_deactivates_and_prints_user_entries(tmp_
         )
         assert deactivated.status_code == 200
         assert deactivated.json()["entry"]["active"] is False
+        assert deactivated.json()["entry"]["end_date"]
 
     reopened_app = create_app(medication_list_path=database)
     with TestClient(reopened_app) as reopened_client:
@@ -64,7 +93,10 @@ def test_medication_list_persists_edits_deactivates_and_prints_user_entries(tmp_
             "/api/medication-list", params={"patient_id": patient_id}
         )
         assert reopened.status_code == 200
-        assert reopened.json()["entries"][0]["active"] is False
+        entries = reopened.json()["entries"]
+        assert len(entries) == 2
+        assert all(entry["active"] is False for entry in entries)
+        assert {entry["medication_name"] for entry in entries} == {"二甲双胍", "氨氯地平"}
 
         active_only = reopened_client.get(
             "/api/medication-list",
@@ -77,7 +109,8 @@ def test_medication_list_persists_edits_deactivates_and_prints_user_entries(tmp_
             "/api/medication-list/print", params={"patient_id": patient_id}
         )
         assert printed.status_code == 200
-        assert "二甲双胍" not in printed.text
+        assert "二甲双胍" in printed.text
+        assert "氨氯地平" in printed.text
 
 
 def test_medication_list_delete_is_patient_scoped(tmp_path):

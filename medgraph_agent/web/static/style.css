@@ -490,6 +490,10 @@ select:focus {
 .medication-checklist-notice { margin: 8px 0 12px; padding: 9px 11px; border-left: 3px solid #0f766e; background: #effaf7; color: #31534e; font-size: 12.5px; }
 .medication-checklist-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
 .medication-checklist-controls label { display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; }
+.personal-medication-fields { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 8px; }
+.personal-medication-fields label { display: grid; gap: 4px; min-width: 0; color: #334155; font-size: 12px; font-weight: 600; }
+.personal-medication-fields textarea { min-height: 38px; resize: vertical; }
+.personal-medication-card .medication-record-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .checklist-plan-form { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: #fbfdff; }
 .checklist-plan-form h3, .checklist-plan-list h3, .checklist-day-heading { margin: 0 0 8px; font-size: 14px; }
 .checklist-plan-fields { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 8px; }
@@ -529,11 +533,12 @@ select:focus {
 .medication-note-actions { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
 
 @media (max-width: 700px) {
-  .checklist-plan-fields, .checklist-record-fields { grid-template-columns: 1fr; }
+  .checklist-plan-fields, .checklist-record-fields, .personal-medication-fields { grid-template-columns: 1fr; }
   .medication-checklist-controls label, .medication-checklist-controls input, .medication-checklist-controls select { width: 100%; }
   .medication-checklist-controls .btn-primary, .medication-checklist-controls .btn-secondary { flex: 1 1 auto; text-align: center; }
   .checklist-record-fields .btn-secondary { width: 100%; }
   .medication-record-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .personal-medication-card .medication-record-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .medication-timeline-controls label, .medication-timeline-controls input, .medication-timeline-controls select { width: 100%; }
   .medication-timeline-controls .btn-primary, .medication-timeline-controls .btn-secondary { flex: 1 1 auto; text-align: center; }
 }

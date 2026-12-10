@@ -129,10 +129,25 @@ def main() -> int:
                 "medication_name": "示例记录用药",
                 "dose": "每次 1 片",
                 "frequency": "每日 1 次",
+                "start_date": "2024-10-01",
                 "notes": "示例备注，仅用于就诊核对",
             }
             created = _json(base_url, "/api/medication-list", method="POST", payload=sample)["entry"]
             assert created["medication_name"] == sample["medication_name"]
+            historical_sample = {
+                "patient_id": patient_id,
+                "medication_name": "示例历史用药",
+                "dose": "每次 1 片",
+                "frequency": "每日 1 次",
+                "start_date": "2023-05-02",
+                "end_date": "2024-09-20",
+                "active": False,
+                "notes": "示例历史备注",
+            }
+            historical = _json(
+                base_url, "/api/medication-list", method="POST", payload=historical_sample
+            )["entry"]
+            assert historical["active"] is False
         finally:
             _stop_server(process)
 
@@ -141,15 +156,22 @@ def main() -> int:
             _wait_until_ready(base_url, process)
             query = urlencode({"patient_id": patient_id})
             entries = _json(base_url, f"/api/medication-list?{query}")["entries"]
-            assert len(entries) == 1 and entries[0]["id"] == created["id"], "重启后未重新读到已保存用药"
+            assert len(entries) == 2, "重启后未重新读到两条已保存用药"
+            assert {entry["id"] for entry in entries} == {created["id"], historical["id"]}
+            assert {entry["medication_name"] for entry in entries} == {
+                sample["medication_name"], historical_sample["medication_name"]
+            }
+            assert next(entry for entry in entries if entry["id"] == historical["id"])["active"] is False
+            assert next(entry for entry in entries if entry["id"] == created["id"])["start_date"] == "2024-10-01"
 
             updated = _json(
                 base_url,
                 f"/api/medication-list/entries/{created['id']}?{query}",
                 method="PATCH",
-                payload={"dose": "每次 2 片", "notes": "已核对包装"},
+                payload={"dose": "每次 2 片", "start_date": "2024-10-02", "notes": "已核对包装"},
             )["entry"]
             assert updated["dose"] == "每次 2 片" and updated["notes"] == "已核对包装"
+            assert updated["start_date"] == "2024-10-02"
 
             status, content_type, page = _request(base_url, f"/api/medication-list/print?{query}")
             printed = page.decode("utf-8")
@@ -157,12 +179,20 @@ def main() -> int:
             for text in (
                 "@media print",
                 "以下为用户自行录入的信息，供就诊时核对。",
+                "清单生成日期",
                 "信息更新时间",
                 patient_name,
                 sample["medication_name"],
                 "每次 2 片",
                 sample["frequency"],
+                "2024-10-02",
                 "已核对包装",
+                "当前用药",
+                "历史用药",
+                historical_sample["medication_name"],
+                "2023-05-02",
+                "2024-09-20",
+                historical_sample["notes"],
             ):
                 assert text in printed, f"打印摘要缺少内容：{text}"
             assert "建议服用" not in printed and "请调整剂量" not in printed, "摘要不应生成用药建议"
@@ -175,14 +205,16 @@ def main() -> int:
             assert deactivated["active"] is False, "用药记录未停用"
             all_entries = _json(base_url, f"/api/medication-list?{query}")["entries"]
             active_entries = _json(base_url, f"/api/medication-list?{query}&active_only=true")["entries"]
-            assert len(all_entries) == 1 and not all_entries[0]["active"], "停用记录未保留在个人记录中"
-            assert not active_entries, "停用记录仍显示为正在使用"
-            _, _, inactive_print = _request(base_url, f"/api/medication-list/print?{query}")
-            assert sample["medication_name"].encode() not in inactive_print, "打印摘要包含已停用记录"
+            assert len(all_entries) == 2 and all(not entry["active"] for entry in all_entries), "停用记录未保留在历史清单中"
+            assert not active_entries, "已停用记录仍显示为正在使用"
+            _, _, history_print = _request(base_url, f"/api/medication-list/print?{query}")
+            printed_history = history_print.decode("utf-8")
+            assert sample["medication_name"] in printed_history
+            assert historical_sample["medication_name"] in printed_history
         finally:
             _stop_server(process)
 
-    print("个人用药清单冒烟验证通过：真实工作台已完成保存、重启读取、编辑、停用与打印摘要核对。")
+    print("个人用药清单冒烟验证通过：真实工作台已完成两条记录保存、重启读取、编辑、停用与打印摘要核对。")
     return 0
 
 

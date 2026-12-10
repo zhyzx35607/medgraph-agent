@@ -229,14 +229,20 @@ class MedicationListEntryRequest(BaseModel):
     medication_name: str = Field(min_length=1, max_length=240)
     dose: str = Field(min_length=1, max_length=500)
     frequency: str = Field(min_length=1, max_length=240)
+    start_date: str = Field(default="", max_length=10)
+    end_date: str = Field(default="", max_length=10)
     notes: str = Field(default="", max_length=2_000)
+    active: bool = True
 
 
 class MedicationListEntryEditRequest(BaseModel):
     medication_name: str | None = Field(default=None, min_length=1, max_length=240)
     dose: str | None = Field(default=None, min_length=1, max_length=500)
     frequency: str | None = Field(default=None, min_length=1, max_length=240)
+    start_date: str | None = Field(default=None, max_length=10)
+    end_date: str | None = Field(default=None, max_length=10)
     notes: str | None = Field(default=None, max_length=2_000)
+    active: bool | None = None
 
 
 class MedicationChecklistPlanRequest(BaseModel):
@@ -1923,7 +1929,10 @@ def create_app(
                 medication_name=request.medication_name,
                 dose=request.dose,
                 frequency=request.frequency,
+                start_date=request.start_date,
+                end_date=request.end_date,
                 notes=request.notes,
+                active=request.active,
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc

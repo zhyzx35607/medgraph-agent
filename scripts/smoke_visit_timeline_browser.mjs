@@ -238,6 +238,79 @@ try {
     pageSession, "虚构患者加载到时间线筛选器",
   );
 
+  const personalEntries = [
+    { date: "2024-03-08", kind: "visit", title: "浏览器烟测个人复诊", institution: "虚构社区医院", summary: "复诊摘要", notes: "复诊备注" },
+    { date: "2024-03-10", kind: "exam", title: "浏览器烟测个人检查", institution: "虚构影像中心", summary: "检查摘要", notes: "检查备注" },
+    { date: "2024-03-12", kind: "treatment", title: "浏览器烟测个人治疗", institution: "虚构社区医院", summary: "治疗摘要", notes: "治疗备注" },
+  ];
+  for (const entry of personalEntries) {
+    await devtools.evaluate(`(() => {
+      const values = ${JSON.stringify(entry)};
+      document.querySelector('#personalVisitDate').value = values.date;
+      document.querySelector('#personalVisitKind').value = values.kind;
+      document.querySelector('#personalVisitTitle').value = values.title;
+      document.querySelector('#personalVisitInstitution').value = values.institution;
+      document.querySelector('#personalVisitSummary').value = values.summary;
+      document.querySelector('#personalVisitNotes').value = values.notes;
+      document.querySelector('#personalVisitRecordForm').requestSubmit();
+    })()`, pageSession);
+    await devtools.waitFor(
+      `document.querySelector('#personalVisitRecordStatus').textContent.includes('记录已保存') && document.querySelector('#personalVisitRecords').innerText.includes(${JSON.stringify(entry.title)})`,
+      pageSession, `通过个人记录表单新增${entry.kind}记录`,
+    );
+  }
+  await devtools.evaluate(`(() => {
+    const filter = document.querySelector('#personalVisitKindFilter');
+    filter.value = 'exam';
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#personalVisitRecordsStatus').textContent.includes('已载入 1 条') && document.querySelector('#personalVisitRecords').innerText.includes('浏览器烟测个人检查')`,
+    pageSession, "个人记录按检查类型筛选",
+  );
+  const filteredPersonalRecords = await devtools.evaluate(
+    "document.querySelector('#personalVisitRecords').innerText", pageSession,
+  );
+  if (!filteredPersonalRecords.includes("浏览器烟测个人检查")
+    || filteredPersonalRecords.includes("浏览器烟测个人复诊")
+    || filteredPersonalRecords.includes("浏览器烟测个人治疗")) {
+    throw new Error(`个人记录类型筛选结果不正确：${filteredPersonalRecords}`);
+  }
+  await clickSelector(devtools, pageSession, "#personalVisitRecords .personal-visit-detail");
+  await devtools.waitFor(
+    `document.querySelector('#personalVisitDetailDialog').open && document.querySelector('#personalVisitDetailContent').innerText.includes('检查备注')`,
+    pageSession, "打开个人检查记录详情",
+  );
+  const personalDetail = await devtools.evaluate(
+    "document.querySelector('#personalVisitDetailContent').innerText", pageSession,
+  );
+  for (const value of ["2024-03-10", "检查摘要", "检查备注", "虚构影像中心"]) {
+    if (!personalDetail.includes(value)) throw new Error(`个人检查详情缺少内容：${value}`);
+  }
+  await devtools.evaluate("document.querySelector('#personalVisitDetailDialog').close()", pageSession);
+  await devtools.evaluate(`(() => {
+    const filter = document.querySelector('#personalVisitKindFilter');
+    filter.value = '';
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#personalVisitRecordsStatus').textContent.includes('已载入 3 条')`,
+    pageSession, "恢复全部个人记录",
+  );
+  await devtools.send("Page.navigate", { url: `${baseUrl}/` }, pageSession);
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.querySelector('#visitTimelinePatient option[value="${patientId}"]') && document.querySelector('#personalVisitRecordsStatus').textContent.includes('已载入 3 条')`,
+    pageSession, "重新打开页面并恢复三类个人记录",
+  );
+  const reopenedPersonalRecords = await devtools.evaluate(
+    "document.querySelector('#personalVisitRecords').innerText", pageSession,
+  );
+  for (const entry of personalEntries) {
+    if (!reopenedPersonalRecords.includes(entry.title)) {
+      throw new Error(`重新打开页面后未显示个人记录：${entry.title}`);
+    }
+  }
+
   await devtools.evaluate(`(() => {
     document.querySelector('#visitTimelinePatient').value = ${JSON.stringify(patientId)};
     document.querySelector('#visitTimelineStartDate').value = '2024-03-01';
@@ -314,8 +387,8 @@ try {
     printPage.sessionId, "打印页面展示勾选的时间线记录",
   );
   const printText = await devtools.evaluate("document.body.innerText", printPage.sessionId);
-  for (const value of ["2024-03-12", "虚构社区医院", "浏览器烟测虚构血红蛋白"]) {
-    if (!printText.includes(value)) throw new Error(`打印预览缺少日期、摘要或来源信息：${value}`);
+  for (const value of ["2024-03-12", "浏览器烟测虚构血红蛋白", "结果：13.4 g/dL"]) {
+    if (!printText.includes(value)) throw new Error(`打印预览缺少日期、检验项目或结果：${value}`);
   }
   const printedSources = await devtools.evaluate(`Array.from(document.querySelectorAll('a[href]'))
     .map((link) => link.getAttribute('href'))`, printPage.sessionId);

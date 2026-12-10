@@ -425,11 +425,54 @@ select:focus {
 .visit-timeline-source a { color: var(--primary); }
 .visit-timeline-empty { margin: 0; color: var(--muted); font-size: 12.5px; }
 
+.personal-visit-records { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.personal-visit-records-header { display: flex; align-items: end; flex-wrap: wrap; gap: 10px 16px; }
+.personal-visit-records-header h3 { margin: 0 auto 0 0; font-size: 15px; }
+.personal-visit-records-header label, .personal-visit-record-fields label { display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; }
+.personal-visit-records-header select { min-width: 180px; }
+.personal-visit-records > .meta-text { margin: 7px 0 10px; }
+.personal-visit-record-form { margin: 10px 0 12px; padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: #fbfdff; }
+.personal-visit-record-form h4 { margin: 0 0 9px; font-size: 13px; }
+.personal-visit-record-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }
+.personal-visit-record-fields input, .personal-visit-record-fields select, .personal-visit-record-fields textarea { width: 100%; min-width: 0; font: inherit; font-size: 12.5px; }
+.personal-visit-record-fields textarea { resize: vertical; }
+.personal-visit-wide { grid-column: span 2; }
+.personal-visit-form-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.personal-visit-form-actions .btn-primary, .personal-visit-form-actions .btn-secondary { flex: 0 0 auto; }
+.personal-visit-record-form .meta-text { margin: 7px 0 0; }
+.personal-visit-record-list { display: grid; gap: 13px; margin-top: 8px; }
+.personal-visit-day { padding-left: 12px; border-left: 3px solid #7b9ac2; }
+.personal-visit-day > h4 { margin: 0 0 7px; color: #334155; font-size: 13px; }
+.personal-visit-day-records { display: grid; gap: 7px; }
+.personal-visit-card { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fbfdff; }
+.personal-visit-card-main { min-width: 0; }
+.personal-visit-card-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; }
+.personal-visit-card-heading strong { overflow-wrap: anywhere; font-size: 13px; }
+.personal-visit-card-heading span { padding: 1px 6px; border-radius: 999px; background: #eef4fa; color: #475569; font-size: 10.5px; }
+.personal-visit-institution, .personal-visit-summary { margin: 4px 0 0; color: #334155; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.personal-visit-institution { color: var(--muted); }
+.personal-visit-card-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 5px 9px; }
+.personal-visit-card-actions .btn-link { padding: 2px 0; }
+.personal-visit-detail-dialog { width: min(620px, calc(100% - 24px)); max-height: calc(100% - 32px); padding: 16px; border: 1px solid var(--border); border-radius: 12px; color: var(--text); box-shadow: var(--shadow); }
+.personal-visit-detail-dialog::backdrop { background: rgba(15, 34, 66, .42); }
+.personal-visit-detail-dialog .panel-header { margin: -2px 0 12px; }
+.personal-visit-detail-dialog .panel-header h3 { margin: 0; font-size: 15px; }
+.personal-visit-detail-list { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 7px 12px; margin: 0; font-size: 12.5px; }
+.personal-visit-detail-list dt { color: var(--muted); font-weight: 600; }
+.personal-visit-detail-list dd { min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 @media (max-width: 700px) {
   .visit-timeline-controls label, .visit-timeline-controls input, .visit-timeline-controls select { width: 100%; }
   .visit-timeline-controls .btn-primary, .visit-timeline-controls .btn-secondary { flex: 1 1 auto; text-align: center; }
   .visit-timeline-select-all { margin-left: 0; }
   .visit-timeline-record { grid-template-columns: 1fr; }
+  .personal-visit-records-header { align-items: stretch; }
+  .personal-visit-records-header h3 { flex-basis: 100%; }
+  .personal-visit-records-header label, .personal-visit-records-header select { width: 100%; }
+  .personal-visit-record-fields { grid-template-columns: 1fr; }
+  .personal-visit-wide { grid-column: auto; }
+  .personal-visit-card { display: grid; }
+  .personal-visit-card-actions { justify-content: flex-start; }
 }
 
 .patient-brief-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }

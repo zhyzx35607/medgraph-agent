@@ -1561,6 +1561,216 @@
       });
   }
 
+  function initPersonalVisitRecords() {
+    const patientSelect = el("visitTimelinePatient");
+    const kindFilter = el("personalVisitKindFilter");
+    const recordsContainer = el("personalVisitRecords");
+    const recordsStatus = el("personalVisitRecordsStatus");
+    const form = el("personalVisitRecordForm");
+    const formStatus = el("personalVisitRecordStatus");
+    const dialog = el("personalVisitDetailDialog");
+    const detailContent = el("personalVisitDetailContent");
+    const kindLabels = { visit: "就诊", exam: "检查", treatment: "治疗" };
+
+    const request = async (url, options = {}) => {
+      const response = await fetch(url, options);
+      if (response.status === 204) return {};
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+      return result;
+    };
+
+    const resetForm = () => {
+      form.reset();
+      el("personalVisitEditingId").value = "";
+      el("personalVisitDate").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+        .toISOString().slice(0, 10);
+      el("personalVisitKind").value = "visit";
+      el("personalVisitFormTitle").textContent = "新增个人记录";
+      el("savePersonalVisitRecordBtn").textContent = "保存记录";
+      el("cancelPersonalVisitEditBtn").hidden = true;
+      formStatus.textContent = "";
+    };
+
+    const renderRecords = (records) => {
+      const ordered = [...records].sort((left, right) =>
+        String(right.date || "").localeCompare(String(left.date || ""))
+        || String(left.title || "").localeCompare(String(right.title || ""), "zh-CN"));
+      if (!ordered.length) {
+        recordsContainer.innerHTML = "<p class='visit-timeline-empty'>当前患者还没有符合条件的个人记录。</p>";
+        return;
+      }
+
+      const groups = new Map();
+      ordered.forEach((record) => {
+        const date = record.date || "日期未记录";
+        if (!groups.has(date)) groups.set(date, []);
+        groups.get(date).push(record);
+      });
+      recordsContainer.innerHTML = Array.from(groups, ([date, dayRecords]) => `
+        <section class="personal-visit-day">
+          <h4>${escapeText(date)}</h4>
+          <div class="personal-visit-day-records">
+            ${dayRecords.map((record) => {
+              const id = String(record.id || record.entry_id || "");
+              const kind = String(record.kind || "");
+              return `<article class="personal-visit-card">
+                <div class="personal-visit-card-main">
+                  <div class="personal-visit-card-heading"><strong>${escapeText(record.title || "个人记录")}</strong><span>${escapeText(kindLabels[kind] || kind || "其他")}</span></div>
+                  ${record.institution ? `<p class="personal-visit-institution">${escapeText(record.institution)}</p>` : ""}
+                  ${record.summary ? `<p class="personal-visit-summary">${escapeText(record.summary)}</p>` : ""}
+                </div>
+                <div class="personal-visit-card-actions">
+                  <button type="button" class="btn-link personal-visit-detail" data-record-id="${escapeText(id)}">查看详情</button>
+                  <button type="button" class="btn-link personal-visit-edit" data-record-id="${escapeText(id)}">编辑</button>
+                  <button type="button" class="btn-link personal-visit-delete" data-record-id="${escapeText(id)}">删除</button>
+                </div>
+              </article>`;
+            }).join("")}
+          </div>
+        </section>`).join("");
+
+      recordsContainer.querySelectorAll(".personal-visit-detail").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const query = new URLSearchParams({ patient_id: patientSelect.value });
+          recordsStatus.textContent = "正在读取记录详情…";
+          try {
+            const result = await request(`/api/visit-timeline/entries/${encodeURIComponent(button.dataset.recordId)}?${query}`);
+            const record = result.entry || result.record || result;
+            el("personalVisitDetailTitle").textContent = record.title || "记录详情";
+            detailContent.innerHTML = `
+              <dl class="personal-visit-detail-list">
+                <dt>日期</dt><dd>${escapeText(record.date || "日期未记录")}</dd>
+                <dt>类型</dt><dd>${escapeText(kindLabels[record.kind] || record.kind || "其他")}</dd>
+                <dt>医疗机构</dt><dd>${escapeText(record.institution || "未填写")}</dd>
+                <dt>摘要</dt><dd>${escapeText(record.summary || "未填写")}</dd>
+                <dt>备注</dt><dd>${escapeText(record.notes || "未填写")}</dd>
+              </dl>`;
+            dialog.showModal();
+            recordsStatus.textContent = "";
+          } catch (error) {
+            recordsStatus.textContent = `无法读取记录详情：${error.message}`;
+          }
+        });
+      });
+
+      recordsContainer.querySelectorAll(".personal-visit-edit").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const query = new URLSearchParams({ patient_id: patientSelect.value });
+          recordsStatus.textContent = "正在读取记录…";
+          try {
+            const result = await request(`/api/visit-timeline/entries/${encodeURIComponent(button.dataset.recordId)}?${query}`);
+            const record = result.entry || result.record || result;
+            el("personalVisitEditingId").value = record.id || record.entry_id || button.dataset.recordId;
+            el("personalVisitDate").value = record.date || "";
+            el("personalVisitKind").value = record.kind || "visit";
+            el("personalVisitTitle").value = record.title || "";
+            el("personalVisitInstitution").value = record.institution || "";
+            el("personalVisitSummary").value = record.summary || "";
+            el("personalVisitNotes").value = record.notes || "";
+            el("personalVisitFormTitle").textContent = "编辑个人记录";
+            el("savePersonalVisitRecordBtn").textContent = "保存修改";
+            el("cancelPersonalVisitEditBtn").hidden = false;
+            formStatus.textContent = "修改后保存即可更新这条记录。";
+            form.scrollIntoView({ behavior: "smooth", block: "center" });
+            recordsStatus.textContent = "";
+          } catch (error) {
+            recordsStatus.textContent = `无法读取记录：${error.message}`;
+          }
+        });
+      });
+
+      recordsContainer.querySelectorAll(".personal-visit-delete").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const card = button.closest(".personal-visit-card");
+          const title = card.querySelector(".personal-visit-card-heading strong").textContent;
+          if (!window.confirm(`确定删除“${title}”这条个人记录吗？`)) return;
+          const query = new URLSearchParams({ patient_id: patientSelect.value });
+          button.disabled = true;
+          try {
+            await request(`/api/visit-timeline/entries/${encodeURIComponent(button.dataset.recordId)}?${query}`, { method: "DELETE" });
+            if (el("personalVisitEditingId").value === button.dataset.recordId) resetForm();
+            await loadRecords();
+          } catch (error) {
+            recordsStatus.textContent = `无法删除记录：${error.message}`;
+            button.disabled = false;
+          }
+        });
+      });
+    };
+
+    const loadRecords = async () => {
+      const patientId = patientSelect.value;
+      if (!patientId) {
+        recordsContainer.innerHTML = "";
+        recordsStatus.textContent = "请选择患者。";
+        return;
+      }
+      const query = new URLSearchParams({ patient_id: patientId });
+      if (kindFilter.value) query.set("kind", kindFilter.value);
+      recordsStatus.textContent = "正在载入个人记录…";
+      try {
+        const result = await request(`/api/visit-timeline/entries?${query}`);
+        const records = Array.isArray(result) ? result : (result.entries || result.records || []);
+        renderRecords(records);
+        recordsStatus.textContent = `已载入 ${records.length} 条个人记录。`;
+      } catch (error) {
+        recordsContainer.innerHTML = "";
+        recordsStatus.textContent = `无法读取个人记录：${error.message}`;
+      }
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!patientSelect.value) {
+        formStatus.textContent = "请先选择患者。";
+        return;
+      }
+      const entryId = el("personalVisitEditingId").value;
+      const payload = {
+        patient_id: patientSelect.value,
+        date: el("personalVisitDate").value,
+        kind: el("personalVisitKind").value,
+        title: el("personalVisitTitle").value.trim(),
+        institution: el("personalVisitInstitution").value.trim(),
+        summary: el("personalVisitSummary").value.trim(),
+        notes: el("personalVisitNotes").value.trim()
+      };
+      const button = el("savePersonalVisitRecordBtn");
+      button.disabled = true;
+      formStatus.textContent = entryId ? "正在保存修改…" : "正在保存记录…";
+      const query = new URLSearchParams({ patient_id: payload.patient_id });
+      try {
+        await request(entryId
+          ? `/api/visit-timeline/entries/${encodeURIComponent(entryId)}?${query}`
+          : "/api/visit-timeline/entries", {
+          method: entryId ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        resetForm();
+        formStatus.textContent = "记录已保存。";
+        await loadRecords();
+      } catch (error) {
+        formStatus.textContent = `保存失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    el("cancelPersonalVisitEditBtn").addEventListener("click", resetForm);
+    el("closePersonalVisitDetailBtn").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    patientSelect.addEventListener("change", () => {
+      resetForm();
+      void loadRecords();
+    });
+    kindFilter.addEventListener("change", () => { void loadRecords(); });
+    resetForm();
+  }
+
   function initVisitTimeline() {
     const patientSelect = el("visitTimelinePatient");
     const startDateInput = el("visitTimelineStartDate");
@@ -1759,7 +1969,8 @@
             return `<option value="${escapeText(id)}">${escapeText(label)}</option>`;
           }).join("")
           : "<option value=''>暂无患者</option>";
-        if (!patients.length) status.textContent = "暂无可选患者。";
+        if (patients.length) patientSelect.dispatchEvent(new Event("change"));
+        else status.textContent = "暂无可选患者。";
       })
       .catch((error) => {
         patientSelect.innerHTML = "<option value=''>无法加载患者</option>";
@@ -3979,6 +4190,7 @@ This example demonstrates terminology lookup only and contains no patient-specif
     initMedicationTimeline();
     initLabResultTrends();
     initHealthMetricTrends();
+    initPersonalVisitRecords();
     initVisitTimeline();
     initVisitSummary();
     initTreatmentTimeline();

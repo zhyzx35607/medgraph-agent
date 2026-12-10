@@ -233,9 +233,53 @@
           <h2 id="visitTimelineTitle">就诊时间线</h2>
           <span class="meta-text">按日期整理已保存的个人记录</span>
         </div>
+        <section class="personal-visit-records" aria-labelledby="personalVisitRecordsTitle">
+          <div class="personal-visit-records-header">
+            <h3 id="personalVisitRecordsTitle">我的就诊、检查和治疗记录</h3>
+            <label>患者<select id="visitTimelinePatient"><option value="">正在加载患者…</option></select></label>
+            <label>按类型筛选
+              <select id="personalVisitKindFilter">
+                <option value="">全部类型</option>
+                <option value="visit">就诊</option>
+                <option value="exam">检查</option>
+                <option value="treatment">治疗</option>
+              </select>
+            </label>
+          </div>
+          <p class="meta-text">记录按日期保存，可在此查看详情、修改或删除。</p>
+          <form id="personalVisitRecordForm" class="personal-visit-record-form">
+            <input id="personalVisitEditingId" type="hidden">
+            <h4 id="personalVisitFormTitle">新增个人记录</h4>
+            <div class="personal-visit-record-fields">
+              <label>日期<input id="personalVisitDate" type="date" required></label>
+              <label>记录类型<select id="personalVisitKind" required>
+                <option value="visit">就诊</option>
+                <option value="exam">检查</option>
+                <option value="treatment">治疗</option>
+              </select></label>
+              <label>标题<input id="personalVisitTitle" maxlength="240" required placeholder="例如：眼科复诊"></label>
+              <label>医疗机构<input id="personalVisitInstitution" maxlength="240" placeholder="可选"></label>
+              <label class="personal-visit-wide">摘要<textarea id="personalVisitSummary" maxlength="2000" rows="2" placeholder="记录主要经历或结果"></textarea></label>
+              <label class="personal-visit-wide">备注<textarea id="personalVisitNotes" maxlength="4000" rows="2" placeholder="可补充个人备注"></textarea></label>
+            </div>
+            <div class="personal-visit-form-actions">
+              <button id="savePersonalVisitRecordBtn" type="submit" class="btn-primary">保存记录</button>
+              <button id="cancelPersonalVisitEditBtn" type="button" class="btn-secondary" hidden>取消编辑</button>
+            </div>
+            <p id="personalVisitRecordStatus" class="meta-text" role="status" aria-live="polite"></p>
+          </form>
+          <p id="personalVisitRecordsStatus" class="meta-text" role="status" aria-live="polite"></p>
+          <div id="personalVisitRecords" class="personal-visit-record-list" aria-live="polite"></div>
+          <dialog id="personalVisitDetailDialog" class="personal-visit-detail-dialog" aria-labelledby="personalVisitDetailTitle">
+            <div class="panel-header">
+              <h3 id="personalVisitDetailTitle">记录详情</h3>
+              <button id="closePersonalVisitDetailBtn" type="button" class="btn-secondary">关闭</button>
+            </div>
+            <div id="personalVisitDetailContent"></div>
+          </dialog>
+        </section>
         <p class="visit-timeline-notice">选择患者、日期范围和记录类型，勾选要带去就诊的条目。就诊准备记录来自已保存的提问单，来源链接可打开对应原始记录。</p>
         <div class="visit-timeline-controls">
-          <label>患者<select id="visitTimelinePatient"><option value="">正在加载患者…</option></select></label>
           <label>开始日期<input id="visitTimelineStartDate" type="date" required></label>
           <label>结束日期<input id="visitTimelineEndDate" type="date" required></label>
           <button id="loadVisitTimelineBtn" type="button" class="btn-primary">查看记录</button>

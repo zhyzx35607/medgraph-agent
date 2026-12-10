@@ -25,6 +25,7 @@ def request(
     payload: dict | None = None,
     *,
     expected_status: int = 200,
+    method: str | None = None,
 ) -> tuple[str, bytes]:
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
     headers = {"Accept": "application/json, text/html, text/plain, */*"}
@@ -32,7 +33,7 @@ def request(
         headers["Content-Type"] = "application/json"
     url = path if path.startswith(("http://", "https://")) else base_url + path
     try:
-        response = urlopen(Request(url, data=body, headers=headers), timeout=10)
+        response = urlopen(Request(url, data=body, headers=headers, method=method), timeout=10)
     except HTTPError as error:
         if error.code != expected_status:
             raise AssertionError(f"请求 {url} 返回 HTTP {error.code}，预期 {expected_status}") from error
@@ -46,6 +47,52 @@ def request(
 def encoded_query(**values: str | list[str]) -> str:
     pairs = [(key, value) for key, value in values.items() for value in (value if isinstance(value, list) else [value])]
     return urlencode(pairs)
+
+
+def start_workbench(port: int, environment: dict[str, str], log_path: Path) -> subprocess.Popen:
+    with log_path.open("a", encoding="utf-8") as log_file:
+        return subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "medgraph_agent.web.app:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(port),
+            ],
+            cwd=ROOT,
+            env=environment,
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+        )
+
+
+def wait_for_workbench(process: subprocess.Popen, base_url: str, log_path: Path) -> None:
+    deadline = time.monotonic() + 90
+    while True:
+        if process.poll() is not None:
+            output = "\n".join(log_path.read_text(encoding="utf-8").splitlines()[-40:])
+            raise AssertionError(f"工作台进程提前退出：{process.returncode}\n{output}")
+        try:
+            request(base_url, "/api/health")
+            return
+        except (OSError, URLError):
+            if time.monotonic() >= deadline:
+                output = "\n".join(log_path.read_text(encoding="utf-8").splitlines()[-40:])
+                raise AssertionError(f"工作台未能在 90 秒内启动\n{output}")
+            time.sleep(0.2)
+
+
+def stop_workbench(process: subprocess.Popen) -> None:
+    if process.poll() is None:
+        process.terminate()
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=5)
 
 
 def main() -> int:
@@ -66,43 +113,15 @@ def main() -> int:
                 "MEDGRAPH_MEDICATION_LIST_DB": str(scratch / "medication-list.sqlite3"),
                 "MEDGRAPH_MEDICATION_CHECKLIST_DB": str(scratch / "medication-checklist.sqlite3"),
                 "MEDGRAPH_LAB_RESULT_TRENDS_PATH": str(scratch / "lab-trends.json"),
+                "MEDGRAPH_VISIT_TIMELINE_DB": str(scratch / "visit-timeline.sqlite3"),
             }
         )
         log_path = scratch / "workbench.log"
         base_url = f"http://127.0.0.1:{port}"
-
-        with log_path.open("w", encoding="utf-8") as log_file:
-            process = subprocess.Popen(
-                [
-                    sys.executable,
-                    "-m",
-                    "uvicorn",
-                    "medgraph_agent.web.app:app",
-                    "--host",
-                    "127.0.0.1",
-                    "--port",
-                    str(port),
-                ],
-                cwd=ROOT,
-                env=environment,
-                stdout=log_file,
-                stderr=subprocess.STDOUT,
-            )
+        process = start_workbench(port, environment, log_path)
 
         try:
-            deadline = time.monotonic() + 90
-            while True:
-                if process.poll() is not None:
-                    output = "\n".join(log_path.read_text(encoding="utf-8").splitlines()[-40:])
-                    raise AssertionError(f"工作台进程提前退出：{process.returncode}\n{output}")
-                try:
-                    request(base_url, "/api/health")
-                    break
-                except (OSError, URLError):
-                    if time.monotonic() >= deadline:
-                        output = "\n".join(log_path.read_text(encoding="utf-8").splitlines()[-40:])
-                        raise AssertionError(f"工作台未能在 90 秒内启动\n{output}")
-                    time.sleep(0.2)
+            wait_for_workbench(process, base_url, log_path)
 
             _, patients_body = request(base_url, "/api/visit-timeline/patients")
             patient_response = json.loads(patients_body)
@@ -165,6 +184,83 @@ def main() -> int:
             medication_record = next(record for record in records if record["kind"] == "medication")
             assert all("2024-03" in record["date"] for record in records)
 
+            personal_records = [
+                {
+                    "patient_id": PATIENT_ID,
+                    "date": "2024-03-11",
+                    "kind": "visit",
+                    "title": "烟测复诊",
+                    "institution": "虚构社区医院",
+                    "summary": "复诊情况稳定",
+                    "notes": "记录复诊内容",
+                },
+                {
+                    "patient_id": PATIENT_ID,
+                    "date": "2024-03-13",
+                    "kind": "exam",
+                    "title": "烟测影像检查",
+                    "institution": "虚构影像中心",
+                    "summary": "检查结果待复核",
+                    "notes": "检查记录详情",
+                },
+                {
+                    "patient_id": PATIENT_ID,
+                    "date": "2024-03-18",
+                    "kind": "treatment",
+                    "title": "烟测康复治疗",
+                    "institution": "虚构社区医院",
+                    "summary": "完成一周治疗",
+                    "notes": "治疗记录详情",
+                },
+            ]
+            created_entries = []
+            for entry in personal_records:
+                _, body = request(base_url, "/api/visit-timeline/entries", entry)
+                created_entries.append(json.loads(body)["entry"])
+
+            personal_query = encoded_query(
+                patient_id=PATIENT_ID,
+                start_date="2024-03-01",
+                end_date="2024-03-31",
+            )
+            _, personal_list_body = request(base_url, f"/api/visit-timeline/entries?{personal_query}")
+            personal_list = json.loads(personal_list_body)["entries"]
+            assert [entry["kind"] for entry in personal_list] == ["visit", "exam", "treatment"]
+            patient_query = encoded_query(patient_id=PATIENT_ID)
+            exam_query = encoded_query(patient_id=PATIENT_ID, kind="exam")
+            _, filtered_personal_body = request(
+                base_url, f"/api/visit-timeline/entries?{exam_query}"
+            )
+            filtered_personal = json.loads(filtered_personal_body)["entries"]
+            assert [entry["id"] for entry in filtered_personal] == [created_entries[1]["id"]]
+            assert filtered_personal[0]["title"] == "烟测影像检查"
+
+            for entry in created_entries:
+                detail_query = encoded_query(patient_id=PATIENT_ID)
+                _, detail_body = request(
+                    base_url,
+                    f"/api/visit-timeline/entries/{entry['id']}?{detail_query}",
+                )
+                detail = json.loads(detail_body)["entry"]
+                assert detail["title"] == entry["title"]
+                assert detail["notes"] == entry["notes"]
+
+            _, edit_body = request(
+                base_url,
+                f"/api/visit-timeline/entries/{created_entries[1]['id']}?{patient_query}",
+                {"title": "烟测影像检查已编辑", "notes": "重新打开后仍需保留"},
+                expected_status=200,
+                method="PATCH",
+            )
+            edited_entry = json.loads(edit_body)["entry"]
+            assert edited_entry["title"] == "烟测影像检查已编辑"
+            _, _ = request(
+                base_url,
+                f"/api/visit-timeline/entries/{created_entries[0]['id']}?{patient_query}",
+                expected_status=204,
+                method="DELETE",
+            )
+
             lab_only_query = encoded_query(
                 patient_id=PATIENT_ID,
                 start_date="2024-03-01",
@@ -211,15 +307,36 @@ def main() -> int:
             assert "虚构血红蛋白" in print_html and "虚构头痛" in print_html
             assert "阿司匹林" not in print_html, "打印页不应包含未勾选的用药记录"
             assert "source" in print_html.lower() or "来源" in print_html
-        finally:
-            process.terminate()
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait(timeout=5)
 
-    print("就诊时间线冒烟验证通过：虚构记录筛选、来源查看及打印 HTML 均正常。")
+            stop_workbench(process)
+            process = start_workbench(port, environment, log_path)
+            wait_for_workbench(process, base_url, log_path)
+            _, reopened_body = request(base_url, f"/api/visit-timeline/entries?{personal_query}")
+            reopened_entries = json.loads(reopened_body)["entries"]
+            assert [entry["title"] for entry in reopened_entries] == [
+                "烟测影像检查已编辑",
+                "烟测康复治疗",
+            ]
+            assert reopened_entries[0]["notes"] == "重新打开后仍需保留"
+            _, reopened_timeline_body = request(
+                base_url,
+                f"/api/visit-timeline?{encoded_query(patient_id=PATIENT_ID, kind='exam')}",
+            )
+            reopened_timeline = json.loads(reopened_timeline_body)["records"]
+            personal_exam = next(record for record in reopened_timeline if record["kind"] == "exam")
+            assert personal_exam["id"] == f"personal:{created_entries[1]['id']}"
+            assert personal_exam["title"] == "烟测影像检查已编辑"
+            _, page_body = request(base_url, "/")
+            assert "我的就诊、检查和治疗记录" in page_body.decode("utf-8")
+        except BaseException:
+            if log_path.exists():
+                output = "\n".join(log_path.read_text(encoding="utf-8").splitlines()[-40:])
+                print(output, file=sys.stderr)
+            raise
+        finally:
+            stop_workbench(process)
+
+    print("就诊时间线冒烟验证通过：综合时间线、个人记录增删改查、类型筛选及重启持久化均正常。")
     return 0
 
 

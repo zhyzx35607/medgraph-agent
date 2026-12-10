@@ -2,19 +2,218 @@
 
 from __future__ import annotations
 
+import os
+import sqlite3
 from collections import OrderedDict
 from collections.abc import Iterable, Mapping, Sequence
-from datetime import date, datetime
+from contextlib import closing
+from dataclasses import asdict, dataclass
+from datetime import date, datetime, timezone
 from html import escape
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+from uuid import uuid4
 
 _KIND_LABELS = {
     "visit": "就诊",
+    "exam": "检查",
+    "treatment": "治疗",
     "lab": "检验",
     "medication": "用药",
     "symptom": "症状",
 }
+
+TIMELINE_ENTRY_KINDS = ("visit", "exam", "treatment")
+
+
+def default_store_path() -> Path:
+    configured = os.environ.get("MEDGRAPH_VISIT_TIMELINE_DB")
+    if configured:
+        return Path(configured).expanduser()
+    data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+    return data_home / "medgraph-agent" / "visit-timeline.sqlite3"
+
+
+@dataclass(frozen=True)
+class TimelineEntry:
+    id: str
+    patient_id: str
+    date: str
+    kind: str
+    title: str
+    institution: str
+    summary: str
+    notes: str
+    created_at: str
+    updated_at: str
+
+
+class PersonalTimelineStore:
+    """持久化患者自己新增的就诊、检查和治疗记录。"""
+
+    def __init__(self, db_path: str | Path):
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                """CREATE TABLE IF NOT EXISTS personal_visit_timeline (
+                    id TEXT PRIMARY KEY,
+                    patient_id TEXT NOT NULL,
+                    occurred_on TEXT NOT NULL,
+                    kind TEXT NOT NULL CHECK (kind IN ('visit', 'exam', 'treatment')),
+                    title TEXT NOT NULL,
+                    institution TEXT NOT NULL DEFAULT '',
+                    summary TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )"""
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS personal_visit_timeline_patient_date "
+                "ON personal_visit_timeline(patient_id, occurred_on, id)"
+            )
+        self.db_path.chmod(0o600)
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.db_path, timeout=10)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    @staticmethod
+    def _date(value: str | date) -> str:
+        try:
+            return value.isoformat() if isinstance(value, date) else date.fromisoformat(str(value)).isoformat()
+        except ValueError as error:
+            raise ValueError("date must be an ISO date") from error
+
+    @staticmethod
+    def _text(value: str, field: str, maximum: int, *, required: bool = False) -> str:
+        text = str(value or "").strip()
+        if required and not text:
+            raise ValueError(f"{field} is required")
+        if len(text) > maximum:
+            raise ValueError(f"{field} must be at most {maximum} characters")
+        return text
+
+    @classmethod
+    def _row(cls, row: sqlite3.Row) -> TimelineEntry:
+        values = dict(row)
+        values["date"] = values.pop("occurred_on")
+        return TimelineEntry(**values)
+
+    @staticmethod
+    def _now() -> str:
+        return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    def create(
+        self,
+        patient_id: str,
+        occurred_on: str | date,
+        kind: str,
+        title: str,
+        institution: str = "",
+        summary: str = "",
+        notes: str = "",
+    ) -> TimelineEntry:
+        normalized_kind = str(kind).strip().casefold()
+        if normalized_kind not in TIMELINE_ENTRY_KINDS:
+            raise ValueError("kind must be visit, exam, or treatment")
+        patient = self._text(patient_id, "patient_id", 120, required=True)
+        entry = TimelineEntry(
+            id=uuid4().hex,
+            patient_id=patient,
+            date=self._date(occurred_on),
+            kind=normalized_kind,
+            title=self._text(title, "title", 240, required=True),
+            institution=self._text(institution, "institution", 240),
+            summary=self._text(summary, "summary", 2000),
+            notes=self._text(notes, "notes", 5000),
+            created_at=self._now(),
+            updated_at=self._now(),
+        )
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                """INSERT INTO personal_visit_timeline
+                   (id, patient_id, occurred_on, kind, title, institution, summary, notes, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    entry.id,
+                    entry.patient_id,
+                    entry.date,
+                    entry.kind,
+                    entry.title,
+                    entry.institution,
+                    entry.summary,
+                    entry.notes,
+                    entry.created_at,
+                    entry.updated_at,
+                ),
+            )
+        return entry
+
+    def get(self, entry_id: str, patient_id: str) -> TimelineEntry | None:
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT * FROM personal_visit_timeline WHERE id = ? AND patient_id = ?",
+                (entry_id, patient_id),
+            ).fetchone()
+        return self._row(row) if row else None
+
+    def list_for_patient(self, patient_id: str) -> list[TimelineEntry]:
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                """SELECT * FROM personal_visit_timeline WHERE patient_id = ?
+                   ORDER BY occurred_on, id""",
+                (patient_id,),
+            ).fetchall()
+        return [self._row(row) for row in rows]
+
+    def update(self, entry_id: str, patient_id: str, **changes: Any) -> TimelineEntry | None:
+        allowed = {"date", "kind", "title", "institution", "summary", "notes"}
+        unknown = changes.keys() - allowed
+        if unknown:
+            raise ValueError(f"unsupported fields: {', '.join(sorted(unknown))}")
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT * FROM personal_visit_timeline WHERE id = ? AND patient_id = ?",
+                (entry_id, patient_id),
+            ).fetchone()
+            if row is None:
+                return None
+            values = asdict(self._row(row))
+            values.update(changes)
+            values["date"] = self._date(values["date"])
+            values["kind"] = str(values["kind"]).strip().casefold()
+            if values["kind"] not in TIMELINE_ENTRY_KINDS:
+                raise ValueError("kind must be visit, exam, or treatment")
+            values["title"] = self._text(values["title"], "title", 240, required=True)
+            values["institution"] = self._text(values["institution"], "institution", 240)
+            values["summary"] = self._text(values["summary"], "summary", 2000)
+            values["notes"] = self._text(values["notes"], "notes", 5000)
+            values["updated_at"] = self._now()
+            result = connection.execute(
+                """UPDATE personal_visit_timeline SET occurred_on = ?, kind = ?, title = ?,
+                   institution = ?, summary = ?, notes = ?, updated_at = ?
+                   WHERE id = ? AND patient_id = ?""",
+                (
+                    values["date"], values["kind"], values["title"], values["institution"],
+                    values["summary"], values["notes"], values["updated_at"], entry_id, patient_id,
+                ),
+            )
+            if result.rowcount == 0:
+                return None
+        return TimelineEntry(**values)
+
+    def delete(self, entry_id: str, patient_id: str) -> bool:
+        with closing(self._connect()) as connection, connection:
+            result = connection.execute(
+                "DELETE FROM personal_visit_timeline WHERE id = ? AND patient_id = ?",
+                (entry_id, patient_id),
+            )
+        return result.rowcount > 0
 
 
 def _date_value(value: Any, field: str) -> date | None:

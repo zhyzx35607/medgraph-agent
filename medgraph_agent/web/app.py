@@ -9,7 +9,7 @@ import os
 import tempfile
 import threading
 import uuid
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import date, datetime, timezone
 from datetime import date as Date
 from html import escape
@@ -78,6 +78,8 @@ from medgraph_agent.visit_question_lists import render_html as render_visit_ques
 from medgraph_agent.visit_summary import assemble_visit_summary, discover_records
 from medgraph_agent.visit_summary import render_html as render_visit_summary_html
 from medgraph_agent.visit_summary import render_markdown as render_visit_summary_markdown
+from medgraph_agent.visit_timeline.core import PersonalTimelineStore
+from medgraph_agent.visit_timeline.core import default_store_path as default_visit_timeline_path
 from medgraph_agent.visit_timeline.core import filter_records as filter_visit_timeline_records
 from medgraph_agent.visit_timeline.core import render_html as render_visit_timeline_html
 
@@ -176,6 +178,25 @@ class VisitQuestionListCreateRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=120)
     visit_date: Date | None = None
     topic: str = Field(default="", max_length=200)
+
+
+class PersonalTimelineEntryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    date: Date
+    kind: str = Field(pattern="^(visit|exam|treatment)$")
+    title: str = Field(min_length=1, max_length=240)
+    institution: str = Field(default="", max_length=240)
+    summary: str = Field(default="", max_length=2_000)
+    notes: str = Field(default="", max_length=5_000)
+
+
+class PersonalTimelineEntryEditRequest(BaseModel):
+    date: Date | None = None
+    kind: str | None = Field(default=None, pattern="^(visit|exam|treatment)$")
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    institution: str | None = Field(default=None, max_length=240)
+    summary: str | None = Field(default=None, max_length=2_000)
+    notes: str | None = Field(default=None, max_length=5_000)
 
 
 class VisitQuestionAddRequest(BaseModel):
@@ -357,6 +378,7 @@ def create_app(
     symptom_diary_path: Path | None = None,
     medication_list_path: Path | None = None,
     health_metric_trends_path: Path | None = None,
+    visit_timeline_path: Path | None = None,
 ) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -389,6 +411,9 @@ def create_app(
         )
     )
     application.state.symptom_diary = SymptomDiary(diary_path)
+    application.state.personal_visit_timeline = PersonalTimelineStore(
+        visit_timeline_path or default_visit_timeline_path()
+    )
     application.state.visit_question_lists = VisitQuestionListStore(
         visit_question_lists_path
         or Path(
@@ -2417,6 +2442,23 @@ def create_app(
         lab_patient(patient_id)
         records: list[dict] = []
 
+        for entry in application.state.personal_visit_timeline.list_for_patient(patient_id):
+            source_url = str(request.url_for("get_personal_visit_timeline_entry", record_id=entry.id))
+            source_url += f"?patient_id={quote(patient_id, safe='')}"
+            records.append(
+                {
+                    "id": f"personal:{entry.id}",
+                    "patient_id": patient_id,
+                    "date": entry.date,
+                    "kind": entry.kind,
+                    "title": entry.title,
+                    "summary": entry.summary or entry.notes or "未补充说明。",
+                    "source": entry.institution or "个人记录",
+                    "source_url": source_url,
+                    "details": asdict(entry),
+                }
+            )
+
         for question_list in application.state.visit_question_lists.list_for_patient(patient_id):
             questions = [str(item.get("text") or "").strip() for item in question_list["questions"]]
             summary = "；".join(question for question in questions if question)
@@ -2501,6 +2543,69 @@ def create_app(
             )
 
         return records
+
+    @application.post("/api/visit-timeline/entries")
+    def create_personal_visit_timeline_entry(request: PersonalTimelineEntryRequest) -> dict:
+        lab_patient(request.patient_id)
+        try:
+            entry = application.state.personal_visit_timeline.create(
+                **request.model_dump(exclude={"date"}),
+                occurred_on=request.date,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entry": asdict(entry)}
+
+    @application.get("/api/visit-timeline/entries")
+    def list_personal_visit_timeline_entries(
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        kind: Annotated[list[str] | None, Query()] = None,
+    ) -> dict:
+        lab_patient(patient_id)
+        entries = application.state.personal_visit_timeline.list_for_patient(patient_id)
+        try:
+            selected = filter_visit_timeline_records(
+                [asdict(entry) for entry in entries],
+                start_date=start_date,
+                end_date=end_date,
+                record_types=kind,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entries": selected}
+
+    @application.get("/api/visit-timeline/entries/{record_id}")
+    def get_personal_visit_timeline_entry(record_id: str, patient_id: str) -> dict:
+        lab_patient(patient_id)
+        entry = application.state.personal_visit_timeline.get(record_id, patient_id)
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的时间线记录")
+        return {"entry": asdict(entry)}
+
+    @application.patch("/api/visit-timeline/entries/{record_id}")
+    @application.put("/api/visit-timeline/entries/{record_id}")
+    def edit_personal_visit_timeline_entry(
+        record_id: str, patient_id: str, request: PersonalTimelineEntryEditRequest
+    ) -> dict:
+        lab_patient(patient_id)
+        try:
+            entry = application.state.personal_visit_timeline.update(
+                record_id, patient_id, **request.model_dump(exclude_unset=True)
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的时间线记录")
+        return {"entry": asdict(entry)}
+
+    @application.delete("/api/visit-timeline/entries/{record_id}", status_code=204)
+    def delete_personal_visit_timeline_entry(record_id: str, patient_id: str) -> Response:
+        lab_patient(patient_id)
+        if not application.state.personal_visit_timeline.delete(record_id, patient_id):
+            raise HTTPException(status_code=404, detail="未找到该患者的时间线记录")
+        return Response(status_code=204)
 
     @application.get("/api/visit-timeline/patients")
     def get_visit_timeline_patients() -> dict:

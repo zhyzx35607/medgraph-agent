@@ -267,6 +267,134 @@ try {
     pageSession, "通过工作台编辑记录并保存修改",
   );
 
+  const clickPageButton = async (selector, description) => {
+    const buttonPoint = await devtools.evaluate(`(() => {
+      const button = document.querySelector(${JSON.stringify(selector)});
+      if (!button) return null;
+      button.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return new Promise((resolve) => requestAnimationFrame(() => {
+        const rect = button.getBoundingClientRect();
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        resolve({
+          x,
+          y,
+          visible: rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight,
+          hitButton: hit === button || button.contains(hit),
+          hitTarget: hit ? hit.tagName.toLowerCase() + "#" + hit.id + "." + hit.className : null,
+        });
+      }));
+    })()`, pageSession);
+    if (!buttonPoint?.visible || !buttonPoint.hitButton) {
+      throw new Error(`${description}当前不可点击：${JSON.stringify(buttonPoint)}`);
+    }
+    await devtools.send("Input.dispatchMouseEvent", {
+      type: "mouseMoved", x: buttonPoint.x, y: buttonPoint.y,
+    }, pageSession);
+    await devtools.send("Input.dispatchMouseEvent", {
+      type: "mousePressed", x: buttonPoint.x, y: buttonPoint.y, button: "left", clickCount: 1,
+    }, pageSession);
+    await devtools.send("Input.dispatchMouseEvent", {
+      type: "mouseReleased", x: buttonPoint.x, y: buttonPoint.y, button: "left", clickCount: 1,
+    }, pageSession);
+    return buttonPoint;
+  };
+
+  const clickAndOpenPage = async (selector, description, statusSelector) => {
+    const beforeTargets = await devtools.send("Target.getTargets");
+    await devtools.send("Target.activateTarget", { targetId });
+    const buttonPoint = await clickPageButton(selector, description);
+    let target;
+    const popupDeadline = Date.now() + 10000;
+    while (Date.now() < popupDeadline) {
+      const targets = await devtools.send("Target.getTargets");
+      target = targets.targetInfos.find((candidate) => candidate.type === "page"
+        && !beforeTargets.targetInfos.some((prior) => prior.targetId === candidate.targetId));
+      if (target) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (!target) {
+      const status = await devtools.evaluate(`document.querySelector(${JSON.stringify(statusSelector)})?.textContent || ""`, pageSession);
+      throw new Error(`点击${description}后没有打开预览页（状态：${status}；按钮坐标：${JSON.stringify(buttonPoint)}）`);
+    }
+    return { target, session: await devtools.attach(target.targetId) };
+  };
+
+  await clickPageButton(".personal-medication-create-checklist-plan", "加入每日时间表");
+  await devtools.waitFor(
+    `document.querySelector('#checklistMedicationEntryId').value && !document.querySelector('#checklistMedicationEntryInfo').hidden && document.querySelector('#checklistMedicationName').value === ${JSON.stringify(synthetic.name)} && document.querySelector('#checklistDoseText').value === ${JSON.stringify(edited.dose)} && document.querySelector('#checklistMedicationEntryInfo').textContent.includes(${JSON.stringify(synthetic.frequency)}) && document.querySelector('#checklistMedicationEntryInfo').textContent.includes(${JSON.stringify(edited.notes)})`,
+    pageSession, "个人用药记录已带入每日时间表表单",
+  );
+  const schedule = await devtools.evaluate(`(() => ({
+    start: document.querySelector('#checklistStartDate').value,
+    end: document.querySelector('#checklistEndDate').value,
+    patient: document.querySelector('#checklistPatientSelect').value,
+    entryId: document.querySelector('#checklistMedicationEntryId').value,
+  }))()`, pageSession);
+  const dailyTimes = ["08:00", "12:00", "18:00", "22:00"];
+  await devtools.evaluate(`(() => {
+    const times = document.querySelector('#checklistDailyTimes');
+    times.value = ${JSON.stringify(dailyTimes.join(", "))};
+    times.dispatchEvent(new Event('input', { bubbles: true }));
+    times.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, pageSession);
+  await clickPageButton("#saveChecklistPlanBtn", "保存服药计划");
+  await devtools.waitFor(
+    `document.querySelector('#checklistStatus').textContent.includes('服药计划已保存') && document.querySelector('#checklistPlanList').innerText.includes(${JSON.stringify(synthetic.name)}) && document.querySelector('#checklistPlanList').innerText.includes(${JSON.stringify(edited.dose)}) && document.querySelector('#checklistPlanList').innerText.includes(${JSON.stringify(synthetic.frequency)}) && document.querySelector('#checklistPlanList').innerText.includes(${JSON.stringify(edited.notes)}) && ${JSON.stringify(dailyTimes)}.every((time) => document.querySelector('#checklistPlanList').innerText.includes(time))`,
+    pageSession, "服药计划保存并显示药名、剂量、原频次、备注和明确时间",
+  );
+  await devtools.evaluate(`(() => {
+    const date = document.querySelector('#checklistDate');
+    date.value = ${JSON.stringify(schedule.end)};
+    date.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#checklistStatus').textContent.includes(${JSON.stringify(`${schedule.end} 的服药清单已更新`)}) && document.querySelector('#checklistDayList').innerText.includes(${JSON.stringify(synthetic.name)})`,
+    pageSession, "计划末日每日清单已显示药品",
+  );
+
+  let { target: checklistPrintTarget, session: checklistPrintSession } = await clickAndOpenPage(
+    "#printChecklistBtn", "打印最近七天", "#checklistStatus",
+  );
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.querySelectorAll('tbody tr.day-heading').length === 7 && document.body.innerText.includes(${JSON.stringify(synthetic.name)})`,
+    checklistPrintSession, "打开一周服药时间表打印预览并载入七天数据",
+  );
+  const checklistPrint = await devtools.evaluate(`(() => {
+    const days = [...document.querySelectorAll('tbody tr.day-heading')]
+      .map((row) => row.innerText.trim());
+    const rows = [...document.querySelectorAll('tbody tr:not(.day-heading)')];
+    const times = Object.fromEntries(${JSON.stringify(dailyTimes)}.map((time) => [
+      time, rows.filter((row) => row.cells[0]?.textContent.trim() === time).length,
+    ]));
+    const body = document.body.innerText;
+    return {
+      days,
+      doseRows: rows.length,
+      times,
+      sourceFrequencyRows: rows.filter((row) => row.cells[3]?.textContent.trim() === ${JSON.stringify(synthetic.frequency)}).length,
+      sourceNoteRows: rows.filter((row) => row.cells[4]?.textContent.trim() === ${JSON.stringify(edited.notes)}).length,
+      hasHeaders: ["原记录频次", "用药备注", "剂量记录"].every((header) => body.includes(header)),
+      hasMedication: body.includes(${JSON.stringify(synthetic.name)}),
+      hasDose: body.includes(${JSON.stringify(edited.dose)}),
+    };
+  })()`, checklistPrintSession);
+  const expectedDays = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(`${schedule.start}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + index);
+    return day.toISOString().slice(0, 10);
+  });
+  if (JSON.stringify(checklistPrint.days) !== JSON.stringify(expectedDays)
+    || checklistPrint.doseRows !== dailyTimes.length * 7
+    || checklistPrint.sourceFrequencyRows !== dailyTimes.length * 7
+    || checklistPrint.sourceNoteRows !== dailyTimes.length * 7
+    || dailyTimes.some((time) => checklistPrint.times[time] !== 7)
+    || !checklistPrint.hasHeaders || !checklistPrint.hasMedication || !checklistPrint.hasDose) {
+    throw new Error(`一周打印预览数据不完整：${JSON.stringify(checklistPrint)}`);
+  }
+  await devtools.send("Target.closeTarget", { targetId: checklistPrintTarget.targetId });
+
   const openPrintPage = async () => {
     const beforeTargets = await devtools.send("Target.getTargets");
     await devtools.send("Target.activateTarget", { targetId });

@@ -27,7 +27,7 @@ jobs:
           python -m pip install -e ".[dev]"
 
       - name: Run Ruff lint check
-        run: ruff check medgraph_agent src/evidence_graph tests benchmarks scripts/smoke_medication_list.py scripts/smoke_visit_timeline.py scripts/smoke_appointment_questions.py
+        run: ruff check medgraph_agent src/evidence_graph tests benchmarks scripts/smoke_medication_list.py scripts/smoke_medication_schedule.py scripts/smoke_visit_timeline.py scripts/smoke_appointment_questions.py
 
       - name: Validate knowledge graph
         run: medgraph validate-kg
@@ -52,6 +52,9 @@ jobs:
 
       - name: 运行每日服药计划与完成清单冒烟验证
         run: python3 scripts/smoke_medication_checklist.py
+
+      - name: 运行个人用药时间表冒烟验证
+        run: python3 scripts/smoke_medication_schedule.py
 
       - name: 运行检验结果趋势冒烟验证
         run: python scripts/smoke_lab_result_trends.py

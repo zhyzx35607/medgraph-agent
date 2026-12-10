@@ -38,7 +38,6 @@ from medgraph_agent.kg_validator import validate_or_raise
 from medgraph_agent.lab_result_trends import export_csv as export_lab_results_csv
 from medgraph_agent.lab_result_trends import load_sample_dataset, select_results
 from medgraph_agent.lab_trends.core import load_results
-from medgraph_agent.medication_checklist import render_seven_day_html
 from medgraph_agent.medication_list import (
     MedicationListStore,
 )
@@ -46,7 +45,11 @@ from medgraph_agent.medication_list import (
     default_store_path as default_medication_list_path,
 )
 from medgraph_agent.medication_list import render_html as render_medication_list_html
-from medgraph_agent.medication_schedule import MedicationScheduleStore, render_day_html
+from medgraph_agent.medication_schedule import (
+    MedicationScheduleStore,
+    render_day_html,
+    render_seven_day_html,
+)
 from medgraph_agent.medication_timeline import (
     MedicationTimelineStore,
     parse_medication_records,
@@ -271,6 +274,14 @@ class MedicationChecklistPlanRequest(BaseModel):
     start_date: Date
     end_date: Date
     source_id: str = Field(default="", max_length=240)
+
+
+class MedicationChecklistPlanFromEntryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    medication_entry_id: str = Field(min_length=1, max_length=120)
+    daily_times: list[str] = Field(min_length=1, max_length=24)
+    start_date: Date
+    end_date: Date
 
 
 class MedicationChecklistPlanEditRequest(BaseModel):
@@ -2056,6 +2067,29 @@ def create_app(
                 source_label=source_label,
             )
         except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"plan": plan}
+
+    @application.post("/api/medication-checklist/plans/from-medication-entry")
+    def create_medication_checklist_plan_from_entry(
+        request: MedicationChecklistPlanFromEntryRequest,
+    ) -> dict:
+        checklist_patient(request.patient_id)
+        entry = application.state.medication_list.get_entry(
+            request.medication_entry_id, request.patient_id
+        )
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        if not entry["active"]:
+            raise HTTPException(status_code=422, detail="已停用的用药记录不能建立服药计划")
+        try:
+            plan = application.state.medication_checklist.create_plan_from_medication_entry(
+                entry,
+                daily_times=request.daily_times,
+                start_date=request.start_date,
+                end_date=request.end_date,
+            )
+        except (TypeError, ValueError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"plan": plan}
 

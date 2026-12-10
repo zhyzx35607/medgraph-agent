@@ -944,7 +944,7 @@
     }
   }
 
-  function initPersonalMedicationList() {
+  function initPersonalMedicationList(openMedicationScheduleForEntry) {
     const patientSelect = el("personalMedicationPatient");
     const form = el("personalMedicationForm");
     const status = el("personalMedicationStatus");
@@ -1003,12 +1003,20 @@
             <div><dt>备注</dt><dd>${escapeText(entry.notes || "—")}</dd></div>
           </dl>
           <div class="action-bar">
+            ${active ? `<button type="button" class="btn-secondary personal-medication-create-checklist-plan" data-entry-id="${id}">加入每日时间表</button>` : ""}
             <button type="button" class="btn-secondary personal-medication-edit" data-entry-id="${id}">编辑</button>
             ${active ? `<button type="button" class="btn-secondary personal-medication-deactivate" data-entry-id="${id}">停用</button>` : ""}
             <button type="button" class="btn-secondary personal-medication-delete" data-entry-id="${id}">永久删除</button>
           </div>
         </article>`;
       }).join("");
+
+      list.querySelectorAll(".personal-medication-create-checklist-plan").forEach((button) => {
+        button.addEventListener("click", () => {
+          const entry = entries.find((item) => String(item.id) === button.dataset.entryId);
+          if (entry && entry.active) void openMedicationScheduleForEntry(patientSelect.value, entry);
+        });
+      });
 
       list.querySelectorAll(".personal-medication-edit").forEach((button) => {
         button.addEventListener("click", () => {
@@ -1229,6 +1237,9 @@
     const resetPlanForm = () => {
       planForm.reset();
       el("checklistEditingPlanId").value = "";
+      el("checklistMedicationEntryId").value = "";
+      el("checklistMedicationEntryInfo").hidden = true;
+      el("checklistMedicationEntryInfo").textContent = "";
       el("checklistStartDate").value = localDate(new Date());
       el("checklistEndDate").value = localDate(new Date());
       el("checklistPlanFormTitle").textContent = "新增服药计划";
@@ -1259,15 +1270,20 @@
       }
       container.innerHTML = `<h3>已保存计划</h3>${plans.map((plan) => {
         const times = Array.isArray(plan.daily_times) ? plan.daily_times.join("、") : plan.daily_times;
+        const medicationDetails = [
+          plan.source_frequency && `原记录频次：${plan.source_frequency}`,
+          plan.medication_notes && `用药备注：${plan.medication_notes}`
+        ].filter(Boolean).join("；");
         const source = sources.find((item) => String(item.source_id || item.record_id || item.id) === String(plan.source_id));
         const sourceLabel = plan.source_label || (source && labelForSource(source));
         const sourceHref = plan.source_record_id || plan.source_id;
         const sourceHtml = sourceLabel
-          ? `<span>来源：${sourceHref ? `<a href="/api/medication-timeline/sources/${encodeURIComponent(sourceHref)}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)} · 查看原文</a>` : escapeText(sourceLabel)}</span>`
+          ? `<span>来源：${plan.medication_entry_id ? escapeText(sourceLabel) : (sourceHref ? `<a href="/api/medication-timeline/sources/${encodeURIComponent(sourceHref)}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)} · 查看原文</a>` : escapeText(sourceLabel))}</span>`
           : "<span>来源：未关联</span>";
         return `<article class="checklist-plan-card">
           <div><strong>${escapeText(plan.medication_name)}</strong> · ${escapeText(plan.dose_text)}</div>
           <p>每天 ${escapeText(times || "未填写")} · ${escapeText(plan.start_date)} 至 ${escapeText(plan.end_date)}</p>
+          ${medicationDetails ? `<p>${escapeText(medicationDetails)}</p>` : ""}
           <p>${plan.is_active === false ? `已停用（计划生效至 ${escapeText(plan.active_through || "未记录")}）` : "计划启用中"}</p>
           <p>${sourceHtml}</p>
           <button type="button" class="btn-link" data-checklist-edit-plan="${escapeText(plan.plan_id || plan.id)}">编辑计划</button>
@@ -1294,14 +1310,22 @@
         const takenAt = item.taken_at ? localDateTime(new Date(item.taken_at)) : (currentStatus === "taken" ? localDateTime(new Date()) : "");
         const name = item.medication_name || item.plan?.medication_name || "药名未记录";
         const doseText = item.dose_text || item.plan?.dose_text || "剂量文字未记录";
+        const medicationDetails = [
+          item.source_frequency && `原记录频次：${item.source_frequency}`,
+          item.medication_notes && `用药备注：${item.medication_notes}`
+        ].filter(Boolean).join("；");
+        const personalEntryId = item.medication_entry_id || item.plan?.medication_entry_id;
         const sourceId = item.source_record_id || item.source_id || item.plan?.source_id;
         const sourceLabel = item.source_label || item.plan?.source_label;
         const sourceHtml = sourceLabel
-          ? `<a href="/api/medication-timeline/sources/${encodeURIComponent(sourceId || "")}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)} · 查看来源</a>`
+          ? (personalEntryId
+            ? escapeText(sourceLabel)
+            : `<a href="/api/medication-timeline/sources/${encodeURIComponent(sourceId || "")}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)} · 查看来源</a>`)
           : "未关联来源";
         return `<article class="checklist-dose-card" data-checklist-key="${escapeText(key)}">
           <div class="checklist-dose-heading"><strong>${escapeText(name)}</strong><span>${escapeText(scheduledTime)} · ${statusNames[currentStatus]}</span></div>
           <p>剂量原文：${escapeText(doseText)}</p>
+          ${medicationDetails ? `<p>${escapeText(medicationDetails)}</p>` : ""}
           <p>医嘱来源：${sourceHtml}</p>
           <div class="checklist-record-fields">
             <label>状态<select data-checklist-field="status">
@@ -1341,6 +1365,9 @@
       const plan = plans.find((item) => String(item.plan_id || item.id) === String(planId));
       if (!plan) return;
       el("checklistEditingPlanId").value = plan.plan_id || plan.id;
+      el("checklistMedicationEntryId").value = plan.medication_entry_id || "";
+      el("checklistMedicationEntryInfo").hidden = true;
+      el("checklistMedicationEntryInfo").textContent = "";
       el("checklistMedicationName").value = plan.medication_name || "";
       el("checklistDoseText").value = plan.dose_text || "";
       el("checklistDailyTimes").value = Array.isArray(plan.daily_times) ? plan.daily_times.join(", ") : (plan.daily_times || "");
@@ -1376,6 +1403,35 @@
       }
     };
 
+    const openPlanForMedicationEntry = async (patientId, entry) => {
+      if (!entry || !entry.active) return;
+      await openPlanForPatient(patientId);
+      const existingPlan = plans.find((plan) => String(plan.medication_entry_id || "") === String(entry.id));
+      if (existingPlan) {
+        editPlan(existingPlan.plan_id || existingPlan.id);
+        statusEl.textContent = "这条个人用药记录已有服药计划，已打开计划供您继续编辑。";
+        return;
+      }
+
+      const startDate = new Date();
+      const endDate = new Date();
+      endDate.setDate(endDate.getDate() + 6);
+      el("checklistEditingPlanId").value = "";
+      el("checklistMedicationEntryId").value = entry.id;
+      el("checklistMedicationName").value = entry.medication_name || "";
+      el("checklistDoseText").value = entry.dose || "";
+      el("checklistDailyTimes").value = "";
+      el("checklistStartDate").value = localDate(startDate);
+      el("checklistEndDate").value = localDate(endDate);
+      el("checklistSourceSelect").value = "";
+      el("checklistPlanFormTitle").textContent = "从个人用药记录建立计划";
+      el("saveChecklistPlanBtn").textContent = "保存服药计划";
+      el("checklistMedicationEntryInfo").textContent = `原记录频次：${entry.frequency || "未记录"}；用药备注：${entry.notes || "未记录"}。请以医嘱为准，手动填写每天的时间。`;
+      el("checklistMedicationEntryInfo").hidden = false;
+      el("checklistDailyTimes").focus();
+      statusEl.textContent = "已带入药名和剂量。请按医嘱填写每天的固定时间并核对日期后保存。";
+    };
+
     planForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const rawTimes = el("checklistDailyTimes").value.split(/[,，、;；\s]+/).map((value) => value.trim()).filter(Boolean);
@@ -1384,23 +1440,30 @@
         statusEl.textContent = "请用 24 小时制填写每天固定时间，例如 08:00, 20:00。";
         return;
       }
+      const sourceEntryId = el("checklistMedicationEntryId").value;
+      const editingId = el("checklistEditingPlanId").value;
       const payload = {
         patient_id: selectedPatient(),
-        medication_name: el("checklistMedicationName").value.trim(),
-        dose_text: el("checklistDoseText").value.trim(),
         daily_times: times,
         start_date: el("checklistStartDate").value,
-        end_date: el("checklistEndDate").value,
-        source_id: el("checklistSourceSelect").value || ""
+        end_date: el("checklistEndDate").value
       };
-      const editingId = el("checklistEditingPlanId").value;
+      if (sourceEntryId && !editingId) {
+        payload.medication_entry_id = sourceEntryId;
+      } else {
+        payload.medication_name = el("checklistMedicationName").value.trim();
+        payload.dose_text = el("checklistDoseText").value.trim();
+        if (!sourceEntryId) payload.source_id = el("checklistSourceSelect").value || "";
+      }
       const button = el("saveChecklistPlanBtn");
       button.disabled = true;
       statusEl.textContent = "正在保存服药计划…";
       try {
         const url = editingId
           ? `/api/medication-checklist/plans/${encodeURIComponent(editingId)}?patient_id=${encodeURIComponent(selectedPatient())}`
-          : "/api/medication-checklist/plans";
+          : sourceEntryId
+            ? "/api/medication-checklist/plans/from-medication-entry"
+            : "/api/medication-checklist/plans";
         await request(url, jsonOptions(editingId ? "PATCH" : "POST", payload));
         resetPlanForm();
         await loadChecklist();
@@ -1565,6 +1628,7 @@
       patientSelect.innerHTML = "<option value=''>无法加载患者</option>";
       statusEl.textContent = `患者列表读取失败：${error.message}`;
     });
+    return openPlanForMedicationEntry;
   }
 
   function initMedicationTimeline() {
@@ -4527,8 +4591,8 @@ This example demonstrates terminology lookup only and contains no patient-specif
 
   document.addEventListener("DOMContentLoaded", () => {
     initSymptomDiary();
-    initMedicationChecklist();
-    initPersonalMedicationList();
+    const openMedicationScheduleForEntry = initMedicationChecklist();
+    initPersonalMedicationList(openMedicationScheduleForEntry);
     initMedicationTimeline();
     initLabResultTrends();
     initHealthMetricTrends();

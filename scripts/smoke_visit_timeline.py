@@ -395,25 +395,6 @@ def main() -> int:
             ):
                 assert excluded_text not in history_html, f"个人历史摘要不应包含 {excluded_text}"
 
-            stop_workbench(process)
-            process = start_workbench(port, environment, log_path)
-            wait_for_workbench(process, base_url, log_path)
-            _, reopened_body = request(base_url, f"/api/visit-timeline/entries?{personal_query}")
-            reopened_entries = json.loads(reopened_body)["entries"]
-            assert [entry["title"] for entry in reopened_entries] == [
-                "烟测复诊",
-                "烟测影像检查已编辑",
-                "烟测康复治疗",
-            ]
-            assert reopened_entries[1]["notes"] == "重新打开后仍需保留"
-            _, reopened_timeline_body = request(
-                base_url,
-                f"/api/visit-timeline?{encoded_query(patient_id=PATIENT_ID, kind='exam')}",
-            )
-            reopened_timeline = json.loads(reopened_timeline_body)["records"]
-            personal_exam = next(record for record in reopened_timeline if record["kind"] == "exam")
-            assert personal_exam["id"] == f"personal:{created_entries[1]['id']}"
-            assert personal_exam["title"] == "烟测影像检查已编辑"
             _, page_body = request(base_url, "/")
             assert "我的就诊、检查和治疗记录" in page_body.decode("utf-8")
         except BaseException:
@@ -424,7 +405,7 @@ def main() -> int:
         finally:
             stop_workbench(process)
 
-    print("就诊时间线冒烟验证通过：综合时间线、个人记录增删改查、关联资料、个人历史打印和重启持久化均正常。")
+    print("就诊时间线冒烟验证通过：综合时间线、个人记录增删改查、关联资料和个人历史打印均正常。")
     return 0
 
 

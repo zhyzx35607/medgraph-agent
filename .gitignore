@@ -26,6 +26,10 @@ htmlcov/
 # Local runtime data and logs
 .tmp/
 .medication-*-smoke-*/
+.visit-timeline-smoke-*/
+lab-result-trends-smoke-*/
+.validation/symptoms.sqlite3
+.validation/medication-notes.json
 
 # Environment & IDE
 .env

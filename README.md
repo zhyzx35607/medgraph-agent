@@ -147,7 +147,7 @@ python scripts/smoke_medication_timeline.py
 python scripts/smoke_medication_list.py
 ```
 
-就诊时间线冒烟脚本会启动真实工作台，使用虚构数据验证多条不同日期的个人就诊记录、编辑、日期排序、关联资料和打印摘要内容，并检查重启后的持久化及汇总时间线：
+就诊时间线冒烟脚本会启动真实工作台，使用虚构数据验证多条不同日期的个人就诊记录、编辑、日期排序、关联资料和打印摘要内容。个人记录在应用重建后的持久化由 `tests/test_visit_timeline_personal_web.py` 验证：
 
 ```bash
 python3 scripts/smoke_visit_timeline.py

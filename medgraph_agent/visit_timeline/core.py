@@ -83,6 +83,8 @@ class PersonalTimelineStore:
 
     @staticmethod
     def _date(value: str | date) -> str:
+        if isinstance(value, datetime):
+            return value.date().isoformat()
         try:
             return value.isoformat() if isinstance(value, date) else date.fromisoformat(str(value)).isoformat()
         except ValueError as error:

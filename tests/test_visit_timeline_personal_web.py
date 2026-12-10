@@ -17,6 +17,17 @@ def test_personal_visit_records_filter_detail_edit_delete_and_reopen(tmp_path):
     ]
 
     with TestClient(create_app(visit_timeline_path=database)) as client:
+        page = client.get("/")
+        assert page.status_code == 200
+        assert all(
+            element_id in page.text
+            for element_id in (
+                'id="personalVisitRecordForm"',
+                'id="personalVisitKindFilter"',
+                'id="personalVisitDetailDialog"',
+            )
+        )
+
         created = []
         for entry in entries:
             response = client.post(
@@ -30,6 +41,11 @@ def test_personal_visit_records_filter_detail_edit_delete_and_reopen(tmp_path):
             "/api/visit-timeline/entries", params={"patient_id": patient_id}
         ).json()["entries"]
         assert [entry["kind"] for entry in listing] == ["visit", "treatment", "exam"]
+        exam_entries = client.get(
+            "/api/visit-timeline/entries",
+            params={"patient_id": patient_id, "kind": "exam"},
+        ).json()["entries"]
+        assert [entry["title"] for entry in exam_entries] == ["烟测检查"]
 
         filtered = client.get(
             "/api/visit-timeline",
@@ -69,6 +85,9 @@ def test_personal_visit_records_filter_detail_edit_delete_and_reopen(tmp_path):
         ).status_code == 204
 
     with TestClient(create_app(visit_timeline_path=database)) as reopened_client:
+        reopened_page = reopened_client.get("/")
+        assert reopened_page.status_code == 200
+        assert 'id="personalVisitRecords"' in reopened_page.text
         reopened = reopened_client.get(
             "/api/visit-timeline/entries", params={"patient_id": patient_id}
         ).json()["entries"]

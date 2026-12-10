@@ -130,6 +130,7 @@ def main() -> int:
             status, _, homepage = _request(base_url, "/")
             page = homepage.decode("utf-8")
             assert status == 200 and 'id="medicationChecklistPanel"' in page, "患者工作台未显示服药清单入口"
+            assert 'id="personalMedicationCreateChecklistPlanBtn"' in page, "个人用药记录未显示新建服药计划入口"
 
             patients = _json(base_url, "/api/medication-timeline/patients").get("patients", [])
             patient_id = next((patient["patient_id"] for patient in patients if patient.get("patient_id")), "")

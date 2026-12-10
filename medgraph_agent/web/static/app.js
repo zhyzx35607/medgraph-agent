@@ -1382,6 +1382,9 @@
       }
       void openPlanForPatient(patientId);
     });
+    el("personalMedicationCreateChecklistPlanBtn").addEventListener("click", () => {
+      void openPlanForPatient(el("personalMedicationPatient").value);
+    });
     el("timelineCreateChecklistPlanBtn").addEventListener("click", () => {
       void openPlanForPatient(el("medicationPatientSelect").value);
     });

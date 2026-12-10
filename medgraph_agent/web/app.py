@@ -73,6 +73,8 @@ from medgraph_agent.temporal_graph.cli import _read_records
 from medgraph_agent.temporal_graph.cohort import evaluate_cohort, parse_cohort_criteria
 from medgraph_agent.temporal_graph.core import TemporalGraph
 from medgraph_agent.treatment_timeline import extract_timeline, render_csv, render_markdown
+from medgraph_agent.visit_pack import build_visit_pack
+from medgraph_agent.visit_pack.render import render_visit_pack_html
 from medgraph_agent.visit_question_lists import VisitQuestionListStore
 from medgraph_agent.visit_question_lists import render_html as render_visit_question_list_html
 from medgraph_agent.visit_summary import assemble_visit_summary, discover_records
@@ -204,6 +206,15 @@ class PersonalTimelineEntryEditRequest(BaseModel):
     notes: str | None = Field(default=None, max_length=5_000)
     medication_entry_ids: list[str] | None = Field(default=None, max_length=100)
     visit_question_list_ids: list[str] | None = Field(default=None, max_length=100)
+
+
+class VisitPackPreviewRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    start_date: Date | None = None
+    end_date: Date | None = None
+    visit_ids: list[str] | None = Field(default=None, max_length=500)
+    medication_ids: list[str] | None = Field(default=None, max_length=500)
+    question_ids: list[str] | None = Field(default=None, max_length=500)
 
 
 class VisitQuestionAddRequest(BaseModel):
@@ -1927,6 +1938,14 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"entries": entries, "updated_at": updated_at}
 
+    @application.get("/api/medication-list/entries/{entry_id}")
+    def get_medication_list_entry(entry_id: str, patient_id: str) -> dict:
+        checklist_patient(patient_id)
+        entry = application.state.medication_list.get_entry(entry_id, patient_id)
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到该患者的用药记录")
+        return {"entry": entry}
+
     @application.post("/api/medication-list")
     def create_medication_list_entry(request: MedicationListEntryRequest) -> dict:
         checklist_patient(request.patient_id)
@@ -2624,6 +2643,57 @@ def create_app(
         if entry is None:
             raise HTTPException(status_code=404, detail="未找到该患者的时间线记录")
         return {"entry": asdict(entry)}
+
+    @application.post("/api/visit-pack/print-preview", response_class=HTMLResponse)
+    def preview_visit_pack(request: VisitPackPreviewRequest) -> HTMLResponse:
+        patient = lab_patient(request.patient_id)
+        patient_id = quote(request.patient_id, safe="")
+        visits = []
+        for entry in application.state.personal_visit_timeline.list_for_patient(
+            request.patient_id
+        ):
+            visit = asdict(entry)
+            visit["detail_url"] = (
+                f"/api/visit-timeline/entries/{quote(entry.id, safe='')}?patient_id={patient_id}"
+            )
+            visits.append(visit)
+
+        medications = []
+        for entry in application.state.medication_list.list_entries(
+            request.patient_id, active_only=True
+        ):
+            entry["detail_url"] = (
+                f"/api/medication-list/entries/{quote(entry['id'], safe='')}?patient_id={patient_id}"
+            )
+            medications.append(entry)
+
+        question_lists = []
+        for question_list in application.state.visit_question_lists.list_for_patient(
+            request.patient_id
+        ):
+            question_list["detail_url"] = (
+                f"/api/visit-question-lists/{quote(question_list['id'], safe='')}?patient_id={patient_id}"
+            )
+            question_lists.append(question_list)
+
+        try:
+            pack = build_visit_pack(
+                patient["name"],
+                visits,
+                medications,
+                question_lists,
+                start_date=request.start_date,
+                end_date=request.end_date,
+                visit_ids=request.visit_ids,
+                medication_ids=request.medication_ids,
+                question_ids=request.question_ids,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return HTMLResponse(
+            render_visit_pack_html(pack),
+            headers={"Content-Disposition": 'inline; filename="visit-pack-print.html"'},
+        )
 
     @application.patch("/api/visit-timeline/entries/{record_id}")
     @application.put("/api/visit-timeline/entries/{record_id}")

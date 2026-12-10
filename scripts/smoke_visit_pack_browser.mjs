@@ -2,7 +2,7 @@
 
 // 在真实 Chromium 中验证患者就诊资料包的选择、预览、来源详情和打印。
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, access } from "node:fs/promises";
+import { mkdtemp, rm, access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createServer } from "node:net";
 
@@ -119,6 +119,10 @@ async function post(baseUrl, path, body) {
   return result;
 }
 
+async function readJson(path) {
+  return JSON.parse(await readFile(path, "utf8"));
+}
+
 async function newPage(devtools, previousIds, pageSession) {
   const deadline = Date.now() + 10000;
   while (Date.now() < deadline) {
@@ -161,31 +165,56 @@ try {
   app.stderr.setEncoding("utf8").on("data", (chunk) => { appStderr = `${appStderr}${chunk}`.slice(-5000); });
   await waitForServer(baseUrl, app, () => appStderr.trim());
 
+  const medicationDemo = await readJson(join(root, "medgraph_agent/medication_timeline/demo.json"));
+  const demoMedication = medicationDemo.records.find((record) => record.id === "demo-med-001");
+  if (!demoMedication || demoMedication.patient_id !== patientId) {
+    throw new Error("仓库演示数据中未找到 demo-linlan 的阿司匹林记录");
+  }
+  const followUpMedication = medicationDemo.records.find((record) => record.id === "demo-med-002");
+  if (!followUpMedication || followUpMedication.patient_id !== patientId) {
+    throw new Error("仓库演示数据中未找到 demo-linlan 的阿司匹林随访记录");
+  }
   const records = [
-    { date: "2024-03-08", kind: "visit", title: "烟测虚构复诊记录一", institution: "虚构社区医院", department: "全科", summary: "烟测记录摘要一", notes: "烟测记录备注一" },
-    { date: "2024-03-18", kind: "exam", title: "烟测虚构检查记录二", institution: "虚构影像中心", department: "影像科", summary: "烟测记录摘要二", notes: "烟测记录备注二" },
-    { date: "2024-04-02", kind: "visit", title: "烟测日期范围外记录", summary: "不应进入资料包" },
+    {
+      date: demoMedication.recorded_date,
+      kind: "visit",
+      title: "烟测临时门诊记录",
+      summary: demoMedication.source_quote,
+    },
+    {
+      date: followUpMedication.recorded_date,
+      kind: "visit",
+      title: "烟测临时随访记录",
+      summary: followUpMedication.source_quote,
+    },
+    { date: "2023-12-30", kind: "exam", title: "烟测临时范围外记录", summary: "仅用于验证日期筛选" },
   ];
   const createdRecords = [];
   for (const record of records) {
     const result = await post(baseUrl, "/api/visit-timeline/entries", { patient_id: patientId, ...record });
     createdRecords.push(result.entry);
   }
-  const medications = [];
-  for (const medication_name of ["烟测虚构当前用药甲", "烟测虚构当前用药乙"]) {
-    const result = await post(baseUrl, "/api/medication-list", {
-      patient_id: patientId, medication_name, dose: "每次1片", frequency: "每日1次",
-      start_date: "2024-03-01", active: true, notes: "烟测用药原始备注",
-    });
-    medications.push(result.entry);
-  }
+  const medicationResult = await post(baseUrl, "/api/medication-list", {
+    patient_id: patientId,
+    medication_name: demoMedication.medication_name,
+    dose: demoMedication.dose,
+    frequency: demoMedication.frequency,
+    start_date: demoMedication.start_date === "未记录" ? "" : demoMedication.start_date,
+    end_date: demoMedication.stop_date === "未记录" ? "" : demoMedication.stop_date,
+    active: demoMedication.stop_date === "未记录",
+    notes: demoMedication.source_quote,
+  });
+  const medication = medicationResult.entry;
   const listResult = await post(baseUrl, "/api/visit-question-lists", {
-    patient_id: patientId, visit_date: "2024-03-20", topic: "烟测就诊准备问题",
+    patient_id: patientId, visit_date: demoMedication.recorded_date, topic: "烟测临时就诊准备",
   });
   const questions = [];
-  for (const text of ["烟测待问问题甲", "烟测待问问题乙"]) {
+  for (const text of [
+    "烟测临时待问问题甲（仅用于浏览器烟测）",
+    "烟测临时待问问题乙（仅用于浏览器烟测）",
+  ]) {
     const result = await post(baseUrl, `/api/visit-question-lists/${encodeURIComponent(listResult.list.id)}/questions`, {
-      patient_id: patientId, text, topic: "烟测个人整理问题",
+      patient_id: patientId, text, topic: "烟测临时整理问题",
     });
     questions.push(result.list.questions.at(-1));
   }
@@ -224,14 +253,19 @@ try {
     patient.dispatchEvent(new Event('change', { bubbles: true }));
   })()`, pageSession);
   await devtools.waitFor("document.querySelector('#openVisitPackBtn')", pageSession, "就诊资料入口");
-  await devtools.evaluate("document.querySelector('#openVisitPackBtn').click()", pageSession);
+  await devtools.evaluate(`(() => {
+    document.querySelector('#visitPackStartDate').value = '2024-01-01';
+    document.querySelector('#visitPackEndDate').value = '2024-03-31';
+    document.querySelector('#openVisitPackBtn').click();
+  })()`, pageSession);
   await devtools.waitFor(
-    "document.querySelector('#visitPackDialog')?.open && document.querySelector('#visitPackRecords')?.children.length >= 2",
+    "document.querySelector('#visitPackDialog')?.open"
+      + " && document.querySelector('#visitPackRecords')?.querySelectorAll('input[type=checkbox]').length >= 2"
+      + " && document.querySelector('#visitPackMedications')?.querySelectorAll('input[type=checkbox]').length >= 1"
+      + " && document.querySelector('#visitPackQuestions')?.querySelectorAll('input[type=checkbox]').length >= 2",
     pageSession, "加载资料包的记录、用药和待问问题选项",
   );
   await devtools.evaluate(`(() => {
-    document.querySelector('#visitPackStartDate').value = '2024-03-01';
-    document.querySelector('#visitPackEndDate').value = '2024-03-31';
     for (const selector of ['#visitPackRecords', '#visitPackMedications', '#visitPackQuestions']) {
       for (const input of document.querySelectorAll(selector + ' input[type="checkbox"]')) {
         input.checked = true;
@@ -246,30 +280,32 @@ try {
   const preview = await newPage(devtools, previousIds, pageSession);
   pageIdsToClose.push(preview.target.targetId);
   await devtools.waitFor(
-    "document.readyState === 'complete' && document.querySelectorAll('.pack-item').length >= 4 && document.querySelector('#printButton')",
+    "document.readyState === 'complete' && document.querySelectorAll('.pack-item').length >= 5 && document.querySelector('#printButton')",
     preview.sessionId, "生成就诊资料包打印预览",
   );
   const initialText = await devtools.evaluate("document.body.innerText", preview.sessionId);
   for (const expected of [
-    "资料生成日期：", "近期记录", "烟测虚构复诊记录一", "烟测虚构检查记录二",
-    "当前用药", "烟测虚构当前用药甲", "烟测虚构当前用药乙",
-    "问题清单", "烟测待问问题甲", "烟测待问问题乙",
+    "资料生成日期：", "近期记录", "烟测临时门诊记录", "烟测临时随访记录",
+    demoMedication.source_quote, followUpMedication.source_quote,
+    "当前用药", demoMedication.medication_name, demoMedication.dose, demoMedication.frequency,
+    "问题清单", questions[0].text, questions[1].text,
   ]) {
-    if (!initialText.includes(expected)) throw new Error(`预览缺少所选记录内容：${expected}`);
+    if (!initialText.includes(expected)) throw new Error(`预览缺少来源记录内容：${expected}`);
   }
-  if (initialText.includes("烟测日期范围外记录")) throw new Error("预览包含日期范围外的个人记录");
+  if (initialText.includes("烟测临时范围外记录")) throw new Error("预览包含日期范围外的临时记录");
 
   await devtools.evaluate(`(() => {
-    const item = Array.from(document.querySelectorAll('.pack-item')).find((node) => node.innerText.includes('烟测虚构检查记录二'));
+    const item = Array.from(document.querySelectorAll('.pack-item')).find((node) => node.innerText.includes('烟测临时随访记录'));
     if (!item) throw new Error('找不到待移除的记录');
     item.querySelector('.include-control input').click();
   })()`, preview.sessionId);
   const remainingText = await devtools.evaluate("document.body.innerText", preview.sessionId);
-  if (remainingText.includes("烟测虚构检查记录二")) throw new Error("取消勾选后，记录仍显示在打印预览中");
-  if (!remainingText.includes("烟测虚构复诊记录一")) throw new Error("取消一项后，剩余近期记录也被移除");
+  if (remainingText.includes("烟测临时随访记录")) throw new Error("取消勾选后，记录仍显示在打印预览中");
+  if (!remainingText.includes("烟测临时门诊记录")) throw new Error("取消一项后，剩余近期记录也被移除");
+  if (!remainingText.includes(demoMedication.source_quote)) throw new Error("当前用药备注与仓库演示记录不一致");
 
   const recordHref = await devtools.evaluate(`Array.from(document.querySelectorAll('.pack-item'))
-    .find((node) => node.innerText.includes('烟测虚构复诊记录一'))?.querySelector('.detail-link')?.getAttribute('href')`, preview.sessionId);
+    .find((node) => node.innerText.includes('烟测临时门诊记录'))?.querySelector('.detail-link')?.getAttribute('href')`, preview.sessionId);
   if (!recordHref || !recordHref.includes(`/api/visit-timeline/entries/${createdRecords[0].id}`)) {
     throw new Error(`资料包未链接到对应原始记录详情：${recordHref}`);
   }
@@ -277,7 +313,7 @@ try {
   pageIdsToClose.push(detailTarget.targetId);
   const detailSession = await devtools.attach(detailTarget.targetId);
   await devtools.waitFor(
-    "document.readyState === 'complete' && document.body.innerText.includes('烟测虚构复诊记录一')",
+    "document.readyState === 'complete' && document.body.innerText.includes('烟测临时门诊记录')",
     detailSession, "从资料中的记录打开原始详情",
   );
 
@@ -287,8 +323,8 @@ try {
   if (pdfBytes.subarray(0, 4).toString() !== "%PDF" || pdfBytes.length < 1000) {
     throw new Error("浏览器打印未生成有效 PDF");
   }
-  console.log("真实 Chromium 烟测通过：示例患者选择了近期记录、当前用药和待问问题；预览内容与记录一致，取消条目、原始详情链接和打印 PDF 均正常。");
-  console.log(`验证环境：${version.Browser}；记录使用虚构患者 ${patientId} 和临时存储；打印 PDF ${pdfBytes.length} 字节。`);
+  console.log("真实 Chromium 烟测通过：预览包含 demo-linlan 的仓库阿司匹林演示记录和临时烟测就诊/问题资料；可取消记录、打开原始详情并打印 PDF。");
+  console.log(`验证环境：${version.Browser}；患者 ${patientId}；就诊与问题为本次烟测临时新增，全部保存在临时 API 存储中；打印 PDF ${pdfBytes.length} 字节。`);
 } finally {
   if (devtools?.socket.readyState === WebSocket.OPEN) {
     for (const targetIdToClose of pageIdsToClose) await devtools.send("Target.closeTarget", { targetId: targetIdToClose }).catch(() => {});

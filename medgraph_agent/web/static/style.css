@@ -461,6 +461,24 @@ select:focus {
 .personal-visit-detail-list { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 7px 12px; margin: 0; font-size: 12.5px; }
 .personal-visit-detail-list dt { color: var(--muted); font-weight: 600; }
 .personal-visit-detail-list dd { min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.visit-pack-dialog { width: min(720px, calc(100% - 24px)); max-height: calc(100% - 32px); overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+.visit-pack-dialog::backdrop { background: rgba(15, 34, 66, .42); }
+.visit-pack-dialog .panel-header { margin: -2px 0 8px; }
+.visit-pack-dialog .panel-header h3 { margin: 0; font-size: 15px; }
+.visit-pack-notice { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+.visit-pack-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.visit-pack-dates label { display: grid; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; }
+.visit-pack-dates input { min-width: 0; width: 100%; }
+.visit-pack-choice-section { margin-top: 12px; }
+.visit-pack-choice-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.visit-pack-choice-heading h4 { margin: 0; font-size: 13px; }
+.visit-pack-choice-heading .btn-link { padding: 2px 0; }
+.visit-pack-choices { display: grid; gap: 5px; max-height: 150px; overflow: auto; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fbfdff; }
+.visit-pack-choice { display: flex; align-items: flex-start; gap: 7px; color: #334155; font-size: 12px; overflow-wrap: anywhere; }
+.visit-pack-choice input { flex: 0 0 auto; margin: 2px 0 0; }
+.visit-pack-choices .visit-timeline-empty { margin: 0; color: var(--muted); font-size: 12px; }
+.visit-pack-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+.visit-pack-actions button { flex: 0 0 auto; }
 
 @media (max-width: 700px) {
   .visit-timeline-controls label, .visit-timeline-controls input, .visit-timeline-controls select { width: 100%; }
@@ -474,6 +492,8 @@ select:focus {
   .personal-visit-wide { grid-column: auto; }
   .personal-visit-card { display: grid; }
   .personal-visit-card-actions { justify-content: flex-start; }
+  .visit-pack-dates { grid-template-columns: 1fr; }
+  .visit-pack-actions button { width: 100%; }
 }
 
 .patient-brief-panel > summary { font-size: 15px; font-weight: 700; cursor: pointer; }

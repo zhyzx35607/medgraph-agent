@@ -1612,9 +1612,19 @@
     const kindLabels = { visit: "就诊", exam: "检查", treatment: "治疗" };
     const medicationSelect = el("personalVisitMedicationEntries");
     const questionListSelect = el("personalVisitQuestionLists");
+    const visitPackDialog = el("visitPackDialog");
+    const visitPackStatus = el("visitPackStatus");
+    const visitPackStartDate = el("visitPackStartDate");
+    const visitPackEndDate = el("visitPackEndDate");
+    const visitPackChoiceContainers = {
+      visits: el("visitPackRecords"),
+      medications: el("visitPackMedications"),
+      questions: el("visitPackQuestions")
+    };
     let medicationEntries = [];
     let questionLists = [];
     let relationLoadVersion = 0;
+    let visitPackLoadVersion = 0;
 
     const request = async (url, options = {}) => {
       const response = await fetch(url, options);
@@ -1690,6 +1700,149 @@
     const selectedValues = (select) => Array.from(select.selectedOptions)
       .map((option) => option.value)
       .filter(Boolean);
+
+    const localDate = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 10);
+
+    const clearVisitPackChoices = () => {
+      Object.values(visitPackChoiceContainers).forEach((container) => { container.innerHTML = ""; });
+      el("generateVisitPackBtn").disabled = true;
+    };
+
+    const renderVisitPackChoices = (container, rows, labelFor, emptyText) => {
+      if (!rows.length) {
+        container.innerHTML = `<p class="visit-timeline-empty">${escapeText(emptyText)}</p>`;
+        return;
+      }
+      container.innerHTML = rows.map((row) => {
+        const id = String(row.id || row.entry_id || "");
+        return `<label class="visit-pack-choice"><input type="checkbox" value="${escapeText(id)}" checked><span>${escapeText(labelFor(row))}</span></label>`;
+      }).join("");
+    };
+
+    const loadVisitPackChoices = async () => {
+      const patientId = patientSelect.value;
+      const startDate = visitPackStartDate.value;
+      const endDate = visitPackEndDate.value;
+      const loadVersion = ++visitPackLoadVersion;
+      clearVisitPackChoices();
+      if (!patientId) {
+        visitPackStatus.textContent = "请先选择患者。";
+        return;
+      }
+      if (!startDate || !endDate) {
+        visitPackStatus.textContent = "请选择完整的开始和结束日期。";
+        return;
+      }
+      if (startDate > endDate) {
+        visitPackStatus.textContent = "开始日期不能晚于结束日期。";
+        return;
+      }
+
+      visitPackStatus.textContent = "正在读取个人记录、当前用药和待问问题…";
+      const visitQuery = new URLSearchParams({
+        patient_id: patientId,
+        start_date: startDate,
+        end_date: endDate
+      });
+      const patientQuery = new URLSearchParams({ patient_id: patientId });
+      const medicationQuery = new URLSearchParams({ patient_id: patientId, active_only: "true" });
+      try {
+        const [visitResult, medicationResult, questionResult] = await Promise.all([
+          request(`/api/visit-timeline/entries?${visitQuery}`),
+          request(`/api/medication-list?${medicationQuery}`),
+          request(`/api/visit-question-lists?${patientQuery}`)
+        ]);
+        if (loadVersion !== visitPackLoadVersion || patientId !== patientSelect.value) return;
+        const visits = Array.isArray(visitResult) ? visitResult : (visitResult.entries || visitResult.records || []);
+        const medications = Array.isArray(medicationResult.entries) ? medicationResult.entries : [];
+        const questions = (Array.isArray(questionResult.lists) ? questionResult.lists : [])
+          .flatMap((list) => (Array.isArray(list.questions) ? list.questions : [])
+            .filter((question) => question.communicated !== true)
+            .map((question) => ({
+              ...question,
+              visit_date: list.visit_date || "",
+              topic: question.topic || list.topic || "就诊提问单"
+            })));
+        renderVisitPackChoices(visitPackChoiceContainers.visits, visits, (entry) =>
+          `${entry.date || "日期未记录"} · ${kindLabels[entry.kind] || "记录"} · ${entry.title || "个人记录"}${entry.summary ? ` · ${entry.summary}` : ""}`,
+        "所选日期范围内没有个人记录。");
+        renderVisitPackChoices(visitPackChoiceContainers.medications, medications, (entry) =>
+          `${entry.medication_name || entry.name || "个人用药"}${entry.dose ? ` · ${entry.dose}` : ""}${entry.frequency ? ` · ${entry.frequency}` : ""}`,
+        "没有当前用药记录。");
+        renderVisitPackChoices(visitPackChoiceContainers.questions, questions, (question) =>
+          `${question.visit_date ? `${question.visit_date} · ` : ""}${question.topic ? `${question.topic} · ` : ""}${question.text || "待问问题"}`,
+        "没有待问问题。");
+        updateVisitPackGenerateButton();
+        const total = visits.length + medications.length + questions.length;
+        visitPackStatus.textContent = `已载入 ${visits.length} 条近期记录、${medications.length} 条当前用药和 ${questions.length} 个待问问题。`;
+        if (!total) el("generateVisitPackBtn").disabled = true;
+      } catch (error) {
+        if (loadVersion !== visitPackLoadVersion) return;
+        clearVisitPackChoices();
+        visitPackStatus.textContent = `无法读取资料：${error.message}`;
+      }
+    };
+
+    const updateVisitPackGenerateButton = () => {
+      const hasSelection = Object.values(visitPackChoiceContainers).some((container) =>
+        container.querySelector("input[type='checkbox']:checked"));
+      el("generateVisitPackBtn").disabled = !patientSelect.value || !hasSelection
+        || !visitPackStartDate.value || !visitPackEndDate.value
+        || visitPackStartDate.value > visitPackEndDate.value;
+    };
+
+    const openVisitPackPreview = async () => {
+      if (!patientSelect.value) {
+        visitPackStatus.textContent = "请先选择患者。";
+        return;
+      }
+      if (!visitPackStartDate.value || !visitPackEndDate.value || visitPackStartDate.value > visitPackEndDate.value) {
+        visitPackStatus.textContent = "请确认日期范围有效。";
+        return;
+      }
+      const previewWindow = window.open("", "_blank");
+      if (!previewWindow) {
+        visitPackStatus.textContent = "浏览器未打开预览窗口，请允许此页面打开新窗口后重试。";
+        return;
+      }
+      previewWindow.document.open();
+      previewWindow.document.write("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><title>正在生成就诊资料</title><body>正在生成就诊资料…</body></html>");
+      previewWindow.document.close();
+      visitPackStatus.textContent = "正在生成打印预览…";
+      const checkedIds = (container) => Array.from(container.querySelectorAll("input[type='checkbox']:checked"))
+        .map((input) => input.value);
+      try {
+        const response = await fetch("/api/visit-pack/print-preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            patient_id: patientSelect.value,
+            start_date: visitPackStartDate.value,
+            end_date: visitPackEndDate.value,
+            visit_ids: checkedIds(visitPackChoiceContainers.visits),
+            medication_ids: checkedIds(visitPackChoiceContainers.medications),
+            question_ids: checkedIds(visitPackChoiceContainers.questions)
+          })
+        });
+        const html = await response.text();
+        if (!response.ok) {
+          let detail = `HTTP ${response.status}`;
+          try { detail = JSON.parse(html).detail || detail; } catch (_) { /* 响应可能是 HTML 错误页 */ }
+          throw new Error(detail);
+        }
+        const documentHtml = html.replace("<head>", `<head><base href="${escapeText(window.location.origin)}/">`);
+        previewWindow.document.open();
+        previewWindow.document.write(documentHtml);
+        previewWindow.document.close();
+        previewWindow.focus();
+        previewWindow.opener = null;
+        visitPackStatus.textContent = "打印预览已打开。可取消条目前的勾选，或打印资料。";
+      } catch (error) {
+        previewWindow.close();
+        visitPackStatus.textContent = `生成预览失败：${error.message}`;
+      }
+    };
 
     const relatedNames = (ids, records, idFor, nameFor) => {
       const namesById = new Map(records.map((record) => [String(idFor(record)), nameFor(record)]));
@@ -1903,7 +2056,41 @@
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
+    const today = new Date();
+    const recentStart = new Date(today);
+    recentStart.setDate(recentStart.getDate() - 89);
+    visitPackStartDate.value = localDate(recentStart);
+    visitPackEndDate.value = localDate(today);
+    el("openVisitPackBtn").addEventListener("click", () => {
+      if (!patientSelect.value) {
+        visitPackStatus.textContent = "请先选择患者。";
+        return;
+      }
+      visitPackDialog.showModal();
+      void loadVisitPackChoices();
+    });
+    el("closeVisitPackBtn").addEventListener("click", () => visitPackDialog.close());
+    visitPackDialog.addEventListener("click", (event) => {
+      if (event.target === visitPackDialog) visitPackDialog.close();
+    });
+    [visitPackStartDate, visitPackEndDate].forEach((input) => {
+      input.addEventListener("change", () => { void loadVisitPackChoices(); });
+    });
+    Object.values(visitPackChoiceContainers).forEach((container) => {
+      container.addEventListener("change", updateVisitPackGenerateButton);
+    });
+    visitPackDialog.querySelectorAll("[data-visit-pack-select-all]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const container = el(button.dataset.visitPackSelectAll);
+        container.querySelectorAll("input[type='checkbox']").forEach((input) => { input.checked = true; });
+        updateVisitPackGenerateButton();
+      });
+    });
+    el("generateVisitPackBtn").addEventListener("click", () => { void openVisitPackPreview(); });
     patientSelect.addEventListener("change", () => {
+      visitPackLoadVersion += 1;
+      clearVisitPackChoices();
+      if (visitPackDialog.open) void loadVisitPackChoices();
       resetForm();
       void loadRecords();
       void loadRelatedRecords();

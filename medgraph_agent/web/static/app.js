@@ -14,7 +14,6 @@
   let visitQuestionLists = [];
   let visitQuestionListId = "";
   let visitQuestionList = null;
-  let visitQuestionDraftSourceId = "";
   let labCsvPreviewId = "";
   let labCsvPreviewPatientId = "";
   let patientBriefHtmlUrl = "";
@@ -2601,6 +2600,46 @@
     return `/api/visit-question-lists${path}${path.includes("?") ? "&" : "?"}${query.toString()}`;
   }
 
+  async function refreshVisitQuestionSources() {
+    const patientId = el("labTrendPatient").value;
+    const selector = el("visitQuestionSource");
+    selector.innerHTML = "<option value=\"\">不关联记录</option>";
+    if (!patientId) return;
+
+    const query = new URLSearchParams({ patient_id: patientId });
+    const [medicationData, bloodPressureData, healthMetricData] = await Promise.all([
+      labTrendJson(`/api/medication-list?${query.toString()}`),
+      labTrendJson(`/api/blood-pressure/entries?${query.toString()}`),
+      labTrendJson(`/api/health-metric-trends?${query.toString()}`)
+    ]);
+    if (el("labTrendPatient").value !== patientId) return;
+
+    const groups = [
+      { kind: "medication", label: "用药", entries: medicationData.entries || [] },
+      { kind: "blood_pressure", label: "家庭血压", entries: bloodPressureData.entries || [] },
+      { kind: "health_metric", label: "健康指标", entries: healthMetricData.entries || [] }
+    ];
+    for (const group of groups) {
+      if (!group.entries.length) continue;
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = group.label;
+      for (const entry of group.entries) {
+        const option = document.createElement("option");
+        option.value = `${group.kind}|${entry.id}`;
+        if (group.kind === "medication") {
+          const medicationStatus = entry.active ? "当前" : "已停用";
+          option.textContent = `${entry.medication_name} · ${medicationStatus}${entry.dose ? ` · ${entry.dose}` : ""}`;
+        } else if (group.kind === "blood_pressure") {
+          option.textContent = `${entry.recorded_at} · ${entry.systolic}/${entry.diastolic} mmHg`;
+        } else {
+          option.textContent = `${entry.recorded_at} · ${entry.metric_name} ${entry.value} ${entry.unit || ""}`.trim();
+        }
+        optgroup.append(option);
+      }
+      selector.append(optgroup);
+    }
+  }
+
   function compareVisitQuestionTopics(left, right) {
     const foldedLeft = left.toLowerCase();
     const foldedRight = right.toLowerCase();
@@ -2687,7 +2726,7 @@
       visitQuestionLists = [];
       visitQuestionListId = "";
       visitQuestionList = null;
-      visitQuestionDraftSourceId = "";
+      el("visitQuestionSource").innerHTML = "<option value=\"\">不关联记录</option>";
       renderVisitQuestionList();
       return;
     }
@@ -2700,12 +2739,15 @@
     renderVisitQuestionList();
   }
 
-  async function addVisitQuestion(text, sourceRecordId = "", topic = "") {
+  async function addVisitQuestion(text, sourceKind = "", sourceRecordId = "", topic = "") {
     const patientId = el("labTrendPatient").value;
     if (!patientId) throw new Error("请先选择患者。");
     if (!visitQuestionListId) throw new Error("请先新建或选择提问单。");
     const body = { patient_id: patientId, text, topic };
-    if (sourceRecordId) body.source_record_id = sourceRecordId;
+    if (sourceRecordId) {
+      body.source_kind = sourceKind;
+      body.source_record_id = sourceRecordId;
+    }
     const response = await labTrendJson(visitQuestionListUrl(`/${encodeURIComponent(visitQuestionListId)}/questions`), {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
     });
@@ -2726,6 +2768,9 @@
     const now = new Date();
     el("visitQuestionDate").value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     renderVisitQuestionList();
+    void refreshVisitQuestionSources().catch((error) => {
+      status.textContent = `关联记录读取失败：${error.message}`;
+    });
     listSelector.addEventListener("change", () => {
       visitQuestionListId = listSelector.value;
       visitQuestionList = visitQuestionLists.find((list) => list.id === visitQuestionListId) || null;
@@ -2760,12 +2805,13 @@
       const input = el("visitQuestionText");
       const text = input.value.trim();
       if (!text) return;
+      const [sourceKind = "", sourceRecordId = ""] = (el("visitQuestionSource").value || "").split("|", 2);
       const button = event.currentTarget.querySelector("button[type='submit']");
       button.disabled = true;
       status.textContent = "正在添加问题…";
       try {
-        await addVisitQuestion(text, visitQuestionDraftSourceId, el("visitQuestionCategory").value.trim());
-        visitQuestionDraftSourceId = "";
+        await addVisitQuestion(text, sourceKind, sourceRecordId, el("visitQuestionCategory").value.trim());
+        el("visitQuestionSource").value = "";
         input.value = "";
         status.textContent = "问题已添加。";
       } catch (error) {
@@ -2867,7 +2913,16 @@
         status.textContent = "无法找到此检验记录；请重新载入趋势后再试。";
         return;
       }
-      visitQuestionDraftSourceId = record.record_id;
+      const selector = el("visitQuestionSource");
+      const sourceValue = `lab|${record.record_id}`;
+      let sourceOption = [...selector.options].find((option) => option.value === sourceValue);
+      if (!sourceOption) {
+        sourceOption = document.createElement("option");
+        sourceOption.value = sourceValue;
+        sourceOption.textContent = `检验 · ${record.date} · ${record.analyte}`;
+        selector.append(sourceOption);
+      }
+      selector.value = sourceValue;
       const result = record.result_text || record.value || record.qualitative_value || "结果未记录";
       const unit = record.unit ? ` ${record.unit}` : "";
       el("visitQuestionText").value = `请帮我说明${record.date}的${record.analyte}结果（${result}${unit}），我还需要确认哪些问题？`;
@@ -3166,8 +3221,10 @@
       visitQuestionLists = [];
       visitQuestionListId = "";
       visitQuestionList = null;
-      visitQuestionDraftSourceId = "";
       renderVisitQuestionList();
+      void refreshVisitQuestionSources().catch((error) => {
+        el("visitQuestionStatus").textContent = `关联记录读取失败：${error.message}`;
+      });
       void refreshVisitQuestionLists("").catch((error) => {
         el("visitQuestionStatus").textContent = `提问单读取失败：${error.message}`;
       });

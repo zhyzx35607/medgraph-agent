@@ -260,6 +260,7 @@ class VisitQuestionAddRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=120)
     text: str = Field(min_length=1, max_length=1_000)
     topic: str = Field(default="", max_length=80)
+    source_kind: str = Field(default="lab", pattern="^(lab|medication|blood_pressure|health_metric)$")
     source_record_id: str | None = Field(default=None, max_length=120)
 
 
@@ -1555,25 +1556,104 @@ def create_app(
         visit_question_list_or_404(add_request.patient_id, list_id)
         source = None
         if add_request.source_record_id:
-            record = next(
-                (
-                    item
-                    for item in displayed_lab_records(add_request.patient_id)
-                    if item["record_id"] == add_request.source_record_id
-                ),
-                None,
-            )
-            if record is None:
-                raise HTTPException(status_code=404, detail="未找到关联的原始检验记录")
-            source = {
-                "record_id": record["record_id"],
-                "label": f"{record['date']} · {record['analyte']}",
-                "summary": (
-                    f"{lab_source_quote(record)}\n"
-                    f"来源报告：{record['report_title']} · {record['source_row']}"
-                ),
-                "url": lab_source_url(request, record)["source_url"],
-            }
+            source_kind = add_request.source_kind
+            record_id = add_request.source_record_id
+            if source_kind == "lab":
+                record = next(
+                    (
+                        item
+                        for item in displayed_lab_records(add_request.patient_id)
+                        if item["record_id"] == record_id
+                    ),
+                    None,
+                )
+                if record is None:
+                    raise HTTPException(status_code=404, detail="未找到关联的原始检验记录")
+                source = {
+                    "record_id": record_id,
+                    "label": f"{record['date']} · {record['analyte']}",
+                    "summary": (
+                        f"{lab_source_quote(record)}\n"
+                        f"来源报告：{record['report_title']} · {record['source_row']}"
+                    ),
+                    "url": lab_source_url(request, record)["source_url"],
+                }
+            elif source_kind == "medication":
+                record = application.state.medication_list.get_entry(record_id, add_request.patient_id)
+                if record is None:
+                    raise HTTPException(status_code=404, detail="未找到关联的用药记录")
+                medication_status = "当前" if record["active"] else "已停用"
+                details = [
+                    f"药物：{record['medication_name']}",
+                    f"用药状态：{medication_status}",
+                ]
+                if record.get("dose"):
+                    details.append(f"剂量：{record['dose']}")
+                if record.get("frequency"):
+                    details.append(f"频次：{record['frequency']}")
+                if record.get("start_date"):
+                    details.append(f"开始日期：{record['start_date']}")
+                if record.get("end_date"):
+                    details.append(f"结束日期：{record['end_date']}")
+                if record.get("notes"):
+                    details.append(f"备注：{record['notes']}")
+                source = {
+                    "record_id": record_id,
+                    "label": f"用药 · {record['medication_name']}",
+                    "summary": "\n".join(details),
+                    "url": str(
+                        request.url_for("get_medication_list_entry", entry_id=record_id)
+                        .include_query_params(patient_id=add_request.patient_id)
+                    ),
+                }
+            elif source_kind == "blood_pressure":
+                record = application.state.blood_pressure_diary.get_entry(record_id, add_request.patient_id)
+                if record is None:
+                    raise HTTPException(status_code=404, detail="未找到关联的血压记录")
+                details = [
+                    f"测量时间：{record['recorded_at']}",
+                    f"血压：{record['systolic']}/{record['diastolic']} mmHg",
+                ]
+                if record.get("pulse") is not None:
+                    details.append(f"脉搏：{record['pulse']} 次/分")
+                if record.get("notes"):
+                    details.append(f"备注：{record['notes']}")
+                source = {
+                    "record_id": record_id,
+                    "label": f"家庭血压 · {record['recorded_at']}",
+                    "summary": "\n".join(details),
+                    "url": str(
+                        request.url_for("get_blood_pressure_entry", entry_id=record_id)
+                        .include_query_params(patient_id=add_request.patient_id)
+                    ),
+                }
+            else:
+                record = next(
+                    (
+                        item
+                        for item in application.state.health_metric_trends.list_entries(add_request.patient_id)
+                        if item["id"] == record_id
+                    ),
+                    None,
+                )
+                if record is None:
+                    raise HTTPException(status_code=404, detail="未找到关联的健康指标记录")
+                details = [
+                    f"指标：{record['metric_name']}",
+                    f"数值：{record['value']} {record['unit']}".rstrip(),
+                    f"记录时间：{record['recorded_at']}",
+                ]
+                if record.get("notes"):
+                    details.append(f"备注：{record['notes']}")
+                source = {
+                    "record_id": record_id,
+                    "label": f"健康指标 · {record['metric_name']} · {record['recorded_at']}",
+                    "summary": "\n".join(details),
+                    "url": str(
+                        request.url_for("get_health_metric_entry", entry_id=record_id)
+                        .include_query_params(patient_id=add_request.patient_id)
+                    ),
+                }
         try:
             item = application.state.visit_question_lists.add_question(
                 add_request.patient_id,

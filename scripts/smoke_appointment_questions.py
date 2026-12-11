@@ -112,6 +112,7 @@ def main() -> int:
             {
                 "XDG_DATA_HOME": str(scratch / "data"),
                 "MEDGRAPH_VISIT_QUESTION_LISTS_PATH": str(scratch / "appointment-questions.json"),
+                "MEDGRAPH_BLOOD_PRESSURE_DB": str(scratch / "blood-pressure.sqlite3"),
                 "MEDGRAPH_SYMPTOM_DIARY_DB": str(scratch / "symptom-diary.sqlite3"),
                 "MEDGRAPH_MEDICATION_LIST_DB": str(scratch / "medication-list.sqlite3"),
             }
@@ -124,6 +125,33 @@ def main() -> int:
             status, content_type, page = request(base_url, "/")
             assert status == 200 and "html" in content_type and b"visitQuestionListPanel" in page
 
+            blood_pressure_entry = json_request(
+                base_url,
+                "/api/blood-pressure/entries",
+                method="POST",
+                payload={
+                    "patient_id": PATIENT_ID,
+                    "recorded_at": "2026-12-11T08:10:00Z",
+                    "systolic": 128,
+                    "diastolic": 82,
+                    "pulse": 68,
+                    "notes": "就诊准备引用的家庭血压记录",
+                },
+            )["entry"]
+            medication_entry = json_request(
+                base_url,
+                "/api/medication-list",
+                method="POST",
+                payload={
+                    "patient_id": PATIENT_ID,
+                    "medication_name": "演示用药甲",
+                    "dose": "每次 1 片",
+                    "frequency": "每日 1 次",
+                    "active": False,
+                    "notes": "就诊准备引用的用药记录",
+                },
+            )["entry"]
+
             created = json_request(
                 base_url,
                 "/api/visit-question-lists",
@@ -135,13 +163,25 @@ def main() -> int:
                 base_url,
                 f"/api/visit-question-lists/{list_id}/questions",
                 method="POST",
-                payload={"patient_id": PATIENT_ID, "text": "原始问题内容", "topic": "乙主题"},
+                payload={
+                    "patient_id": PATIENT_ID,
+                    "text": "最近的家庭血压记录需要如何向医生说明？",
+                    "topic": "乙主题",
+                    "source_kind": "blood_pressure",
+                    "source_record_id": blood_pressure_entry["id"],
+                },
             )["list"]["questions"][0]
             json_request(
                 base_url,
                 f"/api/visit-question-lists/{list_id}/questions",
                 method="POST",
-                payload={"patient_id": PATIENT_ID, "text": "关于检查结果的问题", "topic": "甲主题"},
+                payload={
+                    "patient_id": PATIENT_ID,
+                    "text": "这个用药的剂量是否需要调整？",
+                    "topic": "甲主题",
+                    "source_kind": "medication",
+                    "source_record_id": medication_entry["id"],
+                },
             )
             removable = json_request(
                 base_url,
@@ -171,8 +211,13 @@ def main() -> int:
             assert printed_topics == ["乙主题", "甲主题"]
             assert printed.index('<h2 class="topic">乙主题</h2>') < printed.index("已修改的问题内容")
             assert printed.index("已修改的问题内容") < printed.index('<h2 class="topic">甲主题</h2>')
-            assert printed.index('<h2 class="topic">甲主题</h2>') < printed.index("关于检查结果的问题")
+            assert printed.index('<h2 class="topic">甲主题</h2>') < printed.index(
+                "这个用药的剂量是否需要调整？"
+            )
             assert "已修改的问题内容" in printed and "已沟通" in printed and "待沟通" in printed
+            assert "就诊准备引用的家庭血压记录" in printed
+            assert "演示用药甲" in printed and "每次 1 片" in printed
+            assert "用药状态：已停用" in printed
             assert "原始问题内容" not in printed and "临时问题" not in printed
             assert "window.print()" in printed and "@media print" in printed
         finally:
@@ -190,6 +235,18 @@ def main() -> int:
             saved = next(question for question in questions if question["id"] == first["id"])
             assert saved["text"] == "已修改的问题内容"
             assert saved["topic"] == "乙主题" and saved["communicated"] is True
+            assert saved["source"]["record_id"] == blood_pressure_entry["id"]
+            medication_question = next(question for question in questions if question["topic"] == "甲主题")
+            assert medication_question["source"]["record_id"] == medication_entry["id"]
+            status, content_type, restored_page = request(
+                base_url,
+                f"/api/visit-question-lists/{list_id}/print?{urlencode({'patient_id': PATIENT_ID})}",
+            )
+            assert status == 200 and "html" in content_type
+            assert "就诊准备引用的家庭血压记录" in restored_page.decode("utf-8")
+            assert "演示用药甲" in restored_page.decode("utf-8")
+            assert "每次 1 片" in restored_page.decode("utf-8")
+            assert "用药状态：已停用" in restored_page.decode("utf-8")
         finally:
             stop_server(process)
 

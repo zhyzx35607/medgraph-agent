@@ -365,20 +365,19 @@
       </section>
 
       <details id="visitSummaryPanel" class="panel visit-summary-panel" open>
-        <summary>附带来源的就诊摘要</summary>
-        <p class="visit-summary-notice">选择有日期的病历、检验和用药记录。摘要事实会保留来源和日期，您添加的文字会单独显示为备注。</p>
+        <summary>整理个人记录为就诊摘要</summary>
+        <p class="visit-summary-notice">选择当前患者的日期范围并载入个人记录，再勾选要带去就诊的条目。摘要会保留记录日期和来源，可添加本人补充后预览或打印。</p>
         <div class="visit-summary-controls">
           <label>开始日期<input id="visitSummaryStart" type="date" required></label>
           <label>结束日期<input id="visitSummaryEnd" type="date" required></label>
-          <label class="visit-summary-upload">添加来源记录 JSON 文件<input id="visitSummaryFiles" type="file" accept=".json,application/json" multiple></label>
-          <button id="loadVisitSummarySampleBtn" type="button" class="btn-secondary">载入示例患者记录</button>
+          <button id="loadVisitSummaryRecordsBtn" type="button" class="btn-secondary">载入个人记录</button>
         </div>
-        <p class="meta-text">每个 JSON 文件包含一条记录，字段为 id、kind、date、source 和 text。kind 可填写 note、lab 或 medication。</p>
-        <div id="visitSummaryRecordChoices" class="visit-summary-record-choices" aria-label="选择来源记录"></div>
+        <p class="meta-text">患者：使用上方“我的就诊、检查和治疗记录”中的当前患者。事实内容取自已保存的记录，用药条目不会被自动改写。</p>
+        <div id="visitSummaryRecordChoices" class="visit-summary-record-choices" aria-label="选择要纳入摘要的个人记录"></div>
         <div class="action-bar">
           <button id="buildVisitSummaryBtn" type="button" class="btn-primary">生成就诊摘要</button>
           <button id="downloadVisitSummaryMarkdownBtn" type="button" class="btn-secondary" disabled>下载 Markdown</button>
-          <button id="openVisitSummaryHtmlBtn" type="button" class="btn-secondary" disabled>打开 / 打印 HTML</button>
+          <button id="openVisitSummaryHtmlBtn" type="button" class="btn-secondary" disabled>预览 / 打印</button>
         </div>
         <p id="visitSummaryStatus" class="meta-text" role="status" aria-live="polite"></p>
         <div id="visitSummaryOutput" class="visit-summary-output" aria-live="polite"></div>

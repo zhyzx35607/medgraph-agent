@@ -3387,61 +3387,108 @@
     const choices = el("visitSummaryRecordChoices");
     const status = el("visitSummaryStatus");
     const output = el("visitSummaryOutput");
-    const kindLabels = { note: "Notes", lab: "Lab records", medication: "Medication records" };
+    const patientSelect = el("visitTimelinePatient");
+    const startDateInput = el("visitSummaryStart");
+    const endDateInput = el("visitSummaryEnd");
+    const loadButton = el("loadVisitSummaryRecordsBtn");
+    const buildButton = el("buildVisitSummaryBtn");
+    const downloadButton = el("downloadVisitSummaryMarkdownBtn");
+    const printButton = el("openVisitSummaryHtmlBtn");
+    const kindLabels = {
+      visit: "就诊记录 / 提问单",
+      exam: "个人检查记录",
+      treatment: "个人治疗记录",
+      lab: "检验记录",
+      medication: "个人用药记录",
+      symptom: "症状日记"
+    };
+    let loadedFilters = null;
 
-    const setRecords = (records, resetRange = false) => {
+    const currentFilters = () => ({
+      patientId: patientSelect.value,
+      startDate: startDateInput.value,
+      endDate: endDateInput.value
+    });
+    const filtersMatch = (left, right) => left && right
+      && left.patientId === right.patientId
+      && left.startDate === right.startDate
+      && left.endDate === right.endDate;
+
+    const captureEdits = () => {
+      for (const textarea of output.querySelectorAll("textarea[data-summary-section]")) {
+        visitSummaryEdits[textarea.dataset.summarySection] = textarea.value;
+      }
+    };
+
+    const clearPreview = () => {
+      visitSummaryExport = null;
+      if (visitSummaryHtmlUrl) URL.revokeObjectURL(visitSummaryHtmlUrl);
+      visitSummaryHtmlUrl = "";
+      output.replaceChildren();
+      downloadButton.disabled = true;
+      printButton.disabled = true;
+    };
+
+    const invalidateRecords = () => {
+      visitSummaryEdits = {};
+      loadedFilters = null;
+      visitSummaryRecords = [];
+      choices.replaceChildren();
+      clearPreview();
+      status.textContent = "患者或日期范围已更改，请重新载入个人记录。";
+    };
+
+    const setRecords = (records) => {
       const ids = new Set();
       for (const record of records) {
-        if (!record || !["note", "lab", "medication"].includes(record.kind)
-            || !record.id || !record.date || !record.source || !record.text || ids.has(record.id)) {
-          throw new Error("Each record needs a unique id, kind, date, source, and text.");
+        if (!record || !record.id || !record.kind || ids.has(String(record.id))) {
+          throw new Error("记录缺少唯一编号或类型，请重新载入后重试。");
         }
-        ids.add(record.id);
+        ids.add(String(record.id));
       }
       visitSummaryRecords = records;
       choices.replaceChildren();
-      for (const [kind, title] of Object.entries(kindLabels)) {
+      const groups = new Map();
+      for (const record of records) {
+        const kind = String(record.kind);
+        if (!groups.has(kind)) groups.set(kind, []);
+        groups.get(kind).push(record);
+      }
+      for (const [kind, items] of groups) {
         const group = document.createElement("fieldset");
         group.className = "visit-summary-record-group";
         const legend = document.createElement("legend");
-        legend.textContent = title;
+        legend.textContent = kindLabels[kind] || "其他个人记录";
         group.append(legend);
-        const matching = records.filter((record) => record.kind === kind);
-        if (!matching.length) {
-          const empty = document.createElement("p");
-          empty.className = "empty-hint";
-          empty.textContent = "No records loaded.";
-          group.append(empty);
-        }
-        for (const record of matching) {
+        items.sort((left, right) => String(right.date || "").localeCompare(String(left.date || "")));
+        for (const record of items) {
           const label = document.createElement("label");
           label.className = "visit-summary-record-choice";
           const checkbox = document.createElement("input");
           checkbox.type = "checkbox";
-          checkbox.value = record.id;
           checkbox.checked = true;
-          checkbox.dataset.recordId = record.id;
+          checkbox.dataset.recordId = String(record.id);
           const detail = document.createElement("span");
-          detail.textContent = `${record.date} · ${record.source}`;
+          detail.className = "visit-summary-record-detail";
+          const heading = document.createElement("strong");
+          heading.textContent = `${record.title || kindLabels[kind] || "健康记录"} · ${record.date || "日期未记录"}`;
+          const source = document.createElement("small");
+          source.textContent = `来源：${record.source || "个人记录"}`;
+          const summary = document.createElement("span");
+          summary.textContent = record.summary || "无补充内容";
+          detail.append(heading, source, summary);
           label.append(checkbox, detail);
           group.append(label);
         }
         choices.append(group);
       }
-      if (resetRange) {
-        const dates = records.map((record) => record.date).filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value)).sort();
-        if (dates.length) {
-          el("visitSummaryStart").value = dates[0];
-          el("visitSummaryEnd").value = dates[dates.length - 1];
-        }
+      clearPreview();
+      if (!records.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-hint";
+        empty.textContent = "所选日期范围内没有个人记录。";
+        choices.append(empty);
       }
-      visitSummaryEdits = {};
-      visitSummaryExport = null;
-      if (visitSummaryHtmlUrl) URL.revokeObjectURL(visitSummaryHtmlUrl);
-      visitSummaryHtmlUrl = "";
-      output.replaceChildren();
-      el("downloadVisitSummaryMarkdownBtn").disabled = true;
-      el("openVisitSummaryHtmlBtn").disabled = true;
     };
 
     const renderPacket = (result) => {
@@ -3449,8 +3496,15 @@
       const sourceRecords = result.records || [];
       const fragment = document.createDocumentFragment();
       const title = document.createElement("h3");
-      title.textContent = packet.title || "Visit summary";
+      title.textContent = packet.title || "就诊摘要";
       fragment.append(title);
+      const dateRange = [packet.start_date, packet.end_date].filter(Boolean).join(" 至 ");
+      if (dateRange) {
+        const range = document.createElement("p");
+        range.className = "visit-summary-date-range";
+        range.textContent = `记录日期范围：${dateRange}`;
+        fragment.append(range);
+      }
       for (const section of packet.sections || []) {
         const article = document.createElement("section");
         article.className = "visit-summary-section";
@@ -3483,7 +3537,7 @@
         }
         const notesLabel = document.createElement("label");
         notesLabel.className = "visit-summary-user-notes";
-        notesLabel.append(document.createTextNode("Your notes"));
+        notesLabel.append(document.createTextNode("本人补充（单独标示）"));
         const notes = document.createElement("textarea");
         notes.rows = 2;
         notes.dataset.summarySection = section.id;
@@ -3497,75 +3551,121 @@
       const sourceList = document.createElement("section");
       sourceList.className = "visit-summary-sources";
       const sourceHeading = document.createElement("h4");
-      sourceHeading.textContent = "Selected source records";
+      sourceHeading.textContent = "来源记录";
       sourceList.append(sourceHeading);
       for (const record of packet.sources || []) {
         const source = document.createElement("article");
         source.className = "visit-summary-source";
         source.id = `source-${record.anchor_id}`;
         const heading = document.createElement("h5");
-        const kind = sourceRecords.find((item) => item.id === record.id)?.kind || "source record";
-        heading.textContent = `${record.source} · ${record.date} · ${kindLabels[kind] || kind}`;
+        const sourceRecord = sourceRecords.find((item) => item.id === record.id);
+        const kind = sourceRecord?.kind || "";
+        heading.textContent = `${record.source} · ${record.date === "Unknown" ? "日期未记录" : record.date}${kind ? ` · ${kindLabels[kind] || kind}` : ""}`;
         const quote = document.createElement("blockquote");
         quote.textContent = record.quote;
         source.append(heading, quote);
+        const sourceUrl = safeSourceUrl(record.source_url || sourceRecord?.source_url);
+        if (sourceUrl) {
+          const link = document.createElement("a");
+          link.href = sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "查看原始记录";
+          source.append(link);
+        }
         sourceList.append(source);
       }
       fragment.append(sourceList);
       output.replaceChildren(fragment);
     };
 
-    const loadSample = async () => {
-      status.textContent = "Loading fixture patient records…";
+    const loadRecords = async () => {
+      const filters = currentFilters();
+      if (!filters.patientId) {
+        status.textContent = "请先在个人记录中选择患者。";
+        return;
+      }
+      if (!filters.startDate || !filters.endDate) {
+        status.textContent = "请选择完整的开始和结束日期。";
+        return;
+      }
+      if (filters.startDate > filters.endDate) {
+        status.textContent = "开始日期不能晚于结束日期。";
+        return;
+      }
+      loadButton.disabled = true;
+      loadedFilters = null;
+      clearPreview();
+      choices.replaceChildren();
+      status.textContent = "正在载入个人记录…";
       try {
-        const response = await fetch("/api/visit-summary/sample");
+        const query = new URLSearchParams({
+          patient_id: filters.patientId,
+          start_date: filters.startDate,
+          end_date: filters.endDate
+        });
+        const response = await fetch(`/api/visit-timeline?${query.toString()}`);
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
-        setRecords(result.records, true);
-        status.textContent = `${result.records.length} fixture record(s) loaded. Select records and a date range.`;
+        if (!filtersMatch(filters, currentFilters())) {
+          status.textContent = "患者或日期范围已更改，请重新载入个人记录。";
+          return;
+        }
+        const records = Array.isArray(result) ? result : (result.records || []);
+        setRecords(records);
+        loadedFilters = filters;
+        status.textContent = `已载入 ${records.length} 条个人记录，请勾选要纳入摘要的记录。`;
       } catch (error) {
-        status.textContent = `Could not load fixture records (${error.message}).`;
+        status.textContent = `读取个人记录失败：${error.message}`;
+      } finally {
+        loadButton.disabled = false;
       }
     };
 
-    el("loadVisitSummarySampleBtn").addEventListener("click", loadSample);
-    el("visitSummaryFiles").addEventListener("change", async (event) => {
-      try {
-        const uploads = await Promise.all([...event.currentTarget.files].map(async (file) => {
-          const value = JSON.parse(await file.text());
-          return (Array.isArray(value) ? value : [value]).map((record) => ({
-            ...record,
-            source: record.source || file.name
-          }));
-        }));
-        setRecords([...visitSummaryRecords, ...uploads.flat()], visitSummaryRecords.length === 0);
-        status.textContent = `${visitSummaryRecords.length} source record(s) loaded.`;
-      } catch (error) {
-        status.textContent = `Could not load source records (${error.message}).`;
+    loadButton.addEventListener("click", () => { void loadRecords(); });
+    patientSelect.addEventListener("change", invalidateRecords);
+    [startDateInput, endDateInput].forEach((input) => {
+      input.addEventListener("change", () => invalidateRecords());
+    });
+    choices.addEventListener("change", (event) => {
+      if (event.target.matches("input[type='checkbox'][data-record-id]")) {
+        captureEdits();
+        clearPreview();
+        status.textContent = "记录选择已更改，请重新生成摘要。";
       }
-      event.currentTarget.value = "";
     });
 
     const generate = async () => {
       const startDate = el("visitSummaryStart").value;
       const endDate = el("visitSummaryEnd").value;
-      const selectedIds = new Set([...choices.querySelectorAll("input:checked")].map((input) => input.dataset.recordId));
-      const records = visitSummaryRecords.filter((record) => selectedIds.has(record.id));
-      if (!records.length || !startDate || !endDate) {
-        status.textContent = "Load and select source records, then choose a date range.";
+      const filters = currentFilters();
+      if (!filtersMatch(loadedFilters, filters)) {
+        status.textContent = "请先载入当前患者和日期范围的个人记录。";
         return false;
       }
-      for (const textarea of output.querySelectorAll("textarea[data-summary-section]")) {
-        visitSummaryEdits[textarea.dataset.summarySection] = textarea.value;
+      const selectedIds = new Set([...choices.querySelectorAll("input:checked")].map((input) => input.dataset.recordId));
+      const selectedRecordIds = visitSummaryRecords
+        .filter((record) => selectedIds.has(String(record.id)))
+        .map((record) => String(record.id));
+      if (!selectedRecordIds.length || !startDate || !endDate) {
+        status.textContent = "请载入并至少选择一条个人记录，再生成摘要。";
+        return false;
       }
-      status.textContent = "Generating cited sections…";
-      el("downloadVisitSummaryMarkdownBtn").disabled = true;
-      el("openVisitSummaryHtmlBtn").disabled = true;
+      captureEdits();
+      status.textContent = "正在生成就诊摘要…";
+      downloadButton.disabled = true;
+      printButton.disabled = true;
       try {
-        const response = await fetch("/api/visit-summary", {
+        const response = await fetch("/api/visit-summary/personal", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ records, start_date: startDate, end_date: endDate, edits: visitSummaryEdits })
+          body: JSON.stringify({
+            patient_id: filters.patientId,
+            selected_record_ids: selectedRecordIds,
+            start_date: startDate,
+            end_date: endDate,
+            edits: visitSummaryEdits
+          })
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
@@ -3573,12 +3673,13 @@
         if (visitSummaryHtmlUrl) URL.revokeObjectURL(visitSummaryHtmlUrl);
         visitSummaryHtmlUrl = URL.createObjectURL(new Blob([result.html], { type: "text/html;charset=utf-8" }));
         renderPacket(result);
-        el("downloadVisitSummaryMarkdownBtn").disabled = false;
-        el("openVisitSummaryHtmlBtn").disabled = false;
-        status.textContent = `Summary generated from ${result.packet.sections.reduce((count, section) => count + section.facts.length, 0)} sourced fact(s). Your notes remain separate.`;
+        downloadButton.disabled = false;
+        printButton.disabled = false;
+        const factCount = result.packet.sections.reduce((count, section) => count + section.facts.length, 0);
+        status.textContent = `摘要已生成，包含 ${factCount} 条带来源的记录内容。可在预览中补充备注。`;
         return true;
       } catch (error) {
-        status.textContent = `Could not generate summary (${error.message}).`;
+        status.textContent = `生成摘要失败：${error.message}`;
         return false;
       }
     };
@@ -3589,15 +3690,22 @@
       if (!await generate() || !visitSummaryExport) return;
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([visitSummaryExport.markdown], { type: "text/markdown;charset=utf-8" }));
-      link.download = "visit-summary.md";
+      link.download = "就诊摘要.md";
       link.click();
       URL.revokeObjectURL(link.href);
     });
     el("openVisitSummaryHtmlBtn").addEventListener("click", async () => {
-      if (!await generate()) return;
-      if (visitSummaryHtmlUrl) window.open(visitSummaryHtmlUrl, "_blank", "noopener");
+      const printWindow = window.open("about:blank", "_blank");
+      if (!printWindow) {
+        status.textContent = "浏览器阻止了新窗口，请允许此页面打开打印预览。";
+        return;
+      }
+      if (!await generate() || !visitSummaryHtmlUrl) {
+        printWindow.close();
+        return;
+      }
+      printWindow.location.href = visitSummaryHtmlUrl;
     });
-    void loadSample();
   }
 
   function initFamilyHistory() {

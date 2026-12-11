@@ -353,6 +353,14 @@ class VisitSummaryRequest(BaseModel):
     edits: dict[str, str] = Field(default_factory=dict)
 
 
+class PersonalVisitSummaryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    selected_record_ids: list[str] = Field(min_length=1, max_length=500)
+    start_date: date
+    end_date: date
+    edits: dict[str, str] = Field(default_factory=dict)
+
+
 class ReportReadRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1_000_000)
     source: str = Field(default="Uploaded report", max_length=500)
@@ -1894,6 +1902,53 @@ def create_app(
             "markdown": render_visit_summary_markdown(packet),
             "html": render_visit_summary_html(packet),
             "records": request.records,
+        }
+
+    @application.post("/api/visit-summary/personal")
+    def personal_visit_summary(
+        summary_request: PersonalVisitSummaryRequest,
+        request: Request,
+    ) -> dict:
+        """Generate from server-side records belonging to the selected patient."""
+        available_records = visit_timeline_records(summary_request.patient_id, request)
+        available_by_id = {str(record["id"]): record for record in available_records}
+        selected_ids = set(summary_request.selected_record_ids)
+        unknown_ids = selected_ids - available_by_id.keys()
+        if unknown_ids:
+            raise HTTPException(
+                status_code=422,
+                detail="部分所选记录不存在或不属于该患者，请刷新记录后重试",
+            )
+
+        try:
+            selected_records = filter_visit_timeline_records(
+                available_records,
+                selected_ids=summary_request.selected_record_ids,
+                start_date=summary_request.start_date,
+                end_date=summary_request.end_date,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if len(selected_records) != len(selected_ids):
+            raise HTTPException(
+                status_code=422,
+                detail="部分所选记录不在日期范围内，请刷新记录后重新选择",
+            )
+
+        try:
+            packet = assemble_visit_summary(
+                selected_records,
+                start_date=summary_request.start_date,
+                end_date=summary_request.end_date,
+                edits=summary_request.edits,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "packet": jsonable_encoder(packet),
+            "markdown": render_visit_summary_markdown(packet),
+            "html": render_visit_summary_html(packet),
+            "records": jsonable_encoder(selected_records),
         }
 
     def medication_record_payload(record, request: Request | None = None) -> dict:

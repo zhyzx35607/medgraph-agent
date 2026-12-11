@@ -94,9 +94,7 @@ def main() -> int:
             assert "Timolol 0.5%" in exported
             assert "Right intraocular pressure: 24 mmHg" in exported
             assert "Routine blood count" not in exported
-            assert re.search(r"user[- ]entered|patient[- ]entered", exported, re.IGNORECASE), (
-                "the edited text must be labeled separately from sourced content"
-            )
+            assert "本人补充" in exported, "本人补充内容应与来源记录分开展示"
 
         cited_targets = set(re.findall(r'href="#source-([^\"]+)"', html))
         source_ids = set(re.findall(r'id="source-([^\"]+)"', html))
@@ -104,7 +102,7 @@ def main() -> int:
         assert cited_targets <= source_ids, "every HTML source link must resolve inside the export"
         assert "2024-10-11" in markdown and "2024-10-12" in markdown
 
-    print("Visit summary smoke passed: selected dated records, edited notes, source links, and Markdown/HTML exports.")
+    print("就诊摘要冒烟验证通过：已核对所选记录、日期、本人补充、来源链接及 Markdown/HTML 导出。")
     return 0
 
 

@@ -10,6 +10,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote, urlsplit
 
 from medgraph_agent.treatment_timeline import extract_timeline
 
@@ -52,6 +53,24 @@ _PATIENT_RECORD_KINDS = {
     "treatment": "个人治疗记录",
     "symptom": "个人症状记录",
 }
+_MARKDOWN_URL_SAFE = ":/?#[]@!$&'()*+,;=%-._~"
+
+
+def _safe_source_url(value: object) -> str:
+    """Return absolute HTTP(S) source links without control or whitespace characters."""
+    url = str(value or "")
+    if not url or any(char.isspace() or ord(char) < 32 or ord(char) == 127 for char in url):
+        return ""
+    try:
+        parsed = urlsplit(url)
+        if parsed.scheme.casefold() not in {"http", "https"} or not parsed.hostname:
+            return ""
+        _ = parsed.port
+    except ValueError:
+        return ""
+    if "\\" in url:
+        return ""
+    return url
 
 
 def _record_text(record: Mapping[str, Any]) -> str:
@@ -263,13 +282,17 @@ def assemble_visit_summary(
     sources = []
     for record_id in cited_record_ids:
         record = records_by_id[record_id]
-        sources.append({
+        source = {
             "id": record_id,
             "anchor_id": _anchor_id(record_id),
             "source": str(record.get("source") or record_id),
             "date": _record_date(record.get("date")),
             "quote": _record_text(record),
-        })
+        }
+        source_url = _safe_source_url(record.get("source_url"))
+        if source_url:
+            source["source_url"] = source_url
+        sources.append(source)
 
     return {
         "title": "就诊摘要",
@@ -304,6 +327,9 @@ def discover_records(workspace_path: str | Path) -> list[dict[str, str]]:
             "source": str(data.get("source") or path.name),
             "text": str(data.get("text") or ""),
         }
+        source_url = _safe_source_url(data.get("source_url"))
+        if source_url:
+            record["source_url"] = source_url
         if record["id"] in record_ids:
             raise ValueError(f"{path}: duplicate source record ID {record['id']!r}")
         record_ids.add(record["id"])
@@ -340,6 +366,10 @@ def render_markdown(packet: Mapping[str, Any]) -> str:
                 f"### {source['source']} · {_display_date(source['date'])} <a id=\"source-{source['anchor_id']}\"></a>",
                 "",
             ))
+            source_url = _safe_source_url(source.get("source_url"))
+            if source_url:
+                markdown_url = quote(source_url, safe=_MARKDOWN_URL_SAFE)
+                lines.extend((f"[打开原始记录](<{markdown_url}>)", ""))
             lines.extend(f"> {line}" for line in str(source["quote"]).splitlines())
             lines.append("")
     else:
@@ -372,10 +402,15 @@ def render_html(packet: Mapping[str, Any]) -> str:
 
     source_html = []
     for source in packet.get("sources", []):
+        source_url = _safe_source_url(source.get("source_url"))
+        source_link = (
+            f'<p><a href="{escape(source_url, quote=True)}">打开原始记录</a></p>'
+            if source_url else ""
+        )
         source_html.append(
             f'<article id="source-{escape(str(source["anchor_id"]), quote=True)}">'
             f'<h3>{escape(str(source["source"]))} · {escape(_display_date(source["date"]))}</h3>'
-            f'<blockquote>{escape(str(source["quote"]))}</blockquote></article>'
+            f'{source_link}<blockquote>{escape(str(source["quote"]))}</blockquote></article>'
         )
     if not source_html:
         source_html.append("<p>尚未选择带来源的记录。</p>")

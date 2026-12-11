@@ -96,11 +96,86 @@ def test_patient_detail_records_keep_dates_sources_and_chronological_order():
     assert timeline["facts"][1]["text"] == "血常规：血红蛋白 120 g/L"
 
 
+def test_symptom_diary_records_remain_source_linked_timeline_facts():
+    packet = assemble_visit_summary([
+        {
+            "id": "symptom:entry-1",
+            "kind": "symptom",
+            "date": "2025-05-02T09:30:00",
+            "source": "症状日记（本人自述）",
+            "title": "头痛",
+            "summary": "程度：4/10（本人自述）；持续：30 分钟",
+        },
+    ])
+
+    timeline = next(section for section in packet["sections"] if section["id"] == "timeline_highlights")
+    fact = timeline["facts"][0]
+    assert fact["text"] == "头痛：程度：4/10（本人自述）；持续：30 分钟"
+    assert fact["kind"] == "个人症状记录"
+    assert fact["citation"]["date"] == "2025-05-02"
+    assert fact["citation"]["source"] == "症状日记（本人自述）"
+    assert packet["sources"][0]["id"] == "symptom:entry-1"
+
+
+def test_source_urls_are_carried_and_escaped_in_both_exports():
+    packet = assemble_visit_summary([
+        {
+            "id": "http-record",
+            "kind": "exam",
+            "date": "2025-05-03",
+            "source": "个人检查记录",
+            "source_url": "http://records.example/exam?id=7&view=full",
+            "title": "血常规",
+            "summary": "血红蛋白 120 g/L",
+        },
+        {
+            "id": "https-record",
+            "kind": "visit",
+            "date": "2025-05-04",
+            "source": "个人就诊记录",
+            "source_url": 'https://records.example/visit?id="8"&view=full',
+            "title": "门诊复诊",
+            "summary": "记录持续疲劳",
+        },
+    ])
+
+    sources = {source["id"]: source for source in packet["sources"]}
+    assert sources["http-record"]["source_url"] == "http://records.example/exam?id=7&view=full"
+    assert sources["https-record"]["source_url"] == 'https://records.example/visit?id="8"&view=full'
+
+    markdown = render_markdown(packet)
+    html = render_html(packet)
+    assert "[打开原始记录](<http://records.example/exam?id=7&view=full>)" in markdown
+    assert "[打开原始记录](<https://records.example/visit?id=%228%22&view=full>)" in markdown
+    assert 'href="http://records.example/exam?id=7&amp;view=full"' in html
+    assert 'href="https://records.example/visit?id=&quot;8&quot;&amp;view=full"' in html
+
+
+def test_unsafe_source_urls_are_not_included_in_packet_or_exports():
+    packet = assemble_visit_summary([
+        {
+            "id": "unsafe-record",
+            "kind": "exam",
+            "date": "2025-05-03",
+            "source": "导入检查记录",
+            "source_url": "javascript:alert(1)",
+            "title": "检查结果",
+            "summary": "原始摘要",
+        },
+    ])
+
+    assert "source_url" not in packet["sources"][0]
+    assert "javascript:" not in render_markdown(packet)
+    assert "javascript:" not in render_html(packet)
+    assert "打开原始记录" not in render_html(packet)
+
+
 def test_discovers_individual_json_source_records(tmp_path):
     record_path = tmp_path / "lab.json"
     record_path.write_text(
         '{"id":"cbc-1","kind":"lab","date":"2025-02-03",'
-        '"source":"lab.csv · row 4","text":"Hemoglobin: 12 g/dL"}',
+        '"source":"lab.csv · row 4","text":"Hemoglobin: 12 g/dL",'
+        '"source_url":"https://records.example/labs/cbc-1"}',
         encoding="utf-8",
     )
 
@@ -110,4 +185,5 @@ def test_discovers_individual_json_source_records(tmp_path):
         "date": "2025-02-03",
         "source": "lab.csv · row 4",
         "text": "Hemoglobin: 12 g/dL",
+        "source_url": "https://records.example/labs/cbc-1",
     }]

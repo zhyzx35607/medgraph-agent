@@ -1,0 +1,173 @@
+{
+  "title": "就诊摘要",
+  "start_date": "2024-10-10",
+  "end_date": "2024-10-13",
+  "sections": [
+    {
+      "id": "reason_for_visit",
+      "title": "就诊原因",
+      "facts": [
+        {
+          "text": "sudden severe right eye pain, blurred vision, and rainbow halos.",
+          "kind": "记录中的就诊原因",
+          "citation": {
+            "record_id": "emergency-note-2024-10-11",
+            "source": "2024-10-11-emergency-note.json",
+            "date": "2024-10-11",
+            "quote": "Reason for visit: sudden severe right eye pain, blurred vision, and rainbow halos.",
+            "href": "#source-emergency-note-2024-10-11-7cb874e1"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "timeline_highlights",
+      "title": "就诊时间线",
+      "facts": [
+        {
+          "text": "On 2024-10-11, the clinician documented acute angle-closure glaucoma and started eye-pressure-lowering treatment.",
+          "kind": "记录摘录",
+          "citation": {
+            "record_id": "emergency-note-2024-10-11",
+            "source": "2024-10-11-emergency-note.json",
+            "date": "2024-10-11",
+            "quote": "On 2024-10-11, the clinician documented acute angle-closure glaucoma and started eye-pressure-lowering treatment.",
+            "href": "#source-emergency-note-2024-10-11-7cb874e1"
+          }
+        },
+        {
+          "text": "On 2024-10-12, right eye pain improved while blurred vision remained.",
+          "kind": "记录摘录",
+          "citation": {
+            "record_id": "follow-up-note-2024-10-12",
+            "source": "2024-10-12-follow-up-note.json",
+            "date": "2024-10-12",
+            "quote": "On 2024-10-12, right eye pain improved while blurred vision remained.",
+            "href": "#source-follow-up-note-2024-10-12-6cb0bcfe"
+          }
+        },
+        {
+          "text": "The patient reported using the prescribed drops as directed.",
+          "kind": "记录摘录",
+          "citation": {
+            "record_id": "follow-up-note-2024-10-12",
+            "source": "2024-10-12-follow-up-note.json",
+            "date": "2024-10-12",
+            "quote": "The patient reported using the prescribed drops as directed.",
+            "href": "#source-follow-up-note-2024-10-12-6cb0bcfe"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "current_medications",
+      "title": "用药记录",
+      "facts": [
+        {
+          "text": "Timolol 0.5% ophthalmic drops, 1 drop in the right eye twice daily (active).",
+          "kind": "用药记录",
+          "citation": {
+            "record_id": "timolol-active-2024-10-11",
+            "source": "2024-10-11-timolol-medication-list.json",
+            "date": "2024-10-11",
+            "quote": "Timolol 0.5% ophthalmic drops, 1 drop in the right eye twice daily (active).",
+            "href": "#source-timolol-active-2024-10-11-33ee4a69"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "recent_results",
+      "title": "检查结果",
+      "facts": [
+        {
+          "text": "Right intraocular pressure: 24 mmHg (reference 10–21). Left intraocular pressure: 16 mmHg (reference 10–21).",
+          "kind": "检查记录",
+          "citation": {
+            "record_id": "eye-pressure-lab-2024-10-12",
+            "source": "2024-10-12-eye-pressure-lab.json",
+            "date": "2024-10-12",
+            "quote": "Right intraocular pressure: 24 mmHg (reference 10–21). Left intraocular pressure: 16 mmHg (reference 10–21).",
+            "href": "#source-eye-pressure-lab-2024-10-12-2a95976b"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "allergies",
+      "title": "过敏信息",
+      "facts": [
+        {
+          "text": "no known drug allergies documented.",
+          "kind": "记录中的过敏信息",
+          "citation": {
+            "record_id": "emergency-note-2024-10-11",
+            "source": "2024-10-11-emergency-note.json",
+            "date": "2024-10-11",
+            "quote": "Allergies: no known drug allergies documented.",
+            "href": "#source-emergency-note-2024-10-11-7cb874e1"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "relevant_history",
+      "title": "相关病史",
+      "facts": [
+        {
+          "text": "no prior glaucoma documented.",
+          "kind": "记录中的相关病史",
+          "citation": {
+            "record_id": "emergency-note-2024-10-11",
+            "source": "2024-10-11-emergency-note.json",
+            "date": "2024-10-11",
+            "quote": "Relevant history: no prior glaucoma documented.",
+            "href": "#source-emergency-note-2024-10-11-7cb874e1"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "questions",
+      "title": "想咨询的问题",
+      "facts": [],
+      "user_notes": ""
+    }
+  ],
+  "sources": [
+    {
+      "id": "emergency-note-2024-10-11",
+      "anchor_id": "emergency-note-2024-10-11-7cb874e1",
+      "source": "2024-10-11-emergency-note.json",
+      "date": "2024-10-11",
+      "quote": "Reason for visit: sudden severe right eye pain, blurred vision, and rainbow halos.\nAllergies: no known drug allergies documented.\nRelevant history: no prior glaucoma documented.\nOn 2024-10-11, the clinician documented acute angle-closure glaucoma and started eye-pressure-lowering treatment."
+    },
+    {
+      "id": "follow-up-note-2024-10-12",
+      "anchor_id": "follow-up-note-2024-10-12-6cb0bcfe",
+      "source": "2024-10-12-follow-up-note.json",
+      "date": "2024-10-12",
+      "quote": "On 2024-10-12, right eye pain improved while blurred vision remained. The patient reported using the prescribed drops as directed."
+    },
+    {
+      "id": "timolol-active-2024-10-11",
+      "anchor_id": "timolol-active-2024-10-11-33ee4a69",
+      "source": "2024-10-11-timolol-medication-list.json",
+      "date": "2024-10-11",
+      "quote": "Timolol 0.5% ophthalmic drops, 1 drop in the right eye twice daily (active)."
+    },
+    {
+      "id": "eye-pressure-lab-2024-10-12",
+      "anchor_id": "eye-pressure-lab-2024-10-12-2a95976b",
+      "source": "2024-10-12-eye-pressure-lab.json",
+      "date": "2024-10-12",
+      "quote": "Right intraocular pressure: 24 mmHg (reference 10–21). Left intraocular pressure: 16 mmHg (reference 10–21)."
+    }
+  ]
+}

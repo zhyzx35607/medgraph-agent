@@ -38,6 +38,7 @@ def test_fixture_visit_summary_round_trips_citations_and_user_notes():
 
 def test_personal_records_generate_an_editable_print_preview(tmp_path):
     patient_id = "demo-linlan"
+    other_patient_id = "demo-zhoucen"
     start_date = "2026-05-01"
     end_date = "2026-05-03"
 
@@ -77,6 +78,19 @@ def test_personal_records_generate_an_editable_print_preview(tmp_path):
             assert response.status_code == 200
             created.append(response.json()["entry"])
 
+        other_patient_record = client.post(
+            "/api/visit-timeline/entries",
+            json={
+                "patient_id": other_patient_id,
+                "date": "2026-05-02",
+                "kind": "exam",
+                "title": "另一位患者的记录",
+                "institution": "烟测市第二医院",
+                "summary": "不能进入当前患者的摘要",
+            },
+        )
+        assert other_patient_record.status_code == 200
+
         listing = client.get(
             "/api/visit-timeline",
             params={
@@ -93,16 +107,38 @@ def test_personal_records_generate_an_editable_print_preview(tmp_path):
         assert all(record["id"] != f"personal:{created[1]['id']}" for record in records)
 
         response = client.post(
-            "/api/visit-summary",
+            "/api/visit-summary/personal",
             json={
-                "records": [selected],
+                "patient_id": patient_id,
+                "selected_record_ids": [selected["id"]],
                 "start_date": start_date,
                 "end_date": end_date,
                 "edits": {"reason_for_visit": "请医生核对复查安排。"},
             },
         )
+        foreign_record_id = f"personal:{other_patient_record.json()['entry']['id']}"
+        cross_patient = client.post(
+            "/api/visit-summary/personal",
+            json={
+                "patient_id": patient_id,
+                "selected_record_ids": [foreign_record_id],
+                "start_date": start_date,
+                "end_date": end_date,
+            },
+        )
+        outside_range = client.post(
+            "/api/visit-summary/personal",
+            json={
+                "patient_id": patient_id,
+                "selected_record_ids": [selected["id"]],
+                "start_date": start_date,
+                "end_date": "2026-05-01",
+            },
+        )
 
     assert response.status_code == 200
+    assert cross_patient.status_code == 422
+    assert outside_range.status_code == 422
     result = response.json()
     facts = [
         fact
@@ -117,3 +153,6 @@ def test_personal_records_generate_an_editable_print_preview(tmp_path):
     assert "请医生核对复查安排。" in result["html"]
     assert "window.print()" in result["html"]
     assert "烟测市第一医院 · 2026-05-02" in result["html"]
+    assert result["records"][0]["id"] == selected["id"]
+    assert result["records"][0]["date"] == "2026-05-02"
+    assert result["records"][0]["source"] == "烟测市第一医院"

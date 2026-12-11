@@ -272,19 +272,37 @@ try {
       const button = document.querySelector(${JSON.stringify(selector)});
       if (!button) return null;
       button.scrollIntoView({ block: 'center', behavior: 'instant' });
-      return new Promise((resolve) => requestAnimationFrame(() => {
-        const rect = button.getBoundingClientRect();
-        const x = rect.x + rect.width / 2;
-        const y = rect.y + rect.height / 2;
-        const hit = document.elementFromPoint(x, y);
-        resolve({
-          x,
-          y,
-          visible: rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight,
-          hitButton: hit === button || button.contains(hit),
-          hitTarget: hit ? hit.tagName.toLowerCase() + "#" + hit.id + "." + hit.className : null,
-        });
-      }));
+      return new Promise((resolve) => {
+        let previousRect;
+        let stableFrames = 0;
+        const deadline = performance.now() + 8000;
+        const sample = () => {
+          const rect = button.getBoundingClientRect();
+          const x = rect.x + rect.width / 2;
+          const y = rect.y + rect.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          const point = {
+            x,
+            y,
+            visible: rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight,
+            hitButton: hit === button || button.contains(hit),
+            hitTarget: hit ? hit.tagName.toLowerCase() + "#" + hit.id + "." + hit.className : null,
+            top: rect.top,
+            bottom: rect.bottom,
+            scrollY: window.scrollY,
+          };
+          const settled = previousRect
+            && Math.abs(rect.top - previousRect.top) < 0.5
+            && Math.abs(rect.left - previousRect.left) < 0.5;
+          stableFrames = point.visible && point.hitButton && settled ? stableFrames + 1 : 0;
+          if (stableFrames >= 3 || performance.now() >= deadline) resolve(point);
+          else {
+            previousRect = rect;
+            requestAnimationFrame(sample);
+          }
+        };
+        requestAnimationFrame(sample);
+      });
     })()`, pageSession);
     if (!buttonPoint?.visible || !buttonPoint.hitButton) {
       throw new Error(`${description}当前不可点击：${JSON.stringify(buttonPoint)}`);
@@ -364,7 +382,8 @@ try {
   const checklistPrint = await devtools.evaluate(`(() => {
     const days = [...document.querySelectorAll('tbody tr.day-heading')]
       .map((row) => row.innerText.trim());
-    const rows = [...document.querySelectorAll('tbody tr:not(.day-heading)')];
+    const rows = [...document.querySelectorAll('tbody tr:not(.day-heading)')]
+      .filter((row) => row.cells[1]?.textContent.trim() === ${JSON.stringify(synthetic.name)});
     const times = Object.fromEntries(${JSON.stringify(dailyTimes)}.map((time) => [
       time, rows.filter((row) => row.cells[0]?.textContent.trim() === time).length,
     ]));
@@ -398,35 +417,7 @@ try {
   const openPrintPage = async () => {
     const beforeTargets = await devtools.send("Target.getTargets");
     await devtools.send("Target.activateTarget", { targetId });
-    const buttonPoint = await devtools.evaluate(`(() => {
-      const button = document.querySelector('#printPersonalMedicationBtn');
-      button.scrollIntoView({ block: 'center', behavior: 'instant' });
-      return new Promise((resolve) => requestAnimationFrame(() => {
-        const rect = button.getBoundingClientRect();
-        const x = rect.x + rect.width / 2;
-        const y = rect.y + rect.height / 2;
-        const hit = document.elementFromPoint(x, y);
-        resolve({
-          x,
-          y,
-          visible: rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight,
-          hitButton: hit === button || button.contains(hit),
-          hitTarget: hit ? hit.tagName.toLowerCase() + "#" + hit.id + "." + hit.className : null,
-        });
-      }));
-    })()`, pageSession);
-    if (!buttonPoint.visible || !buttonPoint.hitButton) {
-      throw new Error(`打印按钮当前不可点击：${JSON.stringify(buttonPoint)}`);
-    }
-    await devtools.send("Input.dispatchMouseEvent", {
-      type: "mouseMoved", x: buttonPoint.x, y: buttonPoint.y,
-    }, pageSession);
-    await devtools.send("Input.dispatchMouseEvent", {
-      type: "mousePressed", x: buttonPoint.x, y: buttonPoint.y, button: "left", clickCount: 1,
-    }, pageSession);
-    await devtools.send("Input.dispatchMouseEvent", {
-      type: "mouseReleased", x: buttonPoint.x, y: buttonPoint.y, button: "left", clickCount: 1,
-    }, pageSession);
+    const buttonPoint = await clickPageButton("#printPersonalMedicationBtn", "打印就诊携带页");
 
     let target;
     const popupDeadline = Date.now() + 10000;
@@ -466,21 +457,25 @@ try {
 
   await devtools.evaluate(`document.querySelector('.personal-medication-deactivate').click()`, pageSession);
   await devtools.waitFor(
-    `document.querySelector('#personalMedicationStatus').textContent.includes('记录已停用') && document.querySelector('.personal-medication-card')?.innerText.includes('已停用') && !document.querySelector('.personal-medication-deactivate')`,
+    `document.querySelector('#personalMedicationStatus').textContent.includes('记录已停用') && document.querySelector('.personal-medication-group[aria-label="历史用药"] .personal-medication-card')?.innerText.includes(${JSON.stringify(synthetic.name)}) && !document.querySelector('.personal-medication-deactivate')`,
     pageSession, "通过工作台停用记录并查看停用状态",
   );
 
   ({ target: printTarget, session: printSession } = await openPrintPage());
   await devtools.waitFor(
-    `document.readyState === 'complete' && document.body.innerText.includes('暂无正在使用的用药记录') && !document.body.innerText.includes(${JSON.stringify(synthetic.name)})`,
-    printSession, "停用后打印摘要不再列出该记录",
+    `document.readyState === 'complete' && document.querySelector('h2')?.innerText === '当前用药' && document.querySelector('h2')?.nextElementSibling?.innerText === '暂无记录' && [...document.querySelectorAll('h2')].some((heading) => heading.innerText === '历史用药' && heading.nextElementSibling?.innerText.includes(${JSON.stringify(synthetic.name)}))`,
+    printSession, "停用后打印摘要将记录保留在历史用药中",
   );
+  const stoppedPrintText = await devtools.evaluate("document.body.innerText", printSession);
+  for (const value of [synthetic.name, edited.dose, synthetic.frequency, edited.notes]) {
+    if (!stoppedPrintText.includes(value)) throw new Error(`停用后的打印摘要缺少历史记录内容：${value}`);
+  }
   await devtools.send("Target.closeTarget", { targetId: printTarget.targetId });
 
   const rawPrintResponse = await fetch(`${baseUrl}/api/medication-list/print?patient_id=demo-linlan`);
   const html = await rawPrintResponse.text();
-  if (!rawPrintResponse.ok || !html.includes("@media print") || html.includes(synthetic.name)
-    || !html.includes("暂无正在使用的用药记录")) throw new Error("停用后的打印页面内容或打印样式不正确");
+  if (!rawPrintResponse.ok || !html.includes("@media print") || !html.includes(synthetic.name)
+    || !html.includes("暂无记录")) throw new Error("停用后的打印页面未同时展示空当前清单和历史记录");
 
   const deleteClick = devtools.evaluate("document.querySelector('.personal-medication-delete').click()", pageSession);
   await devtools.waitForEvent("Page.javascriptDialogOpening", pageSession, "永久删除确认框");
@@ -494,8 +489,12 @@ try {
   if (!remaining.entries || remaining.entries.length !== 0) throw new Error("永久删除后 API 仍返回用药记录");
   const deletedPrint = await fetch(`${baseUrl}/api/medication-list/print?patient_id=demo-linlan`);
   const deletedHtml = await deletedPrint.text();
+  const emptyCurrentSection = '<h2>当前用药</h2><p class="empty">暂无记录</p>';
+  const emptyHistorySection = '<h2>历史用药</h2><p class="empty">暂无记录</p>';
   if (!deletedPrint.ok || deletedHtml.includes(synthetic.name)
-    || !deletedHtml.includes("暂无正在使用的用药记录")) throw new Error("永久删除后的打印摘要仍包含该记录");
+    || !deletedHtml.includes(emptyCurrentSection) || !deletedHtml.includes(emptyHistorySection)) {
+    throw new Error("永久删除后的打印摘要未分别显示空的当前和历史用药区");
+  }
 
   console.log("真实浏览器冒烟验证通过：新增与保存、重启后查看、界面编辑、打印摘要与 PDF、停用及确认永久删除均正常。");
   console.log(`验证环境：${version.Browser}；测试记录使用虚构患者 demo-linlan 和临时 SQLite 存储。`);

@@ -236,6 +236,7 @@ class MedicationListStore:
             if not current["active"]:
                 return current
             timestamp = _now()
+            # Preserve a stop date the user entered; use today only when it is blank.
             stopped_on = current["end_date"] or datetime.now().date().isoformat()
             connection.execute(
                 """UPDATE medication_list_entries SET active = 0, end_date = ?, updated_at = ?

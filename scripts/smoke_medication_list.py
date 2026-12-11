@@ -203,14 +203,23 @@ def main() -> int:
                 method="POST",
             )["entry"]
             assert deactivated["active"] is False, "用药记录未停用"
+
+            # Verify persistence across an actual application restart after stopping.
+            _stop_server(process)
+            process = start_server()
+            _wait_until_ready(base_url, process)
+
             all_entries = _json(base_url, f"/api/medication-list?{query}")["entries"]
             active_entries = _json(base_url, f"/api/medication-list?{query}&active_only=true")["entries"]
             assert len(all_entries) == 2 and all(not entry["active"] for entry in all_entries), "停用记录未保留在历史清单中"
             assert not active_entries, "已停用记录仍显示为正在使用"
+            stopped_entry = next(entry for entry in all_entries if entry["id"] == created["id"])
+            assert stopped_entry["end_date"] == deactivated["end_date"], "重启后未保留停用日期"
             _, _, history_print = _request(base_url, f"/api/medication-list/print?{query}")
             printed_history = history_print.decode("utf-8")
             assert sample["medication_name"] in printed_history
             assert historical_sample["medication_name"] in printed_history
+            assert deactivated["end_date"] in printed_history, "打印页未显示停用日期"
         finally:
             _stop_server(process)
 

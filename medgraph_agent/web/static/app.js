@@ -974,19 +974,22 @@
 
     const renderEntries = () => {
       const filter = el("personalMedicationStatusFilter").value;
-      const visibleEntries = entries.filter((entry) => {
-        if (filter === "active") return Boolean(entry.active);
-        if (filter === "history") return !entry.active;
-        return true;
-      });
-      if (!visibleEntries.length) {
-        const message = entries.length
-          ? (filter === "active" ? "暂无当前用药记录。" : "暂无历史用药记录。")
-          : "暂无用药记录，可在上方新增。";
+      if (!entries.length) {
+        const message = "暂无用药记录，可在上方新增。";
         list.innerHTML = `<p class='empty-hint'>${message}</p>`;
         return;
       }
-      list.innerHTML = visibleEntries.map((entry) => {
+      const activeEntries = entries.filter((entry) => Boolean(entry.active));
+      const historyEntries = entries.filter((entry) => !entry.active);
+      const groups = filter === "all"
+        ? [
+          { title: "当前用药", entries: activeEntries, emptyText: "暂无当前用药记录。" },
+          { title: "历史用药", entries: historyEntries, emptyText: "暂无历史用药记录。" }
+        ]
+        : filter === "active"
+          ? [{ title: "当前用药", entries: activeEntries, emptyText: "暂无当前用药记录。" }]
+          : [{ title: "历史用药", entries: historyEntries, emptyText: "暂无历史用药记录。" }];
+      const renderCard = (entry) => {
         const id = escapeText(entry.id || "");
         const active = Boolean(entry.active);
         const updatedAt = String(entry.updated_at || "").replace("T", " ");
@@ -1009,7 +1012,15 @@
             <button type="button" class="btn-secondary personal-medication-delete" data-entry-id="${id}">永久删除</button>
           </div>
         </article>`;
-      }).join("");
+      };
+      list.innerHTML = groups.map((group) => `
+        <section class="personal-medication-group" aria-label="${group.title}">
+          <h3>${group.title}<span>${group.entries.length} 条</span></h3>
+          <div class="personal-medication-group-list">
+            ${group.entries.length ? group.entries.map(renderCard).join("") : `<p class="empty-hint">${group.emptyText}</p>`}
+          </div>
+        </section>
+      `).join("");
 
       list.querySelectorAll(".personal-medication-create-checklist-plan").forEach((button) => {
         button.addEventListener("click", () => {

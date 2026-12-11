@@ -533,13 +533,13 @@
 
       <details id="personalMedicationPanel" class="panel medication-checklist-panel" open>
         <summary>个人用药清单</summary>
-        <p class="medication-checklist-notice">填写药名、用法、开始日期和个人备注，已停用的药物可保留为历史记录。清单只整理您录入的信息，不提供诊断或用药建议。</p>
+        <p class="medication-checklist-notice">填写药品名称、用法 / 剂量、使用时间、起止日期和备注；停用记录会保留在历史清单中。这里仅整理您录入的信息，不提供诊断或用药建议。</p>
         <div class="medication-checklist-controls">
           <label>患者<select id="personalMedicationPatient"><option value="">正在加载患者…</option></select></label>
           <label>显示<select id="personalMedicationStatusFilter"><option value="all">当前与历史</option><option value="active">当前用药</option><option value="history">历史用药</option></select></label>
           <button id="loadPersonalMedicationBtn" type="button" class="btn-primary">查看记录</button>
           <button id="personalMedicationCreateChecklistPlanBtn" type="button" class="btn-secondary">为当前患者建立服药计划</button>
-          <button id="printPersonalMedicationBtn" type="button" class="btn-secondary">打印就诊用药摘要</button>
+          <button id="printPersonalMedicationBtn" type="button" class="btn-secondary">打印就诊携带页</button>
         </div>
         <p id="personalMedicationStatus" class="meta-text" role="status" aria-live="polite"></p>
         <form id="personalMedicationForm" class="checklist-plan-form">

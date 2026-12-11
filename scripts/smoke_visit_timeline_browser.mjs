@@ -245,7 +245,7 @@ try {
   const pageSession = await devtools.attach(targetId);
   await devtools.send("Page.navigate", { url: `${baseUrl}/` }, pageSession);
   await devtools.waitFor(
-    `document.readyState === 'complete' && document.querySelector('#visitTimelinePatient option[value="${patientId}"]')`,
+    `document.readyState === 'complete' && Boolean(document.querySelector('#visitTimelinePatient option[value="${patientId}"]'))`,
     pageSession, "虚构患者加载到时间线筛选器",
   );
 
@@ -294,6 +294,11 @@ try {
     summaryChoices.some((choice) => choice.label.includes(entry.date) && choice.label.includes(entry.title)))) {
     throw new Error(`摘要未显示真实个人记录或日期：${JSON.stringify(summaryChoices)}`);
   }
+  for (const title of ["浏览器烟测虚构血红蛋白", "浏览器烟测虚构头痛"]) {
+    if (!summaryChoices.some((choice) => choice.label.includes(title))) {
+      throw new Error(`摘要候选记录未显示时间线记录：${title}`);
+    }
+  }
   await devtools.evaluate(`(() => {
     const start = document.querySelector('#visitSummaryStart');
     const end = document.querySelector('#visitSummaryEnd');
@@ -313,21 +318,33 @@ try {
   }))`, pageSession);
   if (!personalEntries.slice(0, 3).every((entry) =>
     marchChoices.some((choice) => choice.label.includes(entry.date) && choice.label.includes(entry.title)))
-    || marchChoices.some((choice) => choice.label.includes("浏览器烟测范围外个人记录"))) {
+    || marchChoices.some((choice) => choice.label.includes("浏览器烟测范围外个人记录"))
+    || !marchChoices.some((choice) => choice.label.includes("浏览器烟测虚构血红蛋白"))
+    || !marchChoices.some((choice) => choice.label.includes("浏览器烟测虚构头痛"))) {
     throw new Error(`摘要候选记录未按三月日期范围筛选：${JSON.stringify(marchChoices)}`);
   }
   await devtools.evaluate(`(() => {
     const choices = Array.from(document.querySelectorAll('#visitSummaryRecordChoices .visit-summary-record-choice input[data-record-id]'));
     for (const input of choices) {
-      const text = input.parentElement.innerText;
-      input.checked = text.includes('浏览器烟测个人复诊') || text.includes('浏览器烟测个人治疗');
+      input.checked = input.dataset.recordId.startsWith('lab:') || input.dataset.recordId.startsWith('symptom:');
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }
   })()`, pageSession);
-  const expectedSummaryCitations = [
-    "虚构社区医院 · 2024-03-08",
-    "虚构社区医院 · 2024-03-12",
-  ];
+  const selectedTimelineChoices = await devtools.evaluate(`Array.from(document.querySelectorAll('#visitSummaryRecordChoices .visit-summary-record-choice input[data-record-id]:checked')).map((input) => ({
+    id: input.dataset.recordId,
+    label: input.parentElement.innerText.trim(),
+  }))`, pageSession);
+  if (selectedTimelineChoices.length !== 2
+    || !selectedTimelineChoices.some((choice) => choice.id.startsWith("lab:"))
+    || !selectedTimelineChoices.some((choice) => choice.id.startsWith("symptom:"))) {
+    throw new Error(`摘要没有选择检验和症状时间线记录 ID：${JSON.stringify(selectedTimelineChoices)}`);
+  }
+  const expectedSummaryCitations = selectedTimelineChoices.map((choice) => {
+    const date = choice.label.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+    const source = choice.label.match(/来源：([^\n]+)/)?.[1];
+    if (!date || !source) throw new Error(`摘要候选记录缺少日期或来源：${JSON.stringify(choice)}`);
+    return `${source} · ${date}`;
+  });
   await clickSelector(devtools, pageSession, "#buildVisitSummaryBtn");
   await devtools.waitFor(
     `document.querySelector('#visitSummaryStatus').textContent.includes('摘要已生成')`,
@@ -337,10 +354,10 @@ try {
     text: document.querySelector('#visitSummaryOutput').innerText,
     citations: Array.from(document.querySelectorAll('#visitSummaryOutput .visit-summary-citation a')).map((link) => link.innerText),
   })`, pageSession);
-  for (const expected of ["浏览器烟测个人复诊", "复诊摘要", "浏览器烟测个人治疗", "治疗摘要", "2024-03-08", "2024-03-12"]) {
+  for (const expected of ["浏览器烟测虚构血红蛋白", "结果：13.4 g/dL", "浏览器烟测虚构头痛", "浏览器烟测虚构症状原文", "2024-03-12", "2024-03-19"]) {
     if (!summaryPreview.text.includes(expected)) throw new Error(`摘要预览缺少所选个人记录或日期：${expected}`);
   }
-  for (const excluded of ["浏览器烟测个人检查", "浏览器烟测范围外个人记录", "2024-04-02"]) {
+  for (const excluded of ["浏览器烟测个人复诊", "浏览器烟测个人检查", "浏览器烟测个人治疗", "浏览器烟测范围外个人记录", "2024-04-02"]) {
     if (summaryPreview.text.includes(excluded)) throw new Error(`摘要预览包含未选或范围外记录：${excluded}`);
   }
   for (const citation of expectedSummaryCitations) {
@@ -362,7 +379,7 @@ try {
     summaryPrintPage.sessionId, "打开包含本人编辑内容的打印预览",
   );
   const summaryPrintText = await devtools.evaluate("document.body.innerText", summaryPrintPage.sessionId);
-  for (const expected of ["2024-03-08", "2024-03-12", "虚构社区医院", "浏览器烟测个人复诊", "浏览器烟测个人治疗", "烟测编辑的就诊补充"]) {
+  for (const expected of ["2024-03-12", "2024-03-19", "浏览器烟测虚构血红蛋白", "浏览器烟测虚构头痛", "烟测编辑的就诊补充"]) {
     if (!summaryPrintText.includes(expected)) throw new Error(`打印预览缺少摘要日期、来源或编辑内容：${expected}`);
   }
   if (summaryPrintText.includes("浏览器烟测个人检查") || summaryPrintText.includes("范围外个人记录")) {
@@ -485,6 +502,75 @@ try {
     sourceTargetIds.pop();
   }
 
+  const selectedTimelineRecordIds = await devtools.evaluate(`(() => {
+    const choices = Array.from(document.querySelectorAll('#visitTimelineRecords .visit-timeline-record-select'));
+    choices.forEach((input) => { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); });
+    return choices.map((input) => input.dataset.recordId);
+  })()`, pageSession);
+  if (selectedTimelineRecordIds.length !== 2
+    || !selectedTimelineRecordIds.some((id) => id.startsWith("lab:"))
+    || !selectedTimelineRecordIds.some((id) => id.startsWith("symptom:"))) {
+    throw new Error(`时间线没有选中检验和症状记录：${JSON.stringify(selectedTimelineRecordIds)}`);
+  }
+  await clickSelector(devtools, pageSession, "#addVisitTimelineToSummaryBtn");
+  await devtools.waitFor(
+    `document.querySelector('#visitSummaryStatus').textContent.includes('来自健康时间线的记录')`,
+    pageSession, "从时间线所选记录载入就诊摘要",
+  );
+  const summarySelectionFromTimeline = await devtools.evaluate(`({
+    patient: document.querySelector('#visitTimelinePatient').value,
+    startDate: document.querySelector('#visitSummaryStart').value,
+    endDate: document.querySelector('#visitSummaryEnd').value,
+    checked: Array.from(document.querySelectorAll('#visitSummaryRecordChoices input[data-record-id]:checked')).map((input) => input.dataset.recordId),
+    status: document.querySelector('#visitSummaryStatus').textContent
+  })`, pageSession);
+  if (summarySelectionFromTimeline.patient !== patientId
+    || summarySelectionFromTimeline.startDate !== "2024-03-01"
+    || summarySelectionFromTimeline.endDate !== "2024-03-31"
+    || summarySelectionFromTimeline.checked.length !== selectedTimelineRecordIds.length
+    || !selectedTimelineRecordIds.every((id) => summarySelectionFromTimeline.checked.includes(id))) {
+    throw new Error(`时间线所选记录未准确带入摘要：${JSON.stringify(summarySelectionFromTimeline)}`);
+  }
+  await devtools.evaluate("document.querySelector('#buildVisitSummaryBtn').click()", pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#visitSummaryStatus').textContent.includes('摘要已生成')`,
+    pageSession, "生成包含时间线所选记录的就诊摘要",
+  );
+  const timelineSummary = await devtools.evaluate(`({
+    text: document.querySelector('#visitSummaryOutput').innerText,
+    citations: Array.from(document.querySelectorAll('#visitSummaryOutput .visit-summary-citation a')).map((link) => link.innerText)
+  })`, pageSession);
+  for (const expected of ["浏览器烟测虚构血红蛋白", "结果：13.4 g/dL", "浏览器烟测虚构头痛", "浏览器烟测虚构症状原文"]) {
+    if (!timelineSummary.text.includes(expected)) throw new Error(`时间线摘要缺少所选记录：${expected}`);
+  }
+  for (const excluded of ["浏览器烟测个人复诊", "浏览器烟测个人检查", "浏览器烟测个人治疗", "浏览器烟测范围外个人记录"]) {
+    if (timelineSummary.text.includes(excluded)) throw new Error(`时间线摘要包含未选记录：${excluded}`);
+  }
+  for (const choice of summaryChoices.filter((item) => selectedTimelineRecordIds.includes(item.id))) {
+    const date = choice.label.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+    const source = choice.label.match(/来源：([^\n]+)/)?.[1];
+    const citation = `${source} · ${date}`;
+    if (!date || !source || !timelineSummary.citations.includes(citation)) {
+      throw new Error(`时间线摘要未保留所选记录来源：${JSON.stringify(choice)}`);
+    }
+  }
+  const previousTimelineSummaryPrint = await devtools.send("Target.getTargets");
+  const previousTimelineSummaryIds = new Set(previousTimelineSummaryPrint.targetInfos.map((target) => target.targetId));
+  await clickSelector(devtools, pageSession, "#openVisitSummaryHtmlBtn");
+  const timelineSummaryPrint = await waitForNewPage(devtools, previousTimelineSummaryIds, "blob:");
+  sourceTargetIds.push(timelineSummaryPrint.target.targetId);
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.body.innerText.includes('浏览器烟测虚构头痛')`,
+    timelineSummaryPrint.sessionId, "打开由时间线选择记录生成的摘要打印预览",
+  );
+  const timelineSummaryPrintText = await devtools.evaluate("document.body.innerText", timelineSummaryPrint.sessionId);
+  if (!timelineSummaryPrintText.includes("浏览器烟测虚构血红蛋白")
+    || timelineSummaryPrintText.includes("浏览器烟测个人检查")) {
+    throw new Error("时间线摘要打印预览未保留所选记录或混入未选记录");
+  }
+  await devtools.send("Target.closeTarget", { targetId: timelineSummaryPrint.target.targetId });
+  sourceTargetIds.pop();
+
   await devtools.evaluate(`(() => {
     const choices = Array.from(document.querySelectorAll('#visitTimelineRecords .visit-timeline-record-select'));
     choices.forEach((input) => { input.checked = false; input.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -513,7 +599,7 @@ try {
     if (!printText.includes(value)) throw new Error(`打印预览缺少日期、检验项目或结果：${value}`);
   }
   const printedSources = await devtools.evaluate(`Array.from(document.querySelectorAll('a[href]'))
-    .map((link) => link.getAttribute('href'))`, printPage.sessionId);
+    .map((link) => new URL(link.getAttribute('href'), location.origin).pathname)`, printPage.sessionId);
   if (!printedSources.length || !printedSources[0].startsWith("/api/")) {
     throw new Error(`打印预览没有保留原始记录来源链接：${JSON.stringify(printedSources)}`);
   }

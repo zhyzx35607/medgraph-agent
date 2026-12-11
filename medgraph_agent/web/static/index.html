@@ -31,7 +31,7 @@
       <a href="#labResultTrendPanel" class="btn-secondary">化验指标趋势</a>
       <a href="#healthMetricTrendPanel" class="btn-secondary">个人指标趋势</a>
       <a href="#visitQuestionListPanel" class="btn-secondary">就诊提问单</a>
-      <a href="#visitTimelinePanel" class="btn-secondary">就诊时间线</a>
+      <a href="#visitTimelinePanel" class="btn-secondary">健康时间线</a>
       <a href="#medicationTimelinePanel" class="btn-secondary">用药时间线</a>
       <a href="#familyHistoryPanel" class="btn-secondary">家族史</a>
       <button type="button" id="openEvidenceTableBtn" class="btn-secondary">论文证据对照表</button>
@@ -230,8 +230,8 @@
 
       <section id="visitTimelinePanel" class="panel visit-timeline-panel" aria-labelledby="visitTimelineTitle">
         <div class="panel-header">
-          <h2 id="visitTimelineTitle">就诊时间线</h2>
-          <span class="meta-text">按日期整理已保存的个人记录</span>
+          <h2 id="visitTimelineTitle">健康时间线</h2>
+          <span class="meta-text">按日期浏览已保存的个人健康记录</span>
         </div>
         <section class="personal-visit-records" aria-labelledby="personalVisitRecordsTitle">
           <div class="personal-visit-records-header">
@@ -310,19 +310,23 @@
             </div>
           </dialog>
         </section>
-        <p class="visit-timeline-notice">选择患者、日期范围和记录类型，勾选要带去就诊的条目。就诊准备记录来自已保存的提问单，来源链接可打开对应原始记录。</p>
+        <p class="visit-timeline-notice">按日期和类型浏览检查、症状、用药及就诊资料。此时间线仅整理个人记录，不提供诊断或治疗建议；来源链接可打开原始记录。</p>
         <div class="visit-timeline-controls">
           <label>开始日期<input id="visitTimelineStartDate" type="date" required></label>
           <label>结束日期<input id="visitTimelineEndDate" type="date" required></label>
           <button id="loadVisitTimelineBtn" type="button" class="btn-primary">查看记录</button>
+          <button id="addVisitTimelineToSummaryBtn" type="button" class="btn-secondary" disabled>加入就诊摘要</button>
           <button id="printVisitTimelineBtn" type="button" class="btn-secondary" disabled>打印所选记录</button>
         </div>
         <fieldset class="visit-timeline-types">
           <legend>记录类型</legend>
-          <label><input type="checkbox" name="visitTimelineKind" value="visit" checked> 就诊准备（提问单）</label>
+          <label><input type="checkbox" name="visitTimelineKind" value="visit" checked> 就诊与提问单</label>
+          <label><input type="checkbox" name="visitTimelineKind" value="exam" checked> 检查</label>
+          <label><input type="checkbox" name="visitTimelineKind" value="treatment" checked> 治疗</label>
           <label><input type="checkbox" name="visitTimelineKind" value="lab" checked> 检验</label>
           <label><input type="checkbox" name="visitTimelineKind" value="medication" checked> 用药</label>
           <label><input type="checkbox" name="visitTimelineKind" value="symptom" checked> 症状日记</label>
+          <label><input type="checkbox" name="visitTimelineKind" value="metric" checked> 健康指标</label>
           <label class="visit-timeline-select-all"><input id="visitTimelineSelectAll" type="checkbox" checked> 全选当前结果</label>
         </fieldset>
         <p id="visitTimelineStatus" class="meta-text" role="status" aria-live="polite"></p>

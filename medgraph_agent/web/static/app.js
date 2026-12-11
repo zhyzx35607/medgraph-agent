@@ -2202,8 +2202,17 @@
     const status = el("visitTimelineStatus");
     const recordsContainer = el("visitTimelineRecords");
     const printButton = el("printVisitTimelineBtn");
+    const summaryButton = el("addVisitTimelineToSummaryBtn");
     const selectAll = el("visitTimelineSelectAll");
-    const kindLabels = { visit: "就诊准备（提问单）", lab: "检验", medication: "用药", symptom: "症状日记" };
+    const kindLabels = {
+      visit: "就诊与提问单",
+      exam: "检查",
+      treatment: "治疗",
+      lab: "检验",
+      medication: "用药",
+      symptom: "症状日记",
+      metric: "健康指标"
+    };
     let loadedFilters = null;
 
     const selectedKinds = () => Array.from(document.querySelectorAll("input[name='visitTimelineKind']:checked"))
@@ -2228,6 +2237,7 @@
       loadedFilters = null;
       recordsContainer.innerHTML = "";
       printButton.disabled = true;
+      summaryButton.disabled = true;
       selectAll.checked = false;
       selectAll.indeterminate = false;
       status.textContent = "筛选条件已改变，请重新查看记录。";
@@ -2237,6 +2247,7 @@
       const choices = Array.from(recordsContainer.querySelectorAll(".visit-timeline-record-select"));
       const selectedCount = choices.filter((input) => input.checked).length;
       printButton.disabled = selectedCount === 0 || !filtersMatch(loadedFilters, currentFilters());
+      summaryButton.disabled = selectedCount === 0 || !filtersMatch(loadedFilters, currentFilters());
       selectAll.checked = choices.length > 0 && selectedCount === choices.length;
       selectAll.indeterminate = selectedCount > 0 && selectedCount < choices.length;
       if (choices.length) status.textContent = `当前显示 ${choices.length} 条记录，已选择 ${selectedCount} 条。`;
@@ -2247,6 +2258,7 @@
       if (!sortedRecords.length) {
         recordsContainer.innerHTML = "<p class='visit-timeline-empty'>此患者在所选日期和记录类型下没有记录。</p>";
         printButton.disabled = true;
+        summaryButton.disabled = true;
         selectAll.checked = false;
         selectAll.indeterminate = false;
         return;
@@ -2282,7 +2294,7 @@
                 ? `<a href="${escapeText(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeText(source)} · 查看原始记录</a>`
                 : `<span>${escapeText(source)}</span>`;
               return `<article class="visit-timeline-record">
-                <label class="visit-timeline-record-choice"><input class="visit-timeline-record-select" type="checkbox" data-record-id="${escapeText(id)}" checked><span>纳入打印</span></label>
+                <label class="visit-timeline-record-choice"><input class="visit-timeline-record-select" type="checkbox" data-record-id="${escapeText(id)}" checked><span>选择记录</span></label>
                 <div class="visit-timeline-record-content">
                   <div class="visit-timeline-record-heading"><strong>${escapeText(title)}</strong><span>${escapeText(kindLabels[record.kind] || record.kind || "其他")}</span></div>
                   <p>${escapeText(record.summary || "无摘要")}</p>
@@ -2322,7 +2334,7 @@
       button.disabled = true;
       status.textContent = "正在整理所选记录…";
       printButton.disabled = true;
-      loadedFilters = null;
+      summaryButton.disabled = true;
       recordsContainer.innerHTML = "";
       selectAll.checked = false;
       selectAll.indeterminate = false;
@@ -2344,6 +2356,7 @@
         recordsContainer.innerHTML = "<p class='visit-timeline-empty'>暂时无法读取就诊时间线。</p>";
         status.textContent = `读取失败：${error.message}`;
         printButton.disabled = true;
+        summaryButton.disabled = true;
       } finally {
         button.disabled = false;
       }
@@ -2360,6 +2373,23 @@
     selectAll.addEventListener("change", () => {
       recordsContainer.querySelectorAll(".visit-timeline-record-select").forEach((input) => { input.checked = selectAll.checked; });
       updateSelection();
+    });
+    summaryButton.addEventListener("click", () => {
+      const recordIds = Array.from(recordsContainer.querySelectorAll(".visit-timeline-record-select:checked"))
+        .map((input) => input.dataset.recordId);
+      if (!recordIds.length || !filtersMatch(loadedFilters, currentFilters())) {
+        status.textContent = "请先载入记录并至少选择一条，再加入就诊摘要。";
+        return;
+      }
+      window.dispatchEvent(new CustomEvent("medgraph:visit-summary-select-records", {
+        detail: {
+          patientId: loadedFilters.patientId,
+          startDate: loadedFilters.startDate,
+          endDate: loadedFilters.endDate,
+          recordIds
+        }
+      }));
+      status.textContent = `正在将 ${recordIds.length} 条所选记录载入就诊摘要…`;
     });
     printButton.addEventListener("click", () => {
       const recordIds = Array.from(recordsContainer.querySelectorAll(".visit-timeline-record-select:checked"))
@@ -3387,6 +3417,7 @@
     const choices = el("visitSummaryRecordChoices");
     const status = el("visitSummaryStatus");
     const output = el("visitSummaryOutput");
+    const summaryPanel = el("visitSummaryPanel");
     const patientSelect = el("visitTimelinePatient");
     const startDateInput = el("visitSummaryStart");
     const endDateInput = el("visitSummaryEnd");
@@ -3400,7 +3431,8 @@
       treatment: "个人治疗记录",
       lab: "检验记录",
       medication: "个人用药记录",
-      symptom: "症状日记"
+      symptom: "症状日记",
+      metric: "健康指标"
     };
     let loadedFilters = null;
 
@@ -3438,7 +3470,7 @@
       status.textContent = "患者或日期范围已更改，请重新载入个人记录。";
     };
 
-    const setRecords = (records) => {
+    const setRecords = (records, selectedRecordIds = null) => {
       const ids = new Set();
       for (const record of records) {
         if (!record || !record.id || !record.kind || ids.has(String(record.id))) {
@@ -3466,7 +3498,7 @@
           label.className = "visit-summary-record-choice";
           const checkbox = document.createElement("input");
           checkbox.type = "checkbox";
-          checkbox.checked = true;
+          checkbox.checked = selectedRecordIds === null || selectedRecordIds.has(String(record.id));
           checkbox.dataset.recordId = String(record.id);
           const detail = document.createElement("span");
           detail.className = "visit-summary-record-detail";
@@ -3579,7 +3611,7 @@
       output.replaceChildren(fragment);
     };
 
-    const loadRecords = async () => {
+    const loadRecords = async (selectedRecordIds = null) => {
       const filters = currentFilters();
       if (!filters.patientId) {
         status.textContent = "请先在个人记录中选择患者。";
@@ -3612,9 +3644,12 @@
           return;
         }
         const records = Array.isArray(result) ? result : (result.records || []);
-        setRecords(records);
+        setRecords(records, selectedRecordIds === null ? null : new Set(selectedRecordIds));
         loadedFilters = filters;
-        status.textContent = `已载入 ${records.length} 条个人记录，请勾选要纳入摘要的记录。`;
+        const selectedCount = selectedRecordIds === null ? records.length : selectedRecordIds.length;
+        status.textContent = selectedRecordIds === null
+          ? `已载入 ${records.length} 条个人记录，请勾选要纳入摘要的记录。`
+          : `已载入 ${records.length} 条个人记录，并选中 ${selectedCount} 条来自健康时间线的记录。`;
       } catch (error) {
         status.textContent = `读取个人记录失败：${error.message}`;
       } finally {
@@ -3623,6 +3658,19 @@
     };
 
     loadButton.addEventListener("click", () => { void loadRecords(); });
+    window.addEventListener("medgraph:visit-summary-select-records", (event) => {
+      const detail = event.detail || {};
+      const recordIds = Array.isArray(detail.recordIds) ? detail.recordIds.map(String) : [];
+      if (!detail.patientId || !detail.startDate || !detail.endDate || !recordIds.length) return;
+      patientSelect.value = String(detail.patientId);
+      startDateInput.value = String(detail.startDate);
+      endDateInput.value = String(detail.endDate);
+      invalidateRecords();
+      summaryPanel.open = true;
+      void loadRecords(recordIds).then(() => {
+        summaryPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
     patientSelect.addEventListener("change", invalidateRecords);
     [startDateInput, endDateInput].forEach((input) => {
       input.addEventListener("change", () => invalidateRecords());

@@ -81,6 +81,11 @@ jobs:
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
+      - name: 运行个人健康记录就诊时间线浏览器冒烟验证
+        run: node scripts/smoke_visit_timeline_browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
   compose-smoke:
     runs-on: ubuntu-latest
     steps:

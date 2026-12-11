@@ -21,9 +21,12 @@ _KIND_LABELS = {
     "exam": "检查",
     "treatment": "治疗",
     "lab": "检验",
+    "metric": "健康指标",
     "medication": "用药",
     "symptom": "症状",
 }
+
+_KIND_ORDER = {kind: index for index, kind in enumerate(_KIND_LABELS)}
 
 TIMELINE_ENTRY_KINDS = ("visit", "exam", "treatment")
 
@@ -300,6 +303,51 @@ def _date_value(value: Any, field: str) -> date | None:
         raise ValueError(f"{field} must be an ISO date (YYYY-MM-DD)") from exc
 
 
+def _record_kind(record: Mapping[str, Any]) -> str:
+    value = record.get("kind") or record.get("type") or "其他"
+    return str(value).strip().casefold() or "其他"
+
+
+def _record_source(record: Mapping[str, Any]) -> str:
+    for field_name in ("source", "source_label", "institution", "source_reference"):
+        value = str(record.get(field_name) or "").strip()
+        if value:
+            return value
+    return "来源信息未提供"
+
+
+def _record_time(value: Any, record_day: date | None) -> datetime | None:
+    """读取日期中存在的时刻，日期-only 记录保留在当天最前。"""
+
+    if record_day is None:
+        return None
+    if isinstance(value, datetime):
+        result = value
+    else:
+        text = str(value or "").strip()
+        try:
+            result = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            result = datetime.combine(record_day, datetime.min.time())
+    if result.tzinfo is not None:
+        result = result.astimezone(timezone.utc).replace(tzinfo=None)
+    return result
+
+
+def _record_sort_key(record: Mapping[str, Any]) -> tuple[Any, ...]:
+    record_day = _date_value(record.get("date"), "record.date")
+    kind = _record_kind(record)
+    return (
+        record_day is None,
+        record_day or date.max,
+        _record_time(record.get("date"), record_day) or datetime.max,
+        _KIND_ORDER.get(kind, len(_KIND_ORDER)),
+        str(record.get("title") or "").strip().casefold(),
+        _record_source(record).casefold(),
+        str(record.get("id") or ""),
+    )
+
+
 def filter_records(
     records: Iterable[Mapping[str, Any]],
     *,
@@ -316,13 +364,13 @@ def filter_records(
         raise ValueError("start_date must not be after end_date")
 
     selected = {str(value) for value in selected_ids} if selected_ids is not None else None
-    kinds = {str(value).casefold() for value in record_types} if record_types is not None else None
+    kinds = {str(value).strip().casefold() for value in record_types} if record_types is not None else None
     result: list[dict[str, Any]] = []
     for record in records:
         record_id = str(record.get("id") or "")
         if selected is not None and record_id not in selected:
             continue
-        kind = str(record.get("kind") or record.get("type") or "其他").casefold()
+        kind = _record_kind(record)
         if kinds is not None and kind not in kinds:
             continue
         record_day = _date_value(record.get("date"), "record.date")
@@ -332,16 +380,13 @@ def filter_records(
             continue
         if end is not None and record_day is not None and record_day > end:
             continue
-        result.append(dict(record))
+        normalized = dict(record)
+        normalized["kind"] = kind
+        normalized["source"] = _record_source(record)
+        normalized["source_url"] = str(record.get("source_url") or record.get("href") or "")
+        result.append(normalized)
 
-    return sorted(
-        result,
-        key=lambda record: (
-            _date_value(record.get("date"), "record.date") is None,
-            _date_value(record.get("date"), "record.date") or date.max,
-            str(record.get("id") or ""),
-        ),
-    )
+    return sorted(result, key=_record_sort_key)
 
 
 def group_records_by_date(records: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -350,11 +395,7 @@ def group_records_by_date(records: Iterable[Mapping[str, Any]]) -> list[dict[str
     grouped: OrderedDict[str, list[dict[str, Any]]] = OrderedDict()
     sorted_records = sorted(
         (dict(record) for record in records),
-        key=lambda record: (
-            _date_value(record.get("date"), "record.date") is None,
-            _date_value(record.get("date"), "record.date") or date.max,
-            str(record.get("id") or ""),
-        ),
+        key=_record_sort_key,
     )
     for record in sorted_records:
         record_day = _date_value(record.get("date"), "record.date")

@@ -874,6 +874,21 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"entry": entry}
 
+    @application.get("/api/health-metric-trends/entries/{entry_id}")
+    def get_health_metric_entry(entry_id: str, patient_id: str) -> dict:
+        lab_patient(patient_id)
+        entry = next(
+            (
+                item
+                for item in application.state.health_metric_trends.list_entries(patient_id)
+                if item["id"] == entry_id
+            ),
+            None,
+        )
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到此患者的健康指标记录")
+        return {"entry": entry}
+
     @application.patch("/api/health-metric-trends/entries/{entry_id}")
     def update_health_metric_entry(
         entry_id: str,
@@ -2637,6 +2652,27 @@ def create_app(
                     "title": entry.symptom,
                     "summary": "；".join(details) or "未补充说明。",
                     "source": "症状日记（本人自述）",
+                    "source_url": source_url,
+                }
+            )
+
+        for metric in application.state.health_metric_trends.list_entries(patient_id):
+            source_url = str(
+                request.url_for("get_health_metric_entry", entry_id=metric["id"])
+            ) + f"?patient_id={quote(patient_id, safe='')}"
+            value = f"{metric['value']} {metric['unit']}".strip()
+            summary = f"记录值：{value}"
+            if metric.get("notes"):
+                summary += f"；备注：{metric['notes']}"
+            records.append(
+                {
+                    "id": f"metric:{metric['id']}",
+                    "patient_id": patient_id,
+                    "date": metric["recorded_at"],
+                    "kind": "metric",
+                    "title": metric["metric_name"],
+                    "summary": summary,
+                    "source": "个人健康指标",
                     "source_url": source_url,
                 }
             )

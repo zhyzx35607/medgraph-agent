@@ -26,6 +26,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from medgraph_agent.benchmark import cached_offline_report
+from medgraph_agent.blood_pressure_diary import BloodPressureStore
+from medgraph_agent.blood_pressure_diary import default_store_path as default_blood_pressure_store_path
+from medgraph_agent.blood_pressure_diary.report import export_csv as export_blood_pressure_csv
+from medgraph_agent.blood_pressure_diary.report import daily_summary as blood_pressure_daily_summary
+from medgraph_agent.blood_pressure_diary.report import render_print_html as render_blood_pressure_print_html
 from medgraph_agent.evidence_table import extract_papers
 from medgraph_agent.family_history import FamilyHistoryStore, default_store_path
 from medgraph_agent.family_history import render_html as render_family_history_html
@@ -149,6 +154,37 @@ class HealthMetricEntryEditRequest(BaseModel):
     def reject_boolean_value(cls, value: object) -> object:
         if isinstance(value, bool):
             raise ValueError("指标数值必须为有限数字")  # noqa: TRY004
+        return value
+
+
+class BloodPressureEntryRequest(BaseModel):
+    patient_id: str = Field(min_length=1, max_length=120)
+    systolic: float = Field(gt=0, allow_inf_nan=False)
+    diastolic: float = Field(gt=0, allow_inf_nan=False)
+    pulse: float = Field(gt=0, allow_inf_nan=False)
+    recorded_at: datetime
+    notes: str = Field(default="", max_length=2_000)
+
+    @field_validator("systolic", "diastolic", "pulse", mode="before")
+    @classmethod
+    def reject_boolean_values(cls, value: object) -> object:
+        if isinstance(value, bool):
+            raise ValueError("血压和脉搏数值必须为正数")  # noqa: TRY004
+        return value
+
+
+class BloodPressureEntryEditRequest(BaseModel):
+    systolic: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    diastolic: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    pulse: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    recorded_at: datetime | None = None
+    notes: str | None = Field(default=None, max_length=2_000)
+
+    @field_validator("systolic", "diastolic", "pulse", mode="before")
+    @classmethod
+    def reject_boolean_values(cls, value: object) -> object:
+        if isinstance(value, bool):
+            raise ValueError("血压和脉搏数值必须为正数")  # noqa: TRY004
         return value
 
 
@@ -422,6 +458,7 @@ def create_app(
     medication_list_path: Path | None = None,
     health_metric_trends_path: Path | None = None,
     visit_timeline_path: Path | None = None,
+    blood_pressure_diary_path: Path | None = None,
 ) -> FastAPI:
     """Factory creating the MedGraph-Agent FastAPI service."""
     application = FastAPI(
@@ -476,6 +513,11 @@ def create_app(
     application.state.medication_patients = medication_demo["patients"]
     application.state.health_metric_trends = HealthMetricStore(
         health_metric_trends_path or default_health_metric_store_path()
+    )
+    application.state.blood_pressure_diary = BloodPressureStore(
+        blood_pressure_diary_path
+        or os.environ.get("MEDGRAPH_BLOOD_PRESSURE_DB")
+        or default_blood_pressure_store_path()
     )
     application.state.medication_list = MedicationListStore(
         medication_list_path or default_medication_list_path()
@@ -963,6 +1005,153 @@ def create_app(
         return HTMLResponse(
             health_metric_print_html(patient, entries, start_date, end_date, metric_name),
             headers={"Content-Disposition": 'inline; filename="health-metric-trends-print.html"'},
+        )
+
+    @application.get("/api/blood-pressure/patients")
+    def blood_pressure_patients() -> dict:
+        """Return the same synthetic patient list used by personal records."""
+        return {"patients": application.state.medication_patients}
+
+    @application.post("/api/blood-pressure/entries")
+    def create_blood_pressure_entry(request: BloodPressureEntryRequest) -> dict:
+        lab_patient(request.patient_id)
+        try:
+            entry = application.state.blood_pressure_diary.create_entry(
+                patient_id=request.patient_id,
+                systolic=request.systolic,
+                diastolic=request.diastolic,
+                pulse=request.pulse,
+                recorded_at=request.recorded_at,
+                notes=request.notes,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entry": entry}
+
+    @application.get("/api/blood-pressure/entries")
+    def list_blood_pressure_entries(
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        entry_id: str | None = None,
+    ) -> dict:
+        lab_patient(patient_id)
+        try:
+            if entry_id is not None:
+                entry = application.state.blood_pressure_diary.get_entry(entry_id, patient_id)
+                if entry is None:
+                    raise HTTPException(status_code=404, detail="未找到此患者的血压记录")
+                return {"entry": entry}
+            entries = application.state.blood_pressure_diary.list_entries(
+                patient_id, start_date=start_date, end_date=end_date
+            )
+        except HTTPException:
+            raise
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"entries": entries}
+
+    @application.get("/api/blood-pressure/entries/{entry_id}")
+    def get_blood_pressure_entry(entry_id: str, patient_id: str) -> dict:
+        lab_patient(patient_id)
+        entry = application.state.blood_pressure_diary.get_entry(entry_id, patient_id)
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到此患者的血压记录")
+        return {"entry": entry}
+
+    @application.patch("/api/blood-pressure/entries/{entry_id}")
+    def update_blood_pressure_entry(
+        entry_id: str,
+        patient_id: str,
+        request: BloodPressureEntryEditRequest,
+    ) -> dict:
+        lab_patient(patient_id)
+        changes = request.model_dump(exclude_unset=True)
+        if any(changes.get(field) is None for field in changes):
+            raise HTTPException(status_code=422, detail="血压、脉搏和测量时间不能留空")
+        try:
+            entry = application.state.blood_pressure_diary.update_entry(
+                entry_id, patient_id, **changes
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if entry is None:
+            raise HTTPException(status_code=404, detail="未找到此患者的血压记录")
+        return {"entry": entry}
+
+    @application.delete("/api/blood-pressure/entries/{entry_id}")
+    def delete_blood_pressure_entry(entry_id: str, patient_id: str) -> Response:
+        lab_patient(patient_id)
+        try:
+            deleted = application.state.blood_pressure_diary.delete_entry(entry_id, patient_id)
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if not deleted:
+            raise HTTPException(status_code=404, detail="未找到此患者的血压记录")
+        return Response(status_code=204)
+
+    def selected_blood_pressure_entries(
+        patient_id: str, start_date: date | None, end_date: date | None
+    ) -> list[dict]:
+        lab_patient(patient_id)
+        try:
+            return application.state.blood_pressure_diary.list_entries(
+                patient_id, start_date=start_date, end_date=end_date
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @application.get("/api/blood-pressure")
+    def blood_pressure_trends(
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+    ) -> dict:
+        patient = lab_patient(patient_id)
+        entries = selected_blood_pressure_entries(patient_id, start_date, end_date)
+        try:
+            summary = blood_pressure_daily_summary(entries, start_date, end_date)
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"patient": patient, "entries": entries, "daily_summary": summary}
+
+    @application.get("/api/blood-pressure/print", response_class=HTMLResponse)
+    def print_blood_pressure(
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+    ) -> HTMLResponse:
+        patient = lab_patient(patient_id)
+        entries = selected_blood_pressure_entries(patient_id, start_date, end_date)
+        try:
+            html = render_blood_pressure_print_html(
+                entries,
+                start_date=start_date,
+                end_date=end_date,
+                patient_name=patient.get("name", ""),
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return HTMLResponse(
+            html,
+            headers={"Content-Disposition": 'inline; filename="blood-pressure-print.html"'},
+        )
+
+    @application.get("/api/blood-pressure/export.csv")
+    def export_blood_pressure(
+        patient_id: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+    ) -> Response:
+        entries = selected_blood_pressure_entries(patient_id, start_date, end_date)
+        try:
+            csv_text = export_blood_pressure_csv(entries, start_date, end_date)
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return Response(
+            content=csv_text,
+            media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="blood-pressure.csv"'},
         )
 
     @application.get("/api/lab-result-trends/patients")

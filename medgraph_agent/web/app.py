@@ -1817,6 +1817,60 @@ def create_app(
             f"<tbody>{empty}</tbody></table></html>"
         )
 
+    def symptom_visit_pack_html(
+        patient: dict, entries: list, start_date: date, end_date: date, symptom: str | None
+    ) -> str:
+        summary = build_visit_summary(entries, start_date, end_date)
+        title = f"{patient['name']} 症状日记就诊携带页"
+        filter_text = f" · 症状：{escape(symptom)}" if symptom else ""
+        overview_rows = []
+        for section in summary.symptoms:
+            first = section.first.occurred_at.replace("T", " ")
+            latest = section.latest.occurred_at.replace("T", " ")
+            overview_rows.append(
+                "<tr>"
+                f"<th scope=\"row\">{escape(section.symptom)}</th>"
+                f"<td>{section.entry_count}</td><td>{escape(first)}</td><td>{escape(latest)}</td>"
+                "</tr>"
+            )
+        if not overview_rows:
+            overview_rows.append('<tr><td colspan="4">此范围内没有记录。</td></tr>')
+
+        timeline_rows = []
+        for entry in entries:
+            severity = "未记录" if entry.severity is None else f"{entry.severity}/10（用户自述）"
+            duration = "未记录" if entry.duration_minutes is None else f"{entry.duration_minutes} 分钟"
+            timeline_rows.append(
+                "<tr>"
+                f"<td>{escape(entry.occurred_at.replace('T', ' '))}</td>"
+                f"<td>{escape(entry.symptom)}</td><td>{escape(severity)}</td>"
+                f"<td>{escape(duration)}</td><td>{escape(entry.notes) or '—'}</td></tr>"
+            )
+        if not timeline_rows:
+            timeline_rows.append('<tr><td colspan="5">此范围内没有记录。</td></tr>')
+
+        return (
+            '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+            f"<title>{escape(title)}</title>"
+            "<style>body{font:15px/1.5 sans-serif;margin:2rem;color:#162235}"
+            "h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:1.6rem}"
+            ".notice{padding:.7rem 1rem;background:#f1f5f9;border-left:4px solid #54708e}"
+            "table{border-collapse:collapse;width:100%;margin-top:.7rem}"
+            "th,td{border:1px solid #9aa7b8;padding:.45rem;text-align:left;vertical-align:top}"
+            "thead{background:#edf2f7}button{padding:.5rem 1rem;margin-bottom:1rem}"
+            "@page{margin:16mm}@media print{body{margin:0;font-size:11pt}button{display:none}"
+            "h1,h2{break-after:avoid}tr{break-inside:avoid}table{font-size:10pt}}</style>"
+            f"<h1>{escape(title)}</h1><p>日期范围：{start_date.isoformat()} 至 {end_date.isoformat()}"
+            f"{filter_text} · 共 {summary.entry_count} 条日记记录</p>"
+            '<p class="notice">以下内容按症状日记记录整理，仅用于向医护人员说明症状经过；未经医疗人员核对，不构成诊断结论或医疗建议。</p>'
+            '<button type="button" onclick="window.print()">打印或另存为 PDF</button>'
+            "<h2>按症状概览</h2><table><thead><tr><th>症状</th><th>记录次数</th>"
+            f"<th>首次记录</th><th>最近记录</th></tr></thead><tbody>{''.join(overview_rows)}</tbody></table>"
+            "<h2>症状变化时间线</h2><table><thead><tr><th>记录时间</th><th>症状</th>"
+            "<th>主观影响程度</th><th>持续时间</th><th>简短备注</th></tr></thead>"
+            f"<tbody>{''.join(timeline_rows)}</tbody></table></html>"
+        )
+
     @application.post("/api/symptom-diary/entries")
     def create_symptom_entry(request: SymptomEntryRequest) -> dict:
         try:
@@ -1916,8 +1970,8 @@ def create_app(
         patient = symptom_patient(patient_id)
         if start_date > end_date:
             raise HTTPException(status_code=422, detail="开始日期必须早于或等于结束日期")
-        if format not in {"csv", "html"}:
-            raise HTTPException(status_code=422, detail="格式仅支持 csv 或 html")
+        if format not in {"csv", "html", "visit"}:
+            raise HTTPException(status_code=422, detail="格式仅支持 csv、html 或 visit")
         try:
             entries = application.state.symptom_diary.list_entries(
                 start_date=start_date,
@@ -1931,6 +1985,11 @@ def create_app(
             return HTMLResponse(
                 symptom_print_html(patient, entries, start_date, end_date, symptom),
                 headers={"Content-Disposition": 'inline; filename="symptom-diary-print.html"'},
+            )
+        if format == "visit":
+            return HTMLResponse(
+                symptom_visit_pack_html(patient, entries, start_date, end_date, symptom),
+                headers={"Content-Disposition": 'inline; filename="symptom-diary-visit.html"'},
             )
         buffer = StringIO(newline="")
         writer = csv.writer(buffer)

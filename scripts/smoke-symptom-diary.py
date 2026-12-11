@@ -55,7 +55,7 @@ def boot(db_path: Path, port: int) -> subprocess.Popen:
 
 
 def wait_until_ready(process: subprocess.Popen, base_url: str) -> None:
-    for _ in range(80):
+    for _ in range(240):
         if process.poll() is not None:
             raise AssertionError(f"MedGraph 服务退出，状态码：{process.returncode}")
         try:
@@ -94,7 +94,7 @@ def main() -> int:
             js_text = app_js.decode("utf-8")
             assert 'lang="zh-CN"' in page_text
             assert "用户自述" in page_text and "程度参考：0 无影响；1–3 轻微" in page_text
-            assert "printDiaryBtn" in page_text and "exportDiaryCsvBtn" in page_text
+            assert "printDiaryBtn" in page_text and "printDiaryVisitBtn" in page_text and "exportDiaryCsvBtn" in page_text
             assert "/api/symptom-diary/export?" in js_text
             patients = request(base_url, "/api/symptom-diary/patients")["patients"]
             assert {patient["patient_id"] for patient in patients} == {PATIENT, OTHER_PATIENT}
@@ -156,6 +156,21 @@ def main() -> int:
             assert "午后头痛，修改为六分。" in print_html and "视频会议后额头发胀。" in print_html
             assert "另一位虚构患者的记录" not in print_html and "诊断" not in print_html
 
+            visit_query = urlencode({
+                "patient_id": PATIENT, "start_date": START_DATE, "end_date": END_DATE,
+                "symptom": "头痛", "format": "visit",
+            })
+            visit_page, visit_headers = fetch(
+                base_url, f"/api/symptom-diary/export?{visit_query}",
+            )
+            visit_html = visit_page.decode("utf-8")
+            assert "text/html" in visit_headers.get("content-type", "")
+            assert "症状日记就诊携带页" in visit_html and "症状变化时间线" in visit_html
+            assert "按症状概览" in visit_html and "记录次数" in visit_html and "@media print" in visit_html
+            assert "不构成诊断结论或医疗建议" in visit_html and "打印或另存为 PDF" in visit_html
+            assert "午后头痛，修改为六分。" in visit_html and "视频会议后额头发胀。" in visit_html
+            assert "眩晕" not in visit_html and "另一位虚构患者的记录" not in visit_html
+
             csv_bytes, csv_headers = fetch(
                 base_url,
                 f"/api/symptom-diary/export?{date_query}&format=csv",
@@ -175,7 +190,7 @@ def main() -> int:
             assert restored_rows[edited["id"]]["notes"] == "午后头痛，修改为六分。"
             reopened_html, _ = fetch(base_url, f"/api/symptom-diary/export?{date_query}&format=html")
             assert "午后头痛，修改为六分。" in reopened_html.decode("utf-8")
-            print("症状日记冒烟通过：真实服务页面文案、跨日多症状记录、编辑筛选、趋势一致、患者隔离、重启、打印和 CSV。")
+            print("症状日记冒烟通过：真实服务页面文案、跨日多症状记录、编辑筛选、趋势一致、患者隔离、重启、原始记录/就诊携带页打印和 CSV。")
         finally:
             if server.poll() is None:
                 stop(server)

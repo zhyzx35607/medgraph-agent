@@ -624,6 +624,13 @@
         el("diaryEntryStatus").textContent = error.message;
       }
     });
+    el("printDiaryVisitBtn").addEventListener("click", () => {
+      try {
+        window.open(exportQuery("visit"), "_blank");
+      } catch (error) {
+        el("diaryEntryStatus").textContent = error.message;
+      }
+    });
     el("exportDiaryCsvBtn").addEventListener("click", () => {
       try {
         const link = document.createElement("a");

@@ -21,7 +21,7 @@ def test_diary_filters_edits_and_exports_patient_reported_rows(tmp_path, monkeyp
             assert response.status_code == 200
             return response.json()["entry"]
 
-        first = add("demo-linlan", "头痛", 1, 3, "上午轻微头痛。")
+        first = add("demo-linlan", "头痛", 1, 3, "上午轻微头痛。<script>alert(1)</script>")
         repeat = add("demo-linlan", "头痛", 1, 5, "晚上再次发作。", "20:30")
         other_symptom = add("demo-linlan", "眩晕", 2, 4, "起身时短暂发晕。")
         other_patient = add("demo-zhoucen", "头痛", 1, 9, "另一位虚构患者。")
@@ -51,3 +51,14 @@ def test_diary_filters_edits_and_exports_patient_reported_rows(tmp_path, monkeyp
         printable = client.get(f"/api/symptom-diary/export?{query}&format=html")
         assert printable.status_code == 200
         assert "@media print" in printable.text and "上午轻微头痛。" in printable.text
+
+        visit_page = client.get(f"/api/symptom-diary/export?{query}&format=visit")
+        assert visit_page.status_code == 200
+        visit_html = visit_page.text
+        assert "症状日记就诊携带页" in visit_html and "@media print" in visit_html
+        assert "按症状日记记录整理" in visit_html
+        assert "上午轻微头痛。" in visit_html and "晚上再次发作，修正为六分。" in visit_html
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in visit_html
+        assert "<script>alert(1)</script>" not in visit_html
+        assert "起身时短暂发晕。" not in visit_html and "另一位虚构患者。" not in visit_html
+        assert "不构成诊断结论" in visit_html

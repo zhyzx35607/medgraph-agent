@@ -242,6 +242,7 @@ try {
     { date: "2024-03-08", kind: "visit", title: "浏览器烟测个人复诊", institution: "虚构社区医院", summary: "复诊摘要", notes: "复诊备注" },
     { date: "2024-03-10", kind: "exam", title: "浏览器烟测个人检查", institution: "虚构影像中心", summary: "检查摘要", notes: "检查备注" },
     { date: "2024-03-12", kind: "treatment", title: "浏览器烟测个人治疗", institution: "虚构社区医院", summary: "治疗摘要", notes: "治疗备注" },
+    { date: "2024-04-02", kind: "visit", title: "浏览器烟测范围外个人记录", institution: "虚构社区医院", summary: "范围外摘要", notes: "范围外备注" },
   ];
   for (const entry of personalEntries) {
     await devtools.evaluate(`(() => {
@@ -259,6 +260,94 @@ try {
       pageSession, `通过个人记录表单新增${entry.kind}记录`,
     );
   }
+  await devtools.waitFor(
+    `document.querySelector('#visitSummaryPatient option[value="${patientId}"]') && document.querySelector('#loadVisitSummaryRecordsBtn')`,
+    pageSession, "摘要患者选择器加载",
+  );
+  await devtools.evaluate(`(() => {
+    document.querySelector('#visitSummaryPatient').value = ${JSON.stringify(patientId)};
+    document.querySelector('#loadVisitSummaryRecordsBtn').click();
+  })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#visitSummaryStatus').textContent.includes('已读取 4 条')`,
+    pageSession, "从真实患者记录载入四条个人记录",
+  );
+  const summaryChoices = await devtools.evaluate(`Array.from(document.querySelectorAll('#visitSummaryRecordChoices input[type="checkbox"]')).map((input) => ({
+    checked: input.checked,
+    label: input.parentElement.innerText.trim(),
+  }))`, pageSession);
+  const selectedForMarch = summaryChoices.filter((choice) => choice.checked && choice.label.includes("2024-03-"));
+  if (selectedForMarch.length !== 3 || !summaryChoices.some((choice) => choice.checked && choice.label.includes("2024-04-02"))) {
+    throw new Error(`摘要未显示真实个人记录或日期：${JSON.stringify(summaryChoices)}`);
+  }
+  await devtools.evaluate(`(() => {
+    const choices = Array.from(document.querySelectorAll('#visitSummaryRecordChoices input[type="checkbox"]'));
+    const excluded = choices.find((input) => input.parentElement.innerText.includes('2024-03-10'));
+    if (!excluded) throw new Error('未找到用于验证记录选择的三月 10 日记录');
+    excluded.checked = false;
+    excluded.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('#visitSummaryStart').value = '2024-03-01';
+    document.querySelector('#visitSummaryEnd').value = '2024-03-31';
+  })()`, pageSession);
+  const expectedSummaryCitations = await devtools.evaluate(`Array.from(document.querySelectorAll('#visitSummaryRecordChoices input[type="checkbox"]'))
+    .filter((input) => input.checked && input.parentElement.innerText.includes('2024-03-'))
+    .map((input) => {
+      const [date, source] = input.parentElement.innerText.trim().split(' · ');
+      return { date, source, citation: source + ' · ' + date };
+    })`, pageSession);
+  await clickSelector(devtools, pageSession, "#buildVisitSummaryBtn");
+  await devtools.waitFor(
+    `document.querySelector('#visitSummaryStatus').textContent.includes('摘要已生成')`,
+    pageSession, "生成个人记录就诊摘要",
+  );
+  const summaryPreview = await devtools.evaluate(`({
+    text: document.querySelector('#visitSummaryOutput').innerText,
+    citations: Array.from(document.querySelectorAll('#visitSummaryOutput .visit-summary-citation a')).map((link) => link.innerText),
+  })`, pageSession);
+  for (const expected of ["浏览器烟测个人复诊", "浏览器烟测个人治疗", "2024-03-08", "2024-03-12"]) {
+    if (!summaryPreview.text.includes(expected)) throw new Error(`摘要预览缺少所选个人记录或日期：${expected}`);
+  }
+  for (const excluded of ["浏览器烟测个人检查", "浏览器烟测范围外个人记录", "2024-04-02"]) {
+    if (summaryPreview.text.includes(excluded)) throw new Error(`摘要预览包含未选或范围外记录：${excluded}`);
+  }
+  for (const citation of expectedSummaryCitations.map((item) => item.citation)) {
+    if (!summaryPreview.citations.includes(citation)) throw new Error(`摘要预览未保留记录来源：${citation}`);
+  }
+  await devtools.evaluate(`(() => {
+    const notes = document.querySelector('#visitSummaryOutput textarea[data-summary-section="timeline_highlights"]');
+    if (!notes) throw new Error('摘要预览没有可编辑的本人补充内容');
+    notes.value = '烟测编辑的就诊补充';
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`, pageSession);
+  const beforeSummaryPrint = await devtools.send("Target.getTargets");
+  const previousSummaryPageIds = new Set(beforeSummaryPrint.targetInfos.map((target) => target.targetId));
+  await clickSelector(devtools, pageSession, "#openVisitSummaryHtmlBtn");
+  const summaryPrintPage = await waitForNewPage(devtools, previousSummaryPageIds, "blob:");
+  sourceTargetIds.push(summaryPrintPage.target.targetId);
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.body.innerText.includes('烟测编辑的就诊补充')`,
+    summaryPrintPage.sessionId, "打开包含本人编辑内容的打印预览",
+  );
+  const summaryPrintText = await devtools.evaluate("document.body.innerText", summaryPrintPage.sessionId);
+  for (const expected of ["2024-03-08", "2024-03-12", "浏览器烟测个人复诊", "浏览器烟测个人治疗", "烟测编辑的就诊补充"]) {
+    if (!summaryPrintText.includes(expected)) throw new Error(`打印预览缺少摘要日期、来源或编辑内容：${expected}`);
+  }
+  if (summaryPrintText.includes("浏览器烟测个人检查") || summaryPrintText.includes("范围外个人记录")) {
+    throw new Error("打印预览包含未选或日期范围之外的个人记录");
+  }
+  const printCitations = await devtools.evaluate(`Array.from(document.querySelectorAll('a[href^="#source-"]')).map((link) => link.innerText)`, summaryPrintPage.sessionId);
+  for (const citation of expectedSummaryCitations.map((item) => item.citation)) {
+    if (!printCitations.includes(citation)) throw new Error(`打印预览未保留记录来源：${citation}`);
+  }
+  await devtools.send("Emulation.setEmulatedMedia", { media: "print" }, summaryPrintPage.sessionId);
+  const summaryPdf = await devtools.send("Page.printToPDF", { printBackground: true }, summaryPrintPage.sessionId);
+  const summaryPdfBytes = Buffer.from(summaryPdf.data, "base64");
+  if (summaryPdfBytes.subarray(0, 4).toString() !== "%PDF" || summaryPdfBytes.length < 1000) {
+    throw new Error("就诊摘要打印预览未生成有效 PDF");
+  }
+  await devtools.send("Target.closeTarget", { targetId: summaryPrintPage.target.targetId });
+  sourceTargetIds.pop();
+
   await devtools.evaluate(`(() => {
     const filter = document.querySelector('#personalVisitKindFilter');
     filter.value = 'exam';

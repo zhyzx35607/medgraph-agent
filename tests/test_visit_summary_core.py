@@ -45,6 +45,8 @@ def test_assembles_date_filtered_facts_with_separate_edits_and_export_links():
     )
     sections = {section["id"]: section for section in packet["sections"]}
 
+    assert packet["title"] == "就诊摘要"
+    assert sections["reason_for_visit"]["title"] == "就诊原因"
     assert sections["reason_for_visit"]["facts"][0]["citation"]["record_id"] == "visit-note"
     assert sections["reason_for_visit"]["user_notes"] == "Review fatigue and iron use."
     assert len(sections["timeline_highlights"]["facts"]) == 1
@@ -56,11 +58,42 @@ def test_assembles_date_filtered_facts_with_separate_edits_and_export_links():
 
     markdown = render_markdown(packet)
     html = render_html(packet)
-    assert "Your note (user-entered)" in markdown
+    assert "本人补充：" in markdown
+    assert "检查记录" in markdown
+    assert "labs/results.csv · row 2 · 2025-04-01" in markdown
     assert "#source-visit-note-" in markdown
     assert 'id="source-visit-note-' in html
-    assert "Your note (user-entered)" in html
+    assert "本人补充：" in html
+    assert '<html lang="zh-CN">' in html
+    assert "打印 / 保存为 PDF" in html
     assert "window.print()" in html
+
+
+def test_patient_detail_records_keep_dates_sources_and_chronological_order():
+    packet = assemble_visit_summary([
+        {
+            "id": "exam-later",
+            "kind": "exam",
+            "date": "2025-05-03",
+            "source": "个人记录 / 检查",
+            "title": "血常规",
+            "summary": "血红蛋白 120 g/L",
+        },
+        {
+            "id": "visit-earlier",
+            "kind": "visit",
+            "date": "2025-04-28",
+            "source": "个人记录 / 就诊",
+            "title": "门诊复诊",
+            "summary": "记录持续疲劳",
+        },
+    ])
+
+    timeline = next(section for section in packet["sections"] if section["id"] == "timeline_highlights")
+    assert [fact["citation"]["date"] for fact in timeline["facts"]] == ["2025-04-28", "2025-05-03"]
+    assert [fact["citation"]["source"] for fact in timeline["facts"]] == ["个人记录 / 就诊", "个人记录 / 检查"]
+    assert timeline["facts"][0]["text"] == "门诊复诊：记录持续疲劳"
+    assert timeline["facts"][1]["text"] == "血常规：血红蛋白 120 g/L"
 
 
 def test_discovers_individual_json_source_records(tmp_path):

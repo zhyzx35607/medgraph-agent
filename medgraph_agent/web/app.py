@@ -1478,31 +1478,6 @@ def create_app(
             },
         )
 
-    @application.get("/api/visit-summary/sample")
-    def visit_summary_sample() -> dict:
-        fixture_path = Path(__file__).resolve().parents[1] / "visit_summary" / "fixtures" / "riley"
-        try:
-            return {"records": discover_records(fixture_path)}
-        except (OSError, TypeError, ValueError) as exc:
-            raise HTTPException(status_code=500, detail="无法读取虚构就诊摘要示例") from exc
-
-    @application.post("/api/visit-summary")
-    def create_visit_summary(request: VisitSummaryRequest) -> dict:
-        try:
-            packet = assemble_visit_summary(
-                request.records,
-                request.start_date,
-                request.end_date,
-                edits=request.edits,
-            )
-        except (TypeError, ValueError) as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        return {
-            "packet": packet,
-            "markdown": render_visit_summary_markdown(packet),
-            "html": render_visit_summary_html(packet),
-        }
-
     def symptom_patient(patient_id: str) -> dict:
         if patient_id == "unassigned":
             return {"patient_id": "unassigned", "name": "历史日记（未关联患者）"}

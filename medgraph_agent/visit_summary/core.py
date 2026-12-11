@@ -14,29 +14,56 @@ from typing import Any
 from medgraph_agent.treatment_timeline import extract_timeline
 
 _SECTION_SPECS = (
-    ("reason_for_visit", "Reason for visit"),
-    ("timeline_highlights", "Timeline highlights"),
-    ("current_medications", "Current medications"),
-    ("recent_results", "Recent results"),
-    ("allergies", "Allergies"),
-    ("relevant_history", "Relevant history"),
-    ("questions", "Questions for the care team"),
+    ("reason_for_visit", "就诊原因"),
+    ("timeline_highlights", "就诊时间线"),
+    ("current_medications", "用药记录"),
+    ("recent_results", "检查结果"),
+    ("allergies", "过敏信息"),
+    ("relevant_history", "相关病史"),
+    ("questions", "想咨询的问题"),
 )
 
 _NOTE_LABELS = {
-    "reason for visit": ("reason_for_visit", "Reason documented in source"),
-    "chief complaint": ("reason_for_visit", "Reason documented in source"),
-    "allergy": ("allergies", "Allergy documented in source"),
-    "allergies": ("allergies", "Allergy documented in source"),
-    "past history": ("relevant_history", "History documented in source"),
-    "medical history": ("relevant_history", "History documented in source"),
-    "relevant history": ("relevant_history", "History documented in source"),
-    "history": ("relevant_history", "History documented in source"),
-    "question": ("questions", "Question documented in source"),
-    "questions": ("questions", "Question documented in source"),
+    "reason for visit": ("reason_for_visit", "记录中的就诊原因"),
+    "chief complaint": ("reason_for_visit", "记录中的就诊原因"),
+    "就诊原因": ("reason_for_visit", "记录中的就诊原因"),
+    "主诉": ("reason_for_visit", "记录中的就诊原因"),
+    "allergy": ("allergies", "记录中的过敏信息"),
+    "allergies": ("allergies", "记录中的过敏信息"),
+    "过敏史": ("allergies", "记录中的过敏信息"),
+    "past history": ("relevant_history", "记录中的相关病史"),
+    "medical history": ("relevant_history", "记录中的相关病史"),
+    "relevant history": ("relevant_history", "记录中的相关病史"),
+    "history": ("relevant_history", "记录中的相关病史"),
+    "既往史": ("relevant_history", "记录中的相关病史"),
+    "相关病史": ("relevant_history", "记录中的相关病史"),
+    "病史": ("relevant_history", "记录中的相关病史"),
+    "question": ("questions", "记录中的待咨询问题"),
+    "questions": ("questions", "记录中的待咨询问题"),
+    "问题": ("questions", "记录中的待咨询问题"),
+    "想咨询的问题": ("questions", "记录中的待咨询问题"),
 }
 _LABEL_LINE = re.compile(r"^\s*(?:[-*•]\s*)?([^:：]+?)\s*[:：]\s*(.*?)\s*$")
 _DATE_IN_TEXT = re.compile(r"(?<!\d)(?:19|20)\d{2}-\d{2}-\d{2}(?!\d)")
+
+_PATIENT_RECORD_KINDS = {
+    "visit": "个人就诊记录",
+    "exam": "个人检查记录",
+    "treatment": "个人治疗记录",
+    "symptom": "个人症状记录",
+}
+
+
+def _record_text(record: Mapping[str, Any]) -> str:
+    """Return the record's own text, including structured timeline entries."""
+    text = str(record.get("text") or "").strip()
+    if text:
+        return text
+    title = str(record.get("title") or "").strip()
+    summary = str(record.get("summary") or "").strip()
+    if title and summary:
+        return f"{title}：{summary}"
+    return title or summary
 
 
 def _record_date(value: object) -> str:
@@ -47,6 +74,11 @@ def _record_date(value: object) -> str:
         return date.fromisoformat(text[:10]).isoformat()
     except ValueError:
         return "Unknown"
+
+
+def _display_date(value: object) -> str:
+    text = str(value or "")
+    return "日期未记录" if text == "Unknown" else text
 
 
 def _range_date(value: date | str | None, name: str) -> date | None:
@@ -101,7 +133,7 @@ def _in_range(value: str, start: date | None, end: date | None) -> bool:
 
 def _note_facts(record: Mapping[str, Any], start: date | None, end: date | None) -> list[tuple[str, dict[str, Any]]]:
     record_id = str(record.get("id") or record.get("source") or "record")
-    source = str(record.get("source") or record.get("id") or "Clinical note")
+    source = str(record.get("source") or record.get("id") or "临床记录")
     record_day = _record_date(record.get("date"))
     text = str(record.get("text") or "")
     facts: list[tuple[str, dict[str, Any]]] = []
@@ -113,7 +145,7 @@ def _note_facts(record: Mapping[str, Any], start: date | None, end: date | None)
         if _in_range(event_day, start, end):
             facts.append(("timeline_highlights", _fact(
                 event.source_quote,
-                "Dated note excerpt" if event_day != "Unknown" else "Note excerpt; date not recorded",
+                "记录摘录" if event_day != "Unknown" else "记录摘录（未记录日期）",
                 record_id,
                 source,
                 event_day,
@@ -164,10 +196,10 @@ def assemble_visit_summary(
 ) -> dict[str, Any]:
     """Build the packet from selected source records and separate user-authored edits.
 
-    Record mappings use ``{id, kind, date, source, text}``. Supported kinds are ``note``,
-    ``lab`` and ``medication``. Facts are copied from their source and carry a link to a
-    source excerpt in both exports. ``edits`` keys are section IDs and are stored as
-    ``user_notes`` without becoming cited facts.
+    Record mappings use ``{id, kind, date, source, text}`` or the patient-detail shape
+    ``{id, kind, date, source, title, summary}``. Facts are copied from their source and
+    carry a link to a source excerpt in both exports. ``edits`` keys are section IDs and
+    are stored as ``user_notes`` without becoming cited facts.
     """
     start = _range_date(start_date, "start_date")
     end = _range_date(end_date, "end_date")
@@ -178,9 +210,9 @@ def assemble_visit_summary(
     records_by_id: dict[str, Mapping[str, Any]] = {}
     for record in records:
         kind = str(record.get("kind", "")).casefold()
-        if kind not in {"note", "lab", "medication"}:
+        if kind not in {"note", "lab", "medication", *_PATIENT_RECORD_KINDS}:
             raise ValueError(f"unsupported source record kind: {kind or '(empty)'}")
-        source = str(record.get("source") or record.get("id") or "Patient record")
+        source = str(record.get("source") or record.get("id") or "个人记录")
         record_id = str(record.get("id") or source)
         if record_id in records_by_id:
             raise ValueError(f"source record IDs must be unique: {record_id}")
@@ -193,14 +225,25 @@ def assemble_visit_summary(
         if not _in_range(record_day, start, end):
             continue
 
-        quote = str(record.get("text") or "").strip()
+        quote = _record_text(record)
         if not quote:
             continue
         if kind == "lab":
-            section_id, fact_kind = "recent_results", "Lab result from record"
+            section_id, fact_kind = "recent_results", "检查记录"
+        elif kind == "medication":
+            section_id, fact_kind = "current_medications", "用药记录"
         else:
-            section_id, fact_kind = "current_medications", "Medication record"
+            section_id, fact_kind = "timeline_highlights", _PATIENT_RECORD_KINDS[kind]
         section_facts[section_id].append(_fact(quote, fact_kind, record_id, source, record_day, quote))
+
+    for facts in section_facts.values():
+        facts.sort(
+            key=lambda fact: (
+                fact["citation"]["date"] == "Unknown",
+                fact["citation"]["date"],
+                fact["citation"]["record_id"],
+            )
+        )
 
     edits = edits or {}
     sections = []
@@ -225,11 +268,11 @@ def assemble_visit_summary(
             "anchor_id": _anchor_id(record_id),
             "source": str(record.get("source") or record_id),
             "date": _record_date(record.get("date")),
-            "quote": str(record.get("text") or ""),
+            "quote": _record_text(record),
         })
 
     return {
-        "title": "Patient Visit Summary",
+        "title": "就诊摘要",
         "start_date": start.isoformat() if start else "",
         "end_date": end.isoformat() if end else "",
         "sections": sections,
@@ -271,44 +314,44 @@ def discover_records(workspace_path: str | Path) -> list[dict[str, str]]:
 def render_markdown(packet: Mapping[str, Any]) -> str:
     """Render a Markdown packet with linked citations and a source excerpt index."""
     date_range = " – ".join(value for value in (packet.get("start_date"), packet.get("end_date")) if value)
-    lines = [f"# {packet.get('title', 'Patient Visit Summary')}"]
+    lines = [f"# {packet.get('title', '就诊摘要')}"]
     if date_range:
-        lines.extend((f"\nDate range: {date_range}", ""))
-    lines.extend(("For discussion with the care team. Sourced facts and your notes are labeled separately.", ""))
+        lines.extend((f"\n记录日期范围：{date_range}", ""))
+    lines.extend(("供就诊沟通参考。来源记录与本人补充内容分别标注。", ""))
     for section in packet.get("sections", []):
         lines.extend((f"## {section['title']}", ""))
         for fact in section.get("facts", []):
             citation = fact["citation"]
             link = (
-                f"[{citation['source']} · {citation['date']}]"
+                f"[{citation['source']} · {_display_date(citation['date'])}]"
                 f"(#source-{_anchor_id(str(citation['record_id']))})"
             )
             lines.append(f"- **{fact['kind']}:** {fact['text']} — {link}")
         if section.get("user_notes", "").strip():
-            lines.extend(("", "**Your note (user-entered):**", "", section["user_notes"].strip()))
+            lines.extend(("", "**本人补充：**", "", section["user_notes"].strip()))
         if not section.get("facts") and not section.get("user_notes", "").strip():
-            lines.append("- No entries selected.")
+            lines.append("- 未选择相关记录。")
         lines.append("")
 
-    lines.extend(("## Source excerpts", ""))
+    lines.extend(("## 来源记录", ""))
     if packet.get("sources"):
         for source in packet["sources"]:
             lines.extend((
-                f"### {source['source']} · {source['date']} <a id=\"source-{source['anchor_id']}\"></a>",
+                f"### {source['source']} · {_display_date(source['date'])} <a id=\"source-{source['anchor_id']}\"></a>",
                 "",
             ))
             lines.extend(f"> {line}" for line in str(source["quote"]).splitlines())
             lines.append("")
     else:
-        lines.extend(("No sourced facts were selected.", ""))
+        lines.extend(("尚未选择带来源的记录。", ""))
     return "\n".join(lines).rstrip() + "\n"
 
 
 def render_html(packet: Mapping[str, Any]) -> str:
     """Render a self-contained, print-friendly HTML packet with source links."""
-    title = escape(str(packet.get("title", "Patient Visit Summary")))
+    title = escape(str(packet.get("title", "就诊摘要")))
     date_range = " – ".join(value for value in (packet.get("start_date"), packet.get("end_date")) if value)
-    range_html = f"<p class=\"range\">Date range: {escape(date_range)}</p>" if date_range else ""
+    range_html = f"<p class=\"range\">记录日期范围：{escape(date_range)}</p>" if date_range else ""
     sections_html: list[str] = []
     for section in packet.get("sections", []):
         items = []
@@ -318,27 +361,27 @@ def render_html(packet: Mapping[str, Any]) -> str:
             items.append(
                 f'<li><strong>{escape(str(fact["kind"]))}:</strong> {escape(str(fact["text"]))} '
                 f'<a href="{href}">{escape(str(citation["source"]))} · '
-                f'{escape(str(citation["date"]))}</a></li>'
+                f'{escape(_display_date(citation["date"]))}</a></li>'
             )
         user_notes = str(section.get("user_notes", "")).strip()
         if user_notes:
-            items.append(f'<li class="user-note"><strong>Your note (user-entered):</strong><br>{escape(user_notes).replace(chr(10), "<br>")}</li>')
+            items.append(f'<li class="user-note"><strong>本人补充：</strong><br>{escape(user_notes).replace(chr(10), "<br>")}</li>')
         if not items:
-            items.append('<li class="empty">No entries selected.</li>')
+            items.append('<li class="empty">未选择相关记录。</li>')
         sections_html.append(f'<section><h2>{escape(str(section["title"]))}</h2><ul>{"".join(items)}</ul></section>')
 
     source_html = []
     for source in packet.get("sources", []):
         source_html.append(
             f'<article id="source-{escape(str(source["anchor_id"]), quote=True)}">'
-            f'<h3>{escape(str(source["source"]))} · {escape(str(source["date"]))}</h3>'
+            f'<h3>{escape(str(source["source"]))} · {escape(_display_date(source["date"]))}</h3>'
             f'<blockquote>{escape(str(source["quote"]))}</blockquote></article>'
         )
     if not source_html:
-        source_html.append("<p>No sourced facts were selected.</p>")
+        source_html.append("<p>尚未选择带来源的记录。</p>")
 
     return (
-        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{title}</title><style>'
         'body{font:16px/1.5 system-ui,sans-serif;color:#17212b;max-width:850px;margin:2rem auto;padding:0 1rem}'
@@ -346,9 +389,9 @@ def render_html(packet: Mapping[str, Any]) -> str:
         'li{margin:.65rem 0}.user-note{background:#f3f6f8;padding:.7rem;list-style:none}'
         '.empty{color:#697780}a{color:#145a80}blockquote{margin:.5rem 0;padding-left:1rem;border-left:3px solid #bac8d1}'
         '@media print{body{margin:0;max-width:none}.print-control{display:none}a{color:inherit;text-decoration:none}section,article{break-inside:avoid}}'
-        '</style></head><body><button class="print-control" onclick="window.print()">Print / Save as PDF</button>'
+        '</style></head><body><button class="print-control" onclick="window.print()">打印 / 保存为 PDF</button>'
         f'<h1>{title}</h1>{range_html}'
-        '<p>For discussion with the care team. Sourced facts and your notes are labeled separately.</p>'
-        f'{"".join(sections_html)}<section><h2>Source excerpts</h2>{"".join(source_html)}</section>'
+        '<p>供就诊沟通参考。来源记录与本人补充内容分别标注。</p>'
+        f'{"".join(sections_html)}<section><h2>来源记录</h2>{"".join(source_html)}</section>'
         '</body></html>'
     )

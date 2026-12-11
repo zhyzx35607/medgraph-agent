@@ -131,9 +131,11 @@ medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.
 
 资料包只汇集患者已有记录和用户整理的问题，不补写未记录信息，也不生成诊断或用药建议。打印前请核对所选内容与原始记录。
 
-## 就诊摘要
+## 从个人健康记录生成就诊摘要
 
-工作台的“就诊摘要”可载入虚构示例或上传 JSON 病历，按日期选择病程、检验和用药记录。每条摘要事实保留来源和日期，手工补充内容单独标记；支持导出 Markdown 和适合打印的 HTML。记录格式和完整 CLI 流程见[就诊摘要文档](docs/visit-summary.md)。
+在工作台打开“就诊摘要”，选择患者和记录日期范围。页面会读取该患者已保存的就诊、检查、治疗、症状、检验和用药记录；勾选要带去就诊的条目后生成摘要。预览按日期整理所选记录，保留每条记录的日期和来源，并提供来源原文供核对。打印前可编辑各分区的个人备注，再打开打印版，使用浏览器打印或另存为 PDF。摘要仅整理所选记录，不推断诊断或修改用药内容。
+
+原有 `medgraph visit-summary` 命令仍支持从 JSON 病历工作区创建和导出摘要。记录格式与完整 CLI 流程见[就诊摘要文档](docs/visit-summary.md)。
 
 ```bash
 medgraph visit-summary list --workspace medgraph_agent/visit_summary/fixtures/riley
@@ -181,7 +183,7 @@ python scripts/smoke_medication_list.py
 python3 scripts/smoke_visit_timeline.py
 ```
 
-如需在真实 Chromium 浏览器中操作筛选、打开来源页面并检查打印预览和 PDF，可运行：
+如需在真实 Chromium 浏览器中实测就诊时间线，并从患者详情中的个人记录选择日期范围、生成摘要、编辑备注和检查打印预览，可运行：
 
 ```bash
 node scripts/smoke_visit_timeline_browser.mjs

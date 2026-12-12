@@ -259,14 +259,14 @@ class VisitPackPreviewRequest(BaseModel):
 class VisitQuestionAddRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=120)
     text: str = Field(min_length=1, max_length=1_000)
-    topic: str = Field(default="", max_length=80)
+    topic: str = Field(default="", max_length=200)
     source_kind: str = Field(default="lab", pattern="^(lab|medication|blood_pressure|health_metric)$")
     source_record_id: str | None = Field(default=None, max_length=120)
 
 
 class VisitQuestionEditRequest(BaseModel):
     text: str | None = Field(default=None, min_length=1, max_length=1_000)
-    topic: str | None = Field(default=None, max_length=80)
+    topic: str | None = Field(default=None, max_length=200)
     answer: str | None = Field(default=None, max_length=2_000)
     important: bool | None = None
     communicated: bool | None = None

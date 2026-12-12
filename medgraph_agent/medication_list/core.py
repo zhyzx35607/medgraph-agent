@@ -119,6 +119,8 @@ class MedicationListStore:
         notes: str = "",
         active: bool = True,
     ) -> dict[str, Any]:
+        if not isinstance(active, bool):
+            raise TypeError("active must be a boolean")
         entry = {
             "id": uuid4().hex,
             "patient_id": _text(patient_id, "patient_id"),
@@ -128,7 +130,7 @@ class MedicationListStore:
             "start_date": _date(start_date, "start_date"),
             "end_date": _date(end_date, "end_date"),
             "notes": _text(notes, "notes", required=False),
-            "active": bool(active),
+            "active": active,
             "created_at": _now(),
         }
         entry["updated_at"] = entry["created_at"]

@@ -4002,7 +4002,11 @@
 
   async function runConsultation(mode, followup = false) {
     const payload = buildPayload();
-    if (!payload.clinical_text) return;
+    if (!payload.clinical_text) {
+      el("consultationStatus").textContent = "请先输入病例描述，或载入预置教学病例。";
+      el("clinicalText").focus();
+      return;
+    }
     const caseKey = JSON.stringify({ ...payload, followup_answers: [] });
     if (caseKey !== lastCase || !followup) {
       followupAnswers = payload.followup_answers = [];

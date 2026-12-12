@@ -2,6 +2,7 @@
 
 import importlib
 import json
+from pathlib import Path
 
 import httpx
 import pytest
@@ -209,3 +210,49 @@ def test_cli_demo_json_and_conflict_case(capsys):
 def test_cli_demo_unknown_case_returns_error_code():
     exit_code = cli_main(["demo", "--case", "nonexistent_case"])
     assert exit_code == 2
+
+
+def test_cli_visit_summary_create_edit_and_export(tmp_path, capsys):
+    workspace = Path(__file__).resolve().parents[1] / "medgraph_agent/visit_summary/fixtures/riley"
+    draft = tmp_path / "就诊摘要.json"
+    markdown = tmp_path / "就诊摘要.md"
+
+    assert cli_main(["visit-summary", "list", "--workspace", str(workspace)]) == 0
+    assert "emergency-note-2024-10-11" in capsys.readouterr().out
+
+    assert cli_main(
+        [
+            "visit-summary",
+            "create",
+            "--workspace",
+            str(workspace),
+            "--start-date",
+            "2024-10-10",
+            "--end-date",
+            "2024-10-13",
+            "--select",
+            "emergency-note-2024-10-11",
+            "--output",
+            str(draft),
+        ]
+    ) == 0
+    assert "已创建就诊摘要草稿" in capsys.readouterr().out
+
+    assert cli_main(
+        [
+            "visit-summary",
+            "edit",
+            str(draft),
+            "--section",
+            "reason_for_visit",
+            "--text",
+            "复核持续视物模糊。",
+        ]
+    ) == 0
+    assert "已更新就诊摘要备注" in capsys.readouterr().out
+
+    assert cli_main(
+        ["visit-summary", "export", str(draft), "--format", "markdown", "--output", str(markdown)]
+    ) == 0
+    assert "已导出就诊摘要" in capsys.readouterr().out
+    assert "复核持续视物模糊。" in markdown.read_text(encoding="utf-8")

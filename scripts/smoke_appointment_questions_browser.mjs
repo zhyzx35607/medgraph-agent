@@ -136,11 +136,26 @@ async function clickSelector(devtools, sessionId, selector) {
   })()`, sessionId);
   if (!point) throw new Error(`找不到可见且可点击的元素：${selector}`);
   await devtools.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y }, sessionId);
+  const hoveredPoint = await devtools.evaluate(`(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    const x = rect.x + rect.width / 2;
+    const y = rect.y + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    return { x, y, hit: hit?.id || hit?.tagName, matches: Boolean(hit && (hit === element || element.contains(hit))) };
+  })()`, sessionId);
+  if (!hoveredPoint?.matches) {
+    throw new Error(`鼠标悬停后点击目标被遮挡：${selector}；命中：${JSON.stringify(hoveredPoint)}`);
+  }
   await devtools.send("Input.dispatchMouseEvent", {
-    type: "mousePressed", x: point.x, y: point.y, button: "left", clickCount: 1,
+    type: "mouseMoved", x: hoveredPoint.x, y: hoveredPoint.y,
   }, sessionId);
   await devtools.send("Input.dispatchMouseEvent", {
-    type: "mouseReleased", x: point.x, y: point.y, button: "left", clickCount: 1,
+    type: "mousePressed", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
+  }, sessionId);
+  await devtools.send("Input.dispatchMouseEvent", {
+    type: "mouseReleased", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
   }, sessionId);
 }
 
@@ -153,7 +168,11 @@ async function waitForNewPage(devtools, previousIds, pathPart) {
     if (target) return { target, sessionId: await devtools.attach(target.targetId) };
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`未打开预期打印预览页面：${pathPart}`);
+  const { targetInfos } = await devtools.send("Target.getTargets");
+  const openedPages = targetInfos
+    .filter((item) => item.type === "page" && !previousIds.has(item.targetId))
+    .map(({ targetId, url, openerId }) => ({ targetId, url, openerId }));
+  throw new Error(`未打开预期打印预览页面：${pathPart}；新页面：${JSON.stringify(openedPages)}`);
 }
 
 const temporary = await mkdtemp(join(tmpdir(), "appointment-questions-browser-"));

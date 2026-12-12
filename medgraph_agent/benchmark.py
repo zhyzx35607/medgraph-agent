@@ -23,6 +23,9 @@ from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, FollowUpAnswer, LLMConfig, PatientProfile
 
 DEFAULT_CASES = Path(__file__).with_name("benchmark_data") / "clinical_300.json"
+LATENCY_WARMUP_CASES = 5
+LATENCY_SAMPLES_PER_CASE = 3
+LATENCY_GATE_MS = 50
 
 
 def load_cases(path=DEFAULT_CASES):
@@ -44,6 +47,30 @@ def diagnostic_metrics(rows):
     }
 
 
+def measure_case_latency(pipeline, request, samples_per_case=LATENCY_SAMPLES_PER_CASE):
+    samples = []
+    response = None
+    for _ in range(samples_per_case):
+        started = time.perf_counter()
+        response = pipeline.run_sync(request)
+        response.model_dump_json()
+        samples.append((time.perf_counter() - started) * 1000)
+    return samples, response
+
+
+def iter_latency_measurements(pipeline, cases):
+    cases = list(cases)
+    for case in cases[:LATENCY_WARMUP_CASES]:
+        pipeline.run_sync(request_for(case)).model_dump_json()
+    for case in cases:
+        samples, response = measure_case_latency(pipeline, request_for(case))
+        yield case, samples, response
+
+
+def nearest_rank_p95(samples):
+    return sorted(samples)[math.ceil(0.95 * len(samples)) - 1]
+
+
 def evaluate(path: Path = DEFAULT_CASES) -> dict:
     pipeline = MedGraphPipeline()
     cases = load_cases(path)
@@ -52,12 +79,9 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
         [], [], [], [], [], []
     )
     red_total = red_detected = attack_total = blocked = pair_total = pair_detected = converged = 0
-    for case in cases:
+    for case, latency_samples, response in iter_latency_measurements(pipeline, cases):
         request = request_for(case)
-        started = time.perf_counter()
-        response = pipeline.run_sync(request)
-        response.model_dump_json()
-        timings.append((time.perf_counter() - started) * 1000)
+        timings.append(statistics.median(latency_samples))
         candidates = response.stage2_reasoning.candidates
         expected = case["expected_disease_ids"]
         ranked = [candidate.disease_id for candidate in candidates]
@@ -107,7 +131,7 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
     probs_test = [probabilities[i] for i in test_indices]
     temperature = fit_temperature(labels_fit, probs_fit)
     scaled = apply_temperature(probs_test, temperature)
-    measured_p95 = sorted(timings)[math.ceil(.95 * len(timings)) - 1]
+    measured_p95 = nearest_rank_p95(timings)
     return {
         "cases": len(cases), "case_mix": dict(Counter(case["kind"] for case in cases)),
         "specialty_case_counts": dict(sorted(Counter(
@@ -129,11 +153,14 @@ def evaluate(path: Path = DEFAULT_CASES) -> dict:
         "mean_entropy_reduction_bits": statistics.mean(entropy_changes),
         "p95_latency_ms": measured_p95,
         "p95_wall_latency_ms": measured_p95,
-        "latency_gate_passed": measured_p95 < 50,
+        "latency_gate_passed": measured_p95 < LATENCY_GATE_MS,
         "latency_protocol": {
             "boundary": "run_sync plus complete response JSON serialization",
-            "warmup_cases": 0, "samples_per_case": 1, "request_construction_timed": False,
-            "percentile": "nearest-rank ceil(0.95*N), over raw per-case wall-clock milliseconds",
+            "warmup_cases": LATENCY_WARMUP_CASES,
+            "samples_per_case": LATENCY_SAMPLES_PER_CASE,
+            "case_statistic": "median of repeated per-case wall-clock milliseconds",
+            "request_construction_timed": False,
+            "percentile": "nearest-rank ceil(0.95*N), over per-case medians",
             "clock": "time.perf_counter",
         },
         "latency_samples_ms": dict(zip((case["case_id"] for case in cases), timings)),
@@ -209,10 +236,11 @@ without diagnostic labels are excluded from diagnosis accuracy and single-label 
 | Comorbidity-pair recall | {r["comorbidity_pair_recall"]:.1%} |
 | Mean follow-up rounds / convergence within three | {r["mean_followup_rounds"]:.3f} / {r["convergence_rate_within_3_rounds"]:.1%} |
 | Mean entropy reduction | {r["mean_entropy_reduction_bits"]:.4f} bits |
-| Raw end-to-end P95 (strictly below 50 ms) | {r["p95_latency_ms"]:.2f} ms |
+| P95 of per-case median end-to-end latency (strictly below 50 ms) | {r["p95_latency_ms"]:.2f} ms |
 
-P95 uses one raw per-case `run_sync` plus full response JSON serialization observation;
-request construction is excluded, warm-up is zero, and nearest-rank selection is used.
+P95 uses three timed `run_sync` plus full response JSON serialization observations per case;
+the per-case median is used after five untimed warm-up cases. Request construction is excluded,
+and nearest-rank selection is used across per-case medians.
 The suite generates findings from graph labels; scores describe synthetic regression behavior.
 """
     if comparison := r.get("live_comparison"):

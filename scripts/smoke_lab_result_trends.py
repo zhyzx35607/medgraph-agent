@@ -73,7 +73,7 @@ def main() -> int:
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
-    with tempfile.TemporaryDirectory(prefix="lab-result-trends-smoke-", dir=ROOT) as scratch:
+    with tempfile.TemporaryDirectory(prefix="lab-result-trends-smoke-") as scratch:
         environment = os.environ.copy()
         environment["MEDGRAPH_MEDICATION_TIMELINE_NOTES"] = str(Path(scratch) / "med-notes.json")
         environment["MEDGRAPH_SYMPTOM_DIARY_DB"] = str(Path(scratch) / "diary.sqlite3")

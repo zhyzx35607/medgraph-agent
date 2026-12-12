@@ -330,47 +330,44 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if args.summary_action == "list":
                 records = discover_records(args.workspace)
+                if not records:
+                    print("未找到可用的来源记录。")
                 for record in records:
                     print(f"{record['id']}\t{record['kind']}\t{record['date']}\t{record['source']}")
-                return 0
-            if args.summary_action == "create":
+            elif args.summary_action == "create":
                 records = discover_records(args.workspace)
-                if args.select:
-                    available = {record["id"] for record in records}
-                    missing = [record_id for record_id in args.select if record_id not in available]
-                    if missing:
-                        raise ValueError(f"unknown record ID(s): {', '.join(missing)}")
-                    selected_ids = set(args.select)
+                selected_ids = set(args.select)
+                if selected_ids:
+                    available_ids = {record["id"] for record in records}
+                    missing_ids = selected_ids - available_ids
+                    if missing_ids:
+                        raise ValueError(f"找不到来源记录 ID：{', '.join(sorted(missing_ids))}")
                     records = [record for record in records if record["id"] in selected_ids]
-                packet = assemble_visit_summary(
-                    records,
-                    start_date=args.start_date,
-                    end_date=args.end_date,
+                packet = assemble_visit_summary(records, args.start_date, args.end_date)
+                args.output.write_text(
+                    json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
                 )
-                args.output.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 fact_count = sum(len(section["facts"]) for section in packet["sections"])
-                print(f"Created visit-summary draft with {fact_count} sourced facts: {args.output}")
-                return 0
-            packet = json.loads(args.draft.read_text(encoding="utf-8"))
-            if args.summary_action == "edit":
+                print(f"已创建就诊摘要草稿（包含 {fact_count} 条带来源事实）：{args.output}")
+            elif args.summary_action == "edit":
+                packet = json.loads(args.draft.read_text(encoding="utf-8"))
                 section = next((item for item in packet.get("sections", []) if item.get("id") == args.section), None)
                 if section is None:
-                    raise ValueError(f"unknown section ID: {args.section}")
+                    raise ValueError(f"找不到就诊摘要部分：{args.section}")
                 section["user_notes"] = args.text
                 args.draft.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                print(f"Updated user-entered note in {args.section}.")
-                return 0
-            rendered = (
-                render_visit_summary_html(packet)
-                if args.format == "html"
-                else render_visit_summary_markdown(packet)
-            )
-            if args.output:
-                args.output.write_text(rendered, encoding="utf-8")
+                print(f"已更新就诊摘要备注：{args.section}")
             else:
-                sys.stdout.write(rendered)
-        except (OSError, UnicodeError, TypeError, ValueError) as exc:
-            print(f"medgraph visit-summary: {exc}", file=sys.stderr)
+                packet = json.loads(args.draft.read_text(encoding="utf-8"))
+                render = render_visit_summary_html if args.format == "html" else render_visit_summary_markdown
+                rendered = render(packet)
+                if args.output:
+                    args.output.write_text(rendered, encoding="utf-8")
+                    print(f"已导出就诊摘要：{args.output}")
+                else:
+                    sys.stdout.write(rendered)
+        except (KeyError, OSError, TypeError, UnicodeError, ValueError) as exc:
+            print(f"就诊摘要操作失败：{exc}", file=sys.stderr)
             return 2
         return 0
 
@@ -420,56 +417,6 @@ def main(argv: list[str] | None = None) -> int:
                     sys.stdout.write(rendered)
         except (KeyError, OSError, ValueError) as exc:
             print(f"medgraph family-history: {exc}", file=sys.stderr)
-            return 2
-        return 0
-
-    if args.command == "visit-summary":
-        try:
-            if args.summary_action == "list":
-                records = discover_records(args.workspace)
-                if not records:
-                    print("未找到可用的来源记录。")
-                for record in records:
-                    print(
-                        f"{record['id']}\t{record['kind']}\t{record['date']}\t{record['source']}"
-                    )
-            elif args.summary_action == "create":
-                records = discover_records(args.workspace)
-                selected_ids = set(args.select)
-                if selected_ids:
-                    available_ids = {record["id"] for record in records}
-                    missing_ids = selected_ids - available_ids
-                    if missing_ids:
-                        raise ValueError(f"找不到来源记录 ID：{', '.join(sorted(missing_ids))}")
-                    records = [record for record in records if record["id"] in selected_ids]
-                packet = assemble_visit_summary(records, args.start_date, args.end_date)
-                args.output.write_text(
-                    json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-                )
-                print(f"已创建就诊摘要草稿：{args.output}")
-            elif args.summary_action == "edit":
-                packet = json.loads(args.draft.read_text(encoding="utf-8"))
-                section = next(
-                    (item for item in packet.get("sections", []) if item.get("id") == args.section), None
-                )
-                if section is None:
-                    raise ValueError(f"找不到就诊摘要部分：{args.section}")
-                section["user_notes"] = args.text
-                args.draft.write_text(
-                    json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-                )
-                print(f"已更新就诊摘要备注：{args.section}")
-            elif args.summary_action == "export":
-                packet = json.loads(args.draft.read_text(encoding="utf-8"))
-                render = render_visit_summary_html if args.format == "html" else render_visit_summary_markdown
-                rendered = render(packet)
-                if args.output:
-                    args.output.write_text(rendered, encoding="utf-8")
-                    print(f"已导出就诊摘要：{args.output}")
-                else:
-                    sys.stdout.write(rendered)
-        except (KeyError, OSError, TypeError, UnicodeError, ValueError) as exc:
-            print(f"就诊摘要操作失败：{exc}", file=sys.stderr)
             return 2
         return 0
 

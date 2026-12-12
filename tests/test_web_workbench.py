@@ -8,6 +8,15 @@ from medgraph_agent.web.app import app
 client = TestClient(app)
 
 
+def test_workbench_entry_explains_input_and_announces_status():
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert 'id="consultationHelp"' in response.text
+    assert 'id="clinicalText"' in response.text
+    assert 'id="consultationStatus" role="status" aria-live="polite"' in response.text
+
+
 @pytest.mark.parametrize(
     ("medications", "expected_pair"),
     [

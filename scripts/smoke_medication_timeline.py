@@ -95,7 +95,7 @@ def _export_text(base_url: str, path: str) -> str:
 
 def main() -> int:
     port = _free_port()
-    with tempfile.TemporaryDirectory(prefix=".medication-timeline-smoke-", dir=ROOT) as temporary_directory:
+    with tempfile.TemporaryDirectory(prefix="medication-timeline-smoke-") as temporary_directory:
         store_path = Path(temporary_directory) / "medication-notes.json"
         environment = os.environ.copy()
         environment["MEDGRAPH_MEDICATION_TIMELINE_NOTES"] = str(store_path)

@@ -91,7 +91,7 @@ def _stop_server(process: subprocess.Popen[bytes]) -> None:
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(prefix=".medication-checklist-smoke-", dir=ROOT) as temporary:
+    with tempfile.TemporaryDirectory(prefix="medication-checklist-smoke-") as temporary:
         data = Path(temporary)
         environment = os.environ.copy()
         environment.update(

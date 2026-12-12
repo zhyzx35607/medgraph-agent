@@ -3,6 +3,7 @@
 // 在真实工作台中录入多日期症状，并检查筛选、就诊携带页和打印输出。
 import { spawn } from "node:child_process";
 import { access, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
 
@@ -134,7 +135,7 @@ async function printPdf(devtools, sessionId) {
   return bytes.length;
 }
 
-const temporary = await mkdtemp(join(root, ".symptom-diary-browser-"));
+const temporary = await mkdtemp(join(tmpdir(), "symptom-diary-browser-"));
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;

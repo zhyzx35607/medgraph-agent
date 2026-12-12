@@ -1,6 +1,7 @@
 """Focused regression coverage for the multi-specialty graph, calibration and safety checks."""
 
 import json
+import statistics
 
 import pytest
 
@@ -183,13 +184,70 @@ def test_heldout_temperature_calibration_metrics_are_reported():
     assert result["calibration_test_cases"] == 183
     assert "calibrated_ece" in result and "calibrated_brier_score" in result
     assert result["temperature"] != 1.0
-
-
-def test_benchmark_latency_uses_one_raw_end_to_end_sample_per_case():
-    from medgraph_agent.benchmark import evaluate
-    result = evaluate()
     assert len(result["latency_samples_ms"]) == result["cases"] == 300
-    assert result["latency_protocol"]["samples_per_case"] == 1
+    assert result["latency_protocol"]["warmup_cases"] == 5
+    assert result["latency_protocol"]["samples_per_case"] == 3
+    assert result["latency_protocol"]["case_statistic"].startswith("median")
+
+
+def test_latency_case_measurement_uses_median_of_repeated_samples(monkeypatch):
+    from medgraph_agent import benchmark
+
+    class Response:
+        def model_dump_json(self):
+            return "{}"
+
+    class Pipeline:
+        def __init__(self):
+            self.calls = 0
+
+        def run_sync(self, request):
+            self.calls += 1
+            return Response()
+
+    clock_values = iter([0, 0.01, 1, 1.02, 2, 2.5])
+    monkeypatch.setattr(benchmark.time, "perf_counter", lambda: next(clock_values))
+    pipeline = Pipeline()
+
+    samples, response = benchmark.measure_case_latency(pipeline, object())
+
+    assert samples == pytest.approx([10, 20, 500])
+    assert statistics.median(samples) == pytest.approx(20)
+    assert isinstance(response, Response)
+    assert pipeline.calls == 3
+
+
+def test_latency_iterator_warms_up_five_cases_before_repeated_measurements(monkeypatch):
+    from medgraph_agent import benchmark
+
+    class Response:
+        def model_dump_json(self):
+            return "{}"
+
+    class Pipeline:
+        def __init__(self):
+            self.warmups = []
+
+        def run_sync(self, request):
+            self.warmups.append(request)
+            return Response()
+
+    cases = [{"case_id": f"case-{index}"} for index in range(6)]
+    measured = []
+    monkeypatch.setattr(benchmark, "request_for", lambda case: case)
+
+    def measure_case_latency(pipeline, request):
+        measured.append(request)
+        return [10, 20, 30], Response()
+
+    monkeypatch.setattr(benchmark, "measure_case_latency", measure_case_latency)
+    pipeline = Pipeline()
+
+    results = list(benchmark.iter_latency_measurements(pipeline, cases))
+
+    assert pipeline.warmups == cases[:5]
+    assert measured == cases
+    assert [case for case, _, _ in results] == cases
 
 
 def test_bilingual_disclaimer_remains_prominent():

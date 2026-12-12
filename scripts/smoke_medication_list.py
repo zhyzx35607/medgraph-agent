@@ -81,7 +81,7 @@ def _stop_server(process: subprocess.Popen[bytes]) -> None:
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(prefix=".medication-list-smoke-", dir=ROOT) as temporary_directory:
+    with tempfile.TemporaryDirectory(prefix="medication-list-smoke-") as temporary_directory:
         temporary_path = Path(temporary_directory)
         environment = os.environ.copy()
         environment["XDG_DATA_HOME"] = str(temporary_path / "data")

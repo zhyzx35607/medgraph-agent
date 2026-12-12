@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(prefix=".medication-schedule-smoke-", dir=ROOT) as temporary:
+    with tempfile.TemporaryDirectory(prefix="medication-schedule-smoke-") as temporary:
         data = Path(temporary)
         environment = os.environ.copy()
         environment.update(

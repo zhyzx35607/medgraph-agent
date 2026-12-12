@@ -37,7 +37,7 @@ def run_cli(*arguments: str) -> str:
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(prefix=".visit-summary-smoke-", dir=ROOT) as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="visit-summary-smoke-") as temp_dir:
         temporary = Path(temp_dir)
         draft = temporary / "riley-visit-summary.json"
         markdown_path = temporary / "riley-visit-summary.md"

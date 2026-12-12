@@ -137,23 +137,59 @@ async function addSyntheticRecord(baseUrl, path, record) {
 }
 
 async function clickSelector(devtools, sessionId, selector, index = 0) {
+  await devtools.send("Page.bringToFront", {}, sessionId);
   const point = await devtools.evaluate(`(() => {
     const element = document.querySelectorAll(${JSON.stringify(selector)})[${index}];
     if (!element) return null;
     element.scrollIntoView({ block: 'center', behavior: 'instant' });
     const rect = element.getBoundingClientRect();
-    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    const x = rect.x + rect.width / 2;
+    const y = rect.y + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || (hit !== element && !element.contains(hit))) return null;
+    window.__visitTimelineSmokeClick = { delivered: false, target: "未收到 click 事件" };
+    const markClick = (event) => {
+      window.__visitTimelineSmokeClick.target = event.target.id || event.target.tagName;
+      if (event.target === element || element.contains(event.target)) {
+        window.__visitTimelineSmokeClick.delivered = true;
+        document.removeEventListener('click', markClick, { capture: true });
+      }
+    };
+    window.__visitTimelineSmokeMarkClick = markClick;
+    document.addEventListener('click', markClick, { capture: true });
+    return { x, y };
   })()`, sessionId);
-  if (!point) throw new Error(`找不到可点击的元素：${selector}`);
+  if (!point) throw new Error(`找不到可见且可点击的元素：${selector}`);
+  await devtools.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y }, sessionId);
+  const hoveredPoint = await devtools.evaluate(`(() => {
+    const element = document.querySelectorAll(${JSON.stringify(selector)})[${index}];
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    const x = rect.x + rect.width / 2;
+    const y = rect.y + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    return { x, y, hit: hit?.id || hit?.tagName, matches: Boolean(hit && (hit === element || element.contains(hit))) };
+  })()`, sessionId);
+  if (!hoveredPoint?.matches) {
+    throw new Error(`鼠标悬停后点击目标被遮挡：${selector}；命中：${JSON.stringify(hoveredPoint)}`);
+  }
   await devtools.send("Input.dispatchMouseEvent", {
-    type: "mouseMoved", x: point.x, y: point.y,
+    type: "mouseMoved", x: hoveredPoint.x, y: hoveredPoint.y,
   }, sessionId);
   await devtools.send("Input.dispatchMouseEvent", {
-    type: "mousePressed", x: point.x, y: point.y, button: "left", clickCount: 1,
+    type: "mousePressed", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
   }, sessionId);
   await devtools.send("Input.dispatchMouseEvent", {
-    type: "mouseReleased", x: point.x, y: point.y, button: "left", clickCount: 1,
+    type: "mouseReleased", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
   }, sessionId);
+  const clickResult = await devtools.evaluate(`(() => {
+    document.removeEventListener('click', window.__visitTimelineSmokeMarkClick, { capture: true });
+    const result = window.__visitTimelineSmokeClick;
+    delete window.__visitTimelineSmokeClick;
+    delete window.__visitTimelineSmokeMarkClick;
+    return result;
+  })()`, sessionId);
+  if (!clickResult?.delivered) throw new Error(`Chromium 未向目标元素派发点击：${selector}；命中：${clickResult?.target}`);
 }
 
 async function waitForNewPage(devtools, previousIds, pathPart) {

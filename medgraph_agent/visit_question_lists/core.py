@@ -74,6 +74,7 @@ class VisitQuestionListStore:
                 "answer": "",
                 "important": False,
                 "communicated": False,
+                "carried": False,
                 "source": source,
                 "order": len(item["questions"]),
             }
@@ -98,7 +99,7 @@ class VisitQuestionListStore:
             )
             if question is None:
                 return None
-            allowed = {"text", "topic", "answer", "important", "communicated"}
+            allowed = {"text", "topic", "answer", "important", "communicated", "carried"}
             if set(changes) - allowed:
                 raise ValueError("只能更新问题、主题、本人记录的答复和状态")
             if "text" in changes:
@@ -112,7 +113,7 @@ class VisitQuestionListStore:
                 raise ValueError("本人记录的答复必须是文字")
             if any(
                 key in changes and not isinstance(changes[key], bool)
-                for key in ("important", "communicated")
+                for key in ("important", "communicated", "carried")
             ):
                 raise ValueError("标记状态必须为布尔值")
             question.update(changes)
@@ -169,6 +170,7 @@ class VisitQuestionListStore:
                 question.setdefault("answer", "")
                 question.setdefault("important", False)
                 question.setdefault("communicated", False)
+                question.setdefault("carried", False)
         return content
 
     @staticmethod

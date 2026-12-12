@@ -193,9 +193,14 @@ def main() -> int:
                 base_url,
                 f"/api/visit-question-lists/{list_id}/questions/{first['id']}?{urlencode({'patient_id': PATIENT_ID})}",
                 method="PATCH",
-                payload={"text": "已修改的问题内容", "communicated": True},
+                payload={"text": "已修改的问题内容", "communicated": True, "carried": True},
             )["list"]
-            assert any(q["text"] == "已修改的问题内容" and q["communicated"] for q in updated["questions"])
+            assert any(
+                q["text"] == "已修改的问题内容"
+                and q["communicated"] is True
+                and q["carried"] is True
+                for q in updated["questions"]
+            )
             json_request(
                 base_url,
                 f"/api/visit-question-lists/{list_id}/questions/{removable['id']}?{urlencode({'patient_id': PATIENT_ID})}",
@@ -215,6 +220,7 @@ def main() -> int:
                 "这个用药的剂量是否需要调整？"
             )
             assert "已修改的问题内容" in printed and "已沟通" in printed and "待沟通" in printed
+            assert "已携带" in printed and "待携带" in printed
             assert "就诊准备引用的家庭血压记录" in printed
             assert "演示用药甲" in printed and "每次 1 片" in printed
             assert "用药状态：已停用" in printed
@@ -234,10 +240,13 @@ def main() -> int:
             assert len(questions) == 2
             saved = next(question for question in questions if question["id"] == first["id"])
             assert saved["text"] == "已修改的问题内容"
-            assert saved["topic"] == "乙主题" and saved["communicated"] is True
+            assert saved["topic"] == "乙主题"
+            assert saved["communicated"] is True and saved["carried"] is True
             assert saved["source"]["record_id"] == blood_pressure_entry["id"]
             medication_question = next(question for question in questions if question["topic"] == "甲主题")
             assert medication_question["source"]["record_id"] == medication_entry["id"]
+            assert medication_question["communicated"] is False
+            assert medication_question["carried"] is False
             status, content_type, restored_page = request(
                 base_url,
                 f"/api/visit-question-lists/{list_id}/print?{urlencode({'patient_id': PATIENT_ID})}",

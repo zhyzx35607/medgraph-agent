@@ -2712,7 +2712,10 @@
           </details>
           ${source}
           <label class="visit-question-answer">本人记录的医生答复<textarea data-question-answer maxlength="2000" rows="2" placeholder="就诊后记录医生答复">${escapeText(question.answer || "")}</textarea></label>
-          <label class="visit-question-communicated"><input type="checkbox" data-question-communicated ${question.communicated ? "checked" : ""}> 已与医生沟通</label>
+          <div class="visit-question-checklist-status">
+            <label><input type="checkbox" data-question-carried ${question.carried ? "checked" : ""}> 已携带</label>
+            <label><input type="checkbox" data-question-communicated ${question.communicated ? "checked" : ""}> 已与医生沟通</label>
+          </div>
         </article>`;
           }).join("")}
         </section>`).join("")
@@ -2896,7 +2899,10 @@
       if (!card) return;
       const questionId = card.dataset.questionId;
       try {
-        if (event.target.matches("[data-question-communicated]")) {
+        if (event.target.matches("[data-question-carried]")) {
+          await updateVisitQuestion(questionId, { carried: event.target.checked });
+          status.textContent = "携带状态已保存。";
+        } else if (event.target.matches("[data-question-communicated]")) {
           await updateVisitQuestion(questionId, { communicated: event.target.checked });
           status.textContent = "沟通状态已保存。";
         } else if (event.target.matches("[data-question-answer]")) {
@@ -3267,6 +3273,9 @@
           });
           return;
         }
+        void refreshVisitQuestionSources().catch((error) => {
+          el("visitQuestionStatus").textContent = `关联记录读取失败：${error.message}`;
+        });
         void refreshVisitQuestionLists("").catch((error) => {
           el("visitQuestionStatus").textContent = `提问单读取失败：${error.message}`;
         });

@@ -270,6 +270,7 @@ class VisitQuestionEditRequest(BaseModel):
     answer: str | None = Field(default=None, max_length=2_000)
     important: bool | None = None
     communicated: bool | None = None
+    carried: bool | None = None
 
 
 class VisitQuestionOrderRequest(BaseModel):

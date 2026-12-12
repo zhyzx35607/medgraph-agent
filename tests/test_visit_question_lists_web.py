@@ -45,6 +45,7 @@ def test_visit_question_list_keeps_lab_source_answers_order_and_printable_export
     assert first.status_code == second.status_code == 200
     first_item = first.json()["list"]["questions"][0]
     second_item = second.json()["list"]["questions"][1]
+    assert first_item["carried"] is False
     assert first_item["source"]["record_id"] == source_record["record_id"]
     assert first_item["source"]["label"] == "2025-05-25 · 血红蛋白"
 
@@ -61,6 +62,7 @@ def test_visit_question_list_keeps_lab_source_answers_order_and_printable_export
             "answer": "本人记录：医生建议结合复查结果再讨论。",
             "important": True,
             "communicated": True,
+            "carried": True,
         },
     )
     assert edited.status_code == 200
@@ -83,6 +85,7 @@ def test_visit_question_list_keeps_lab_source_answers_order_and_printable_export
     saved_question = saved["questions"][1]
     assert saved_question["source"]["url"] == first_item["source"]["url"]
     assert saved_question["important"] is True and saved_question["communicated"] is True
+    assert saved_question["carried"] is True
     assert saved_question["answer"].startswith("本人记录：")
 
     printed = client.get(
@@ -148,7 +151,12 @@ def test_appointment_questions_edit_delete_topic_sort_patient_scope_and_reopen(t
         edited = client.patch(
             f"/api/visit-question-lists/{list_id}/questions/{later_id}",
             params={"patient_id": patient_id},
-            json={"text": "修改后的乙主题问题", "topic": "乙主题", "communicated": True},
+            json={
+                "text": "修改后的乙主题问题",
+                "topic": "乙主题",
+                "communicated": True,
+                "carried": True,
+            },
         )
         assert edited.status_code == 200
         assert edited.json()["list"]["questions"][0]["text"] == "修改后的乙主题问题"
@@ -188,4 +196,8 @@ def test_appointment_questions_edit_delete_topic_sort_patient_scope_and_reopen(t
         assert [question["id"] for question in questions] == [later_id, first_id]
         saved = next(question for question in questions if question["id"] == later_id)
         assert saved["text"] == "修改后的乙主题问题"
-        assert saved["topic"] == "乙主题" and saved["communicated"] is True
+        assert (
+            saved["topic"] == "乙主题"
+            and saved["communicated"] is True
+            and saved["carried"] is True
+        )

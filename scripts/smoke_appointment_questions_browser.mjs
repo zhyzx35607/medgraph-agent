@@ -330,14 +330,36 @@ try {
   const preview = await devtools.evaluate(`({
     title: document.title,
     text: document.body.innerText,
+    questions: Array.from(document.querySelectorAll('article')).map((article) => ({
+      text: article.querySelector('.question')?.innerText.replace(/^\\d+\\.\\s*/, '').trim() || '',
+      statuses: Array.from(article.querySelectorAll('.statuses .status')).map((status) => status.innerText.trim()),
+      source: article.querySelector('.source')?.innerText || '',
+      sourceUrl: article.querySelector('.source a')?.getAttribute('href') || ''
+    })),
     printButton: typeof window.print === 'function',
     printStyles: Array.from(document.styleSheets).some((sheet) => {
       try { return Array.from(sheet.cssRules).some((rule) => rule.conditionText === 'print'); }
       catch { return false; }
     })
   })`, printSession);
-  for (const expectedText of ["2025-03-20", "已携带", "待沟通", "已沟通", "待携带", secondQuestionText]) {
-    if (!preview.text.includes(expectedText)) throw new Error(`打印预览缺少“${expectedText}”：${preview.text}`);
+  const sourceQuestion = preview.questions.find((question) => question.text.includes(firstQuestionText));
+  const followupQuestion = preview.questions.find((question) => question.text.includes(secondQuestionText));
+  if (!sourceQuestion || !followupQuestion) {
+    throw new Error(`打印预览的问题与已选内容不符：${JSON.stringify(preview.questions)}`);
+  }
+  if (!sourceQuestion.statuses.includes("咨询状态：待沟通")
+    || !sourceQuestion.statuses.includes("携带状态：已携带")) {
+    throw new Error(`打印预览中检验问题的状态不匹配：${JSON.stringify(sourceQuestion)}`);
+  }
+  if (!followupQuestion.statuses.includes("咨询状态：已沟通")
+    || !followupQuestion.statuses.includes("携带状态：待携带")) {
+    throw new Error(`打印预览中复查问题的状态不匹配：${JSON.stringify(followupQuestion)}`);
+  }
+  if (!sourceQuestion.source.includes("2025-03-20")
+    || !sourceQuestion.source.includes("138 g/L")
+    || !sourceQuestion.source.includes("120–160 g/L")
+    || !sourceQuestion.sourceUrl.includes("HGB-002")) {
+    throw new Error(`打印预览缺少已关联的 HGB-002 摘要或来源：${JSON.stringify(sourceQuestion)}`);
   }
   if (!preview.printButton) throw new Error("打印预览未提供浏览器打印功能");
   const pdf = await devtools.send("Page.printToPDF", { printBackground: true }, printSession);
@@ -345,7 +367,7 @@ try {
   if (!pdfBytes.subarray(0, 5).equals(Buffer.from("%PDF-")) || pdfBytes.length < 1000) {
     throw new Error(`Chromium 未生成有效打印 PDF（${pdfBytes.length} 字节）`);
   }
-  console.log(`真实浏览器验证通过：虚构样例 ${sampleRecordId} → 2 项问题 → 分别保存已携带/已沟通 → 打印预览 PDF ${pdfBytes.length} 字节（${target.url}）。`);
+  console.log(`真实浏览器验证通过：虚构样例 ${sampleRecordId} → 2 项问题及对应状态/来源 → 打印预览 PDF ${pdfBytes.length} 字节（${target.url}）。`);
 } finally {
   devtools?.socket.close();
   await stop(chrome);

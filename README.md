@@ -229,6 +229,14 @@ node scripts/smoke_visit_timeline_browser.mjs
 python3 scripts/smoke_appointment_questions.py
 ```
 
+如需验证真实页面操作，可运行 Chromium 浏览器冒烟脚本。它会使用仓库中的虚构患者和 `HGB-002` 示例检验记录，从页面选取问题、分别标记“已携带”和“已与医生沟通”，并逐题核对打印预览中的问题、对应状态及检验结果摘要，然后生成 PDF：
+
+```bash
+node scripts/smoke_appointment_questions_browser.mjs
+```
+
+该脚本需要 Chromium；如浏览器不在默认路径，可设置 `CHROME_BIN`。工作台数据写入临时目录，脚本结束后会清理。
+
 化验指标趋势示例会实际启动工作台，逐条核对趋势记录与报告来源，并检查不同单位、参考范围、定性结果及缺失值；同一脚本也会确认就诊摘要接口仍可打开：
 
 ```bash

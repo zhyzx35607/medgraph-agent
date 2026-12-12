@@ -25,19 +25,13 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 
 ## 安装
 
-需要 Python 3.10 或更高版本：
+需要 Python 3.10 或更高版本。以下命令适用于 macOS/Linux，并将虚拟环境放在临时目录，避免在仓库中创建 `.venv`：
 
 ```bash
 git clone https://github.com/zhyzx35607/medgraph-agent.git
 cd medgraph-agent
-python -m pip install -e ".[dev]"
-```
-
-也可以把虚拟环境放在临时目录：
-
-```bash
-python -m venv "${TMPDIR:-/tmp}/venv/medgraph-agent"
-"${TMPDIR:-/tmp}/venv/medgraph-agent/bin/pip" install -e ".[dev]"
+python3 -m venv "${TMPDIR:-/tmp}/venv/medgraph-agent"
+"${TMPDIR:-/tmp}/venv/medgraph-agent/bin/python" -m pip install -e ".[dev]"
 ```
 
 ## 一键启动
@@ -45,13 +39,15 @@ python -m venv "${TMPDIR:-/tmp}/venv/medgraph-agent"
 安装后启动本地工作台：
 
 ```bash
-medgraph serve --host 127.0.0.1 --port 8000
+"${TMPDIR:-/tmp}/venv/medgraph-agent/bin/medgraph" serve --host 127.0.0.1 --port 8000
 ```
 
-也可以在已安装依赖的环境中直接执行以下一行命令完成启动：
+也可以在仓库根目录执行以下命令，一次完成创建临时虚拟环境、安装依赖和启动：
 
 ```bash
-python -m pip install -e ".[dev]" && medgraph serve --host 127.0.0.1 --port 8000
+python3 -m venv "${TMPDIR:-/tmp}/venv/medgraph-agent" && \
+"${TMPDIR:-/tmp}/venv/medgraph-agent/bin/python" -m pip install -e ".[dev]" && \
+"${TMPDIR:-/tmp}/venv/medgraph-agent/bin/medgraph" serve --host 127.0.0.1 --port 8000
 ```
 
 浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。日记保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。

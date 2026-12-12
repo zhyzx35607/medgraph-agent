@@ -3,6 +3,7 @@
 // 在真实 Chromium 中验证患者就诊资料包的选择、预览、来源详情和打印。
 import { spawn } from "node:child_process";
 import { mkdtemp, rm, access, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
 
@@ -135,7 +136,7 @@ async function newPage(devtools, previousIds, pageSession) {
   throw new Error("生成资料包后未打开预览页");
 }
 
-const temporary = await mkdtemp(join(root, ".visit-pack-browser-"));
+const temporary = await mkdtemp(join(tmpdir(), "visit-pack-browser-"));
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;

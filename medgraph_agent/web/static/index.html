@@ -42,7 +42,7 @@
     <!-- Left Column: Clinical Input & Controls -->
     <section class="panel input-panel">
       <div class="panel-header">
-        <h2>01 · 临床病例输入与追问上下文</h2>
+        <h2>01 · 病例描述与分析</h2>
         <span class="engine-badge" id="engineBadge">离线确定性模式</span>
       </div>
 
@@ -113,10 +113,11 @@
       </div>
 
       <div class="action-bar">
-        <button type="button" id="runStreamBtn" class="btn-primary">启动五阶段 SSE 透视推理</button>
-        <button type="button" id="runSyncBtn" class="btn-secondary">快速同步推理</button>
+        <button type="button" id="runStreamBtn" class="btn-primary">开始分析并查看过程</button>
+        <button type="button" id="runSyncBtn" class="btn-secondary">快速生成结果</button>
       </div>
-      <div class="meta-text" id="consultationStatus" role="status"></div>
+      <p class="meta-text" id="consultationHelp">输入病例描述，或先载入预置教学病例。分阶段模式会逐步显示分析结果；快速模式一次返回完整结果。</p>
+      <div class="meta-text" id="consultationStatus" role="status" aria-live="polite"></div>
 
       <!-- Stage Timeline Stepper -->
       <div class="stage-stepper" id="stageStepper">

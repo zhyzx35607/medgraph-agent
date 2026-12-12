@@ -23,38 +23,20 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **可解释推理**：从表型抽取到知识图谱评分、信息增益追问、证据检索和 EMR 质控，每一步都保留来源与结构化结果。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
-## 安装
+## 安装与启动
 
-需要 Python 3.10 或更高版本：
+需要 Python 3.10 或更高版本。以下命令适用于 macOS/Linux，将虚拟环境放在临时目录，安装项目并启动本地工作台：
 
 ```bash
 git clone https://github.com/zhyzx35607/medgraph-agent.git
 cd medgraph-agent
-python -m pip install -e ".[dev]"
+python3 -m venv "${TMPDIR:-/tmp}/venvs/medgraph-agent"
+source "${TMPDIR:-/tmp}/venvs/medgraph-agent/bin/activate"
+python -m pip install -e .
+medgraph serve
 ```
 
-也可以把虚拟环境放在临时目录：
-
-```bash
-python -m venv "${TMPDIR:-/tmp}/venv/medgraph-agent"
-"${TMPDIR:-/tmp}/venv/medgraph-agent/bin/pip" install -e ".[dev]"
-```
-
-## 一键启动
-
-安装后启动本地工作台：
-
-```bash
-medgraph serve --host 127.0.0.1 --port 8000
-```
-
-也可以在已安装依赖的环境中直接执行以下一行命令完成启动：
-
-```bash
-python -m pip install -e ".[dev]" && medgraph serve --host 127.0.0.1 --port 8000
-```
-
-浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。日记保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
+服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
 
 ### 症状日记记录与就诊准备
 
@@ -196,14 +178,6 @@ medgraph visit-summary export visit-summary.json --format html --output visit-su
 ```bash
 python3 -m pytest -q tests/test_blood_pressure_diary_web.py
 ```
-
-浏览器冒烟脚本会启动真实工作台，在患者详情中录入多日读数、查看趋势并修改记录，再打开打印预览检查原始记录和简单统计。
-
-```bash
-node scripts/smoke_blood_pressure_diary.mjs
-```
-
-该脚本需要支持 WebSocket 的 Node.js 和 Chromium，可设置 `CHROME_BIN` 指向浏览器可执行文件。合成记录保存在临时数据库中。
 
 就诊资料包的浏览器冒烟脚本会启动真实工作台，选择仓库中的虚构患者林岚，并从 `medgraph_agent/medication_timeline/demo.json` 读取她的阿司匹林示例记录及原始引用。脚本将引用写入临时个人就诊记录和用药记录，另建仅用于烟测的问题清单；浏览器实际完成条目选择、预览、取消单条记录、打开原始详情，并生成有效 PDF：
 

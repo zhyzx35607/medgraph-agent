@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(prefix=".family-history-smoke-", dir=ROOT) as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="family-history-smoke-") as temp_dir:
         store = Path(temp_dir) / "family-history.json"
         markdown_path = Path(temp_dir) / "family-history.md"
         html_path = Path(temp_dir) / "family-history.html"

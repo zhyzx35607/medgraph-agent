@@ -17,7 +17,7 @@ without diagnostic labels are excluded from diagnosis accuracy and single-label 
 | Comorbidity-pair recall | 100.0% |
 | Mean follow-up rounds / convergence within three | 0.785 / 75.0% |
 | Mean entropy reduction | 0.1371 bits |
-| P95 of per-case median end-to-end latency (strictly below 50 ms) | 4.92 ms |
+| P95 of per-case median end-to-end latency (strictly below 50 ms) | 3.93 ms |
 
 P95 uses three timed `run_sync` plus full response JSON serialization observations per case;
 the per-case median is used after five untimed warm-up cases. Request construction is excluded,

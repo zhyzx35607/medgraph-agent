@@ -3,6 +3,7 @@
 // 在真实 Chromium 中检查时间线筛选、来源链接和打印预览。
 import { spawn } from "node:child_process";
 import { mkdtemp, rm, access } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
 
@@ -164,10 +165,14 @@ async function waitForNewPage(devtools, previousIds, pathPart) {
     if (target) return { target, sessionId: await devtools.attach(target.targetId) };
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`点击来源或打印入口后未打开页面：${pathPart}`);
+  const { targetInfos } = await devtools.send("Target.getTargets");
+  const openedPages = targetInfos
+    .filter((item) => item.type === "page" && !previousIds.has(item.targetId))
+    .map(({ targetId, url, openerId }) => ({ targetId, url, openerId }));
+  throw new Error(`点击来源或打印入口后未打开页面：${pathPart}；新页面：${JSON.stringify(openedPages)}`);
 }
 
-const temporary = await mkdtemp(join(root, ".visit-timeline-browser-"));
+const temporary = await mkdtemp(join(tmpdir(), "visit-timeline-browser-"));
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;
@@ -533,7 +538,11 @@ try {
   }
   await devtools.evaluate("document.querySelector('#buildVisitSummaryBtn').click()", pageSession);
   await devtools.waitFor(
-    `document.querySelector('#visitSummaryStatus').textContent.includes('摘要已生成')`,
+    "document.querySelector('#openVisitSummaryHtmlBtn').disabled",
+    pageSession, "开始重新生成包含时间线所选记录的就诊摘要",
+  );
+  await devtools.waitFor(
+    `document.querySelector('#visitSummaryStatus').textContent.includes('摘要已生成') && !document.querySelector('#openVisitSummaryHtmlBtn').disabled`,
     pageSession, "生成包含时间线所选记录的就诊摘要",
   );
   const timelineSummary = await devtools.evaluate(`({

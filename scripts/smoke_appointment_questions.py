@@ -105,7 +105,7 @@ def main() -> int:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
 
-    with tempfile.TemporaryDirectory(prefix=".appointment-questions-smoke-", dir=ROOT) as temporary_directory:
+    with tempfile.TemporaryDirectory(prefix="appointment-questions-smoke-") as temporary_directory:
         scratch = Path(temporary_directory)
         environment = os.environ.copy()
         environment.update(

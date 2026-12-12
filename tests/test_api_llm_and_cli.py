@@ -256,3 +256,8 @@ def test_cli_visit_summary_create_edit_and_export(tmp_path, capsys):
     ) == 0
     assert "已导出就诊摘要" in capsys.readouterr().out
     assert "复核持续视物模糊。" in markdown.read_text(encoding="utf-8")
+
+
+def test_cli_visit_summary_list_reports_empty_workspace(tmp_path, capsys):
+    assert cli_main(["visit-summary", "list", "--workspace", str(tmp_path)]) == 0
+    assert "未找到可用的来源记录。" in capsys.readouterr().out

@@ -3,6 +3,7 @@
 // 在真实工作台页面新增、筛选健康指标记录，并检查趋势图和打印页。
 import { spawn } from "node:child_process";
 import { access, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { createServer } from "node:net";
@@ -152,7 +153,7 @@ async function stop(process) {
   ]);
 }
 
-const temporary = await mkdtemp(join(root, ".health-metric-trends-smoke-"));
+const temporary = await mkdtemp(join(tmpdir(), "health-metric-trends-smoke-"));
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;

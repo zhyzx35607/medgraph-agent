@@ -4003,6 +4003,8 @@
   async function runConsultation(mode, followup = false) {
     const payload = buildPayload();
     if (!payload.clinical_text) {
+      activeConsultation?.abort();
+      activeConsultation = undefined;
       el("consultationStatus").textContent = "请先输入病例描述，或载入预置教学病例。";
       el("clinicalText").focus();
       return;

@@ -2706,7 +2706,7 @@
             <summary>编辑问题或主题</summary>
             <form data-question-edit-form>
               <label>问题内容<textarea name="text" maxlength="1000" rows="2" required>${escapeText(question.text)}</textarea></label>
-              <label>问题主题<input name="topic" type="text" maxlength="80" list="visitQuestionCategories" value="${escapeText(topic)}" required></label>
+              <label>问题主题<input name="topic" type="text" maxlength="200" list="visitQuestionCategories" value="${escapeText(topic)}" required></label>
               <button type="submit" class="btn-secondary">保存更改</button>
             </form>
           </details>

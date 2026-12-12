@@ -178,8 +178,8 @@ class VisitQuestionListStore:
         if value is not None and not isinstance(value, str):
             raise ValueError("主题必须是文字")
         topic = (value or "").strip() or (str(fallback or "").strip()) or "未分类"
-        if len(topic) > 80:
-            raise ValueError("主题不能超过 80 个字符")
+        if len(topic) > 200:
+            raise ValueError("主题不能超过 200 个字符")
         return topic
 
     def _write(self, lists: list[dict[str, Any]]) -> None:

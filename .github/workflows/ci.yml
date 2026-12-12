@@ -91,6 +91,11 @@ jobs:
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
+      - name: 运行就诊问题清单真实交互浏览器冒烟验证
+        run: node scripts/smoke_appointment_questions_browser.mjs
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
   compose-smoke:
     runs-on: ubuntu-latest
     steps:

@@ -201,3 +201,33 @@ def test_appointment_questions_edit_delete_topic_sort_patient_scope_and_reopen(t
             and saved["communicated"] is True
             and saved["carried"] is True
         )
+
+
+def test_long_list_topic_can_be_used_and_edited_as_question_topic(tmp_path):
+    patient_id = "demo-linlan"
+    long_topic = "复诊" + "甲" * 198
+    client = TestClient(create_app(visit_question_lists_path=tmp_path / "long-topics.json"))
+
+    created = client.post(
+        "/api/visit-question-lists",
+        json={"patient_id": patient_id, "topic": long_topic},
+    )
+    assert created.status_code == 200
+    list_id = created.json()["list"]["id"]
+
+    added = client.post(
+        f"/api/visit-question-lists/{list_id}/questions",
+        json={"patient_id": patient_id, "text": "检查前需要准备什么？"},
+    )
+    assert added.status_code == 200
+    question = added.json()["list"]["questions"][0]
+    assert question["topic"] == long_topic
+
+    edited_topic = "检查结果" + "乙" * 196
+    edited = client.patch(
+        f"/api/visit-question-lists/{list_id}/questions/{question['id']}",
+        params={"patient_id": patient_id},
+        json={"topic": edited_topic},
+    )
+    assert edited.status_code == 200
+    assert edited.json()["list"]["questions"][0]["topic"] == edited_topic

@@ -1,7 +1,9 @@
 """用药清单 Web 接口的端到端功能验证。"""
 
+import pytest
 from fastapi.testclient import TestClient
 
+from medgraph_agent.medication_list.core import MedicationListStore
 from medgraph_agent.web.app import create_app
 
 
@@ -46,6 +48,13 @@ def test_medication_list_persists_edits_deactivates_and_prints_user_entries(tmp_
         saved = client.get("/api/medication-list", params={"patient_id": patient_id})
         assert saved.status_code == 200
         assert saved.json()["entries"] == [entry, historical_entry]
+
+        current_only = client.get(
+            "/api/medication-list",
+            params={"patient_id": patient_id, "active_only": "true"},
+        )
+        assert current_only.status_code == 200
+        assert current_only.json()["entries"] == [entry]
 
         edited = client.patch(
             f"/api/medication-list/entries/{entry['id']}",
@@ -153,3 +162,16 @@ def test_medication_list_delete_is_patient_scoped(tmp_path):
         assert client.get(
             "/api/medication-list", params={"patient_id": patient_id}
         ).json()["entries"] == []
+
+
+def test_medication_list_store_rejects_non_boolean_active(tmp_path):
+    store = MedicationListStore(tmp_path / "medication-list.sqlite3")
+
+    with pytest.raises(TypeError, match="active must be a boolean"):
+        store.create_entry(
+            patient_id="demo-linlan",
+            medication_name="虚构测试药品",
+            dose="每次 1 片",
+            frequency="每日一次",
+            active="false",
+        )

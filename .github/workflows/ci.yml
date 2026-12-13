@@ -95,6 +95,21 @@ jobs:
         run: node scripts/smoke_appointment_questions_browser.mjs
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+          MEDGRAPH_BROWSER_ARTIFACTS_DIR: ${{ runner.temp }}/medgraph-browser-artifacts
+
+      - name: 运行复诊准备真实交互浏览器冒烟验证
+        run: python scripts/smoke_visit_followup.py
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+          MEDGRAPH_BROWSER_ARTIFACTS_DIR: ${{ runner.temp }}/medgraph-browser-artifacts
+
+      - name: 上传浏览器冒烟失败诊断
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-diagnostics-python-${{ matrix.python-version }}
+          path: ${{ runner.temp }}/medgraph-browser-artifacts
+          if-no-files-found: ignore
 
   compose-smoke:
     runs-on: ubuntu-latest

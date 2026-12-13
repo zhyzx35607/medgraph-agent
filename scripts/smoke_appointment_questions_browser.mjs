@@ -3,7 +3,7 @@
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, readdir, readFile, rm, access, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { createServer } from "node:net";
 
 const root = process.cwd();
@@ -28,24 +28,13 @@ async function findChrome() {
     "/root/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
   ].filter(Boolean);
   for (const candidate of candidates) {
-    try { await access(candidate); return candidate; } catch {}
+    try { await access(candidate); return resolve(candidate); } catch {}
   }
   throw new Error("未找到 Chromium。请安装 Chromium，或设置 CHROME_BIN。");
 }
 
 async function createChromeTemporaryDirectory() {
-  const candidates = [...new Set(process.platform === "win32" ? [tmpdir()] : ["/tmp", tmpdir()])]
-    .sort((left, right) => left.length - right.length);
-  let lastError;
-  for (const candidate of candidates) {
-    try {
-      return await mkdtemp(join(candidate, "medgraph-chrome-"));
-    } catch (error) {
-      if (!new Set(["EACCES", "ENOENT", "EPERM"]).has(error.code)) throw error;
-      lastError = error;
-    }
-  }
-  throw new Error(`无法创建 Chromium 临时目录：${lastError?.message || "没有可用的临时目录"}`);
+  return mkdtemp(join(tmpdir(), "medgraph-chrome-"));
 }
 
 class DevTools {
@@ -444,7 +433,9 @@ let chrome;
 let devtools;
 let appStderr = "";
 let chromeStderr = "";
-const diagnosticsRoot = process.env.SMOKE_ARTIFACT_DIR || tmpdir();
+const diagnosticsRoot = resolve(
+  process.env.MEDGRAPH_BROWSER_ARTIFACTS_DIR || process.env.SMOKE_ARTIFACT_DIR || tmpdir(),
+);
 const diagnosticsDirectory = join(
   diagnosticsRoot,
   `appointment-questions-browser-failure-${Date.now()}-${process.pid}`,
@@ -468,12 +459,12 @@ try {
 
   const chromeBinary = await findChrome();
   const chromeEnvironment = { ...process.env };
-  if (process.platform !== "win32") chromeEnvironment.TMPDIR = chromeTemporary;
+  if (process.platform !== "win32") chromeEnvironment.TMPDIR = ".";
   chrome = spawn(chromeBinary, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
-    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(chromeTemporary, "profile")}`, "about:blank",
-  ], { env: chromeEnvironment, stdio: ["ignore", "ignore", "pipe"] });
+    `--remote-debugging-port=${debugPort}`, "--user-data-dir=profile", "about:blank",
+  ], { cwd: chromeTemporary, env: chromeEnvironment, stdio: ["ignore", "ignore", "pipe"] });
   chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
   let version;
   const chromeDeadline = Date.now() + 45000;
@@ -495,8 +486,10 @@ try {
   const pageSession = await devtools.attach(targetId);
   await devtools.send("Page.navigate", { url: `${baseUrl}/` }, pageSession);
   await devtools.waitFor(
-    `document.readyState === 'complete' && Boolean(document.querySelector('#labTrendPatient option[value="${patientId}"]'))`,
-    pageSession, "虚构患者加载到检验趋势选择器",
+    `document.readyState === 'complete' && Boolean(document.querySelector('#labTrendPatient option[value="${patientId}"]'))`
+      + ` && document.querySelector('#labTrendStatus').textContent.includes('已载入')`
+      + ` && !document.querySelector('#loadLabTrendBtn').disabled`,
+    pageSession, "虚构患者加载到检验趋势选择器并完成初始读取",
   );
 
   await devtools.evaluate(`(() => {
@@ -508,6 +501,11 @@ try {
     analyte.dispatchEvent(new Event('input', { bubbles: true }));
     analyte.dispatchEvent(new Event('change', { bubbles: true }));
   })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#labTrendStatus').textContent.includes('已载入')`
+      + ` && !document.querySelector('#loadLabTrendBtn').disabled`,
+    pageSession, "完成所选患者的检验项目读取",
+  );
   await clickSelector(devtools, pageSession, "#loadLabTrendBtn");
   await devtools.waitFor(
     `document.querySelector('#labTrendStatus').textContent.includes('已载入') && document.querySelector('.lab-add-question[data-record-id="${sampleRecordId}"]')`,

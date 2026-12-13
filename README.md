@@ -44,6 +44,23 @@ medgraph serve
 - 如果提示端口已被占用，可改用其他端口启动，例如 `medgraph serve --port 8001`，然后打开 <http://127.0.0.1:8001/>。
 - 如果浏览器无法打开工作台，请确认服务仍在运行，并使用本机地址 `127.0.0.1`；默认配置只允许本机访问。
 
+如需确认新虚拟环境中的工作台能否启动，可在仓库根目录第一个终端运行以下命令。它只将就诊提问单文件路径设为临时路径；其他个人数据仍按当前配置读写。保持服务运行，再在第二个终端检查接口：
+
+```bash
+check_dir="$(mktemp -d "${TMPDIR:-/tmp}/medgraph-check.XXXXXX")"
+python3 -m venv "$check_dir/venv"
+source "$check_dir/venv/bin/activate"
+python -m pip install -e .
+export MEDGRAPH_VISIT_QUESTION_LISTS_PATH="$check_dir/visit-question-lists.json"
+medgraph serve
+```
+
+在第二个终端运行健康检查，正常响应中应包含 `"status":"ok"`：
+
+```bash
+curl -fsS http://127.0.0.1:8000/api/health
+```
+
 ### 症状日记记录与就诊准备
 
 在患者详情展开“症状日记”，填写症状和观察时间后点击“记录症状”。影响程度为可选的 0–10 分自述（0 表示无影响，10 表示影响极大）；持续时间和备注也可留空。同一天可录入多条记录。已有记录可点击“编辑”修改，或点击“删除”移除。
@@ -164,20 +181,20 @@ medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.
 
 ### 首次就诊记录与下次复诊
 
-首次就诊前建立提问单；就诊后在每个问题的“本人记录的医生答复”中写下自己记录的答复，并分别更新“已携带”“已与医生沟通”和“已解决”状态。准备较晚日期的复诊提问单时，可从该患者先前日期中尚未解决的问题里选择要继续讨论的项目；新清单会保留原问题主题、本人记录的答复和问题沿袭关系，未选择的问题也仍可在之后的复诊中选择。已解决的问题不会作为未解决项再次推荐。答复和状态都是用户的个人记录，不代表系统核实了医疗事实，也不构成医疗建议。
+首次就诊前建立提问单；就诊后逐项填写“本人记录或编辑医生答复”，点击“保存本人答复”，再按实际情况设置“已携带”“已与医生沟通”和“跟进状态”。准备复诊时，先选择同一患者，填写晚于首诊的就诊日期和本次主题，再点击“载入可追问问题”。勾选要继续讨论的问题后点击“新建提问单”，新清单会带入所选问题、原主题和已记录答复。复诊后可在延续的问题中补记答复并更新状态；下一次准备更晚日期的提问单时，仍未解决的问题可继续选择，已解决的问题不会作为未解决项推荐。答复和状态都是用户的个人记录，不代表系统核实了医疗事实，也不构成医疗建议。
 
 #### 浏览器快速体验
 
 在已安装项目并激活虚拟环境的仓库根目录中运行以下命令，将虚构首诊样例写入独立临时文件并启动工作台，不会覆盖平时的提问单数据：
 
 ```bash
-example_data_dir="$(mktemp -d)"
+example_data_dir="$(mktemp -d "${TMPDIR:-/tmp}/medgraph-visit-example.XXXXXX")"
 export MEDGRAPH_VISIT_QUESTION_LISTS_PATH="$example_data_dir/visit-question-lists.json"
 cp examples/visit_followup/first-visit.json "$MEDGRAPH_VISIT_QUESTION_LISTS_PATH"
 medgraph serve
 ```
 
-在浏览器打开 <http://127.0.0.1:8000/>，选择患者林岚和 `2026-12-01` 首诊样例，查看两项未解决问题及一项已解决问题；新建 `2026-12-20` 复诊提问单，并从未解决候选中选择要继续讨论的问题。日期、患者和问题均为虚构示例。按 `Ctrl+C` 停止服务；演示数据位于临时目录，可在同一终端运行 `rm -rf "$example_data_dir"` 删除。
+在浏览器打开 <http://127.0.0.1:8000/>，选择患者林岚并打开“就诊提问单”，选择 `2026-12-01` 首诊样例。核对两项未解决问题和一项已解决问题，为要跟进的问题填写答复并设置状态。随后填写 `2026-12-20` 和复诊主题，点击“载入可追问问题”，勾选要继续讨论的项目，再点击“新建提问单”。新清单中可查看延续的问题及原答复；复诊后填写本人记录的答复并点击“保存本人答复”，再按实际情况设置携带、沟通和解决状态。若要体验再次复诊，可将日期设为 `2026-12-27` 并重新载入候选，已解决的问题不会再次作为未解决项出现。日期、患者和问题均为虚构示例。按 `Ctrl+C` 停止服务；演示数据位于临时目录，可在同一终端运行 `rm -rf "$example_data_dir"` 删除。
 
 端到端虚构示例、首诊样例数据和可复制的 API 命令见 [`examples/visit_followup/README.md`](examples/visit_followup/README.md)。启动本地工作台后可在真实浏览器中体验；也可从仓库根目录运行复诊流程的真实 Chromium 验收脚本，验证未解决问题筛选、选择延续问题、答复与状态保存及打印预览：
 
@@ -185,7 +202,14 @@ medgraph serve
 python3 scripts/smoke_visit_followup.py
 ```
 
-首次运行前在仓库根目录安装项目依赖：`python3 -m pip install -e .`。验收脚本还需要 Node.js 和 Chromium；如浏览器不在默认路径，可设置 `CHROME_BIN`。脚本使用虚构患者和临时目录，结束后会清理。
+首次运行前在仓库根目录安装项目依赖：`python3 -m pip install -e .`。验收脚本还需要 Node.js 和 Chromium；如浏览器不在默认路径，可设置 `CHROME_BIN`。较长的临时路径曾触发 Chromium Unix 套接字路径长度限制，脚本现以相对临时路径启动 Chromium。页面刷新后，脚本等待清单载入完成；点击前会将目标滚动到视口并确认点击位置有效，以处理页面刷新和控件定位的时序问题。若验收失败，脚本会保存浏览器控制台与异常、HTTP 错误、服务和 Chromium 日志、页面状态及截图；可将诊断文件写入指定临时目录后重跑：
+
+```bash
+export MEDGRAPH_BROWSER_ARTIFACTS_DIR="${TMPDIR:-/tmp}/medgraph-browser-artifacts"
+python3 scripts/smoke_visit_followup.py
+```
+
+诊断文件名为 `diagnostics.json`，页面截图与其保存在同一失败现场目录中。脚本使用虚构患者和临时数据，结束后会清理运行数据。
 
 ## 就诊资料包
 

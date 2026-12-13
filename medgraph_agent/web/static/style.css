@@ -380,6 +380,17 @@ select:focus {
 .visit-question-controls, .visit-question-create-form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .visit-question-controls label, .visit-question-create-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; }
 .visit-question-controls select { min-width: 220px; max-width: min(100%, 420px); }
+.visit-question-follow-up { margin: 10px 0 14px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #f8fbff; }
+.visit-question-follow-up-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.visit-question-follow-up-controls h3 { margin: 0; font-size: 13px; }
+.visit-question-follow-up-controls p { margin: 2px 0 0; }
+.visit-question-follow-up-candidates { display: grid; gap: 7px; margin-top: 8px; }
+.visit-question-follow-up-candidate { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 7px; background: white; cursor: pointer; }
+.visit-question-follow-up-candidate input { margin-top: 3px; }
+.visit-question-follow-up-detail { display: grid; min-width: 0; gap: 2px; }
+.visit-question-follow-up-detail strong, .visit-question-follow-up-detail span { overflow-wrap: anywhere; white-space: pre-wrap; }
+.visit-question-follow-up-detail small { color: var(--muted); }
+.visit-question-follow-up-answer { color: #334155; font-size: 11.5px; }
 .visit-question-add-form { display: grid; gap: 6px; margin: 12px 0; }
 .visit-question-add-form > label { font-size: 12px; font-weight: 700; }
 .visit-question-add-form input, .visit-question-add-form select, .visit-question-edit input, .visit-question-edit textarea, .visit-question-add-form textarea, .visit-question-answer textarea { width: 100%; min-height: 2.8rem; font: inherit; font-size: 12.5px; }
@@ -400,6 +411,9 @@ select:focus {
 .visit-question-source p { margin: 4px 0; white-space: pre-wrap; }
 .visit-question-source a { color: var(--primary); }
 .visit-question-answer { display: grid; gap: 4px; margin-top: 8px; font-size: 11.5px; font-weight: 600; }
+.visit-question-answer label, .visit-question-resolution { display: grid; gap: 4px; font-size: 11.5px; font-weight: 600; }
+.visit-question-answer button { justify-self: start; }
+.visit-question-resolution { max-width: 220px; margin-top: 8px; }
 .visit-question-checklist-status { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; }
 .visit-question-checklist-status label { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
 .visit-question-checklist-status input { margin: 0; }
@@ -653,6 +667,8 @@ select:focus {
   .visit-summary-record-choices { grid-template-columns: minmax(0, 1fr); }
   .visit-question-controls, .visit-question-create-form { align-items: stretch; flex-direction: column; }
   .visit-question-controls label, .visit-question-controls select, .visit-question-create-form label, .visit-question-create-form input, .visit-question-add-form select { width: 100%; max-width: none; }
+  .visit-question-follow-up-controls { align-items: stretch; flex-direction: column; }
+  .visit-question-follow-up-controls button { align-self: flex-start; }
   .visit-question-card-header { flex-direction: column; }
   .visit-question-actions { justify-content: flex-start; }
   .lab-trend-controls label, .lab-trend-controls input, .lab-trend-controls select { width: 100%; }

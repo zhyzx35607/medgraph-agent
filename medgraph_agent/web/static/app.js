@@ -14,6 +14,7 @@
   let visitQuestionLists = [];
   let visitQuestionListId = "";
   let visitQuestionList = null;
+  let visitQuestionFollowUpCandidates = [];
   let labCsvPreviewId = "";
   let labCsvPreviewPatientId = "";
   let patientBriefHtmlUrl = "";
@@ -2711,7 +2712,16 @@
             </form>
           </details>
           ${source}
-          <label class="visit-question-answer">本人记录的医生答复<textarea data-question-answer maxlength="2000" rows="2" placeholder="就诊后记录医生答复">${escapeText(question.answer || "")}</textarea></label>
+          <form class="visit-question-answer" data-question-answer-form>
+            <label>本人记录或编辑医生答复<textarea data-question-answer maxlength="2000" rows="2" placeholder="就诊后记录医生答复">${escapeText(question.answer || "")}</textarea></label>
+            <button type="submit" class="btn-secondary">保存本人答复</button>
+          </form>
+          <label class="visit-question-resolution">跟进状态
+            <select data-question-resolved aria-label="问题跟进状态">
+              <option value="false" ${question.resolved ? "" : "selected"}>继续跟进</option>
+              <option value="true" ${question.resolved ? "selected" : ""}>已解决</option>
+            </select>
+          </label>
           <div class="visit-question-checklist-status">
             <label><input type="checkbox" data-question-carried ${question.carried ? "checked" : ""}> 已携带</label>
             <label><input type="checkbox" data-question-communicated ${question.communicated ? "checked" : ""}> 已与医生沟通</label>
@@ -2720,6 +2730,21 @@
           }).join("")}
         </section>`).join("")
       : "<p class='lab-trend-empty'>尚未添加问题。可手动添加，或从上方化验记录加入。</p>";
+  }
+
+  function renderVisitQuestionFollowUpCandidates() {
+    const container = el("visitQuestionFollowUpCandidates");
+    container.innerHTML = visitQuestionFollowUpCandidates.length
+      ? visitQuestionFollowUpCandidates.map((question) => `
+        <label class="visit-question-follow-up-candidate">
+          <input type="checkbox" data-follow-up-question-id="${escapeText(question.question_id)}">
+          <span class="visit-question-follow-up-detail">
+            <strong>${escapeText(question.text)}</strong>
+            <small>${escapeText(question.visit_date || "日期未记录")} · ${escapeText(question.topic || "未分类")}</small>
+            <span class="visit-question-follow-up-answer"><b>${question.answer ? `本人答复（记录于 ${escapeText(question.answer_date || "日期未记录")}）：` : "本人答复："}</b>${escapeText(question.answer || "尚未记录")}</span>
+          </span>
+        </label>`).join("")
+      : "";
   }
 
   function applyVisitQuestionList(updatedList, render = true) {
@@ -2774,6 +2799,7 @@
 
   function initVisitQuestionLists() {
     const status = el("visitQuestionStatus");
+    const followUpStatus = el("visitQuestionFollowUpStatus");
     const listSelector = el("visitQuestionListSelect");
     const now = new Date();
     el("visitQuestionDate").value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -2787,6 +2813,36 @@
       status.textContent = "";
       renderVisitQuestionList();
     });
+    el("loadVisitQuestionFollowUpsBtn").addEventListener("click", async (event) => {
+      const patientId = el("labTrendPatient").value;
+      const beforeDate = el("visitQuestionDate").value;
+      if (!patientId) { followUpStatus.textContent = "请先选择患者。"; return; }
+      if (!beforeDate) { followUpStatus.textContent = "请先设置本次就诊日期。"; return; }
+      const button = event.currentTarget;
+      button.disabled = true;
+      followUpStatus.textContent = "正在载入此前的问题…";
+      try {
+        const query = new URLSearchParams({ patient_id: patientId, before_date: beforeDate });
+        const response = await labTrendJson(`/api/visit-question-lists/follow-up-candidates?${query.toString()}`);
+        if (el("labTrendPatient").value !== patientId || el("visitQuestionDate").value !== beforeDate) return;
+        visitQuestionFollowUpCandidates = Array.isArray(response.questions) ? response.questions : [];
+        renderVisitQuestionFollowUpCandidates();
+        followUpStatus.textContent = visitQuestionFollowUpCandidates.length
+          ? `找到 ${visitQuestionFollowUpCandidates.length} 个此前的问题；勾选要带入的条目。`
+          : "没有找到早于本次就诊日期的可追问问题。";
+      } catch (error) {
+        visitQuestionFollowUpCandidates = [];
+        renderVisitQuestionFollowUpCandidates();
+        followUpStatus.textContent = `读取追问问题失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    el("visitQuestionDate").addEventListener("change", () => {
+      visitQuestionFollowUpCandidates = [];
+      renderVisitQuestionFollowUpCandidates();
+      followUpStatus.textContent = "就诊日期已更改，请重新载入可追问问题。";
+    });
     el("visitQuestionListForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       const patientId = el("labTrendPatient").value;
@@ -2794,16 +2850,27 @@
       const button = event.currentTarget.querySelector("button[type='submit']");
       button.disabled = true;
       status.textContent = "正在新建提问单…";
+      const followUpQuestionIds = [...el("visitQuestionFollowUpCandidates").querySelectorAll("[data-follow-up-question-id]:checked")]
+        .map((input) => input.dataset.followUpQuestionId);
       try {
         const response = await labTrendJson("/api/visit-question-lists", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ patient_id: patientId, visit_date: el("visitQuestionDate").value || null, topic: el("visitQuestionTopic").value.trim() })
+          body: JSON.stringify({
+            patient_id: patientId,
+            visit_date: el("visitQuestionDate").value || null,
+            topic: el("visitQuestionTopic").value.trim(),
+            follow_up_question_ids: followUpQuestionIds
+          })
         });
         visitQuestionLists.unshift(response.list);
         visitQuestionListId = response.list.id;
         visitQuestionList = response.list;
         renderVisitQuestionList();
-        status.textContent = "提问单已新建。";
+        const followUpCount = followUpQuestionIds.length;
+        visitQuestionFollowUpCandidates = [];
+        renderVisitQuestionFollowUpCandidates();
+        followUpStatus.textContent = "";
+        status.textContent = `提问单已新建${followUpCount ? `，并带入 ${followUpCount} 个问题` : ""}。`;
       } catch (error) {
         status.textContent = `新建失败：${error.message}`;
       } finally {
@@ -2874,20 +2941,27 @@
       }
     });
     items.addEventListener("submit", async (event) => {
+      const answerForm = event.target.closest("[data-question-answer-form]");
       const form = event.target.closest("[data-question-edit-form]");
-      if (!form) return;
+      if (!answerForm && !form) return;
       event.preventDefault();
-      const card = form.closest("[data-question-id]");
+      const activeForm = answerForm || form;
+      const card = activeForm.closest("[data-question-id]");
       const questionId = card?.dataset.questionId;
       if (!questionId) return;
-      const button = form.querySelector("button[type='submit']");
+      const button = activeForm.querySelector("button[type='submit']");
       button.disabled = true;
       try {
-        await updateVisitQuestion(questionId, {
-          text: form.elements.text.value.trim(),
-          topic: form.elements.topic.value.trim(),
-        });
-        status.textContent = "问题内容和主题已更新。";
+        if (answerForm) {
+          await updateVisitQuestion(questionId, { answer: answerForm.querySelector("[data-question-answer]").value.trim() });
+          status.textContent = "本人记录的答复已保存。";
+        } else {
+          await updateVisitQuestion(questionId, {
+            text: form.elements.text.value.trim(),
+            topic: form.elements.topic.value.trim(),
+          });
+          status.textContent = "问题内容和主题已更新。";
+        }
       } catch (error) {
         status.textContent = `更新失败：${error.message}`;
       } finally {
@@ -2905,11 +2979,17 @@
         } else if (event.target.matches("[data-question-communicated]")) {
           await updateVisitQuestion(questionId, { communicated: event.target.checked });
           status.textContent = "沟通状态已保存。";
-        } else if (event.target.matches("[data-question-answer]")) {
-          await updateVisitQuestion(questionId, { answer: event.target.value }, false);
-          status.textContent = "本人记录的答复已保存。";
+        } else if (event.target.matches("[data-question-resolved]")) {
+          const question = visitQuestionList.questions.find((item) => item.id === questionId);
+          const resolved = event.target.value === "true";
+          await updateVisitQuestion(questionId, { resolved });
+          status.textContent = resolved ? "问题已标记为解决。" : "问题已标记为继续跟进。";
         }
       } catch (error) {
+        if (event.target.matches("[data-question-resolved]")) {
+          const question = visitQuestionList.questions.find((item) => item.id === questionId);
+          event.target.value = question?.resolved ? "true" : "false";
+        }
         status.textContent = `保存失败：${error.message}`;
       }
     });
@@ -3234,6 +3314,9 @@
       visitQuestionLists = [];
       visitQuestionListId = "";
       visitQuestionList = null;
+      visitQuestionFollowUpCandidates = [];
+      renderVisitQuestionFollowUpCandidates();
+      el("visitQuestionFollowUpStatus").textContent = "患者已更改，请重新载入可追问问题。";
       renderVisitQuestionList();
       void refreshVisitQuestionSources().catch((error) => {
         el("visitQuestionStatus").textContent = `关联记录读取失败：${error.message}`;

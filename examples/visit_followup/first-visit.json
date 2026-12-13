@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sample-visit-2026-12-01",
+    "patient_id": "demo-linlan",
+    "visit_date": "2026-12-01",
+    "topic": "虚构的症状复诊准备",
+    "created_at": "2026-12-01T09:00:00+00:00",
+    "questions": [
+      {
+        "id": "sample-question-headache-log",
+        "lineage_id": "sample-lineage-headache-log",
+        "text": "头痛记录还需要补充哪些观察信息？",
+        "topic": "症状",
+        "answer": "本人记录：本次已向医生说明现有记录；仍有内容待下次确认。",
+        "important": true,
+        "communicated": true,
+        "carried": true,
+        "resolved": false,
+        "source": null,
+        "order": 0
+      },
+      {
+        "id": "sample-question-contact-clinic",
+        "lineage_id": "sample-lineage-contact-clinic",
+        "text": "如果症状变化，应该通过什么方式联系诊所？",
+        "topic": "后续安排",
+        "answer": "本人记录：本次尚未讨论。",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 1
+      },
+      {
+        "id": "sample-question-records",
+        "lineage_id": "sample-lineage-records",
+        "text": "下次是否需要带上自己的症状记录？",
+        "topic": "资料准备",
+        "answer": "本人记录：本次已讨论并得到答复。",
+        "important": false,
+        "communicated": true,
+        "carried": true,
+        "resolved": true,
+        "source": null,
+        "order": 2
+      }
+    ]
+  }
+]

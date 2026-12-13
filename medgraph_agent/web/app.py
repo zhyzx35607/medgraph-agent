@@ -25,6 +25,8 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, Response, Streami
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
+from medgraph_agent.appointment_prep import build_appointment_prep_summary
+from medgraph_agent.appointment_prep import render_summary_html as render_appointment_prep_summary_html
 from medgraph_agent.benchmark import cached_offline_report
 from medgraph_agent.blood_pressure_diary import BloodPressureStore
 from medgraph_agent.blood_pressure_diary import default_store_path as default_blood_pressure_store_path
@@ -1739,6 +1741,65 @@ def create_app(
         item = visit_question_list_or_404(patient_id, list_id)
         patient = lab_patient(patient_id)
         return render_visit_question_list_html(item, patient["name"])
+
+    def visit_question_summary(
+        patient_id: str, list_id: str, include_resolved: bool
+    ) -> tuple[dict, str]:
+        item = visit_question_list_or_404(patient_id, list_id)
+        patient = lab_patient(patient_id)
+        summary = build_appointment_prep_summary(
+            item, include_resolved=include_resolved
+        )
+        return summary, patient["name"]
+
+    @application.get("/api/visit-question-lists/{list_id}/summary")
+    def get_visit_question_summary(
+        list_id: str,
+        patient_id: str,
+        include_resolved: bool = False,
+    ) -> dict:
+        summary, patient_name = visit_question_summary(
+            patient_id, list_id, include_resolved
+        )
+        return {"summary": summary, "patient_name": patient_name}
+
+    @application.get(
+        "/api/visit-question-lists/{list_id}/summary/print",
+        response_class=HTMLResponse,
+    )
+    def print_visit_question_summary(
+        list_id: str,
+        patient_id: str,
+        include_resolved: bool = False,
+    ) -> HTMLResponse:
+        summary, patient_name = visit_question_summary(
+            patient_id, list_id, include_resolved
+        )
+        return HTMLResponse(render_appointment_prep_summary_html(summary, patient_name))
+
+    @application.get(
+        "/api/visit-question-lists/{list_id}/summary/download",
+        response_class=HTMLResponse,
+    )
+    def download_visit_question_summary(
+        list_id: str,
+        patient_id: str,
+        include_resolved: bool = False,
+    ) -> Response:
+        summary, patient_name = visit_question_summary(
+            patient_id, list_id, include_resolved
+        )
+        html = render_appointment_prep_summary_html(summary, patient_name)
+        return Response(
+            html,
+            media_type="text/html; charset=utf-8",
+            headers={
+                "Content-Disposition": (
+                    'attachment; filename="appointment-summary.html"; '
+                    f"filename*=UTF-8''{quote('就诊准备摘要.html', safe='')}"
+                )
+            },
+        )
 
     @application.get(
         "/api/visit-question-lists/{list_id}/print",

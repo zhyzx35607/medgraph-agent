@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, access } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, readFile, rm, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
@@ -38,12 +38,23 @@ class DevTools {
     this.socket = new WebSocket(url);
     this.nextId = 0;
     this.pending = new Map();
+    this.browserErrors = [];
     this.ready = new Promise((resolve, reject) => {
       this.socket.addEventListener("open", resolve, { once: true });
       this.socket.addEventListener("error", reject, { once: true });
     });
     this.socket.addEventListener("message", (event) => {
       const message = JSON.parse(event.data);
+      if (message.method === "Runtime.consoleAPICalled" && message.params.type === "error") {
+        const text = (message.params.args || []).map((argument) => argument.value ?? argument.description ?? "").join(" ");
+        this.browserErrors.push(`console.error${message.sessionId ? ` [${message.sessionId}]` : ""}: ${text}`);
+      } else if (message.method === "Runtime.exceptionThrown") {
+        const details = message.params.exceptionDetails || {};
+        this.browserErrors.push(`uncaught page error${message.sessionId ? ` [${message.sessionId}]` : ""}: ${details.exception?.description || details.text || "未知异常"}`);
+      } else if (message.method === "Network.responseReceived" && message.params.response.status >= 500) {
+        const response = message.params.response;
+        this.browserErrors.push(`HTTP ${response.status}${message.sessionId ? ` [${message.sessionId}]` : ""}: ${response.url}`);
+      }
       if (message.id && this.pending.has(message.id)) {
         const { resolve, reject } = this.pending.get(message.id);
         this.pending.delete(message.id);
@@ -66,8 +77,15 @@ class DevTools {
     await Promise.all([
       this.send("Page.enable", {}, sessionId),
       this.send("Runtime.enable", {}, sessionId),
+      this.send("Network.enable", {}, sessionId),
     ]);
     return sessionId;
+  }
+
+  assertNoBrowserErrors() {
+    if (this.browserErrors.length) {
+      throw new Error(`浏览器检测到错误：\n${this.browserErrors.map((error) => `- ${error}`).join("\n")}`);
+    }
   }
 
   async evaluate(expression, sessionId) {
@@ -123,40 +141,66 @@ async function stop(process) {
 
 async function clickSelector(devtools, sessionId, selector) {
   await devtools.send("Page.bringToFront", {}, sessionId);
-  const point = await devtools.evaluate(`(() => {
-    const element = document.querySelector(${JSON.stringify(selector)});
-    if (!element) return null;
-    element.scrollIntoView({ block: 'center', behavior: 'instant' });
-    const rect = element.getBoundingClientRect();
-    const x = rect.x + rect.width / 2;
-    const y = rect.y + rect.height / 2;
-    const hit = document.elementFromPoint(x, y);
-    if (!hit || (hit !== element && !element.contains(hit))) return null;
-    return { x, y };
-  })()`, sessionId);
-  if (!point) throw new Error(`找不到可见且可点击的元素：${selector}`);
-  await devtools.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y }, sessionId);
-  const hoveredPoint = await devtools.evaluate(`(() => {
-    const element = document.querySelector(${JSON.stringify(selector)});
-    if (!element) return null;
-    const rect = element.getBoundingClientRect();
-    const x = rect.x + rect.width / 2;
-    const y = rect.y + rect.height / 2;
-    const hit = document.elementFromPoint(x, y);
-    return { x, y, hit: hit?.id || hit?.tagName, matches: Boolean(hit && (hit === element || element.contains(hit))) };
-  })()`, sessionId);
-  if (!hoveredPoint?.matches) {
-    throw new Error(`鼠标悬停后点击目标被遮挡：${selector}；命中：${JSON.stringify(hoveredPoint)}`);
+  let lastPoint = null;
+  let lastHit = null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const point = await devtools.evaluate(`(async () => {
+      const element = document.querySelector(${JSON.stringify(selector)});
+      if (!element) return null;
+      let previousScroll = window.scrollY;
+      let stableScrollFrames = 0;
+      for (let frame = 0; frame < 180 && stableScrollFrames < 3; frame += 1) {
+        await new Promise(requestAnimationFrame);
+        stableScrollFrames = Math.abs(window.scrollY - previousScroll) < 0.5 ? stableScrollFrames + 1 : 0;
+        previousScroll = window.scrollY;
+      }
+      element.scrollIntoView({ block: 'center', behavior: 'instant' });
+      let previous = null;
+      let stableFrames = 0;
+      for (let frame = 0; frame < 180; frame += 1) {
+        await new Promise(requestAnimationFrame);
+        const rect = element.getBoundingClientRect();
+        const current = [rect.x, rect.y, rect.width, rect.height, window.scrollX, window.scrollY];
+        stableFrames = previous && current.every((value, index) => Math.abs(value - previous[index]) < 0.5)
+          ? stableFrames + 1 : 0;
+        previous = current;
+        if (stableFrames < 3 || rect.width <= 0 || rect.height <= 0) continue;
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) continue;
+        const hit = document.elementFromPoint(x, y);
+        if (hit && (hit === element || element.contains(hit))) return { x, y };
+      }
+      return { diagnostic: true, rect: previous && { x: previous[0], y: previous[1], width: previous[2], height: previous[3] }, scroll: { x: window.scrollX, y: window.scrollY }, viewport: { width: innerWidth, height: innerHeight } };
+    })()`, sessionId);
+    if (!point || point.diagnostic) throw new Error(`找不到滚动稳定且可点击的元素：${selector}；诊断：${JSON.stringify(point)}`);
+    await devtools.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y }, sessionId);
+    const hoveredPoint = await devtools.evaluate(`(async () => {
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const element = document.querySelector(${JSON.stringify(selector)});
+      if (!element) return null;
+      const rect = element.getBoundingClientRect();
+      const x = ${point.x};
+      const y = ${point.y};
+      const hit = document.elementFromPoint(x, y);
+      const matches = Boolean(hit && (hit === element || element.contains(hit))
+        && x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom);
+      return { x, y, hit: hit?.id || hit?.tagName, matches };
+    })()`, sessionId);
+    if (hoveredPoint?.matches) {
+      await devtools.send("Input.dispatchMouseEvent", {
+        type: "mousePressed", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
+      }, sessionId);
+      await devtools.send("Input.dispatchMouseEvent", {
+        type: "mouseReleased", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
+      }, sessionId);
+      return;
+    }
+    lastPoint = hoveredPoint || point;
+    lastHit = hoveredPoint?.hit || "不可见";
   }
-  await devtools.send("Input.dispatchMouseEvent", {
-    type: "mouseMoved", x: hoveredPoint.x, y: hoveredPoint.y,
-  }, sessionId);
-  await devtools.send("Input.dispatchMouseEvent", {
-    type: "mousePressed", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
-  }, sessionId);
-  await devtools.send("Input.dispatchMouseEvent", {
-    type: "mouseReleased", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
-  }, sessionId);
+  throw new Error(`鼠标悬停后点击目标仍被遮挡：${selector}；最后命中：${JSON.stringify({ ...lastPoint, hit: lastHit })}`);
 }
 
 async function waitForNewPage(devtools, previousIds, pathPart) {
@@ -175,7 +219,81 @@ async function waitForNewPage(devtools, previousIds, pathPart) {
   throw new Error(`未打开预期打印预览页面：${pathPart}；新页面：${JSON.stringify(openedPages)}`);
 }
 
+async function waitForDownload(directory, previousNames) {
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    const names = await readdir(directory);
+    const completed = names.find((name) => !previousNames.has(name) && !name.endsWith(".crdownload"));
+    if (completed) {
+      return { name: completed, content: await readFile(join(directory, completed), "utf8") };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error(`摘要下载超时；目录内容：${JSON.stringify(await readdir(directory))}`);
+}
+
+function assertSummaryProjection(summary, { includeResolved, firstQuestionText, secondQuestionText, firstAnswer, secondAnswer }) {
+  const questions = Array.isArray(summary?.questions) ? summary.questions : [];
+  const pending = Array.isArray(summary?.pending_confirmation) ? summary.pending_confirmation : [];
+  const includedTexts = questions.map((question) => question.text);
+  const pendingTexts = pending.map((question) => question.text);
+  if (!includedTexts.includes(secondQuestionText) || includedTexts.includes(firstQuestionText) !== includeResolved) {
+    throw new Error(`JSON 摘要的问题投影不匹配：${JSON.stringify(includedTexts)}；include_resolved=${includeResolved}`);
+  }
+  const second = questions.find((question) => question.text === secondQuestionText);
+  const first = questions.find((question) => question.text === firstQuestionText);
+  if (second?.answer !== secondAnswer || second?.communicated !== false || second?.resolved !== false) {
+    throw new Error(`JSON 摘要未保留待确认问题的答复或状态：${JSON.stringify(second)}`);
+  }
+  if (first && (first.answer !== firstAnswer || first.resolved !== true)) {
+    throw new Error(`JSON 摘要未保留已解决问题的答复或状态：${JSON.stringify(first)}`);
+  }
+  if (pendingTexts.length !== 1 || pendingTexts[0] !== secondQuestionText || pending[0]?.answer !== secondAnswer) {
+    throw new Error(`JSON 摘要的待确认项不匹配：${JSON.stringify(pending)}`);
+  }
+}
+
+function assertSummaryHtmlProjection(html, { includeResolved, firstQuestionText, secondQuestionText, firstAnswer, secondAnswer }) {
+  if (!html.includes(secondQuestionText) || !html.includes(secondAnswer)) {
+    throw new Error(`摘要 HTML 缺少待确认问题或本人答复：${html.slice(0, 500)}`);
+  }
+  if (html.includes(firstQuestionText) !== includeResolved) {
+    throw new Error(`摘要 HTML 的已解决问题投影不匹配：include_resolved=${includeResolved}`);
+  }
+  const pendingSection = html.match(/<section class="pending">([\s\S]*?)<\/section>/)?.[1] || "";
+  if (!pendingSection.includes(secondQuestionText) || pendingSection.includes(firstQuestionText)) {
+    throw new Error(`摘要 HTML 的待确认区域不匹配：${pendingSection}`);
+  }
+  if (!html.includes("沟通状态：待沟通") || !html.includes("跟进状态：继续跟进")) {
+    throw new Error("摘要 HTML 未保留待确认问题的沟通或跟进状态");
+  }
+  if (includeResolved && (!html.includes(firstAnswer) || !html.includes("跟进状态：已解决"))) {
+    throw new Error("摘要 HTML 缺少已解决问题的本人答复或状态");
+  }
+}
+
+function assertSummaryPreviewProjection(preview, { includeResolved, firstQuestionText, secondQuestionText, firstAnswer, secondAnswer }) {
+  const questions = Array.isArray(preview?.questions) ? preview.questions : [];
+  const pending = Array.isArray(preview?.pending) ? preview.pending : [];
+  if (!questions.some((question) => question.includes(secondQuestionText))
+    || questions.some((question) => question.includes(firstQuestionText)) !== includeResolved) {
+    throw new Error(`页面摘要的问题投影不匹配：${JSON.stringify(preview)}`);
+  }
+  if (pending.length !== 1 || !pending[0].includes(secondQuestionText) || pending[0].includes(firstQuestionText)) {
+    throw new Error(`页面摘要的待确认项不匹配：${JSON.stringify(pending)}`);
+  }
+  if (!pending[0].includes(secondAnswer)) {
+    throw new Error(`页面摘要未保留待确认问题的本人答复：${JSON.stringify(pending[0])}`);
+  }
+  const resolvedQuestion = questions.find((question) => question.includes(firstQuestionText));
+  if (resolvedQuestion && (!resolvedQuestion.includes(firstAnswer) || !resolvedQuestion.includes("跟进状态：已解决"))) {
+    throw new Error(`页面摘要未保留已解决问题的本人答复或状态：${resolvedQuestion}`);
+  }
+}
+
 const temporary = await mkdtemp(join(tmpdir(), "appointment-questions-browser-"));
+const downloadDirectory = join(temporary, "downloads");
+await mkdir(downloadDirectory, { recursive: true });
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;
@@ -222,6 +340,9 @@ try {
   if (!version?.webSocketDebuggerUrl) throw new Error(`Chromium DevTools 未就绪\n${chromeStderr.trim()}`);
 
   devtools = new DevTools(version.webSocketDebuggerUrl);
+  await devtools.send("Browser.setDownloadBehavior", {
+    behavior: "allow", downloadPath: downloadDirectory, eventsEnabled: true,
+  });
   const { targetId } = await devtools.send("Target.createTarget", { url: "about:blank" });
   const pageSession = await devtools.attach(targetId);
   await devtools.send("Page.navigate", { url: `${baseUrl}/` }, pageSession);
@@ -300,10 +421,36 @@ try {
     `document.querySelector('#visitQuestionItems [data-question-id="${firstId}"] [data-question-carried]').checked && document.querySelector('#visitQuestionStatus').textContent.includes('携带状态已保存')`,
     pageSession, "逐项保存第一题已携带状态",
   );
-  await clickSelector(devtools, pageSession, `#visitQuestionItems [data-question-id="${secondId}"] [data-question-communicated]`);
+  const firstAnswer = "医生建议结合症状，三个月后复查。";
+  const secondAnswer = "本人计划询问复查时间，以及是否需要空腹。";
+  await devtools.evaluate(`(() => {
+    const card = document.querySelector('#visitQuestionItems [data-question-id="${firstId}"]');
+    card.querySelector('[data-question-answer]').value = ${JSON.stringify(firstAnswer)};
+    card.querySelector('[data-question-answer]').dispatchEvent(new Event('input', { bubbles: true }));
+  })()`, pageSession);
+  await clickSelector(devtools, pageSession, `#visitQuestionItems [data-question-id="${firstId}"] [data-question-answer-form] button[type='submit']`);
   await devtools.waitFor(
-    `document.querySelector('#visitQuestionItems [data-question-id="${secondId}"] [data-question-communicated]').checked && document.querySelector('#visitQuestionStatus').textContent.includes('沟通状态已保存')`,
-    pageSession, "逐项保存第二题已与医生沟通状态",
+    `document.querySelector('#visitQuestionStatus').textContent.includes('本人记录的答复已保存') && document.querySelector('#visitQuestionItems [data-question-id="${firstId}"] [data-question-answer]').value === ${JSON.stringify(firstAnswer)}`,
+    pageSession, "保存第一题本人答复",
+  );
+  await devtools.evaluate(`(() => {
+    const card = document.querySelector('#visitQuestionItems [data-question-id="${secondId}"]');
+    card.querySelector('[data-question-answer]').value = ${JSON.stringify(secondAnswer)};
+    card.querySelector('[data-question-answer]').dispatchEvent(new Event('input', { bubbles: true }));
+  })()`, pageSession);
+  await clickSelector(devtools, pageSession, `#visitQuestionItems [data-question-id="${secondId}"] [data-question-answer-form] button[type='submit']`);
+  await devtools.waitFor(
+    `document.querySelector('#visitQuestionStatus').textContent.includes('本人记录的答复已保存') && document.querySelector('#visitQuestionItems [data-question-id="${secondId}"] [data-question-answer]').value === ${JSON.stringify(secondAnswer)}`,
+    pageSession, "保存第二题本人答复",
+  );
+  await devtools.evaluate(`(() => {
+    const status = document.querySelector('#visitQuestionItems [data-question-id="${firstId}"] [data-question-resolved]');
+    status.value = 'true';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, pageSession);
+  await devtools.waitFor(
+    `document.querySelector('#visitQuestionStatus').textContent.includes('问题已标记为解决') && document.querySelector('#visitQuestionItems [data-question-id="${firstId}"] [data-question-resolved]').value === 'true'`,
+    pageSession, "将第一题标记为已解决",
   );
 
   const listId = await devtools.evaluate("document.querySelector('#visitQuestionListSelect').value", pageSession);
@@ -313,8 +460,9 @@ try {
   const persistedQuestions = persistedData.list.questions;
   const savedFirst = persistedQuestions.find((question) => question.id === firstId);
   const savedSecond = persistedQuestions.find((question) => question.id === secondId);
-  if (!savedFirst?.carried || savedFirst.communicated || !savedSecond?.communicated || savedSecond.carried) {
-    throw new Error(`逐项状态未保存：${JSON.stringify(persistedQuestions.map(({ text, carried, communicated }) => ({ text, carried, communicated })))}`);
+  if (!savedFirst?.carried || savedFirst.communicated || !savedFirst.resolved || savedFirst.answer !== firstAnswer
+    || savedSecond?.communicated || savedSecond.carried || savedSecond.resolved || savedSecond.answer !== secondAnswer) {
+    throw new Error(`问题答复或状态未持久化：${JSON.stringify(persistedQuestions.map(({ text, carried, communicated, resolved, answer }) => ({ text, carried, communicated, resolved, answer })))}`);
   }
 
   const { targetInfos } = await devtools.send("Target.getTargets");
@@ -351,7 +499,7 @@ try {
     || !sourceQuestion.statuses.includes("携带状态：已携带")) {
     throw new Error(`打印预览中检验问题的状态不匹配：${JSON.stringify(sourceQuestion)}`);
   }
-  if (!followupQuestion.statuses.includes("咨询状态：已沟通")
+  if (!followupQuestion.statuses.includes("咨询状态：待沟通")
     || !followupQuestion.statuses.includes("携带状态：待携带")) {
     throw new Error(`打印预览中复查问题的状态不匹配：${JSON.stringify(followupQuestion)}`);
   }
@@ -367,7 +515,97 @@ try {
   if (!pdfBytes.subarray(0, 5).equals(Buffer.from("%PDF-")) || pdfBytes.length < 1000) {
     throw new Error(`Chromium 未生成有效打印 PDF（${pdfBytes.length} 字节）`);
   }
-  console.log(`真实浏览器验证通过：虚构样例 ${sampleRecordId} → 2 项问题及对应状态/来源 → 打印预览 PDF ${pdfBytes.length} 字节（${target.url}）。`);
+  const summaryProjection = { firstQuestionText, secondQuestionText, firstAnswer, secondAnswer };
+  const summaryPrintPdfs = [];
+  for (const includeResolved of [false, true]) {
+    await devtools.evaluate(`(() => {
+      const checkbox = document.querySelector('#includeResolvedVisitPrepSummary');
+      checkbox.checked = ${includeResolved};
+      checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`, pageSession);
+    await clickSelector(devtools, pageSession, "#buildVisitPrepSummaryBtn");
+    await devtools.waitFor(`(() => {
+      const status = document.querySelector('#visitPrepSummaryStatus')?.textContent;
+      const questions = Array.from(document.querySelectorAll('#visitPrepSummaryPreview .visit-prep-summary-questions li'))
+        .map((item) => item.innerText);
+      const link = document.querySelector('#downloadVisitPrepSummaryLink');
+      return status === '摘要已生成。'
+        && questions.some((question) => question.includes(${JSON.stringify(secondQuestionText)}))
+        && questions.some((question) => question.includes(${JSON.stringify(firstQuestionText)})) === ${includeResolved}
+        && link?.href.includes('include_resolved=${includeResolved}');
+    })()`, pageSession, `生成${includeResolved ? "包含" : "不包含"}已解决问题的摘要`);
+
+    const summaryPreview = await devtools.evaluate(`({
+      questions: Array.from(document.querySelectorAll('#visitPrepSummaryPreview .visit-prep-summary-questions li'))
+        .map((item) => item.innerText),
+      pending: Array.from(document.querySelectorAll('#visitPrepSummaryPreview .visit-prep-summary-pending li'))
+        .map((item) => item.innerText)
+    })`, pageSession);
+    assertSummaryPreviewProjection(summaryPreview, { ...summaryProjection, includeResolved });
+
+    const summaryUrl = new URL(`/api/visit-question-lists/${encodeURIComponent(listId)}/summary`, baseUrl);
+    summaryUrl.searchParams.set("patient_id", patientId);
+    summaryUrl.searchParams.set("include_resolved", String(includeResolved));
+    const summaryResponse = await fetch(summaryUrl);
+    if (!summaryResponse.ok) throw new Error(`JSON 摘要读取失败：HTTP ${summaryResponse.status}`);
+    const summaryData = await summaryResponse.json();
+    assertSummaryProjection(summaryData.summary, { ...summaryProjection, includeResolved });
+
+    const downloadHref = await devtools.evaluate(
+      "document.querySelector('#downloadVisitPrepSummaryLink').href", pageSession,
+    );
+    const downloadUrl = new URL(downloadHref);
+    if (downloadUrl.pathname !== `/api/visit-question-lists/${listId}/summary/download`
+      || downloadUrl.searchParams.get("include_resolved") !== String(includeResolved)
+      || downloadUrl.searchParams.get("patient_id") !== patientId) {
+      throw new Error(`摘要下载链接参数不匹配：${downloadHref}`);
+    }
+
+    const { targetInfos: currentTargets } = await devtools.send("Target.getTargets");
+    const summaryPreviousIds = new Set(currentTargets.filter((item) => item.type === "page").map((item) => item.targetId));
+    await clickSelector(devtools, pageSession, "#printVisitPrepSummaryBtn");
+    const { target: summaryPrintTarget, sessionId: summaryPrintSession } = await waitForNewPage(
+      devtools, summaryPreviousIds, `/api/visit-question-lists/${listId}/summary/print`,
+    );
+    await devtools.waitFor(
+      `document.readyState === 'complete' && document.querySelector('section.pending') && document.body.innerText.includes(${JSON.stringify(secondQuestionText)})`,
+      summaryPrintSession, `打开${includeResolved ? "包含" : "不包含"}已解决问题的摘要打印页`,
+    );
+    const summaryPrintPage = await devtools.evaluate(`({
+      html: document.documentElement.outerHTML,
+      canPrint: typeof window.print === 'function'
+    })`, summaryPrintSession);
+    assertSummaryHtmlProjection(summaryPrintPage.html, { ...summaryProjection, includeResolved });
+    const printUrl = new URL(summaryPrintTarget.url);
+    if (printUrl.pathname !== `/api/visit-question-lists/${listId}/summary/print`
+      || printUrl.searchParams.get("include_resolved") !== String(includeResolved)
+      || printUrl.searchParams.get("patient_id") !== patientId) {
+      throw new Error(`摘要打印页路由参数不匹配：${summaryPrintTarget.url}`);
+    }
+    if (!summaryPrintPage.canPrint) throw new Error("摘要打印页未提供浏览器打印功能");
+    const summaryPdf = await devtools.send("Page.printToPDF", { printBackground: true }, summaryPrintSession);
+    const summaryPdfBytes = Buffer.from(summaryPdf.data || "", "base64");
+    if (!summaryPdfBytes.subarray(0, 5).equals(Buffer.from("%PDF-")) || summaryPdfBytes.length < 1000) {
+      throw new Error(`Chromium 未生成有效摘要打印 PDF（${summaryPdfBytes.length} 字节）`);
+    }
+    summaryPrintPdfs.push(`${includeResolved ? "含已解决" : "默认"} ${summaryPdfBytes.length} 字节`);
+
+    const existingDownloads = new Set(await readdir(downloadDirectory));
+    await clickSelector(devtools, pageSession, "#downloadVisitPrepSummaryLink");
+    const download = await waitForDownload(downloadDirectory, existingDownloads);
+    assertSummaryHtmlProjection(download.content, { ...summaryProjection, includeResolved });
+    await rm(join(downloadDirectory, download.name));
+  }
+  devtools.assertNoBrowserErrors();
+  console.log(`真实浏览器验证通过：虚构样例 ${sampleRecordId} → 2 项问题及对应状态/来源 → 原提问单 PDF ${pdfBytes.length} 字节 → 默认/含已解决摘要预览、打印与下载（${summaryPrintPdfs.join("；")}）。`);
+} catch (error) {
+  const browserErrors = devtools?.browserErrors || [];
+  if (browserErrors.length) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    failure.message = `${failure.message}\n浏览器错误诊断：\n${browserErrors.map((item) => `- ${item}`).join("\n")}`;
+    throw failure;
+  }
+  throw error;
 } finally {
   devtools?.socket.close();
   await stop(chrome);

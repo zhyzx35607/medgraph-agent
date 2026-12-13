@@ -345,6 +345,18 @@
           <button type="button" id="printVisitQuestionListBtn" class="btn-secondary" disabled>打印提问单</button>
           <a id="downloadVisitQuestionListLink" class="btn-secondary" hidden>下载离线 HTML</a>
         </div>
+        <section class="visit-question-prep-summary" aria-labelledby="visitPrepSummaryTitle">
+          <h3 id="visitPrepSummaryTitle">生成就诊准备摘要</h3>
+          <p class="meta-text">摘要单独整理问题、本人记录的答复和待确认事项，不替代完整提问单。</p>
+          <div class="visit-question-controls">
+            <label><input id="includeResolvedVisitPrepSummary" type="checkbox"> 包含已解决问题</label>
+            <button type="button" id="buildVisitPrepSummaryBtn" class="btn-primary" disabled>生成摘要</button>
+            <button type="button" id="printVisitPrepSummaryBtn" class="btn-secondary" disabled>打印摘要</button>
+            <a id="downloadVisitPrepSummaryLink" class="btn-secondary" hidden aria-disabled="true" tabindex="-1">下载摘要 HTML</a>
+          </div>
+          <p id="visitPrepSummaryStatus" class="meta-text" role="status" aria-live="polite"></p>
+          <div id="visitPrepSummaryPreview" class="visit-question-items" aria-live="polite"></div>
+        </section>
         <form id="visitQuestionListForm" class="visit-question-create-form">
           <label>就诊日期<input id="visitQuestionDate" type="date"></label>
           <label>就诊主题<input id="visitQuestionTopic" type="text" maxlength="200" placeholder="如：复诊、检查结果咨询"></label>

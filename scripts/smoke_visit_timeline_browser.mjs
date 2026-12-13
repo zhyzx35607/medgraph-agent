@@ -2,7 +2,7 @@
 
 // 在真实 Chromium 中检查时间线筛选、来源链接和打印预览。
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, access } from "node:fs/promises";
+import { mkdtemp, rm, access, mkdir, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
@@ -125,6 +125,18 @@ async function stop(process) {
   ]);
 }
 
+async function waitForDownload(directory, filename) {
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    const files = await readdir(directory);
+    if (files.includes(filename) && !files.some((file) => file.endsWith(".crdownload"))) {
+      return readFile(join(directory, filename), "utf8");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  throw new Error(`Markdown 下载未完成：${JSON.stringify(await readdir(directory))}`);
+}
+
 async function addSyntheticRecord(baseUrl, path, record) {
   const response = await fetch(`${baseUrl}${path}`, {
     method: "POST",
@@ -209,6 +221,8 @@ async function waitForNewPage(devtools, previousIds, pathPart) {
 }
 
 const temporary = await mkdtemp(join(tmpdir(), "visit-timeline-browser-"));
+const downloadDirectory = join(temporary, "downloads");
+await mkdir(downloadDirectory);
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;
@@ -282,6 +296,10 @@ try {
   if (!version?.webSocketDebuggerUrl) throw new Error(`Chromium DevTools 未就绪\n${chromeStderr.trim()}`);
 
   devtools = new DevTools(version.webSocketDebuggerUrl);
+  await devtools.send("Browser.setDownloadBehavior", {
+    behavior: "allow",
+    downloadPath: downloadDirectory,
+  });
   const { targetId } = await devtools.send("Target.createTarget", { url: "about:blank" });
   const pageSession = await devtools.attach(targetId);
   await devtools.send("Page.navigate", { url: `${baseUrl}/` }, pageSession);
@@ -438,6 +456,20 @@ try {
   }
   await devtools.send("Target.closeTarget", { targetId: summaryPrintPage.target.targetId });
   sourceTargetIds.pop();
+
+  await clickSelector(devtools, pageSession, "#downloadVisitSummaryMarkdownBtn");
+  const summaryMarkdown = await waitForDownload(downloadDirectory, "就诊摘要.md");
+  for (const expected of [
+    "浏览器烟测虚构血红蛋白",
+    "浏览器烟测虚构头痛",
+    ...expectedSummaryCitations,
+    "烟测编辑的就诊补充",
+  ]) {
+    if (!summaryMarkdown.includes(expected)) throw new Error(`下载的 Markdown 摘要缺少所选记录、来源或编辑内容：${expected}`);
+  }
+  for (const excluded of ["浏览器烟测个人检查", "浏览器烟测范围外个人记录", "2024-04-02"]) {
+    if (summaryMarkdown.includes(excluded)) throw new Error(`下载的 Markdown 摘要包含未选或范围外记录：${excluded}`);
+  }
 
   await devtools.evaluate(`(() => {
     const filter = document.querySelector('#personalVisitKindFilter');
@@ -657,8 +689,8 @@ try {
     throw new Error("时间线打印预览未生成有效 PDF");
   }
 
-  console.log("真实 Chromium 烟测通过：日期与记录类型筛选、两条来源原文查看、时间线打印预览和 PDF 均正常。");
-  console.log(`验证环境：${version.Browser}；记录均为虚构数据，存储位于临时目录。打印 PDF ${pdfBytes.length} 字节。`);
+  console.log("真实 Chromium 烟测通过：日期与记录类型筛选、摘要 Markdown 下载、两条来源原文查看、时间线打印预览和 PDF 均正常。");
+  console.log(`验证环境：${version.Browser}；记录均为虚构数据，存储位于临时目录。摘要 Markdown ${Buffer.byteLength(summaryMarkdown, "utf8")} 字节，打印 PDF ${pdfBytes.length} 字节。`);
 } finally {
   if (devtools?.socket.readyState === WebSocket.OPEN) {
     for (const targetIdToClose of [...sourceTargetIds, ...(printTargetId ? [printTargetId] : [])]) {

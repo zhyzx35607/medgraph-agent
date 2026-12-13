@@ -117,6 +117,38 @@ def test_symptom_diary_records_remain_source_linked_timeline_facts():
     assert packet["sources"][0]["id"] == "symptom:entry-1"
 
 
+def test_health_metric_records_keep_date_source_citation_and_source_url():
+    packet = assemble_visit_summary([
+        {
+            "id": "metric:weight-1",
+            "kind": "metric",
+            "date": "2025-05-02",
+            "source": "个人健康指标记录（本人记录）",
+            "source_url": "https://records.example/metrics/weight-1",
+            "title": "体重",
+            "summary": "68 kg",
+        },
+        {
+            "id": "metric:weight-2",
+            "kind": "metric",
+            "date": "2025-05-10",
+            "source": "个人健康指标记录（本人记录）",
+            "title": "体重",
+            "summary": "67 kg",
+        },
+    ], "2025-05-01", "2025-05-05")
+
+    timeline = next(section for section in packet["sections"] if section["id"] == "timeline_highlights")
+    assert len(timeline["facts"]) == 1
+    fact = timeline["facts"][0]
+    assert fact["text"] == "体重：68 kg"
+    assert fact["kind"] == "健康指标记录"
+    assert fact["citation"]["record_id"] == "metric:weight-1"
+    assert fact["citation"]["date"] == "2025-05-02"
+    assert fact["citation"]["source"] == "个人健康指标记录（本人记录）"
+    assert packet["sources"][0]["source_url"] == "https://records.example/metrics/weight-1"
+
+
 def test_source_urls_are_carried_and_escaped_in_both_exports():
     packet = assemble_visit_summary([
         {

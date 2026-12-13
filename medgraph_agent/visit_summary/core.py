@@ -52,6 +52,7 @@ _PATIENT_RECORD_KINDS = {
     "exam": "个人检查记录",
     "treatment": "个人治疗记录",
     "symptom": "个人症状记录",
+    "metric": "健康指标记录",
 }
 _MARKDOWN_URL_SAFE = ":/?#[]@!$&'()*+,;=%-._~"
 
@@ -229,7 +230,7 @@ def assemble_visit_summary(
     records_by_id: dict[str, Mapping[str, Any]] = {}
     for record in records:
         kind = str(record.get("kind", "")).casefold()
-        if kind not in {"note", "lab", "medication", *_PATIENT_RECORD_KINDS}:
+        if kind not in {"note", "lab", "medication", "medication_list", *_PATIENT_RECORD_KINDS}:
             raise ValueError(f"unsupported source record kind: {kind or '(empty)'}")
         source = str(record.get("source") or record.get("id") or "个人记录")
         record_id = str(record.get("id") or source)
@@ -249,8 +250,9 @@ def assemble_visit_summary(
             continue
         if kind == "lab":
             section_id, fact_kind = "recent_results", "检查记录"
-        elif kind == "medication":
-            section_id, fact_kind = "current_medications", "用药记录"
+        elif kind in {"medication", "medication_list"}:
+            section_id = "current_medications"
+            fact_kind = "个人用药清单（本人记录）" if kind == "medication_list" else "用药记录"
         else:
             section_id, fact_kind = "timeline_highlights", _PATIENT_RECORD_KINDS[kind]
         section_facts[section_id].append(_fact(quote, fact_kind, record_id, source, record_day, quote))

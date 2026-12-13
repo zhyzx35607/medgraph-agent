@@ -3515,6 +3515,7 @@
       treatment: "个人治疗记录",
       lab: "检验记录",
       medication: "个人用药记录",
+      medication_list: "个人用药清单（本人记录）",
       symptom: "症状日记",
       metric: "健康指标"
     };

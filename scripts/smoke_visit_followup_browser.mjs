@@ -16,6 +16,32 @@ const answeredQuestionText = "烟测已答复但仍需跟进的问题";
 const unansweredQuestionText = "烟测尚未答复的问题（将取消选择）";
 const originalAnswer = "烟测本人答复：如再次出现则联系门诊。";
 const editedFollowUpText = "烟测复诊修改后的跟进问题";
+const sensitiveSmokeValues = [
+  patientId,
+  resolvedQuestionText,
+  answeredQuestionText,
+  unansweredQuestionText,
+  originalAnswer,
+  editedFollowUpText,
+];
+
+function redact(value) {
+  let text = String(value ?? "");
+  for (const sensitiveValue of sensitiveSmokeValues) {
+    text = text.replaceAll(sensitiveValue, "[烟测内容已脱敏]");
+  }
+  return text
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [REDACTED]")
+    .replace(/\b(password|token|secret|api[_-]?key)(\s*[:=]\s*)[^\s,;"']+/gi, "$1$2[REDACTED]")
+    .replace(/\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b/g, "[EMAIL]")
+    .replace(/([?&](?:patient_id|token|key|email)=)[^&\s"']*/gi, "$1[REDACTED]")
+    .replace(/\b(authorization|cookie|set-cookie)(\s*:\s*)[^\r\n]*/gi, "$1$2[REDACTED]")
+    .replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[SSN]");
+}
+
+function appendTail(current, chunk, maximumLength) {
+  return `${current}${chunk}`.slice(-maximumLength);
+}
 
 async function freePort() {
   const server = createServer();
@@ -45,12 +71,25 @@ class DevTools {
     this.socket = new WebSocket(url);
     this.nextId = 0;
     this.pending = new Map();
+    this.browserErrors = [];
+    this.sessions = new Map();
     this.ready = new Promise((resolve, reject) => {
       this.socket.addEventListener("open", resolve, { once: true });
       this.socket.addEventListener("error", reject, { once: true });
     });
     this.socket.addEventListener("message", (event) => {
       const message = JSON.parse(event.data);
+      if (message.method === "Runtime.consoleAPICalled" && message.params.type === "error") {
+        const text = (message.params.args || [])
+          .map((argument) => argument.value ?? argument.description ?? "")
+          .join(" ");
+        this.browserErrors.push(`console.error: ${text}`);
+      } else if (message.method === "Runtime.exceptionThrown") {
+        const details = message.params.exceptionDetails || {};
+        this.browserErrors.push(details.exception?.description || details.text || "未捕获的页面异常");
+      } else if (message.method === "Network.responseReceived" && message.params.response.status >= 500) {
+        this.browserErrors.push(`HTTP ${message.params.response.status}: ${message.params.response.url}`);
+      }
       if (!message.id || !this.pending.has(message.id)) return;
       const { resolve, reject } = this.pending.get(message.id);
       this.pending.delete(message.id);
@@ -72,7 +111,9 @@ class DevTools {
     await Promise.all([
       this.send("Page.enable", {}, sessionId),
       this.send("Runtime.enable", {}, sessionId),
+      this.send("Network.enable", {}, sessionId),
     ]);
+    this.sessions.set(targetId, sessionId);
     return sessionId;
   }
 
@@ -126,12 +167,72 @@ async function stop(process) {
 }
 
 async function startApp(environment) {
-  appStderr = "";
-  app = spawn("python3", ["-m", "uvicorn", "medgraph_agent.web.app:app", "--host", "127.0.0.1", "--port", String(appPort)], {
-    cwd: root, env: environment, stdio: ["ignore", "ignore", "pipe"],
+  appLogs = "";
+  app = spawn(environment.PYTHON || "python3", ["-m", "uvicorn", "medgraph_agent.web.app:app", "--host", "127.0.0.1", "--port", String(appPort)], {
+    cwd: root, env: environment, stdio: ["ignore", "pipe", "pipe"],
   });
-  app.stderr.setEncoding("utf8").on("data", (chunk) => { appStderr = `${appStderr}${chunk}`.slice(-5000); });
-  await waitForServer(baseUrl, app, () => appStderr.trim());
+  app.stdout.setEncoding("utf8").on("data", (chunk) => { appLogs = appendTail(appLogs, chunk, 12000); });
+  app.stderr.setEncoding("utf8").on("data", (chunk) => { appLogs = appendTail(appLogs, chunk, 12000); });
+  await waitForServer(baseUrl, app, () => appLogs.trim());
+}
+
+async function saveFailureDiagnostics(directory, failure) {
+  await mkdir(directory, { recursive: true });
+  await Promise.all([
+    "visit-follow-up.png",
+    "visit-follow-up.pdf",
+    "visit-follow-up-pdf.txt",
+  ].map((filename) => rm(join(directory, filename), { force: true })));
+
+  const pages = [];
+  for (const [targetId, sessionId] of devtools?.sessions || []) {
+    const page = { targetId };
+    try {
+      page.state = await devtools.evaluate(`({
+        route: location.origin + location.pathname,
+        readyState: document.readyState,
+        viewport: { width: innerWidth, height: innerHeight, scrollX, scrollY },
+        activeElement: document.activeElement?.id || document.activeElement?.tagName || null
+      })`, sessionId);
+    } catch (diagnosticError) {
+      page.stateError = redact(diagnosticError.message);
+    }
+    try {
+      await devtools.evaluate(`(() => {
+        const style = document.createElement('style');
+        style.textContent = '* { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } *::before, *::after { content: none !important; } img, canvas, video, svg { visibility: hidden !important; }';
+        document.documentElement.appendChild(style);
+      })()`, sessionId);
+      const screenshot = await devtools.send("Page.captureScreenshot", {
+        format: "png", captureBeyondViewport: true, fromSurface: true,
+      }, sessionId);
+      const screenshotBytes = Buffer.from(screenshot.data || "", "base64");
+      if (!screenshotBytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+        throw new Error("Chromium 未返回有效 PNG 数据。");
+      }
+      const screenshotPath = join(directory, `failure-${pages.length + 1}.png`);
+      await writeFile(screenshotPath, screenshotBytes);
+      page.screenshot = screenshotPath;
+      page.screenshotRedaction = "页面文字、图片、画布和 SVG 已隐藏";
+    } catch (screenshotError) {
+      page.screenshotError = redact(screenshotError.message);
+    }
+    pages.push(page);
+  }
+
+  const browserErrors = (devtools?.browserErrors || []).map(redact);
+  await writeFile(join(directory, "service.log"), `${redact(appLogs).trim()}\n`, "utf8");
+  await writeFile(join(directory, "browser-errors.json"), `${JSON.stringify(browserErrors, null, 2)}\n`, "utf8");
+  const diagnostics = {
+    capturedAt: new Date().toISOString(),
+    failure: { name: failure.name, message: redact(failure.message), stack: redact(failure.stack) },
+    chromium: { stderr: redact(chromeStderr).trim() },
+    browserErrors,
+    pages,
+  };
+  const diagnosticsPath = join(directory, "diagnostics.json");
+  await writeFile(diagnosticsPath, `${JSON.stringify(diagnostics, null, 2)}\n`, "utf8");
+  return diagnosticsPath;
 }
 
 async function clickSelector(devtools, sessionId, selector) {
@@ -181,7 +282,9 @@ async function getList(baseUrl, listId) {
 }
 
 const temporary = await mkdtemp(join(tmpdir(), "visit-followup-browser-"));
-const artifactDirectory = await mkdtemp(join(tmpdir(), "visit-followup-smoke-artifacts-"));
+const artifactRoot = process.env.MEDGRAPH_SMOKE_ARTIFACT_ROOT || tmpdir();
+await mkdir(artifactRoot, { recursive: true });
+const artifactDirectory = await mkdtemp(join(artifactRoot, "visit-followup-smoke-artifacts-"));
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;
@@ -189,7 +292,8 @@ const debugUrl = `http://127.0.0.1:${debugPort}`;
 let app;
 let chrome;
 let devtools;
-let appStderr = "";
+let appLogs = "";
+let chromeStderr = "";
 
 try {
   const environment = {
@@ -204,13 +308,12 @@ try {
   await startApp(environment);
 
   const chromeBinary = await findChrome();
-  let chromeStderr = "";
   chrome = spawn(chromeBinary, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
     `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(temporary, "chrome-profile")}`, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });
-  chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
+  chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = appendTail(chromeStderr, chunk, 8000); });
   let version;
   const chromeDeadline = Date.now() + 45000;
   while (Date.now() < chromeDeadline) {
@@ -231,6 +334,18 @@ try {
     `document.readyState === 'complete' && Boolean(document.querySelector('#labTrendPatient option[value="${patientId}"]'))`,
     pageSession, "虚构患者载入页面",
   );
+  if (process.argv.includes("--simulate-failure")) {
+    const diagnosticProbe = [
+      "VISIT_CHECKLIST_DIAGNOSTIC_MARKER",
+      `Bearer ${"smoke"}-${"diagnostic"}-${"placeholder"}`,
+      `email=${"synthetic"}@example.invalid`,
+      `patient_id=${patientId}`,
+      `token=${"smoke"}-${"fixture"}`,
+    ].join(" ");
+    await devtools.evaluate(`console.error(${JSON.stringify(diagnosticProbe)})`, pageSession);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    throw new Error(`故障诊断自检：${diagnosticProbe}`);
+  }
   await devtools.evaluate(`(() => {
     const patient = document.querySelector('#labTrendPatient');
     patient.value = ${JSON.stringify(patientId)};
@@ -481,11 +596,29 @@ try {
     || printedText.includes(unansweredQuestionText)) {
     throw new Error(`打印 PDF 文本未只包含选中的复诊内容：${printedText}`);
   }
+  if (devtools.browserErrors.length) {
+    throw new Error(`真实浏览器运行中检测到错误：${devtools.browserErrors.map(redact).join("\n")}`);
+  }
   await writeFile(join(artifactDirectory, "visit-follow-up-pdf.txt"), printedText, "utf8");
   console.log(`真实浏览器验证通过：排除已解决问题、取消一个候选、仅创建一项独立复诊快照、刷新恢复并打印 PDF (${pdfBytes.length} 字节)。`);
   console.log(`截图：${screenshotPath} (${screenshotBytes.length} 字节)`);
   console.log(`PDF：${pdfPath}；已用 pdftotext 验证复诊日期、答复与编辑内容，且排除已解决及未选问题。`);
   await devtools.send("Target.closeTarget", { targetId: target.targetId });
+} catch (error) {
+  const failure = error instanceof Error ? error : new Error(String(error));
+  let diagnosticsPath = "";
+  try {
+    diagnosticsPath = await saveFailureDiagnostics(artifactDirectory, failure);
+  } catch (diagnosticError) {
+    console.error(`失败诊断无法完整写入：${redact(diagnosticError.message)}`);
+  }
+  const report = redact(failure.message);
+  console.error(`真实浏览器烟测失败：${report}`);
+  if (diagnosticsPath) console.error(`失败诊断：${diagnosticsPath}`);
+  if (devtools?.browserErrors.length) {
+    console.error(`浏览器错误：\n${devtools.browserErrors.map((item) => `- ${redact(item)}`).join("\n")}`);
+  }
+  process.exitCode = 1;
 } finally {
   devtools?.socket.close();
   await stop(chrome);

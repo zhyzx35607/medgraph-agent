@@ -166,10 +166,10 @@ medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.
 
 ```bash
 python3 -m pip install -e .
-TMPDIR=/tmp python3 scripts/smoke_visit_followup.py
+TMPDIR=/tmp python3 scripts/smoke_visit_checklist_recovery.py
 ```
 
-烟测需要 Python 3.10 或更高版本、Node.js 22 或更高版本、Chromium 和 `pdftotext`。如 Chromium 不在默认路径，可在命令前设置 `CHROME_BIN=/path/to/chromium`。命令将临时目录设为 `/tmp`，可避免 Chromium DevTools 套接字路径过长。通过时终端会显示“真实浏览器验证通过”，并报告截图和 PDF 路径；PDF 文本会核对复诊日期、答复和选中内容，同时确认已解决及未选问题未出现在打印件中。烟测使用虚构内容，结束时清除应用数据目录，截图和 PDF 保留在终端所示的临时输出目录。
+烟测需要 Python 3.10 或更高版本、Node.js 22 或更高版本、Chromium 和 `pdftotext`。如 Chromium 不在默认路径，可在命令前设置 `CHROME_BIN=/path/to/chromium`。命令将临时目录设为 `/tmp`，可避免 Chromium DevTools 套接字路径过长。通过时终端会显示“真实浏览器验证通过”，并报告截图和 PDF 路径；PDF 文本会核对复诊日期、答复和选中内容，同时确认已解决及未选问题未出现在打印件中。烟测使用虚构内容，结束时清除应用数据目录，截图和 PDF 保留在终端所示的临时输出目录。可运行 `TMPDIR=/tmp python3 scripts/smoke_visit_checklist_recovery.py --verify-failure-diagnostics` 检查失败时是否保存脱敏截图、浏览器错误和工作台日志；CI 失败时会上传诊断产物。
 
 ## 就诊资料包
 

@@ -2961,6 +2961,33 @@ def create_app(
                 }
             )
 
+        for entry in application.state.medication_list.list_entries(patient_id):
+            recorded_date = entry["start_date"] or str(entry["created_at"] or "")[:10]
+            details = [
+                f"剂量：{entry['dose']}",
+                f"频次：{entry['frequency']}",
+                f"状态：{'当前使用' if entry['active'] else '已停用'}",
+            ]
+            if entry["end_date"]:
+                details.append(f"结束日期：{entry['end_date']}")
+            if entry["notes"]:
+                details.append(f"本人备注：{entry['notes']}")
+            source_url = str(
+                request.url_for("get_medication_list_entry", entry_id=entry["id"])
+            ) + f"?patient_id={quote(patient_id, safe='')}"
+            records.append(
+                {
+                    "id": f"medication-list:{entry['id']}",
+                    "patient_id": patient_id,
+                    "date": recorded_date,
+                    "kind": "medication_list",
+                    "title": entry["medication_name"],
+                    "summary": "；".join(details),
+                    "source": "个人用药清单（本人记录）",
+                    "source_url": source_url,
+                }
+            )
+
         for entry in application.state.symptom_diary.list_entries(patient_id=patient_id):
             details = []
             if entry.severity is not None:

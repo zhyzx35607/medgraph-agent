@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping, Sequence
-from datetime import date
+from datetime import date, datetime
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -52,6 +52,7 @@ _PATIENT_RECORD_KINDS = {
     "exam": "个人检查记录",
     "treatment": "个人治疗记录",
     "symptom": "个人症状记录",
+    "metric": "健康指标记录",
 }
 _MARKDOWN_URL_SAFE = ":/?#[]@!$&'()*+,;=%-._~"
 
@@ -90,9 +91,13 @@ def _record_date(value: object) -> str:
     if not text or text.casefold() in {"unknown", "undated", "none", "n/a", "not recorded"}:
         return "Unknown"
     try:
-        return date.fromisoformat(text[:10]).isoformat()
+        return date.fromisoformat(text).isoformat()
     except ValueError:
-        return "Unknown"
+        datetime_text = f"{text[:-1]}+00:00" if text.endswith(("Z", "z")) else text
+        try:
+            return datetime.fromisoformat(datetime_text).date().isoformat()
+        except ValueError:
+            return "Unknown"
 
 
 def _display_date(value: object) -> str:
@@ -229,7 +234,7 @@ def assemble_visit_summary(
     records_by_id: dict[str, Mapping[str, Any]] = {}
     for record in records:
         kind = str(record.get("kind", "")).casefold()
-        if kind not in {"note", "lab", "medication", *_PATIENT_RECORD_KINDS}:
+        if kind not in {"note", "lab", "medication", "medication_list", *_PATIENT_RECORD_KINDS}:
             raise ValueError(f"unsupported source record kind: {kind or '(empty)'}")
         source = str(record.get("source") or record.get("id") or "个人记录")
         record_id = str(record.get("id") or source)
@@ -249,8 +254,9 @@ def assemble_visit_summary(
             continue
         if kind == "lab":
             section_id, fact_kind = "recent_results", "检查记录"
-        elif kind == "medication":
-            section_id, fact_kind = "current_medications", "用药记录"
+        elif kind in {"medication", "medication_list"}:
+            section_id = "current_medications"
+            fact_kind = "个人用药清单（本人记录）" if kind == "medication_list" else "用药记录"
         else:
             section_id, fact_kind = "timeline_highlights", _PATIENT_RECORD_KINDS[kind]
         section_facts[section_id].append(_fact(quote, fact_kind, record_id, source, record_day, quote))
@@ -387,7 +393,10 @@ def render_html(packet: Mapping[str, Any]) -> str:
         items = []
         for fact in section.get("facts", []):
             citation = fact["citation"]
-            href = escape(str(citation["href"]), quote=True)
+            href = escape(
+                f"#source-{_anchor_id(str(citation['record_id']))}",
+                quote=True,
+            )
             items.append(
                 f'<li><strong>{escape(str(fact["kind"]))}:</strong> {escape(str(fact["text"]))} '
                 f'<a href="{href}">{escape(str(citation["source"]))} · '

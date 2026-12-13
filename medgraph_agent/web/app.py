@@ -220,6 +220,7 @@ class VisitQuestionListCreateRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=120)
     visit_date: Date | None = None
     topic: str = Field(default="", max_length=200)
+    follow_up_question_ids: list[str] = Field(default_factory=list, max_length=100)
 
 
 class PersonalTimelineEntryRequest(BaseModel):
@@ -271,6 +272,7 @@ class VisitQuestionEditRequest(BaseModel):
     important: bool | None = None
     communicated: bool | None = None
     carried: bool | None = None
+    resolved: bool | None = None
 
 
 class VisitQuestionOrderRequest(BaseModel):
@@ -1532,16 +1534,29 @@ def create_app(
         require_lab_patient(patient_id)
         return {"lists": application.state.visit_question_lists.list_for_patient(patient_id)}
 
+    @application.get("/api/visit-question-lists/follow-up-candidates")
+    def get_visit_question_follow_up_candidates(
+        patient_id: str, before_date: Date | None = None
+    ) -> dict:
+        require_lab_patient(patient_id)
+        return {
+            "questions": application.state.visit_question_lists.follow_up_candidates(patient_id, before_date)
+        }
+
     @application.post("/api/visit-question-lists")
     def create_visit_question_list(
         create_request: VisitQuestionListCreateRequest,
     ) -> dict:
         require_lab_patient(create_request.patient_id)
-        item = application.state.visit_question_lists.create(
-            create_request.patient_id,
-            create_request.visit_date,
-            create_request.topic,
-        )
+        try:
+            item = application.state.visit_question_lists.create(
+                create_request.patient_id,
+                create_request.visit_date,
+                create_request.topic,
+                create_request.follow_up_question_ids,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"list": item}
 
     @application.get("/api/visit-question-lists/{list_id}")

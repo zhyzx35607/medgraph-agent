@@ -337,7 +337,7 @@
       <section id="visitQuestionListPanel" class="panel visit-question-panel" aria-labelledby="visitQuestionListTitle">
         <div class="panel-header">
           <h2 id="visitQuestionListTitle">就诊提问单</h2>
-          <span class="meta-text">按主题整理问题，可关联已有记录，并逐项标记是否携带或已沟通</span>
+          <span class="meta-text">按主题整理问题，可关联已有记录、记录本人答复并标记跟进状态</span>
         </div>
         <p class="visit-question-notice">问题和答复由本人整理。记录的答复仅作个人笔记，请与医生核对，不作为新增医嘱。</p>
         <div class="visit-question-controls">
@@ -350,6 +350,17 @@
           <label>就诊主题<input id="visitQuestionTopic" type="text" maxlength="200" placeholder="如：复诊、检查结果咨询"></label>
           <button type="submit" class="btn-primary">新建提问单</button>
         </form>
+        <section class="visit-question-follow-up" aria-labelledby="visitQuestionFollowUpTitle">
+          <div class="visit-question-follow-up-controls">
+            <div>
+              <h3 id="visitQuestionFollowUpTitle">从既往提问单继续跟进</h3>
+              <p class="meta-text">载入早于本次就诊日期的问题，勾选要带入新提问单的条目。</p>
+            </div>
+            <button type="button" id="loadVisitQuestionFollowUpsBtn" class="btn-secondary">载入可追问问题</button>
+          </div>
+          <p id="visitQuestionFollowUpStatus" class="meta-text" role="status" aria-live="polite">请先设置就诊日期，再载入此前的问题及本人答复。</p>
+          <div id="visitQuestionFollowUpCandidates" class="visit-question-follow-up-candidates" aria-live="polite"></div>
+        </section>
         <form id="visitQuestionAddForm" class="visit-question-add-form">
           <label for="visitQuestionCategory">问题主题</label>
           <input id="visitQuestionCategory" type="text" maxlength="200" list="visitQuestionCategories" placeholder="如症状变化、检查结果、治疗方案">

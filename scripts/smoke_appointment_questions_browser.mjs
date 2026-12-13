@@ -141,40 +141,66 @@ async function stop(process) {
 
 async function clickSelector(devtools, sessionId, selector) {
   await devtools.send("Page.bringToFront", {}, sessionId);
-  const point = await devtools.evaluate(`(() => {
-    const element = document.querySelector(${JSON.stringify(selector)});
-    if (!element) return null;
-    element.scrollIntoView({ block: 'center', behavior: 'instant' });
-    const rect = element.getBoundingClientRect();
-    const x = rect.x + rect.width / 2;
-    const y = rect.y + rect.height / 2;
-    const hit = document.elementFromPoint(x, y);
-    if (!hit || (hit !== element && !element.contains(hit))) return null;
-    return { x, y };
-  })()`, sessionId);
-  if (!point) throw new Error(`找不到可见且可点击的元素：${selector}`);
-  await devtools.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y }, sessionId);
-  const hoveredPoint = await devtools.evaluate(`(() => {
-    const element = document.querySelector(${JSON.stringify(selector)});
-    if (!element) return null;
-    const rect = element.getBoundingClientRect();
-    const x = rect.x + rect.width / 2;
-    const y = rect.y + rect.height / 2;
-    const hit = document.elementFromPoint(x, y);
-    return { x, y, hit: hit?.id || hit?.tagName, matches: Boolean(hit && (hit === element || element.contains(hit))) };
-  })()`, sessionId);
-  if (!hoveredPoint?.matches) {
-    throw new Error(`鼠标悬停后点击目标被遮挡：${selector}；命中：${JSON.stringify(hoveredPoint)}`);
+  let lastPoint = null;
+  let lastHit = null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const point = await devtools.evaluate(`(async () => {
+      const element = document.querySelector(${JSON.stringify(selector)});
+      if (!element) return null;
+      let previousScroll = window.scrollY;
+      let stableScrollFrames = 0;
+      for (let frame = 0; frame < 180 && stableScrollFrames < 3; frame += 1) {
+        await new Promise(requestAnimationFrame);
+        stableScrollFrames = Math.abs(window.scrollY - previousScroll) < 0.5 ? stableScrollFrames + 1 : 0;
+        previousScroll = window.scrollY;
+      }
+      element.scrollIntoView({ block: 'center', behavior: 'instant' });
+      let previous = null;
+      let stableFrames = 0;
+      for (let frame = 0; frame < 180; frame += 1) {
+        await new Promise(requestAnimationFrame);
+        const rect = element.getBoundingClientRect();
+        const current = [rect.x, rect.y, rect.width, rect.height, window.scrollX, window.scrollY];
+        stableFrames = previous && current.every((value, index) => Math.abs(value - previous[index]) < 0.5)
+          ? stableFrames + 1 : 0;
+        previous = current;
+        if (stableFrames < 3 || rect.width <= 0 || rect.height <= 0) continue;
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) continue;
+        const hit = document.elementFromPoint(x, y);
+        if (hit && (hit === element || element.contains(hit))) return { x, y };
+      }
+      return { diagnostic: true, rect: previous && { x: previous[0], y: previous[1], width: previous[2], height: previous[3] }, scroll: { x: window.scrollX, y: window.scrollY }, viewport: { width: innerWidth, height: innerHeight } };
+    })()`, sessionId);
+    if (!point || point.diagnostic) throw new Error(`找不到滚动稳定且可点击的元素：${selector}；诊断：${JSON.stringify(point)}`);
+    await devtools.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y }, sessionId);
+    const hoveredPoint = await devtools.evaluate(`(async () => {
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const element = document.querySelector(${JSON.stringify(selector)});
+      if (!element) return null;
+      const rect = element.getBoundingClientRect();
+      const x = ${point.x};
+      const y = ${point.y};
+      const hit = document.elementFromPoint(x, y);
+      const matches = Boolean(hit && (hit === element || element.contains(hit))
+        && x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom);
+      return { x, y, hit: hit?.id || hit?.tagName, matches };
+    })()`, sessionId);
+    if (hoveredPoint?.matches) {
+      await devtools.send("Input.dispatchMouseEvent", {
+        type: "mousePressed", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
+      }, sessionId);
+      await devtools.send("Input.dispatchMouseEvent", {
+        type: "mouseReleased", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
+      }, sessionId);
+      return;
+    }
+    lastPoint = hoveredPoint || point;
+    lastHit = hoveredPoint?.hit || "不可见";
   }
-  await devtools.send("Input.dispatchMouseEvent", {
-    type: "mouseMoved", x: hoveredPoint.x, y: hoveredPoint.y,
-  }, sessionId);
-  await devtools.send("Input.dispatchMouseEvent", {
-    type: "mousePressed", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
-  }, sessionId);
-  await devtools.send("Input.dispatchMouseEvent", {
-    type: "mouseReleased", x: hoveredPoint.x, y: hoveredPoint.y, button: "left", clickCount: 1,
-  }, sessionId);
+  throw new Error(`鼠标悬停后点击目标仍被遮挡：${selector}；最后命中：${JSON.stringify({ ...lastPoint, hit: lastHit })}`);
 }
 
 async function waitForNewPage(devtools, previousIds, pathPart) {

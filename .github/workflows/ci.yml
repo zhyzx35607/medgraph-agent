@@ -10,6 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
@@ -70,6 +71,12 @@ jobs:
         with:
           node-version: "22"
 
+      - name: 安装 PDF 文本提取工具
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils
+          pdftotext -v
+
       - name: 安装 Chromium
         id: setup-chrome
         uses: browser-actions/setup-chrome@v1
@@ -108,13 +115,13 @@ jobs:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
           MEDGRAPH_SMOKE_ARTIFACT_ROOT: ${{ runner.temp }}/visit-checklist-recovery
 
-      - name: 上传复诊准备失败诊断
-        if: failure()
+      - name: 上传复诊准备浏览器证据与诊断
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visit-checklist-recovery-diagnostics
-          path: ${{ runner.temp }}/visit-checklist-recovery/visit-followup-smoke-artifacts-*/
-          if-no-files-found: ignore
+          name: visit-checklist-recovery-${{ matrix.python-version }}
+          path: ${{ runner.temp }}/visit-checklist-recovery/
+          if-no-files-found: warn
           retention-days: 7
 
   compose-smoke:

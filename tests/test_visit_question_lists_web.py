@@ -231,3 +231,93 @@ def test_long_list_topic_can_be_used_and_edited_as_question_topic(tmp_path):
     )
     assert edited.status_code == 200
     assert edited.json()["list"]["questions"][0]["topic"] == edited_topic
+
+
+def test_appointment_prep_summary_api_filters_resolved_and_exports_only_entered_content(tmp_path):
+    application = create_app(visit_question_lists_path=tmp_path / "appointment-summary.json")
+    patient_id = "demo-linlan"
+
+    with TestClient(application) as client:
+        records = client.get(
+            "/api/lab-result-trends", params={"patient_id": patient_id}
+        ).json()["records"]
+        source_record = next(row for row in records if row["source_row"] == "HGB-003")
+        created = client.post(
+            "/api/visit-question-lists",
+            json={"patient_id": patient_id, "visit_date": "2026-12-20", "topic": "复诊准备"},
+        )
+        list_id = created.json()["list"]["id"]
+        resolved = client.post(
+            f"/api/visit-question-lists/{list_id}/questions",
+            json={
+                "patient_id": patient_id,
+                "text": "已解决的问题？",
+                "source_kind": "lab",
+                "source_record_id": source_record["record_id"],
+            },
+        )
+        pending = client.post(
+            f"/api/visit-question-lists/{list_id}/questions",
+            json={"patient_id": patient_id, "text": "仍待确认的问题？"},
+        )
+        assert created.status_code == resolved.status_code == pending.status_code == 200
+        resolved_id = resolved.json()["list"]["questions"][0]["id"]
+        marked_resolved = client.patch(
+            f"/api/visit-question-lists/{list_id}/questions/{resolved_id}",
+            params={"patient_id": patient_id},
+            json={"answer": "本人记录的已解决答复。", "resolved": True},
+        )
+        assert marked_resolved.status_code == 200
+
+        default = client.get(
+            f"/api/visit-question-lists/{list_id}/summary",
+            params={"patient_id": patient_id},
+        )
+        inclusive = client.get(
+            f"/api/visit-question-lists/{list_id}/summary",
+            params={"patient_id": patient_id, "include_resolved": "true"},
+        )
+        assert default.status_code == inclusive.status_code == 200
+        default_summary = default.json()["summary"]
+        inclusive_summary = inclusive.json()["summary"]
+        assert [item["text"] for item in default_summary["questions"]] == ["仍待确认的问题？"]
+        assert [item["text"] for item in inclusive_summary["questions"]] == [
+            "已解决的问题？",
+            "仍待确认的问题？",
+        ]
+        assert [item["text"] for item in default_summary["pending_confirmation"]] == [
+            "仍待确认的问题？"
+        ]
+        assert default_summary["pending_confirmation"][0]["answer"] == ""
+        assert "source" not in inclusive_summary["questions"][0]
+
+        for include_resolved, question_text in (
+            (False, "仍待确认的问题？"),
+            (True, "已解决的问题？"),
+        ):
+            params = {"patient_id": patient_id, "include_resolved": str(include_resolved).lower()}
+            printed = client.get(
+                f"/api/visit-question-lists/{list_id}/summary/print", params=params
+            )
+            downloaded = client.get(
+                f"/api/visit-question-lists/{list_id}/summary/download", params=params
+            )
+            assert printed.status_code == downloaded.status_code == 200
+            assert "window.print()" in printed.text
+            assert 'attachment; filename="appointment-summary.html"' in downloaded.headers[
+                "content-disposition"
+            ]
+            assert question_text in printed.text and question_text in downloaded.text
+            assert "HGB-003" not in printed.text and "HGB-003" not in downloaded.text
+            if include_resolved:
+                assert "已解决的问题？" in printed.text and "已解决的问题？" in downloaded.text
+                assert "本人记录的已解决答复。" in downloaded.text
+            else:
+                assert "已解决的问题？" not in printed.text and "已解决的问题？" not in downloaded.text
+
+        for endpoint in ("summary", "summary/print", "summary/download"):
+            missing_patient = client.get(
+                f"/api/visit-question-lists/{list_id}/{endpoint}",
+                params={"patient_id": "not-a-patient"},
+            )
+            assert missing_patient.status_code == 404

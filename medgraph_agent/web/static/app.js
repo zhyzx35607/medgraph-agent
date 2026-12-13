@@ -15,6 +15,8 @@
   let visitQuestionListId = "";
   let visitQuestionList = null;
   let visitQuestionFollowUpCandidates = [];
+  let visitPrepSummaryRequestId = 0;
+  let visitPrepSummaryQuery = "";
   let labCsvPreviewId = "";
   let labCsvPreviewPatientId = "";
   let patientBriefHtmlUrl = "";
@@ -2654,6 +2656,124 @@
     return foldedLeft < foldedRight ? -1 : foldedLeft > foldedRight ? 1 : 0;
   }
 
+  function clearVisitPrepSummary(message = "") {
+    visitPrepSummaryRequestId += 1;
+    visitPrepSummaryQuery = "";
+    el("visitPrepSummaryPreview").replaceChildren();
+    el("visitPrepSummaryStatus").textContent = message;
+    el("buildVisitPrepSummaryBtn").disabled = !(visitQuestionList && visitQuestionListId);
+    el("printVisitPrepSummaryBtn").disabled = true;
+    const downloadLink = el("downloadVisitPrepSummaryLink");
+    downloadLink.removeAttribute("href");
+    downloadLink.removeAttribute("download");
+    downloadLink.setAttribute("aria-disabled", "true");
+    downloadLink.setAttribute("tabindex", "-1");
+    downloadLink.hidden = true;
+  }
+
+  function appendVisitPrepSummaryText(parent, tagName, text, className = "") {
+    const element = document.createElement(tagName);
+    if (className) element.className = className;
+    element.textContent = String(text ?? "");
+    parent.append(element);
+    return element;
+  }
+
+  function renderVisitPrepSummary(response) {
+    const preview = el("visitPrepSummaryPreview");
+    preview.replaceChildren();
+    const summary = response.summary && typeof response.summary === "object" ? response.summary : {};
+    const questions = Array.isArray(summary.questions) ? summary.questions : [];
+    const pending = Array.isArray(summary.pending_confirmation) ? summary.pending_confirmation : [];
+    const heading = document.createElement("h4");
+    heading.textContent = "就诊准备摘要";
+    preview.append(heading);
+
+    const visitDetails = [response.patient_name, summary.visit_date, summary.topic].filter((value) => typeof value === "string" && value.trim());
+    if (visitDetails.length) appendVisitPrepSummaryText(preview, "p", visitDetails.join(" · "), "meta-text");
+
+    const pendingSection = document.createElement("section");
+    pendingSection.className = "visit-prep-summary-pending";
+    appendVisitPrepSummaryText(pendingSection, "h4", "待确认事项");
+    if (pending.length) {
+      const pendingList = document.createElement("ol");
+      for (const item of pending) {
+        if (!item || typeof item !== "object") continue;
+        const listItem = document.createElement("li");
+        appendVisitPrepSummaryText(listItem, "p", item.text || "");
+        if (typeof item.answer === "string" && item.answer.trim()) {
+          appendVisitPrepSummaryText(listItem, "p", `本人记录的答复：${item.answer}`);
+        }
+        pendingList.append(listItem);
+      }
+      pendingSection.append(pendingList);
+    } else {
+      appendVisitPrepSummaryText(pendingSection, "p", "目前没有待确认事项。");
+    }
+    preview.append(pendingSection);
+
+    const questionSection = document.createElement("section");
+    questionSection.className = "visit-prep-summary-questions";
+    appendVisitPrepSummaryText(questionSection, "h4", "问题、本人记录答复与状态");
+    if (questions.length) {
+      const questionList = document.createElement("ol");
+      for (const question of questions) {
+        if (!question || typeof question !== "object") continue;
+        const listItem = document.createElement("li");
+        if (typeof question.topic === "string" && question.topic.trim()) {
+          appendVisitPrepSummaryText(listItem, "strong", `${question.topic}：`);
+        }
+        appendVisitPrepSummaryText(listItem, "span", question.text || "");
+        appendVisitPrepSummaryText(listItem, "p", question.answer && String(question.answer).trim()
+          ? `本人记录的答复：${question.answer}`
+          : "本人记录的答复：尚未记录");
+        const communicated = question.communicated === true ? "已沟通" : "待沟通";
+        const carried = question.carried === true ? "已携带" : "待携带";
+        const resolved = question.resolved === true ? "已解决" : "继续跟进";
+        appendVisitPrepSummaryText(listItem, "p", `沟通状态：${communicated}；携带状态：${carried}；跟进状态：${resolved}`, "meta-text");
+        questionList.append(listItem);
+      }
+      questionSection.append(questionList);
+    } else {
+      appendVisitPrepSummaryText(questionSection, "p", "当前筛选条件下没有问题。");
+    }
+    preview.append(questionSection);
+  }
+
+  async function buildVisitPrepSummary() {
+    const patientId = el("labTrendPatient").value;
+    const listId = visitQuestionListId;
+    if (!patientId || !listId) return;
+
+    clearVisitPrepSummary("正在生成就诊准备摘要…");
+    const requestId = visitPrepSummaryRequestId;
+    const includeResolved = el("includeResolvedVisitPrepSummary").checked;
+    const query = new URLSearchParams({ patient_id: patientId, include_resolved: String(includeResolved) });
+    const path = `/api/visit-question-lists/${encodeURIComponent(listId)}/summary?${query.toString()}`;
+    el("buildVisitPrepSummaryBtn").disabled = true;
+    try {
+      const response = await labTrendJson(path);
+      if (requestId !== visitPrepSummaryRequestId || patientId !== el("labTrendPatient").value || listId !== visitQuestionListId) return;
+      renderVisitPrepSummary(response);
+      visitPrepSummaryQuery = query.toString();
+      el("visitPrepSummaryStatus").textContent = "摘要已生成。";
+      el("printVisitPrepSummaryBtn").disabled = false;
+      const downloadLink = el("downloadVisitPrepSummaryLink");
+      const base = `/api/visit-question-lists/${encodeURIComponent(listId)}`;
+      downloadLink.href = `${base}/summary/download?${visitPrepSummaryQuery}`;
+      downloadLink.download = "就诊准备摘要.html";
+      downloadLink.setAttribute("aria-disabled", "false");
+      downloadLink.removeAttribute("tabindex");
+      downloadLink.hidden = false;
+    } catch (error) {
+      if (requestId === visitPrepSummaryRequestId) {
+        el("visitPrepSummaryStatus").textContent = `摘要生成失败：${error.message}`;
+      }
+    } finally {
+      if (requestId === visitPrepSummaryRequestId) el("buildVisitPrepSummaryBtn").disabled = !visitQuestionListId;
+    }
+  }
+
   function renderVisitQuestionList() {
     const selector = el("visitQuestionListSelect");
     const addForm = el("visitQuestionAddForm");
@@ -2668,6 +2788,7 @@
     const hasList = Boolean(visitQuestionList && visitQuestionListId);
     for (const control of addForm.elements) control.disabled = !hasList;
     printButton.disabled = !hasList;
+    el("buildVisitPrepSummaryBtn").disabled = !hasList;
     downloadLink.hidden = !hasList;
     if (!hasList) {
       downloadLink.removeAttribute("href");
@@ -2748,6 +2869,7 @@
   }
 
   function applyVisitQuestionList(updatedList, render = true) {
+    clearVisitPrepSummary("提问单已更改，请重新生成摘要。");
     visitQuestionList = updatedList;
     const index = visitQuestionLists.findIndex((list) => list.id === updatedList.id);
     if (index >= 0) visitQuestionLists[index] = updatedList;
@@ -2758,6 +2880,7 @@
   async function refreshVisitQuestionLists(selectedId = visitQuestionListId) {
     const patientId = el("labTrendPatient").value;
     if (!patientId) {
+      clearVisitPrepSummary("请先选择患者和提问单，再生成摘要。");
       visitQuestionLists = [];
       visitQuestionListId = "";
       visitQuestionList = null;
@@ -2767,6 +2890,7 @@
     }
     const response = await labTrendJson(`${visitQuestionListUrl("")}`);
     if (el("labTrendPatient").value !== patientId) return;
+    clearVisitPrepSummary("提问单已刷新，请重新生成摘要。");
     visitQuestionLists = Array.isArray(response.lists) ? response.lists : [];
     const selected = visitQuestionLists.find((list) => list.id === selectedId) || visitQuestionLists[0] || null;
     visitQuestionList = selected;
@@ -2808,6 +2932,7 @@
       status.textContent = `关联记录读取失败：${error.message}`;
     });
     listSelector.addEventListener("change", () => {
+      clearVisitPrepSummary("提问单已切换，请重新生成摘要。");
       visitQuestionListId = listSelector.value;
       visitQuestionList = visitQuestionLists.find((list) => list.id === visitQuestionListId) || null;
       status.textContent = "";
@@ -2862,6 +2987,7 @@
             follow_up_question_ids: followUpQuestionIds
           })
         });
+        clearVisitPrepSummary("提问单已更改，请重新生成摘要。");
         visitQuestionLists.unshift(response.list);
         visitQuestionListId = response.list.id;
         visitQuestionList = response.list;
@@ -2997,6 +3123,15 @@
       if (!visitQuestionListId) return;
       const query = new URLSearchParams({ patient_id: el("labTrendPatient").value });
       window.open(`/api/visit-question-lists/${encodeURIComponent(visitQuestionListId)}/print?${query.toString()}`, "_blank");
+    });
+    el("buildVisitPrepSummaryBtn").addEventListener("click", () => { void buildVisitPrepSummary(); });
+    el("includeResolvedVisitPrepSummary").addEventListener("change", () => {
+      clearVisitPrepSummary("摘要选项已更改，请重新生成摘要。");
+    });
+    el("printVisitPrepSummaryBtn").addEventListener("click", () => {
+      if (!visitQuestionListId || !visitPrepSummaryQuery) return;
+      const base = `/api/visit-question-lists/${encodeURIComponent(visitQuestionListId)}`;
+      window.open(`${base}/summary/print?${visitPrepSummaryQuery}`, "_blank");
     });
     el("labTrendResults").addEventListener("click", (event) => {
       const button = event.target.closest(".lab-add-question");
@@ -3311,6 +3446,7 @@
     analyteInput.addEventListener("input", () => updateLabTrendExport([]));
     analyteInput.addEventListener("change", () => updateLabTrendExport([]));
     patientSelect.addEventListener("change", async () => {
+      clearVisitPrepSummary("患者已更改，请重新生成摘要。");
       visitQuestionLists = [];
       visitQuestionListId = "";
       visitQuestionList = null;

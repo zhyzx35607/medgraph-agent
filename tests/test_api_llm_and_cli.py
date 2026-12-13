@@ -11,9 +11,9 @@ from fastapi.testclient import TestClient
 from medgraph_agent.cli import main as cli_main
 from medgraph_agent.pipeline import MedGraphPipeline
 from medgraph_agent.schemas import ConsultationRequest, LLMConfig
+from medgraph_agent.web.app import create_app
 
 web_app = importlib.import_module("medgraph_agent.web.app")
-from medgraph_agent.web.app import create_app
 
 
 def test_fastapi_health_catalog_and_workbench_html():

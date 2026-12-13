@@ -117,6 +117,30 @@ def test_symptom_diary_records_remain_source_linked_timeline_facts():
     assert packet["sources"][0]["id"] == "symptom:entry-1"
 
 
+def test_record_dates_accept_iso_timestamps_but_not_valid_date_prefixes():
+    packet = assemble_visit_summary([
+        {
+            "id": "timestamped-exam",
+            "kind": "exam",
+            "date": "2025-05-02T09:30:00Z",
+            "source": "个人检查记录",
+            "title": "血常规",
+            "summary": "血红蛋白 120 g/L",
+        },
+        {
+            "id": "malformed-date-exam",
+            "kind": "exam",
+            "date": "2025-05-03-extra",
+            "source": "个人检查记录",
+            "title": "电解质",
+            "summary": "钠 140 mmol/L",
+        },
+    ], "2025-05-01", "2025-05-05")
+
+    timeline = next(section for section in packet["sections"] if section["id"] == "timeline_highlights")
+    assert [fact["citation"]["date"] for fact in timeline["facts"]] == ["2025-05-02", "Unknown"]
+
+
 def test_health_metric_records_keep_date_source_citation_and_source_url():
     packet = assemble_visit_summary([
         {
@@ -200,6 +224,24 @@ def test_unsafe_source_urls_are_not_included_in_packet_or_exports():
     assert "javascript:" not in render_markdown(packet)
     assert "javascript:" not in render_html(packet)
     assert "打开原始记录" not in render_html(packet)
+
+
+def test_html_export_rebuilds_citation_links_as_local_source_anchors():
+    packet = assemble_visit_summary([{
+        "id": "record-1",
+        "kind": "exam",
+        "date": "2025-05-03",
+        "source": "个人检查记录",
+        "title": "血常规",
+        "summary": "血红蛋白 120 g/L",
+    }])
+    section = next(section for section in packet["sections"] if section["id"] == "timeline_highlights")
+    section["facts"][0]["citation"]["href"] = "javascript:alert(1)"
+
+    html = render_html(packet)
+
+    assert "javascript:" not in html
+    assert 'href="#source-record-1-' in html
 
 
 def test_discovers_individual_json_source_records(tmp_path):

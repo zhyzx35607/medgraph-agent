@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping, Sequence
-from datetime import date
+from datetime import date, datetime
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -91,9 +91,13 @@ def _record_date(value: object) -> str:
     if not text or text.casefold() in {"unknown", "undated", "none", "n/a", "not recorded"}:
         return "Unknown"
     try:
-        return date.fromisoformat(text[:10]).isoformat()
+        return date.fromisoformat(text).isoformat()
     except ValueError:
-        return "Unknown"
+        datetime_text = f"{text[:-1]}+00:00" if text.endswith(("Z", "z")) else text
+        try:
+            return datetime.fromisoformat(datetime_text).date().isoformat()
+        except ValueError:
+            return "Unknown"
 
 
 def _display_date(value: object) -> str:
@@ -389,7 +393,10 @@ def render_html(packet: Mapping[str, Any]) -> str:
         items = []
         for fact in section.get("facts", []):
             citation = fact["citation"]
-            href = escape(str(citation["href"]), quote=True)
+            href = escape(
+                f"#source-{_anchor_id(str(citation['record_id']))}",
+                quote=True,
+            )
             items.append(
                 f'<li><strong>{escape(str(fact["kind"]))}:</strong> {escape(str(fact["text"]))} '
                 f'<a href="{href}">{escape(str(citation["source"]))} · '

@@ -3520,6 +3520,8 @@
       metric: "健康指标"
     };
     let loadedFilters = null;
+    let generationVersion = 0;
+    let activeGenerationVersion = null;
 
     const currentFilters = () => ({
       patientId: patientSelect.value,
@@ -3530,6 +3532,11 @@
       && left.patientId === right.patientId
       && left.startDate === right.startDate
       && left.endDate === right.endDate;
+
+    const invalidateGeneration = () => {
+      generationVersion += 1;
+      activeGenerationVersion = null;
+    };
 
     const captureEdits = () => {
       for (const textarea of output.querySelectorAll("textarea[data-summary-section]")) {
@@ -3547,6 +3554,7 @@
     };
 
     const invalidateRecords = () => {
+      invalidateGeneration();
       visitSummaryEdits = {};
       loadedFilters = null;
       visitSummaryRecords = [];
@@ -3660,7 +3668,12 @@
         notes.dataset.summarySection = section.id;
         notes.value = visitSummaryEdits[section.id]
           ?? (Array.isArray(section.user_notes) ? section.user_notes.join("\n") : section.user_notes || "");
-        notes.addEventListener("input", () => { visitSummaryEdits[section.id] = notes.value; });
+        notes.addEventListener("input", () => {
+          visitSummaryEdits[section.id] = notes.value;
+          if (activeGenerationVersion !== null) {
+            status.textContent = "本人补充已更改，请在当前请求结束后重新生成摘要。";
+          }
+        });
         notesLabel.append(notes);
         article.append(notesLabel);
         fragment.append(article);
@@ -3711,6 +3724,7 @@
         return;
       }
       loadButton.disabled = true;
+      invalidateGeneration();
       loadedFilters = null;
       clearPreview();
       choices.replaceChildren();
@@ -3762,6 +3776,7 @@
     });
     choices.addEventListener("change", (event) => {
       if (event.target.matches("input[type='checkbox'][data-record-id]")) {
+        invalidateGeneration();
         captureEdits();
         clearPreview();
         status.textContent = "记录选择已更改，请重新生成摘要。";
@@ -3785,6 +3800,23 @@
         return false;
       }
       captureEdits();
+      const requestVersion = ++generationVersion;
+      activeGenerationVersion = requestVersion;
+      const requestEdits = { ...visitSummaryEdits };
+      const requestSelectedIds = new Set(selectedRecordIds);
+      const requestIsCurrent = () => requestVersion === generationVersion
+        && filtersMatch(filters, currentFilters())
+        && filtersMatch(loadedFilters, filters)
+        && (() => {
+          const currentSelectedIds = new Set(
+            [...choices.querySelectorAll("input[type='checkbox'][data-record-id]:checked")]
+              .map((input) => String(input.dataset.recordId))
+          );
+          return currentSelectedIds.size === requestSelectedIds.size
+            && [...requestSelectedIds].every((id) => currentSelectedIds.has(id));
+        })()
+        && Object.keys(requestEdits).length === Object.keys(visitSummaryEdits).length
+        && Object.entries(requestEdits).every(([sectionId, value]) => visitSummaryEdits[sectionId] === value);
       status.textContent = "正在生成就诊摘要…";
       downloadButton.disabled = true;
       printButton.disabled = true;
@@ -3797,10 +3829,16 @@
             selected_record_ids: selectedRecordIds,
             start_date: startDate,
             end_date: endDate,
-            edits: visitSummaryEdits
+            edits: requestEdits
           })
         });
         const result = await response.json();
+        if (!requestIsCurrent()) {
+          if (requestVersion === generationVersion) {
+            status.textContent = "筛选条件、记录选择或备注已更改，请重新生成摘要。";
+          }
+          return false;
+        }
         if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
         visitSummaryExport = result;
         if (visitSummaryHtmlUrl) URL.revokeObjectURL(visitSummaryHtmlUrl);
@@ -3812,8 +3850,11 @@
         status.textContent = `摘要已生成，包含 ${factCount} 条带来源的记录内容。可在预览中补充备注。`;
         return true;
       } catch (error) {
+        if (!requestIsCurrent()) return false;
         status.textContent = `生成摘要失败：${error.message}`;
         return false;
+      } finally {
+        if (activeGenerationVersion === requestVersion) activeGenerationVersion = null;
       }
     };
 

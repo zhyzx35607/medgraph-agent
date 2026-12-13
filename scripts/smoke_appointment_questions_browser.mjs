@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { mkdtemp, mkdir, readdir, readFile, rm, access } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, readFile, rm, access, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
@@ -33,27 +33,55 @@ async function findChrome() {
   throw new Error("未找到 Chromium。请安装 Chromium，或设置 CHROME_BIN。");
 }
 
+async function createChromeTemporaryDirectory() {
+  const candidates = [...new Set(process.platform === "win32" ? [tmpdir()] : ["/tmp", tmpdir()])]
+    .sort((left, right) => left.length - right.length);
+  let lastError;
+  for (const candidate of candidates) {
+    try {
+      return await mkdtemp(join(candidate, "medgraph-chrome-"));
+    } catch (error) {
+      if (!new Set(["EACCES", "ENOENT", "EPERM"]).has(error.code)) throw error;
+      lastError = error;
+    }
+  }
+  throw new Error(`无法创建 Chromium 临时目录：${lastError?.message || "没有可用的临时目录"}`);
+}
+
 class DevTools {
   constructor(url) {
     this.socket = new WebSocket(url);
     this.nextId = 0;
     this.pending = new Map();
     this.browserErrors = [];
+    this.consoleMessages = [];
+    this.pageErrors = [];
+    this.httpResponses = [];
+    this.sessions = new Map();
     this.ready = new Promise((resolve, reject) => {
       this.socket.addEventListener("open", resolve, { once: true });
       this.socket.addEventListener("error", reject, { once: true });
     });
     this.socket.addEventListener("message", (event) => {
       const message = JSON.parse(event.data);
-      if (message.method === "Runtime.consoleAPICalled" && message.params.type === "error") {
+      if (message.method === "Runtime.consoleAPICalled") {
         const text = (message.params.args || []).map((argument) => argument.value ?? argument.description ?? "").join(" ");
-        this.browserErrors.push(`console.error${message.sessionId ? ` [${message.sessionId}]` : ""}: ${text}`);
+        const entry = { type: message.params.type, sessionId: message.sessionId || null, text };
+        this.consoleMessages.push(entry);
+        if (message.params.type === "error") {
+          this.browserErrors.push(`console.error${message.sessionId ? ` [${message.sessionId}]` : ""}: ${text}`);
+        }
       } else if (message.method === "Runtime.exceptionThrown") {
         const details = message.params.exceptionDetails || {};
-        this.browserErrors.push(`uncaught page error${message.sessionId ? ` [${message.sessionId}]` : ""}: ${details.exception?.description || details.text || "未知异常"}`);
-      } else if (message.method === "Network.responseReceived" && message.params.response.status >= 500) {
+        const text = details.exception?.description || details.text || "未知异常";
+        this.pageErrors.push({ sessionId: message.sessionId || null, text, url: details.url || null, lineNumber: details.lineNumber ?? null });
+        this.browserErrors.push(`uncaught page error${message.sessionId ? ` [${message.sessionId}]` : ""}: ${text}`);
+      } else if (message.method === "Network.responseReceived") {
         const response = message.params.response;
-        this.browserErrors.push(`HTTP ${response.status}${message.sessionId ? ` [${message.sessionId}]` : ""}: ${response.url}`);
+        this.httpResponses.push({ sessionId: message.sessionId || null, status: response.status, url: response.url, type: message.params.type });
+        if (response.status >= 500) {
+          this.browserErrors.push(`HTTP ${response.status}${message.sessionId ? ` [${message.sessionId}]` : ""}: ${response.url}`);
+        }
       }
       if (message.id && this.pending.has(message.id)) {
         const { resolve, reject } = this.pending.get(message.id);
@@ -79,6 +107,7 @@ class DevTools {
       this.send("Runtime.enable", {}, sessionId),
       this.send("Network.enable", {}, sessionId),
     ]);
+    this.sessions.set(targetId, sessionId);
     return sessionId;
   }
 
@@ -115,6 +144,90 @@ class DevTools {
     })`, sessionId);
     throw new Error(`等待超时：${description}；页面诊断：${JSON.stringify(diagnostics)}`);
   }
+}
+
+async function withTimeout(promise, milliseconds) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error(`操作在 ${milliseconds} 毫秒内未完成`)), milliseconds);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function saveFailureDiagnostics(directory, { error, devtools, appStderr, chromeStderr, baseUrl }) {
+  await mkdir(directory, { recursive: true });
+  let targets = [];
+  if (devtools) {
+    try {
+      ({ targetInfos: targets } = await withTimeout(devtools.send("Target.getTargets"), 3000));
+    } catch {}
+  }
+
+  const pages = [];
+  for (const [targetId, sessionId] of devtools?.sessions || []) {
+    const target = targets.find((item) => item.targetId === targetId);
+    const page = {
+      targetId,
+      targetUrl: target?.url || null,
+      targetTitle: target?.title || null,
+    };
+    const filename = `page-${targetId.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+    try {
+      page.state = await withTimeout(devtools.evaluate(`({
+        url: location.href,
+        title: document.title,
+        readyState: document.readyState,
+        viewport: { width: innerWidth, height: innerHeight, scrollX, scrollY },
+        bodyText: document.body?.innerText?.slice(0, 5000) || '',
+        statuses: Array.from(document.querySelectorAll('[role="status"], #visitQuestionStatus, #visitQuestionFollowUpStatus, #labTrendStatus, #visitPrepSummaryStatus'))
+          .map((element) => ({ id: element.id || null, text: element.innerText || element.textContent || '' })),
+        formValues: {
+          patient: document.querySelector('#labTrendPatient')?.value || '',
+          analyte: document.querySelector('#labTrendAnalyte')?.value || '',
+          visitDate: document.querySelector('#visitQuestionDate')?.value || '',
+          visitTopic: document.querySelector('#visitQuestionTopic')?.value || '',
+          question: document.querySelector('#visitQuestionText')?.value || '',
+          listId: document.querySelector('#visitQuestionListSelect')?.value || ''
+        }
+      })`, sessionId), 4000);
+    } catch (diagnosticError) {
+      page.stateError = diagnosticError.message;
+    }
+    try {
+      const screenshot = await withTimeout(devtools.send("Page.captureScreenshot", {
+        format: "png", captureBeyondViewport: true, fromSurface: true,
+      }, sessionId), 5000);
+      const screenshotPath = join(directory, `${filename}.png`);
+      await writeFile(screenshotPath, Buffer.from(screenshot.data, "base64"));
+      page.screenshot = screenshotPath;
+    } catch (screenshotError) {
+      page.screenshotError = screenshotError.message;
+    }
+    pages.push(page);
+  }
+
+  const details = {
+    capturedAt: new Date().toISOString(),
+    failure: { name: error.name, message: error.message, stack: error.stack },
+    application: { baseUrl, stderr: appStderr.trim() },
+    chromium: { stderr: chromeStderr.trim() },
+    browser: {
+      errors: devtools?.browserErrors || [],
+      console: devtools?.consoleMessages || [],
+      pageErrors: devtools?.pageErrors || [],
+      httpResponses: devtools?.httpResponses || [],
+    },
+    pages,
+  };
+  const diagnosticsPath = join(directory, "diagnostics.json");
+  await writeFile(diagnosticsPath, `${JSON.stringify(details, null, 2)}\n`);
+  return { directory, diagnosticsPath, pages };
 }
 
 async function waitForServer(baseUrl, process, details) {
@@ -292,6 +405,7 @@ function assertSummaryPreviewProjection(preview, { includeResolved, firstQuestio
 }
 
 const temporary = await mkdtemp(join(tmpdir(), "appointment-questions-browser-"));
+const chromeTemporary = await createChromeTemporaryDirectory();
 const downloadDirectory = join(temporary, "downloads");
 await mkdir(downloadDirectory, { recursive: true });
 const appPort = await freePort();
@@ -302,6 +416,12 @@ let app;
 let chrome;
 let devtools;
 let appStderr = "";
+let chromeStderr = "";
+const diagnosticsRoot = process.env.SMOKE_ARTIFACT_DIR || tmpdir();
+const diagnosticsDirectory = join(
+  diagnosticsRoot,
+  `appointment-questions-browser-failure-${Date.now()}-${process.pid}`,
+);
 
 try {
   const environment = {
@@ -320,12 +440,13 @@ try {
   await waitForServer(baseUrl, app, () => appStderr.trim());
 
   const chromeBinary = await findChrome();
-  let chromeStderr = "";
+  const chromeEnvironment = { ...process.env };
+  if (process.platform !== "win32") chromeEnvironment.TMPDIR = chromeTemporary;
   chrome = spawn(chromeBinary, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
-    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(temporary, "chrome-profile")}`, "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
+    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(chromeTemporary, "profile")}`, "about:blank",
+  ], { env: chromeEnvironment, stdio: ["ignore", "ignore", "pipe"] });
   chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
   let version;
   const chromeDeadline = Date.now() + 45000;
@@ -599,16 +720,28 @@ try {
   devtools.assertNoBrowserErrors();
   console.log(`真实浏览器验证通过：虚构样例 ${sampleRecordId} → 2 项问题及对应状态/来源 → 原提问单 PDF ${pdfBytes.length} 字节 → 默认/含已解决摘要预览、打印与下载（${summaryPrintPdfs.join("；")}）。`);
 } catch (error) {
+  const failure = error instanceof Error ? error : new Error(String(error));
+  let artifactMessage = "";
+  try {
+    const artifacts = await saveFailureDiagnostics(diagnosticsDirectory, {
+      error: failure, devtools, appStderr, chromeStderr, baseUrl,
+    });
+    artifactMessage = `\n失败现场已保存：${artifacts.directory}\n诊断文件：${artifacts.diagnosticsPath}`;
+    const screenshots = artifacts.pages.filter((page) => page.screenshot).map((page) => page.screenshot);
+    if (screenshots.length) artifactMessage += `\n页面截图：\n${screenshots.map((path) => `- ${path}`).join("\n")}`;
+  } catch (diagnosticError) {
+    artifactMessage = `\n失败现场写入失败：${diagnosticError.message}`;
+  }
   const browserErrors = devtools?.browserErrors || [];
   if (browserErrors.length) {
-    const failure = error instanceof Error ? error : new Error(String(error));
     failure.message = `${failure.message}\n浏览器错误诊断：\n${browserErrors.map((item) => `- ${item}`).join("\n")}`;
-    throw failure;
   }
-  throw error;
+  failure.message += artifactMessage;
+  throw failure;
 } finally {
   devtools?.socket.close();
   await stop(chrome);
   await stop(app);
   await rm(temporary, { recursive: true, force: true });
+  await rm(chromeTemporary, { recursive: true, force: true });
 }

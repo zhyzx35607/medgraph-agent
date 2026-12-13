@@ -36,7 +36,13 @@ python -m pip install -e .
 medgraph serve
 ```
 
-服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
+服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。保持启动服务的终端运行；按 `Ctrl+C` 可停止服务。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。其他个人记录也可能保存在本机用户数据目录；移除虚拟环境不会自动删除这些记录。
+
+### 首次运行与排障
+
+- 如果提示找不到 `medgraph` 命令，请先激活上面的虚拟环境，再从仓库根目录运行 `python -m pip install -e .`。
+- 如果提示端口已被占用，可改用其他端口启动，例如 `medgraph serve --port 8001`，然后打开 <http://127.0.0.1:8001/>。
+- 如果浏览器无法打开工作台，请确认服务仍在运行，并使用本机地址 `127.0.0.1`；默认配置只允许本机访问。
 
 ### 症状日记记录与就诊准备
 
@@ -159,6 +165,19 @@ medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.
 ### 首次就诊记录与下次复诊
 
 首次就诊前建立提问单；就诊后在每个问题的“本人记录的医生答复”中写下自己记录的答复，并分别更新“已携带”“已与医生沟通”和“已解决”状态。准备较晚日期的复诊提问单时，可从该患者先前日期中尚未解决的问题里选择要继续讨论的项目；新清单会保留原问题主题、本人记录的答复和问题沿袭关系，未选择的问题也仍可在之后的复诊中选择。已解决的问题不会作为未解决项再次推荐。答复和状态都是用户的个人记录，不代表系统核实了医疗事实，也不构成医疗建议。
+
+#### 浏览器快速体验
+
+在已安装项目并激活虚拟环境的仓库根目录中运行以下命令，将虚构首诊样例写入独立临时文件并启动工作台，不会覆盖平时的提问单数据：
+
+```bash
+example_data_dir="$(mktemp -d)"
+export MEDGRAPH_VISIT_QUESTION_LISTS_PATH="$example_data_dir/visit-question-lists.json"
+cp examples/visit_followup/first-visit.json "$MEDGRAPH_VISIT_QUESTION_LISTS_PATH"
+medgraph serve
+```
+
+在浏览器打开 <http://127.0.0.1:8000/>，选择患者林岚和 `2026-12-01` 首诊样例，查看两项未解决问题及一项已解决问题；新建 `2026-12-20` 复诊提问单，并从未解决候选中选择要继续讨论的问题。日期、患者和问题均为虚构示例。按 `Ctrl+C` 停止服务；演示数据位于临时目录，可在同一终端运行 `rm -rf "$example_data_dir"` 删除。
 
 端到端虚构示例、首诊样例数据和可复制的 API 命令见 [`examples/visit_followup/README.md`](examples/visit_followup/README.md)。启动本地工作台后可在真实浏览器中体验；也可从仓库根目录运行复诊流程的真实 Chromium 验收脚本，验证未解决问题筛选、选择延续问题、答复与状态保存及打印预览：
 

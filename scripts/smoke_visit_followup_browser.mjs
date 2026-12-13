@@ -181,6 +181,7 @@ async function getList(baseUrl, listId) {
 }
 
 const temporary = await mkdtemp(join(tmpdir(), "visit-followup-browser-"));
+const chromeTemporary = await mkdtemp(join(process.platform === "win32" ? tmpdir() : "/tmp", "visit-followup-chrome-"));
 const artifactDirectory = await mkdtemp(join(tmpdir(), "visit-followup-smoke-artifacts-"));
 const appPort = await freePort();
 const debugPort = await freePort();
@@ -205,11 +206,13 @@ try {
 
   const chromeBinary = await findChrome();
   let chromeStderr = "";
+  const chromeEnvironment = { ...process.env };
+  if (process.platform !== "win32") chromeEnvironment.TMPDIR = chromeTemporary;
   chrome = spawn(chromeBinary, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
-    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(temporary, "chrome-profile")}`, "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
+    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(chromeTemporary, "profile")}`, "about:blank",
+  ], { env: chromeEnvironment, stdio: ["ignore", "ignore", "pipe"] });
   chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
   let version;
   const chromeDeadline = Date.now() + 45000;
@@ -335,30 +338,45 @@ try {
   if (selectedIds.length !== 1 || selectedIds[0] !== answeredId) {
     throw new Error(`勾选与取消后选中问题不正确：${JSON.stringify(selectedIds)}`);
   }
+  await clickSelector(devtools, pageSession, `#visitQuestionFollowUpCandidates [data-follow-up-question-id="${unansweredId}"]`);
+  const finalSelectedIds = await devtools.evaluate(`Array.from(document.querySelectorAll('#visitQuestionFollowUpCandidates [data-follow-up-question-id]:checked'))
+    .map((input) => input.dataset.followUpQuestionId)`, pageSession);
+  if (finalSelectedIds.length !== 2 || !finalSelectedIds.includes(answeredId) || !finalSelectedIds.includes(unansweredId)) {
+    throw new Error(`最终应选择两个未解决问题：${JSON.stringify(finalSelectedIds)}`);
+  }
   await clickSelector(devtools, pageSession, "#visitQuestionListForm button[type='submit']");
   await devtools.waitFor(
-    `document.querySelector('#visitQuestionStatus').textContent.includes('并带入 1 个问题')`
-      + ` && document.querySelectorAll('#visitQuestionItems [data-question-id]').length === 1`,
-    pageSession, "新建仅含选中问题的复诊提问单",
+    `document.querySelector('#visitQuestionStatus').textContent.includes('并带入 2 个问题')`
+      + ` && document.querySelectorAll('#visitQuestionItems [data-question-id]').length === 2`,
+    pageSession, "新建仅含两个选中问题的复诊提问单",
   );
   const followUpListId = await devtools.evaluate("document.querySelector('#visitQuestionListSelect').value", pageSession);
-  const copiedQuestionId = await devtools.evaluate(
-    "document.querySelector('#visitQuestionItems [data-question-id]')?.dataset.questionId", pageSession,
-  );
-  if (!followUpListId || !copiedQuestionId || copiedQuestionId === answeredId) {
-    throw new Error("复诊问题未创建独立的问题副本。");
+  const copiedQuestionIds = await devtools.evaluate(`Array.from(document.querySelectorAll('#visitQuestionItems [data-question-id]'))
+    .map((card) => card.dataset.questionId)`, pageSession);
+  if (!followUpListId || copiedQuestionIds.length !== 2 || copiedQuestionIds.includes(answeredId)
+    || copiedQuestionIds.includes(unansweredId)) {
+    throw new Error("复诊问题未创建两个独立的问题副本。");
+  }
+  const followUpBeforeEdit = await getList(baseUrl, followUpListId);
+  const answeredCopy = followUpBeforeEdit.questions.find((question) => question.lineage_id === answeredId);
+  const unansweredCopy = followUpBeforeEdit.questions.find((question) => question.lineage_id === unansweredId);
+  if (!answeredCopy || !unansweredCopy || answeredCopy.id === answeredId || unansweredCopy.id === unansweredId
+    || answeredCopy.answer !== "" || unansweredCopy.answer !== ""
+    || answeredCopy.follow_up?.answer !== originalAnswer || unansweredCopy.follow_up?.answer !== "") {
+    throw new Error(`新清单的两项快照或答复状态不正确：${JSON.stringify(followUpBeforeEdit.questions)}`);
   }
 
-  await clickSelector(devtools, pageSession, `#visitQuestionItems [data-question-id="${copiedQuestionId}"] details summary`);
+  await clickSelector(devtools, pageSession, `#visitQuestionItems [data-question-id="${answeredCopy.id}"] details summary`);
   await devtools.evaluate(`(() => {
-    const card = document.querySelector('#visitQuestionItems [data-question-id="${copiedQuestionId}"]');
+    const card = document.querySelector('#visitQuestionItems [data-question-id="${answeredCopy.id}"]');
     const text = card.querySelector('[data-question-edit-form] textarea[name="text"]');
     text.value = ${JSON.stringify(editedFollowUpText)};
     text.dispatchEvent(new Event('input', { bubbles: true }));
   })()`, pageSession);
-  await clickSelector(devtools, pageSession, `#visitQuestionItems [data-question-id="${copiedQuestionId}"] [data-question-edit-form] button[type='submit']`);
+  await clickSelector(devtools, pageSession, `#visitQuestionItems [data-question-id="${answeredCopy.id}"] [data-question-edit-form] button[type='submit']`);
   await devtools.waitFor(
     `document.querySelector('#visitQuestionItems').innerText.includes(${JSON.stringify(editedFollowUpText)})`
+      + ` && document.querySelector('#visitQuestionItems').innerText.includes(${JSON.stringify(unansweredQuestionText)})`
       + ` && document.querySelector('#visitQuestionStatus').textContent.includes('问题内容和主题已更新')`,
     pageSession, "编辑复诊问题副本",
   );
@@ -366,12 +384,16 @@ try {
   const originalAfter = await getList(baseUrl, originalListId);
   const followUpAfter = await getList(baseUrl, followUpListId);
   const savedSourceQuestion = originalAfter.questions.find((question) => question.id === answeredId);
-  const savedCopy = followUpAfter.questions[0];
+  const savedAnsweredCopy = followUpAfter.questions.find((question) => question.id === answeredCopy.id);
+  const savedUnansweredCopy = followUpAfter.questions.find((question) => question.id === unansweredCopy.id);
   if (savedSourceQuestion?.text !== answeredQuestionText || savedSourceQuestion?.answer !== originalAnswer
-    || followUpAfter.questions.length !== 1 || savedCopy?.text !== editedFollowUpText
-    || savedCopy.lineage_id !== answeredId
-    || savedCopy.follow_up?.visit_date !== oldVisitDate
-    || savedCopy.follow_up?.answer !== originalAnswer) {
+    || followUpAfter.questions.length !== 2 || savedAnsweredCopy?.text !== editedFollowUpText
+    || savedAnsweredCopy.lineage_id !== answeredId || savedAnsweredCopy.answer !== ""
+    || savedAnsweredCopy.follow_up?.visit_date !== oldVisitDate
+    || savedAnsweredCopy.follow_up?.answer !== originalAnswer
+    || savedUnansweredCopy?.text !== unansweredQuestionText
+    || savedUnansweredCopy.lineage_id !== unansweredId || savedUnansweredCopy.answer !== ""
+    || savedUnansweredCopy.follow_up?.answer !== "") {
     throw new Error(`复诊问题快照或原问题持久化不符合预期：${JSON.stringify({ savedSourceQuestion, followUpAfter })}`);
   }
 
@@ -388,8 +410,11 @@ try {
     || restartedQuestions[answeredId]?.answer !== originalAnswer
     || restartedQuestions[unansweredId]?.resolved !== false
     || restartedQuestions[unansweredId]?.answer !== ""
-    || restartedFollowUp.questions[0]?.text !== editedFollowUpText
-    || restartedFollowUp.questions[0]?.follow_up?.answer !== originalAnswer) {
+    || restartedFollowUp.questions.length !== 2
+    || restartedFollowUp.questions.find((question) => question.id === answeredCopy.id)?.text !== editedFollowUpText
+    || restartedFollowUp.questions.find((question) => question.id === answeredCopy.id)?.follow_up?.answer !== originalAnswer
+    || restartedFollowUp.questions.find((question) => question.id === unansweredCopy.id)?.text !== unansweredQuestionText
+    || restartedFollowUp.questions.find((question) => question.id === unansweredCopy.id)?.follow_up?.answer !== "") {
     throw new Error(`重启服务后首诊三题答复/解决状态或复诊快照未持久化：${JSON.stringify({
       originalQuestions: restartedOriginal.questions,
       followUpQuestions: restartedFollowUp.questions,
@@ -426,7 +451,9 @@ try {
   })()`, pageSession);
   await devtools.waitFor(
     `document.querySelector('#visitQuestionListSelect').value === ${JSON.stringify(followUpListId)}`
-      + ` && document.querySelector('#visitQuestionItems').innerText.includes(${JSON.stringify(editedFollowUpText)})`,
+      + ` && document.querySelectorAll('#visitQuestionItems [data-question-id]').length === 2`
+      + ` && document.querySelector('#visitQuestionItems').innerText.includes(${JSON.stringify(editedFollowUpText)})`
+      + ` && document.querySelector('#visitQuestionItems').innerText.includes(${JSON.stringify(unansweredQuestionText)})`,
     pageSession, "打印前确认当前选择的是复诊提问单",
   );
   await devtools.evaluate(`document.querySelector('#visitQuestionListPanel').scrollIntoView({ block: 'start', behavior: 'instant' })`, pageSession);
@@ -474,15 +501,15 @@ try {
   await writeFile(pdfPath, pdfBytes);
   const printedText = execFileSync("pdftotext", [pdfPath, "-"], { encoding: "utf8", maxBuffer: 2 * 1024 * 1024 });
   if (!printedText.includes(editedFollowUpText)
+    || !printedText.includes(unansweredQuestionText)
     || !printedText.includes(oldVisitDate)
     || !printedText.includes(originalAnswer)
     || printedText.includes(resolvedQuestionText)
-    || printedText.includes(answeredQuestionText)
-    || printedText.includes(unansweredQuestionText)) {
+    || printedText.includes(answeredQuestionText)) {
     throw new Error(`打印 PDF 文本未只包含选中的复诊内容：${printedText}`);
   }
   await writeFile(join(artifactDirectory, "visit-follow-up-pdf.txt"), printedText, "utf8");
-  console.log(`真实浏览器验证通过：排除已解决问题、取消一个候选、仅创建一项独立复诊快照、刷新恢复并打印 PDF (${pdfBytes.length} 字节)。`);
+  console.log(`真实浏览器验证通过：排除已解决问题、验证候选勾选/取消、仅带入两个选中问题、独立编辑并刷新恢复，且打印 PDF (${pdfBytes.length} 字节)。`);
   console.log(`截图：${screenshotPath} (${screenshotBytes.length} 字节)`);
   console.log(`PDF：${pdfPath}；已用 pdftotext 验证复诊日期、答复与编辑内容，且排除已解决及未选问题。`);
   await devtools.send("Target.closeTarget", { targetId: target.targetId });
@@ -491,4 +518,5 @@ try {
   await stop(chrome);
   await stop(app);
   await rm(temporary, { recursive: true, force: true });
+  await rm(chromeTemporary, { recursive: true, force: true });
 }

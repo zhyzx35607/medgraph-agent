@@ -246,10 +246,17 @@ async function waitForServer(baseUrl, process, details) {
 async function stop(process) {
   if (!process || process.exitCode !== null) return;
   process.kill("SIGTERM");
-  await Promise.race([
-    new Promise((resolve) => process.once("exit", resolve)),
-    new Promise((resolve) => setTimeout(() => { process.kill("SIGKILL"); resolve(); }, 5000)),
-  ]);
+  let timeout;
+  try {
+    await Promise.race([
+      new Promise((resolve) => process.once("exit", resolve)),
+      new Promise((resolve) => {
+        timeout = setTimeout(() => { process.kill("SIGKILL"); resolve(); }, 5000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function clickSelector(devtools, sessionId, selector) {
@@ -343,6 +350,26 @@ async function waitForDownload(directory, previousNames) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   throw new Error(`摘要下载超时；目录内容：${JSON.stringify(await readdir(directory))}`);
+}
+
+async function readQuestionList(baseUrl, patientId, listId) {
+  const url = new URL(`/api/visit-question-lists/${encodeURIComponent(listId)}`, baseUrl);
+  url.searchParams.set("patient_id", patientId);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`提问单读取失败：HTTP ${response.status}`);
+  return (await response.json()).list;
+}
+
+async function waitForPersistedQuestion(baseUrl, patientId, listId, questionId, predicate, description) {
+  const deadline = Date.now() + 15000;
+  let lastQuestion;
+  while (Date.now() < deadline) {
+    const list = await readQuestionList(baseUrl, patientId, listId);
+    lastQuestion = list.questions.find((question) => question.id === questionId);
+    if (predicate(lastQuestion)) return lastQuestion;
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  throw new Error(`等待服务端持久化超时：${description}；最后状态：${JSON.stringify(lastQuestion)}`);
 }
 
 function assertSummaryProjection(summary, { includeResolved, firstQuestionText, secondQuestionText, firstAnswer, secondAnswer }) {
@@ -542,6 +569,11 @@ try {
     `document.querySelector('#visitQuestionItems [data-question-id="${firstId}"] [data-question-carried]').checked && document.querySelector('#visitQuestionStatus').textContent.includes('携带状态已保存')`,
     pageSession, "逐项保存第一题已携带状态",
   );
+  const listId = await devtools.evaluate("document.querySelector('#visitQuestionListSelect').value", pageSession);
+  await waitForPersistedQuestion(
+    baseUrl, patientId, listId, firstId, (question) => question?.carried === true,
+    "第一题已携带状态",
+  );
   const firstAnswer = "医生建议结合症状，三个月后复查。";
   const secondAnswer = "本人计划询问复查时间，以及是否需要空腹。";
   await devtools.evaluate(`(() => {
@@ -554,6 +586,10 @@ try {
     `document.querySelector('#visitQuestionStatus').textContent.includes('本人记录的答复已保存') && document.querySelector('#visitQuestionItems [data-question-id="${firstId}"] [data-question-answer]').value === ${JSON.stringify(firstAnswer)}`,
     pageSession, "保存第一题本人答复",
   );
+  await waitForPersistedQuestion(
+    baseUrl, patientId, listId, firstId, (question) => question?.answer === firstAnswer,
+    "第一题本人答复",
+  );
   await devtools.evaluate(`(() => {
     const card = document.querySelector('#visitQuestionItems [data-question-id="${secondId}"]');
     card.querySelector('[data-question-answer]').value = ${JSON.stringify(secondAnswer)};
@@ -564,6 +600,10 @@ try {
     `document.querySelector('#visitQuestionStatus').textContent.includes('本人记录的答复已保存') && document.querySelector('#visitQuestionItems [data-question-id="${secondId}"] [data-question-answer]').value === ${JSON.stringify(secondAnswer)}`,
     pageSession, "保存第二题本人答复",
   );
+  await waitForPersistedQuestion(
+    baseUrl, patientId, listId, secondId, (question) => question?.answer === secondAnswer,
+    "第二题本人答复",
+  );
   await devtools.evaluate(`(() => {
     const status = document.querySelector('#visitQuestionItems [data-question-id="${firstId}"] [data-question-resolved]');
     status.value = 'true';
@@ -573,12 +613,11 @@ try {
     `document.querySelector('#visitQuestionStatus').textContent.includes('问题已标记为解决') && document.querySelector('#visitQuestionItems [data-question-id="${firstId}"] [data-question-resolved]').value === 'true'`,
     pageSession, "将第一题标记为已解决",
   );
-
-  const listId = await devtools.evaluate("document.querySelector('#visitQuestionListSelect').value", pageSession);
-  const persistedResponse = await fetch(`${baseUrl}/api/visit-question-lists/${encodeURIComponent(listId)}?patient_id=${patientId}`);
-  const persistedData = await persistedResponse.json();
-  if (!persistedResponse.ok) throw new Error(`提问单读取失败：HTTP ${persistedResponse.status}`);
-  const persistedQuestions = persistedData.list.questions;
+  await waitForPersistedQuestion(
+    baseUrl, patientId, listId, firstId, (question) => question?.resolved === true,
+    "第一题已解决状态",
+  );
+  const persistedQuestions = (await readQuestionList(baseUrl, patientId, listId)).questions;
   const savedFirst = persistedQuestions.find((question) => question.id === firstId);
   const savedSecond = persistedQuestions.find((question) => question.id === secondId);
   if (!savedFirst?.carried || savedFirst.communicated || !savedFirst.resolved || savedFirst.answer !== firstAnswer

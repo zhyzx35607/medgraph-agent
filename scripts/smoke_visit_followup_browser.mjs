@@ -119,10 +119,17 @@ async function waitForServer(baseUrl, process, details) {
 async function stop(process) {
   if (!process || process.exitCode !== null) return;
   process.kill("SIGTERM");
-  await Promise.race([
-    new Promise((resolve) => process.once("exit", resolve)),
-    new Promise((resolve) => setTimeout(() => { process.kill("SIGKILL"); resolve(); }, 5000)),
-  ]);
+  let timeout;
+  try {
+    await Promise.race([
+      new Promise((resolve) => process.once("exit", resolve)),
+      new Promise((resolve) => {
+        timeout = setTimeout(() => { process.kill("SIGKILL"); resolve(); }, 5000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function startApp(environment) {

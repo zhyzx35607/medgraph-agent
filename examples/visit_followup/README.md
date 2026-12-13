@@ -11,14 +11,17 @@
 
 ## 可复制命令
 
-在仓库根目录的第一个终端运行以下命令，将示例数据装入临时文件并启动本地服务。保持该终端运行：
+以下命令适用于 macOS/Linux，需 Python 3.10 或更高版本。在仓库根目录的第一个终端创建并激活虚拟环境、安装项目，将示例数据装入临时文件并启动本地服务；保持该终端运行：
 
 ```bash
-python3 -m pip install -e .
+venv_dir="$(mktemp -d)/venv"
+python3 -m venv "$venv_dir"
+source "$venv_dir/bin/activate"
+python -m pip install -e .
 example_data_dir="$(mktemp -d)"
 export MEDGRAPH_VISIT_QUESTION_LISTS_PATH="$example_data_dir/visit-question-lists.json"
 cp examples/visit_followup/first-visit.json "$MEDGRAPH_VISIT_QUESTION_LISTS_PATH"
-python3 -m uvicorn medgraph_agent.web.app:app --host 127.0.0.1 --port 8000
+medgraph serve
 ```
 
 在第二个终端，从虚构患者的首诊记录读取未解决候选。结果应包含 `sample-question-headache-log` 和 `sample-question-contact-clinic`，不包含已解决的 `sample-question-records`：

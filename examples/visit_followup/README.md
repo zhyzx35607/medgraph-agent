@@ -64,3 +64,21 @@ python3 scripts/smoke_visit_followup.py
 ```bash
 python3 -m pytest -q tests/test_visit_question_lists_web.py
 ```
+
+## 真实浏览器验收记录
+
+2026-12-13 在本仓库提交上使用本地 Chromium 实跑。下面命令会由脚本自行启动本地 Uvicorn 工作台、临时数据和真实 Chromium 浏览器；没有使用模拟 API 或浏览器接口替身：
+
+```bash
+CHROME_BIN=/root/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome \
+  python3 scripts/smoke_visit_followup.py
+```
+
+实跑退出码为 `0`。脚本断言结果：
+
+- 在浏览器中修改首诊问题状态并保存答复，读取服务端数据确认已写入；重启服务后再次确认答复和状态仍持久化。
+- 候选仅含未解决问题；已解决问题不出现，且从两个未解决候选中只勾选一个、取消另一个。
+- 新建的复诊清单仅含选中问题，清单和问题副本均为独立 ID；编辑副本并重启后恢复成功，首诊问题及答复保持不变。
+- 通过真实页面打印生成 PDF，并用 `pdftotext` 确认含本次选中问题、复诊日期和必要答复摘要；不含已解决问题、未选问题及未选候选。
+
+该次运行报告生成有效截图和 PDF，PDF 为 202690 字节；脚本运行结束后会清理临时服务和数据目录。

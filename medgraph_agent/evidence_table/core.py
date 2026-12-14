@@ -28,6 +28,7 @@ class StudyEvidence:
     filename: str
     population: EvidenceClaim | None
     intervention: EvidenceClaim | None
+    comparison: EvidenceClaim | None
     outcome: EvidenceClaim | None
     reported_findings: tuple[EvidenceClaim, ...]
     interpretations: tuple[EvidenceClaim, ...]
@@ -37,6 +38,7 @@ class StudyEvidence:
             "filename": self.filename,
             "population": self.population.to_dict() if self.population else None,
             "intervention": self.intervention.to_dict() if self.intervention else None,
+            "comparison": self.comparison.to_dict() if self.comparison else None,
             "outcome": self.outcome.to_dict() if self.outcome else None,
             "reported_findings": [claim.to_dict() for claim in self.reported_findings],
             "interpretations": [claim.to_dict() for claim in self.interpretations],
@@ -70,12 +72,30 @@ _FIELD_PATTERNS = {
         r"compared (?:with|to)|versus|placebo|usual care|control group)\b",
         re.IGNORECASE,
     ),
+    "comparison": re.compile(
+        r"\b(?:compared (?:with|to)|versus|vs\.?|placebo|control (?:group|condition|arm)|"
+        r"usual care|standard care|no intervention)\b",
+        re.IGNORECASE,
+    ),
     "outcome": re.compile(
         r"\b(?:primary|secondary) outcome\b|\boutcomes?\b|\bendpoints?\b|"
         r"\b(?:was|were) measured\b|\bmeasured (?:at|after|using)\b",
         re.IGNORECASE,
     ),
 }
+_PICO_LABELS = {
+    "population": {"population", "study population", "participants", "population/participants"},
+    "intervention": {"intervention", "treatment", "intervention/treatment"},
+    "comparison": {
+        "comparison", "comparator", "control", "comparison/control", "comparison/comparator",
+    },
+    "outcome": {"outcome", "endpoint", "outcome/endpoint"},
+}
+_NOT_REPORTED = re.compile(
+    r"\b(?:not reported|not specified|not provided|not stated|not assessed|not measured|"
+    r"not available|unknown|n/?a)\b|未报告|未提供|未说明|未知",
+    re.IGNORECASE,
+)
 _INTERPRETATION = re.compile(
     r"\b(?:suggest(?:s|ed)?|interpret(?:s|ed|ation)?|may indicate|might indicate|"
     r"could indicate|supports? the possibility|implications? of|we believe|we conclude)\b",
@@ -115,14 +135,33 @@ def _sentences(text: str) -> list[tuple[str, str]]:
 def extract_paper(filename: str, text: str) -> StudyEvidence:
     """Extract supported fields using sentence-level cues; unrecognized fields stay blank."""
     sentences = _sentences(text)
-    fields: dict[str, EvidenceClaim | None] = {"population": None, "intervention": None, "outcome": None}
+    field_names = ("population", "intervention", "comparison", "outcome")
+    fields: dict[str, EvidenceClaim | None] = {field: None for field in field_names}
+    explicitly_labeled: set[str] = set()
     findings: list[EvidenceClaim] = []
     interpretations: list[EvidenceClaim] = []
     seen: set[tuple[str, str]] = set()
 
     for section, sentence in sentences:
+        label_match = re.match(r"^\s*[`*_]*(?P<label>[^:]{1,60}?)[`*_]*\s*:\s*(?P<value>.*)$", sentence)
+        if not label_match:
+            continue
+        label = re.sub(r"[`*_]", "", label_match.group("label")).strip().casefold()
+        field = next((name for name, labels in _PICO_LABELS.items() if label in labels), None)
+        if field is None:
+            continue
+        explicitly_labeled.add(field)
+        if fields[field] is None and not _NOT_REPORTED.search(label_match.group("value")):
+            fields[field] = EvidenceClaim(sentence, sentence, section)
+
+    for section, sentence in sentences:
         for field, pattern in _FIELD_PATTERNS.items():
-            if fields[field] is None and pattern.search(sentence):
+            if (
+                fields[field] is None
+                and field not in explicitly_labeled
+                and pattern.search(sentence)
+                and not _NOT_REPORTED.search(sentence)
+            ):
                 fields[field] = EvidenceClaim(sentence, sentence, section)
 
         is_interpretation = bool(_INTERPRETATION.search(sentence))
@@ -142,6 +181,7 @@ def extract_paper(filename: str, text: str) -> StudyEvidence:
         filename=filename,
         population=fields["population"],
         intervention=fields["intervention"],
+        comparison=fields["comparison"],
         outcome=fields["outcome"],
         reported_findings=tuple(findings),
         interpretations=tuple(interpretations),
@@ -170,7 +210,7 @@ def compare_directory(directory: str | Path) -> EvidenceTable:
 
 
 def _claims(study: StudyEvidence, field: str) -> list[EvidenceClaim]:
-    if field in {"population", "intervention", "outcome"}:
+    if field in {"population", "intervention", "comparison", "outcome"}:
         claim = getattr(study, field)
         return [claim] if claim else []
     return list(getattr(study, field))
@@ -221,9 +261,56 @@ def to_markdown(table: EvidenceTable) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def to_pico_markdown(table: EvidenceTable) -> str:
+    """Render a PICO comparison with clickable links to verbatim source quotations."""
+    fields = ("population", "intervention", "comparison", "outcome")
+    labels = {
+        "population": "研究人群（P）",
+        "intervention": "干预（I）",
+        "comparison": "对照（C）",
+        "outcome": "结局（O）",
+    }
+    lines = [
+        "# PICO 证据对照表",
+        "",
+        "“未报告”表示未从所给文本中提取到该字段，不代表原文明确声明未报告。请通过引文核对原文。",
+        "",
+        "| 来源文件 | 研究人群（P） | 干预（I） | 对照（C） | 结局（O） |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    references: list[tuple[str, str, str, str]] = []
+    for study in table.studies:
+        cells = []
+        for field in fields:
+            claims = _claims(study, field)
+            if not claims:
+                cells.append("未报告")
+                continue
+            links = []
+            for claim in claims:
+                anchor = len(references) + 1
+                references.append((study.filename, claim.section, claim.quote, field))
+                text = claim.text.replace("|", r"\|")
+                links.append(f"[{text}](#quote-{anchor})")
+            cells.append("<br>".join(links))
+        lines.append("| " + " | ".join([study.filename.replace("|", r"\|"), *cells]) + " |")
+    lines.extend(["", "## 原文来源", ""])
+    if not references:
+        lines.append("未提取到可引用的 PICO 字段。")
+    for index, (filename, section, quote, field) in enumerate(references, 1):
+        lines.extend([
+            f'<a id="quote-{index}"></a>',
+            f"**来源：{filename} · 章节：{section} · 字段：{labels[field]}**",
+            "",
+            f"> {quote}",
+            "",
+        ])
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def to_csv(table: EvidenceTable) -> str:
     """Render each study as a CSV row, with source quotations alongside each field."""
-    fields = ("population", "intervention", "outcome", "reported_findings", "interpretations")
+    fields = ("population", "intervention", "comparison", "outcome", "reported_findings", "interpretations")
     output = StringIO(newline="")
     headers = ["filename"] + [part for field in fields for part in (field, f"{field}_source")]
     writer = csv.DictWriter(output, fieldnames=headers)

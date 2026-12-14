@@ -4512,8 +4512,14 @@
   }
 
   let evidenceStudies = [];
-  const evidenceScalarFields = ["population", "intervention", "outcome"];
+  const evidenceScalarFields = ["population", "intervention", "comparison", "outcome"];
   const evidenceArrayFields = ["reported_findings", "interpretations"];
+  const evidencePicoFields = [
+    { field: "population", label: "P — 研究人群" },
+    { field: "intervention", label: "I — 干预" },
+    { field: "comparison", label: "C — 对照" },
+    { field: "outcome", label: "O — 结局" }
+  ];
 
   function copyClaim(claim, kind) {
     return claim ? {
@@ -4529,10 +4535,34 @@
       filename: study.filename || "",
       population: copyClaim(study.population, "population"),
       intervention: copyClaim(study.intervention, "intervention"),
+      comparison: copyClaim(study.comparison, "comparison"),
       outcome: copyClaim(study.outcome, "outcome"),
       reported_findings: (study.reported_findings || []).map((claim) => copyClaim(claim, "reported finding")),
       interpretations: (study.interpretations || []).map((claim) => copyClaim(claim, "interpretation"))
     }));
+  }
+
+  function renderPicoClaim(claim) {
+    if (!claim?.text?.trim()) return '<span class="evidence-unreported">未报告</span>';
+    const section = claim.section ? ` · ${escapeText(claim.section)}` : "";
+    const source = claim.quote
+      ? `<details class="evidence-quote"><summary>查看原文依据${section}</summary><blockquote>${escapeText(claim.quote)}</blockquote></details>`
+      : `<details class="evidence-quote"><summary>查看原文依据${section}</summary><p>未提取到原文引文，请核对原文。</p></details>`;
+    return `<div class="evidence-claim"><div>${escapeText(claim.text)}</div>${source}</div>`;
+  }
+
+  function renderPicoComparisonTable() {
+    const container = el("picoComparisonContainer");
+    if (!evidenceStudies.length) {
+      container.textContent = "导入论文后，PICO 对照会显示在这里。";
+      return;
+    }
+    const headers = ["来源文件", ...evidencePicoFields.map(({ label }) => label)];
+    const rows = evidenceStudies.map((study) => {
+      const cells = evidencePicoFields.map(({ field }) => `<td>${renderPicoClaim(study[field])}</td>`).join("");
+      return `<tr><th scope="row">${escapeText(study.filename)}</th>${cells}</tr>`;
+    }).join("");
+    container.innerHTML = `<table class="evidence-table"><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   function evidenceSections(study) {
@@ -4558,6 +4588,7 @@
   }
 
   function renderEvidenceTable() {
+    renderPicoComparisonTable();
     const container = el("evidenceTableContainer");
     if (!evidenceStudies.length) {
       container.textContent = "导入论文后，提取结果会显示在这里。";
@@ -4565,7 +4596,7 @@
       el("exportEvidenceMarkdownBtn").disabled = true;
       return;
     }
-    const headers = ["文件名", "章节参考", "研究人群", "干预", "结局", "论文报告的发现", "解释 / 研究者解读"];
+    const headers = ["文件名", "章节参考", "研究人群", "干预", "对照", "结局", "论文报告的发现", "解释 / 研究者解读"];
     const rows = evidenceStudies.map((study, rowIndex) => {
       const scalarCells = evidenceScalarFields.map((field) => renderEvidenceClaim(study[field], rowIndex, field, 0, false));
       const arrayCells = evidenceArrayFields.map((field) => {

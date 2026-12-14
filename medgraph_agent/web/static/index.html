@@ -731,7 +731,10 @@
       <button type="button" id="exportEvidenceMarkdownBtn" class="btn-secondary" disabled>导出 Markdown</button>
       <span id="evidenceTableStatus" class="meta-text" role="status" aria-live="polite">请选择一个或多个 .txt / .md 文件。</span>
     </div>
-    <p class="evidence-legend"><strong>报告发现</strong>为论文直接陈述；<strong>解释</strong>单独列出。点击每条引文可查看原文及章节。空白表示文本中未找到支持内容。</p>
+    <p class="evidence-legend">PICO 中的“未报告”表示未提取到该字段，不代表论文明确声明未报告。点击字段下方的原文依据可查看引文及章节；请核对来源后再使用。</p>
+    <h3 id="picoComparisonTitle">PICO 对照</h3>
+    <div id="picoComparisonContainer" class="evidence-table-scroll" aria-labelledby="picoComparisonTitle" aria-live="polite"></div>
+    <h3>可编辑证据明细</h3>
     <div id="evidenceTableContainer" class="evidence-table-scroll" aria-live="polite"></div>
   </section>
 

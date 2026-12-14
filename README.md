@@ -100,6 +100,25 @@ medgraph timeline docs/sample-treatment-note.txt
 medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.csv
 ```
 
+### 离线指南检索与来源引用
+
+`medgraph demo --case acute_glaucoma --json` 运行完整的确定性五阶段演示；第四阶段从仓库内置指南目录 `medgraph_agent/data/guidelines.json` 检索证据卡，不会联网获取或更新指南。该流程没有单独的 `medgraph retrieve` 子命令。JSON 的 `stage4_evidence.evidence_cards` 保留 `guideline_id`、`title`、`source`、`year`、`evidence_level` 和 `grade` 等来源与证据标注；终端摘要仅显示部分字段。使用前请根据来源信息核对原始指南及其版本，证据卡不构成诊断或治疗建议。
+
+本地指南文本可用 `guideline-compare` 按主题比较；提取结果保留来源文件、章节、行号和原文引用：
+
+```bash
+medgraph guideline-compare examples/guideline-compare/guideline-alpha.md examples/guideline-compare/guideline-beta.txt \
+  --topic "early mobilization" --output /tmp/guideline-comparison.md
+```
+
+可运行本地恢复冒烟脚本，确认真实 CLI 的急性青光眼演示返回预期指南 ID 及来源字段：
+
+```bash
+python scripts/smoke_ci_recovery.py
+```
+
+脚本通过真实 CLI 检索仓库内置的脱敏教学样例，并将完整命令、标准输出和标准错误保存到 `$TMPDIR/medgraph-ci-recovery-cli-output.txt`（未设置 `TMPDIR` 时使用系统临时目录）。此脚本目前仅供本地运行，尚未配置为 GitHub Actions 步骤。指南比较只处理用户提供的本地 TXT 或 Markdown 文件，不执行网络检索；自动提取结果应与原文核对。
+
 ### PICO 证据对照表
 
 在仓库根目录运行命令，可对 `examples/pico-evidence` 中的文献样例生成 PICO 对照表：

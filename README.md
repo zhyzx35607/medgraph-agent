@@ -25,7 +25,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 
 ## 安装与启动
 
-需要 Python 3.10 或更高版本。以下命令适用于 macOS/Linux，将虚拟环境放在临时目录，安装项目并启动本地工作台：
+首次安装需要 Git、Python 3.10 或更高版本，以及 Python 的 `venv` 和 `pip`。安装依赖时需要访问软件包源。以下命令适用于 macOS/Linux，在新环境中克隆仓库，将虚拟环境放在临时目录，安装项目并启动本地工作台。
 
 ```bash
 git clone https://github.com/zhyzx35607/medgraph-agent.git
@@ -36,7 +36,9 @@ python -m pip install -e .
 medgraph serve
 ```
 
-服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
+服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。需要更改端口时可运行 `medgraph serve --host 127.0.0.1 --port 8001`。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
+
+再次启动时，进入仓库并激活同一虚拟环境，再运行 `medgraph serve`。如果系统已清理临时目录中的虚拟环境，重新执行创建虚拟环境和安装依赖的命令即可。就诊提问单的保存位置和恢复步骤见[刷新与服务重启后恢复](#刷新与服务重启后恢复)。
 
 ### 症状日记记录与就诊准备
 
@@ -160,7 +162,12 @@ medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.
 
 ### 首次就诊记录与下次复诊
 
-首次就诊前建立提问单；就诊后在每个问题的“本人记录的医生答复”中写下自己记录的答复，并分别更新“已携带”“已与医生沟通”和“已解决”状态。准备较晚日期的复诊提问单时，可从该患者先前日期中尚未解决的问题里选择要继续讨论的项目；新清单会保留原问题主题、本人记录的答复和问题沿袭关系，未选择的问题也仍可在之后的复诊中选择。已解决的问题不会作为未解决项再次推荐。答复和状态都是用户的个人记录，不代表系统核实了医疗事实，也不构成医疗建议。
+1. 首次就诊前建立提问单。就诊后在每个问题的“本人记录或编辑医生答复”中填写本人笔记，点击“保存本人答复”，并分别更新“已携带”“已与医生沟通”和“跟进状态”。仍需讨论的问题选择“继续跟进”，已完成的问题选择“已解决”。
+2. 准备复诊时，先选择同一患者，填写较晚的“就诊日期”和本次“就诊主题”。在“从既往提问单继续跟进”中点击“载入可追问问题”，勾选本次要继续讨论的项目，再点击“新建提问单”。候选项来自该患者早于本次日期且尚未解决的问题。未选择的问题仍可在之后的复诊中选择，已解决的问题会从候选项中排除。
+3. 新清单会保留原问题内容、主题、重要标记和问题沿袭关系，既往本人答复保存在沿袭信息中。本次答复留待就诊后填写，本次“已携带”和“已与医生沟通”从未勾选开始。可继续用“添加问题”补充本次的新问题。
+4. 修改已有问题时，展开“编辑问题或主题”，填写后点击“保存更改”。使用“上移”“下移”调整同一主题内的顺序，也可标记重要或删除问题。答复通过“保存本人答复”保存，跟进状态及携带、沟通复选框会在更改后保存。操作完成后核对页面的保存状态，再刷新或关闭页面。
+
+答复和状态都是用户的个人记录，不代表系统核实了医疗事实，也不构成医疗建议。
 
 端到端虚构示例、首诊样例数据和可复制的 API 命令见 [`examples/visit_followup/README.md`](examples/visit_followup/README.md)。启动本地工作台后可在真实浏览器中体验；也可从仓库根目录运行复诊流程的真实 Chromium 验收脚本，验证未解决问题筛选、选择延续问题、答复与状态保存及打印预览：
 
@@ -169,6 +176,20 @@ python3 scripts/smoke_visit_followup.py
 ```
 
 首次运行前在仓库根目录安装项目依赖：`python3 -m pip install -e .`。验收脚本还需要 Node.js 和 Chromium；如浏览器不在默认路径，可设置 `CHROME_BIN`。脚本使用虚构患者和临时目录，结束后会清理。
+
+### 刷新与服务重启后恢复
+
+提问单按患者保存在服务端 JSON 文件中。默认文件为 `~/.local/share/medgraph-agent/visit-question-lists.json`，设置 `XDG_DATA_HOME` 时则使用 `$XDG_DATA_HOME/medgraph-agent/visit-question-lists.json`。可通过 `MEDGRAPH_VISIT_QUESTION_LISTS_PATH` 指定文件，首次启动和每次重启均应使用相同的操作系统用户及路径配置。
+
+1. 确认问题内容、本人答复及各项状态已保存后，刷新页面，重新进入患者详情并选择原患者。
+2. 在“当前患者的提问单”中检查原清单。同一浏览器会记住该患者最近选中的清单，也可按就诊日期和主题手动选择。
+3. 停止服务后，在同一环境中重新运行 `medgraph serve`，打开相同地址，再选择原患者和清单。核对问题内容、主题内顺序、答复及各项状态，并可通过“打印提问单”再次预览已保存内容。
+
+如需显式指定已有文件，可在启动时传入其绝对路径。
+
+```bash
+MEDGRAPH_VISIT_QUESTION_LISTS_PATH="$HOME/.local/share/medgraph-agent/visit-question-lists.json" medgraph serve
+```
 
 ## 就诊资料包
 
@@ -197,6 +218,15 @@ medgraph visit-summary export visit-summary.json --format html --output visit-su
 ```
 
 ## 冒烟验证
+
+复诊清单恢复可从仓库根目录运行以下一键验证。脚本会启动真实服务并通过 Chromium 操作页面，验证清单创建、问题编辑与排序、本人答复、跟进和携带及沟通状态，以及刷新页面和停止后重启服务的恢复结果，同时检查打印与 PDF 内容。
+
+```bash
+python -m pip install -e ".[dev]"
+python scripts/smoke_visit_checklist_recovery.py
+```
+
+首次运行需要 Node.js 22 或更高版本、系统 Chromium 和 `pdftotext`。Debian 环境可先运行 `sudo apt-get update`，再通过 `sudo apt-get install chromium poppler-utils` 安装浏览器和 PDF 文本工具。浏览器位于其他路径时，设置 `CHROME_BIN` 指向可执行文件。验证使用虚构患者和临时数据，产物默认写入系统临时目录，可通过 `python scripts/smoke_visit_checklist_recovery.py --artifacts-dir /tmp/medgraph-checklist-recovery` 指定产物目录，失败时可查看其中的诊断文件。
 
 家庭血压日记使用合成患者记录验证跨日录入、编辑、删除、每日均值、缺测日期、日期范围、患者隔离、重新打开后的持久化，以及打印和 CSV 导出的时间与单位。
 

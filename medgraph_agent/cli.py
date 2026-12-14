@@ -193,6 +193,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     demo_p.add_argument("--json", action="store_true", help="输出原始 JSON 结果")
 
+    brief_p = sub.add_parser("evidence-brief", help="检索循证指南并导出 Markdown 证据摘要")
+    brief_p.add_argument("--query", required=True, help="临床检索问题或病历描述")
+    brief_p.add_argument("--output", type=Path, help="将 Markdown 摘要写入文件（默认输出到终端）")
+    brief_p.add_argument("--title", default="循证证据摘要", help="摘要标题")
+
     sub.add_parser("validate-kg", help="校验内置知识图谱的一致性")
     benchmark_p = sub.add_parser("benchmark", help="运行确定性的合成病例评测")
     benchmark_p.add_argument("--suite", choices=["clinical_300"], default="clinical_300", help="选择评测套件")
@@ -483,6 +488,30 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(rendered)
         except (OSError, UnicodeError, TypeError, ValueError) as exc:
             print(f"medgraph evidence-table: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "evidence-brief":
+        try:
+            if not args.query.strip():
+                raise ValueError("检索问题不能为空")
+            from medgraph_agent.evidence_brief import render_evidence_brief
+
+            response = MedGraphPipeline().run_sync(ConsultationRequest(clinical_text=args.query))
+            # The pipeline response contains Stage 4 cards but does not carry
+            # the original retrieval text. Pass it explicitly so exported
+            # briefs remain traceable to the query supplied at the CLI.
+            rendered = render_evidence_brief(response, title=args.title, query=args.query)
+            if args.output:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(rendered, encoding="utf-8")
+                print(f"已导出循证证据摘要：{args.output}")
+            else:
+                sys.stdout.write(rendered)
+                if rendered and not rendered.endswith("\n"):
+                    sys.stdout.write("\n")
+        except (ImportError, OSError, RuntimeError, TypeError, UnicodeError, ValueError) as exc:
+            print(f"medgraph evidence-brief: {exc}", file=sys.stderr)
             return 2
         return 0
 

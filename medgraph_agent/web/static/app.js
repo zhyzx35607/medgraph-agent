@@ -32,6 +32,23 @@
 
   const el = (id) => document.getElementById(id);
 
+  function savedVisitQuestionListId(patientId) {
+    try {
+      return window.localStorage.getItem(`medgraph.visitQuestionListId:${patientId}`) || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function saveVisitQuestionListId(patientId, listId) {
+    if (!patientId) return;
+    try {
+      const key = `medgraph.visitQuestionListId:${patientId}`;
+      if (listId) window.localStorage.setItem(key, listId);
+      else window.localStorage.removeItem(key);
+    } catch {}
+  }
+
   function splitCsv(text) {
     return text
       .split(/[,，、;；\n]+/)
@@ -2892,9 +2909,11 @@
     if (el("labTrendPatient").value !== patientId) return;
     clearVisitPrepSummary("提问单已刷新，请重新生成摘要。");
     visitQuestionLists = Array.isArray(response.lists) ? response.lists : [];
-    const selected = visitQuestionLists.find((list) => list.id === selectedId) || visitQuestionLists[0] || null;
+    const preferredId = selectedId || savedVisitQuestionListId(patientId);
+    const selected = visitQuestionLists.find((list) => list.id === preferredId) || visitQuestionLists[0] || null;
     visitQuestionList = selected;
     visitQuestionListId = selected ? selected.id : "";
+    saveVisitQuestionListId(patientId, visitQuestionListId);
     renderVisitQuestionList();
   }
 
@@ -2935,6 +2954,7 @@
       clearVisitPrepSummary("提问单已切换，请重新生成摘要。");
       visitQuestionListId = listSelector.value;
       visitQuestionList = visitQuestionLists.find((list) => list.id === visitQuestionListId) || null;
+      saveVisitQuestionListId(el("labTrendPatient").value, visitQuestionListId);
       status.textContent = "";
       renderVisitQuestionList();
     });
@@ -2991,6 +3011,7 @@
         visitQuestionLists.unshift(response.list);
         visitQuestionListId = response.list.id;
         visitQuestionList = response.list;
+        saveVisitQuestionListId(patientId, visitQuestionListId);
         renderVisitQuestionList();
         const followUpCount = followUpQuestionIds.length;
         visitQuestionFollowUpCandidates = [];

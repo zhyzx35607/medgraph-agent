@@ -421,13 +421,11 @@ try {
     }
   })()`, pageSession);
   await devtools.waitFor(
-    `Array.from(document.querySelectorAll('#visitQuestionListSelect option')).some((option) => option.value === ${JSON.stringify(followUpListId)})`,
-    pageSession, "刷新后恢复复诊提问单选项",
+    `document.querySelector('#visitQuestionListSelect').value === ${JSON.stringify(followUpListId)}`
+      + ` && document.querySelector('#visitQuestionItems').innerText.includes(${JSON.stringify(editedFollowUpText)})`,
+    pageSession, "刷新后自动恢复复诊提问单选择和内容",
   );
   await devtools.evaluate(`(() => {
-    const selector = document.querySelector('#visitQuestionListSelect');
-    selector.value = ${JSON.stringify(followUpListId)};
-    selector.dispatchEvent(new Event('change', { bubbles: true }));
     const originalOpen = window.open.bind(window);
     window.open = (...args) => {
       window.__visitQuestionPrintOpenedUrl = args[0];

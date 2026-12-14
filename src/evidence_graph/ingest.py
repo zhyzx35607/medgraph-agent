@@ -106,7 +106,9 @@ def ingest_records(records: Iterable[Mapping[str, object]], limits: IngestionLim
             key = (source_id, version)
             sources.setdefault(key, EvidenceSource(id=source_id, version=version,
                 locator=str(raw.get("locator", "")), metadata={str(k): str(v) for k, v in raw.get("metadata", {}).items()} if isinstance(raw.get("metadata", {}), Mapping) else {}))
-            span = ProvenanceSpan(source_id=source_id, start=start, end=end, text=text[start:end])
+            span = ProvenanceSpan(
+                source_id=source_id, source_version=version, start=start, end=end, text=text[start:end]
+            )
             claim_id = _stable_id("claim", ids[0], predicate.strip(), ids[1], polarity, str(confidence), source_id, version, str(start), str(end), span.text)
             claim = Claim(id=claim_id, subject_id=ids[0], predicate=predicate.strip(), object_id=ids[1],
                           polarity=polarity, confidence=float(confidence), provenance=(span,))

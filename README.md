@@ -21,6 +21,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **化验指标趋势**：在患者详情中手动录入检验结果，或先预览 CSV 再确认导入；可按需明确合并同义项目名称。搜索项目、筛选日期后查看历次结果，数值趋势按单位分开展示，定性结果与缺失值保留在记录表中。每次记录保留自己的单位、原报告参考范围和来源，可编辑记录、打开来源报告，并打印或导出当前项目的中文明细。
 - **核对与导出**：按药名筛选，为并列记录保存人工核对备注。备注单独保存，不会修改病历原文；可导出包含来源链接的中文用药清单，并重新打开确认备注仍在。
 - **可解释推理**：从表型抽取到知识图谱评分、信息增益追问、证据检索和 EMR 质控，每一步都保留来源与结构化结果。
+- **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
 ## 安装与启动
@@ -87,6 +88,7 @@ MEDGRAPH_PORT=8000 docker compose up --build
 ```bash
 medgraph --help
 medgraph serve --help
+medgraph evidence-graph --help
 ```
 
 运行内置演示、校验知识图谱，或整理本地治疗记录：
@@ -97,6 +99,80 @@ medgraph validate-kg
 medgraph timeline docs/sample-treatment-note.txt
 medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.csv
 ```
+
+## 医学证据图谱
+
+图谱用于整理医学实体、关系和证据来源。可以查询仓库内置的医学目录，也可以导入已整理为 JSONL 的论文或指南摘要关系记录。示例资料全部为脱敏、虚构的教学材料，仅用于知识整理和软件验证，不构成诊断、处方或医疗建议。
+
+### 快速验证与实体查询
+
+在仓库根目录运行一键冒烟脚本。脚本在临时目录安装并验证 CLI，退出时清理临时虚拟环境；HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。
+
+```bash
+bash scripts/smoke_evidence_graph.sh
+```
+
+完成前面的安装后，可用内置实体 ID 查询医学目录。以下命令分别展开一层和两层关系，结果输出到终端。
+
+```bash
+medgraph evidence-graph --entity DIS:OPH_001 --depth 1 --format json
+medgraph evidence-graph --entity HP:0200026 --depth 2 --format mermaid
+```
+
+`medgraph evidence-graph` 与 `evidence-graph` 共用参数。`--entity` 接受实体 ID、标签或已有别名。`--depth` 支持 `1` 和 `2`，默认值为 `1`，表示从匹配实体沿入边或出边展开的最短关系距离，导出仍保留每条关系的原方向。未指定实体时，JSONL 输入导出全图。未指定输入文件但提供实体时查询内置目录，完全未提供输入文件和实体时从标准输入读取 JSONL。
+
+### JSONL 输入格式
+
+输入为 UTF-8 文本，每个非空行是一个完整 JSON 对象，代表一条带出处的关系。下面是一行最小示例。
+
+```jsonl
+{"source_id":"synthetic-note","source_version":"1","text":"虚构记录中，提醒方案与记录结果相关。","subject":"提醒方案","predicate":"相关","object":"记录结果","polarity":"supports","confidence":0.7}
+```
+
+| 必填字段 | 含义 |
+| --- | --- |
+| `source_id`、`source_version` | 来源标识和版本，均为非空字符串 |
+| `text` | 用于核对出处的原文文本 |
+| `subject`、`predicate`、`object` | 关系主体、关系名称和客体，均为非空字符串 |
+| `polarity` | `supports`、`refutes` 或 `uncertain`，分别表示支持、反驳或不确定 |
+| `confidence` | `0` 到 `1` 的数值，保留输入记录的置信度标注 |
+
+可选字段包括来源地址 `locator`、来源信息对象 `metadata`，以及用于明确合并同一实体的 `subject_identity` 和 `object_identity`。`start`、`end` 可指定 `text` 内从零开始、包含起点且不含终点的字符范围，省略时使用完整文本。
+
+仓库样例包含支持和反驳同一关系的记录，以及用于观察第二层展开的关联关系。可直接使用样例文件导出资料，以下命令会保留产物并打印输出目录。
+
+```bash
+evidence_graph_output_dir="$(mktemp -d "${TMPDIR:-/tmp}/medgraph-evidence-graph.XXXXXX")"
+evidence-graph --input examples/evidence-graph/records.jsonl \
+  --entity "补水提醒计划" --depth 2 \
+  --format html --output "$evidence_graph_output_dir/evidence-graph.html"
+evidence-graph --input examples/evidence-graph/records.jsonl \
+  --entity "补水提醒计划" --depth 2 \
+  --format json --output "$evidence_graph_output_dir/evidence-graph.json"
+evidence-graph --input examples/evidence-graph/records.jsonl \
+  --entity "补水提醒计划" --depth 2 \
+  --format mermaid --output "$evidence_graph_output_dir/evidence-graph.mmd"
+printf '%s\n' "$evidence_graph_output_dir"
+```
+
+### 导出与来源核对
+
+| 输出目录中的文件 | 内容与使用方法 |
+| --- | --- |
+| `evidence-graph.html` | 在浏览器直接打开，离线查看交互图谱，数据、样式和脚本均包含在单个文件中 |
+| `evidence-graph.json` | 结构化查询结果，含节点、关系、来源、诊断信息和查询状态 |
+| `evidence-graph.mmd` | Mermaid 图谱源码，可用于支持 Mermaid 的文档或编辑器 |
+
+打开 HTML 后，点击节点查看实体详情和相连关系，选择关系查看原始方向、支持/反驳/不确定标记及置信度。来源详情保留来源 ID、版本、定位地址、原文摘录和字符范围，便于对照来源文件逐条核查。样例中的相对来源路径以仓库根目录为起点。JSON 的 `status` 为 `ok`、`no_match` 或 `no_relationships`，分别表示找到关系、未匹配实体或实体没有可展开的关系。
+
+### 使用限制
+
+- 图谱只整理输入记录中已有的关系，支持与反驳记录会同时保留，需结合原文核对含义和适用范围。
+- 实体标签会做 Unicode、大小写和空白规范化。已有别名来自输入数据或内置目录，其他医学同义词需通过显式实体标识对齐。
+- 层数表示图上的关系距离。输入中的关联和置信度保留原始标注，内置图谱的置信度表示目录关联权重或显式目录、规则成员关系。医学判断需由专业人员结合实际情况完成。
+- 内置医学目录及指南随仓库发布，使用时需核对数据版本、原始来源与发布日期，真实指南资料的更新需手动维护。
+
+样例来源和记录说明见[证据图谱示例](examples/evidence-graph/README.md)。
 
 ## 从个人用药清单整理服药时间表
 

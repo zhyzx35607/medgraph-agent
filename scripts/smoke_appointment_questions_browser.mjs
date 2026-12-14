@@ -294,6 +294,8 @@ function assertSummaryPreviewProjection(preview, { includeResolved, firstQuestio
 const temporary = await mkdtemp(join(tmpdir(), "appointment-questions-browser-"));
 const downloadDirectory = join(temporary, "downloads");
 await mkdir(downloadDirectory, { recursive: true });
+const chromeTemporaryDirectory = process.platform === "win32" ? tmpdir() : "/tmp";
+const chromeProfileDirectory = await mkdtemp(join(chromeTemporaryDirectory, "aq-chrome-"));
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;
@@ -324,8 +326,16 @@ try {
   chrome = spawn(chromeBinary, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
-    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(temporary, "chrome-profile")}`, "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
+    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${chromeProfileDirectory}`, "about:blank",
+  ], {
+    env: {
+      ...process.env,
+      TMPDIR: chromeTemporaryDirectory,
+      TMP: chromeTemporaryDirectory,
+      TEMP: chromeTemporaryDirectory,
+    },
+    stdio: ["ignore", "ignore", "pipe"],
+  });
   chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
   let version;
   const chromeDeadline = Date.now() + 45000;
@@ -463,6 +473,34 @@ try {
   if (!savedFirst?.carried || savedFirst.communicated || !savedFirst.resolved || savedFirst.answer !== firstAnswer
     || savedSecond?.communicated || savedSecond.carried || savedSecond.resolved || savedSecond.answer !== secondAnswer) {
     throw new Error(`问题答复或状态未持久化：${JSON.stringify(persistedQuestions.map(({ text, carried, communicated, resolved, answer }) => ({ text, carried, communicated, resolved, answer })))}`);
+  }
+
+  await stop(app);
+  app = spawn("python3", ["-m", "uvicorn", "medgraph_agent.web.app:app", "--host", "127.0.0.1", "--port", String(appPort)], {
+    cwd: root, env: environment, stdio: ["ignore", "ignore", "pipe"],
+  });
+  app.stderr.setEncoding("utf8").on("data", (chunk) => { appStderr = `${appStderr}${chunk}`.slice(-5000); });
+  await waitForServer(baseUrl, app, () => appStderr.trim());
+  await devtools.send("Page.navigate", { url: `${baseUrl}/` }, pageSession);
+  await devtools.waitFor(
+    `document.readyState === 'complete' && document.querySelector('#visitQuestionListSelect')?.value === ${JSON.stringify(listId)} && document.querySelectorAll('#visitQuestionItems [data-question-id]').length === 2`,
+    pageSession, "重启后在工作台恢复提问单及问题",
+  );
+  const restoredQuestions = await devtools.evaluate(`Array.from(document.querySelectorAll('#visitQuestionItems [data-question-id]')).map((card) => ({
+    id: card.dataset.questionId,
+    carried: card.querySelector('[data-question-carried]').checked,
+    communicated: card.querySelector('[data-question-communicated]').checked,
+    resolved: card.querySelector('[data-question-resolved]').value === 'true',
+    answer: card.querySelector('[data-question-answer]').value,
+    sourceUrl: card.querySelector('.visit-question-source a')?.getAttribute('href') || ''
+  }))`, pageSession);
+  const restoredFirst = restoredQuestions.find((question) => question.id === firstId);
+  const restoredSecond = restoredQuestions.find((question) => question.id === secondId);
+  if (!restoredFirst?.carried || restoredFirst.communicated || !restoredFirst.resolved
+    || restoredFirst.answer !== firstAnswer || !restoredFirst.sourceUrl.includes("HGB-002")
+    || restoredSecond?.carried || restoredSecond.communicated || restoredSecond.resolved
+    || restoredSecond.answer !== secondAnswer) {
+    throw new Error(`工作台重启后未恢复提问单问题、答复、状态或关联来源：${JSON.stringify(restoredQuestions)}`);
   }
 
   const { targetInfos } = await devtools.send("Target.getTargets");
@@ -610,5 +648,6 @@ try {
   devtools?.socket.close();
   await stop(chrome);
   await stop(app);
+  await rm(chromeProfileDirectory, { recursive: true, force: true });
   await rm(temporary, { recursive: true, force: true });
 }

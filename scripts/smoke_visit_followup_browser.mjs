@@ -182,6 +182,8 @@ async function getList(baseUrl, listId) {
 
 const temporary = await mkdtemp(join(tmpdir(), "visit-followup-browser-"));
 const artifactDirectory = await mkdtemp(join(tmpdir(), "visit-followup-smoke-artifacts-"));
+const chromeTemporaryDirectory = process.platform === "win32" ? tmpdir() : "/tmp";
+const chromeProfileDirectory = await mkdtemp(join(chromeTemporaryDirectory, "vf-chrome-"));
 const appPort = await freePort();
 const debugPort = await freePort();
 const baseUrl = `http://127.0.0.1:${appPort}`;
@@ -208,8 +210,16 @@ try {
   chrome = spawn(chromeBinary, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
-    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(temporary, "chrome-profile")}`, "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
+    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${chromeProfileDirectory}`, "about:blank",
+  ], {
+    env: {
+      ...process.env,
+      TMPDIR: chromeTemporaryDirectory,
+      TMP: chromeTemporaryDirectory,
+      TEMP: chromeTemporaryDirectory,
+    },
+    stdio: ["ignore", "ignore", "pipe"],
+  });
   chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
   let version;
   const chromeDeadline = Date.now() + 45000;
@@ -490,5 +500,6 @@ try {
   devtools?.socket.close();
   await stop(chrome);
   await stop(app);
+  await rm(chromeProfileDirectory, { recursive: true, force: true });
   await rm(temporary, { recursive: true, force: true });
 }

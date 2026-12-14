@@ -3,8 +3,15 @@ services:
     build: .
     ports:
       - "${MEDGRAPH_PORT:-8000}:8000"
+    environment:
+      MEDGRAPH_VISIT_QUESTION_LISTS_PATH: /data/visit-question-lists.json
+    volumes:
+      - visit-question-lists:/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
       interval: 2s
       timeout: 5s
       retries: 15
+
+volumes:
+  visit-question-lists:

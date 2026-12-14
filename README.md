@@ -80,6 +80,8 @@ medgraph serve
 MEDGRAPH_PORT=8000 docker compose up --build
 ```
 
+Compose 会将就诊提问单保存在名为 `visit-question-lists` 的 Docker volume 中，容器重建后仍可读取；执行 `docker compose down -v` 会删除该 volume 及其中的数据。
+
 ## CLI 示例
 
 查看中文帮助：

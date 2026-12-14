@@ -164,8 +164,8 @@ def _extract_stage4(source: object) -> tuple[list[object], dict[str, object], bo
         for key in ("stage4_evidence", "evidence_result", "evidence"):
             nested = source.get(key)
             if nested is not None:
-                cards, summary, present = _extract_stage4(nested)
-                return cards, summary, True or present
+                cards, summary, _ = _extract_stage4(nested)
+                return cards, summary, True
         if "result" in source and source.get("result") is not None:
             cards, summary, present = _extract_stage4(source.get("result"))
             if present or cards:
@@ -182,8 +182,8 @@ def _extract_stage4(source: object) -> tuple[list[object], dict[str, object], bo
 
     stage4 = _value(source, "stage4_evidence", None)
     if stage4 is not None and stage4 is not source:
-        cards, summary, present = _extract_stage4(stage4)
-        return cards, summary, True or present
+        cards, summary, _ = _extract_stage4(stage4)
+        return cards, summary, True
 
     cards_value = _value(source, "evidence_cards", None)
     if cards_value is not None:
@@ -328,9 +328,8 @@ def build_evidence_brief(
     :class:`EvidenceBrief`.
     """
     if isinstance(source, EvidenceBrief):
-        if selected_ids is None and title == DEFAULT_TITLE and disclaimer is None:
-            if query is None:
-                return source
+        if selected_ids is None and title == DEFAULT_TITLE and disclaimer is None and query is None:
+            return source
         rows: list[object] = list(source.items)
         summary = dict(source.evidence_summary or {})
         warning = ""
@@ -504,11 +503,11 @@ def to_markdown(
 
 __all__ = [
     "DEFAULT_TITLE",
-    "EvidenceBrief",
-    "EvidenceBriefItem",
     "NO_RESULTS_NOTICE",
     "SOURCE_MISSING_NOTICE",
     "URL_MISSING_NOTICE",
+    "EvidenceBrief",
+    "EvidenceBriefItem",
     "build_evidence_brief",
     "render_evidence_brief",
     "render_markdown",

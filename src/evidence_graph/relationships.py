@@ -1,0 +1,604 @@
+"""Entity-centred relationship expansion and self-contained graph exports."""
+
+from __future__ import annotations
+
+import html
+import json
+import math
+import re
+from collections import defaultdict
+from typing import Literal
+
+from pydantic import Field
+
+from evidence_graph.ingest import normalize_label
+from evidence_graph.models import (
+    USAGE_NOTICE,
+    Claim,
+    Diagnostic,
+    Entity,
+    EvidenceGraph,
+    EvidenceSource,
+    ProvenanceSpan,
+    StrictModel,
+)
+
+
+class RelationshipNode(Entity):
+    depth: int = Field(ge=0)
+    is_center: bool = False
+
+
+class RelationshipProvenance(ProvenanceSpan):
+    locator: str = ""
+    metadata: dict[str, str] = Field(default_factory=dict)
+    resolution: Literal["resolved", "missing", "ambiguous"] = "resolved"
+
+
+class RelationshipEdge(Claim):
+    provenance: tuple[RelationshipProvenance, ...] = Field(min_length=1)
+
+
+class RelationshipGraph(StrictModel):
+    schema_version: Literal["1"] = "1"
+    disclaimer: str = USAGE_NOTICE
+    query: str | None = None
+    depth: Literal[1, 2] | None = None
+    matched_entity_ids: tuple[str, ...] = ()
+    status: Literal["ok", "no_match", "no_relationships"] = "ok"
+    nodes: tuple[RelationshipNode, ...] = ()
+    edges: tuple[RelationshipEdge, ...] = ()
+    sources: tuple[EvidenceSource, ...] = ()
+    diagnostics: tuple[Diagnostic, ...] = ()
+
+    def stable_json(self) -> str:
+        return self.model_dump_json(indent=2)
+
+
+def _match_entities(graph: EvidenceGraph, query: str) -> tuple[str, ...]:
+    by_id = tuple(sorted(entity.id for entity in graph.entities if entity.id == query.strip()))
+    if by_id:
+        return by_id
+    normalized = normalize_label(query)
+    if not normalized:
+        return ()
+    exact: list[str] = []
+    partial: list[str] = []
+    for entity in graph.entities:
+        labels = {normalize_label(label) for label in (entity.label, *entity.aliases)}
+        labels.add(entity.normalized_label)
+        if normalized in labels:
+            exact.append(entity.id)
+        elif any(normalized in label for label in labels):
+            partial.append(entity.id)
+    return tuple(sorted(exact or partial))
+
+
+def _resolve_edge(
+    claim: Claim,
+    sources_by_key: dict[tuple[str, str], EvidenceSource],
+    sources_by_id: dict[str, list[EvidenceSource]],
+) -> RelationshipEdge:
+    references: list[RelationshipProvenance] = []
+    for span in claim.provenance:
+        candidates = sources_by_id.get(span.source_id, [])
+        source = sources_by_key.get((span.source_id, span.source_version))
+        if span.source_version is None and len(candidates) == 1:
+            source = candidates[0]
+        resolution = "resolved" if source else "missing"
+        if source is None and span.source_version is None and len(candidates) > 1:
+            resolution = "ambiguous"
+        references.append(
+            RelationshipProvenance(
+                **span.model_dump(exclude={"source_version"}),
+                source_version=source.version if source else span.source_version,
+                locator=source.locator if source else "",
+                metadata=source.metadata if source else {},
+                resolution=resolution,
+            )
+        )
+    return RelationshipEdge(**claim.model_dump(exclude={"provenance"}), provenance=tuple(references))
+
+
+def _build_relationship_graph(
+    graph: EvidenceGraph,
+    distances: dict[str, int],
+    claims: tuple[Claim, ...],
+    *,
+    query: str | None,
+    depth: Literal[1, 2] | None,
+    matched_entity_ids: tuple[str, ...],
+) -> RelationshipGraph:
+    sources_by_key = {(source.id, source.version): source for source in graph.sources}
+    sources_by_id: dict[str, list[EvidenceSource]] = defaultdict(list)
+    for source in graph.sources:
+        sources_by_id[source.id].append(source)
+    edges = tuple(
+        _resolve_edge(claim, sources_by_key, sources_by_id) for claim in sorted(claims, key=lambda item: item.id)
+    )
+    referenced_keys: set[tuple[str, str]] = set()
+    for edge in edges:
+        for reference in edge.provenance:
+            if reference.source_version is not None:
+                referenced_keys.add((reference.source_id, reference.source_version))
+            else:
+                referenced_keys.update((source.id, source.version) for source in sources_by_id[reference.source_id])
+    sources = tuple(
+        source
+        for source in sorted(graph.sources, key=lambda item: (item.id, item.version))
+        if query is None or (source.id, source.version) in referenced_keys
+    )
+    nodes = tuple(
+        RelationshipNode(
+            **entity.model_dump(), depth=distances[entity.id], is_center=entity.id in matched_entity_ids
+        )
+        for entity in sorted(graph.entities, key=lambda item: item.id)
+        if entity.id in distances
+    )
+    status = "ok"
+    if not nodes:
+        status = "no_match"
+    elif query is not None and not edges:
+        status = "no_relationships"
+    return RelationshipGraph(
+        query=query,
+        depth=depth,
+        matched_entity_ids=matched_entity_ids,
+        status=status,
+        nodes=nodes,
+        edges=edges,
+        sources=sources,
+        diagnostics=graph.diagnostics,
+    )
+
+
+def expand_relationships(graph: EvidenceGraph, entity: str, depth: int = 1) -> RelationshipGraph:
+    """Expand one or two undirected hops while retaining each claim's original direction.
+
+    Entity IDs take priority, followed by normalized exact labels/aliases and then
+    substring labels/aliases. Every exact or substring match becomes a centre.
+    A layer contains all incident claims of the preceding layer. Parallel claims,
+    contradictory polarities, and distinct source versions remain separate edges.
+    """
+    if isinstance(depth, bool) or depth not in (1, 2):
+        raise ValueError("depth must be 1 or 2")
+    centres = _match_entities(graph, entity)
+    entity_ids = {node.id for node in graph.entities}
+    incident: dict[str, list[Claim]] = defaultdict(list)
+    for claim in graph.claims:
+        if claim.subject_id in entity_ids and claim.object_id in entity_ids:
+            incident[claim.subject_id].append(claim)
+            if claim.subject_id != claim.object_id:
+                incident[claim.object_id].append(claim)
+    distances = dict.fromkeys(centres, 0)
+    selected: dict[str, Claim] = {}
+    frontier = set(centres)
+    for distance in range(1, depth + 1):
+        next_frontier: set[str] = set()
+        for entity_id in sorted(frontier):
+            for claim in incident[entity_id]:
+                selected[claim.id] = claim
+                for neighbour in (claim.subject_id, claim.object_id):
+                    if neighbour not in distances:
+                        distances[neighbour] = distance
+                        next_frontier.add(neighbour)
+        frontier = next_frontier
+    return _build_relationship_graph(
+        graph,
+        distances,
+        tuple(selected.values()),
+        query=entity,
+        depth=depth,
+        matched_entity_ids=centres,
+    )
+
+
+def _as_relationship_graph(graph: EvidenceGraph | RelationshipGraph) -> RelationshipGraph:
+    if isinstance(graph, RelationshipGraph):
+        return graph
+    return _build_relationship_graph(
+        graph,
+        {entity.id: 0 for entity in graph.entities},
+        graph.claims,
+        query=None,
+        depth=None,
+        matched_entity_ids=(),
+    )
+
+
+def render_json(graph: EvidenceGraph | RelationshipGraph) -> str:
+    """Keep the ingestion JSON format for an unqueried EvidenceGraph."""
+    return graph.stable_json()
+
+
+def _mermaid_text(value: str) -> str:
+    return (
+        value.replace("&", "#amp;")
+        .replace('"', "#quot;")
+        .replace("<", "#lt;")
+        .replace(">", "#gt;")
+        .replace("`", "#96;")
+        .replace("\\", "#92;")
+        .replace("\r\n", "<br/>")
+        .replace("\n", "<br/>")
+        .replace("\r", "<br/>")
+    )
+
+
+def _source_label(reference: RelationshipProvenance) -> str:
+    version = reference.source_version if reference.source_version is not None else "版本未确定"
+    locator = reference.locator or "定位未提供"
+    return (
+        f"{reference.source_id} @{version} · {locator} · [{reference.start}, {reference.end})"
+        f"\n{reference.text}"
+    )
+
+
+def render_mermaid(graph: EvidenceGraph | RelationshipGraph) -> str:
+    view = _as_relationship_graph(graph)
+    lines = ["flowchart LR", f"    %% {USAGE_NOTICE}"]
+    identifiers = {node.id: f"entity_{index}" for index, node in enumerate(view.nodes, start=1)}
+    for node in view.nodes:
+        label = _mermaid_text(f"{node.label}\n{node.id}")
+        lines.append(f'    {identifiers[node.id]}["{label}"]')
+    for index, edge in enumerate(view.edges, start=1):
+        claim_id = f"claim_{index}"
+        label = f"{edge.predicate} · {edge.polarity} · {edge.confidence:g}"
+        label += "\n" + "\n".join(_source_label(reference) for reference in edge.provenance)
+        lines.append(f'    {claim_id}{{"{_mermaid_text(label)}"}}')
+        subject = identifiers.get(edge.subject_id)
+        obj = identifiers.get(edge.object_id)
+        if subject and obj:
+            lines.extend((f"    {subject} --> {claim_id}", f"    {claim_id} --> {obj}"))
+    if view.matched_entity_ids:
+        lines.append("    classDef center fill:#e1f1ee,stroke:#12695c,stroke-width:3px")
+        centres = ",".join(identifiers[entity_id] for entity_id in view.matched_entity_ids)
+        lines.append(f"    class {centres} center")
+    if view.status == "no_match":
+        lines.append('    empty["未找到匹配的实体。"]')
+    elif view.status == "no_relationships":
+        lines.append('    empty["已找到实体，当前范围内没有关系。"]')
+    return "\n".join(lines) + "\n"
+
+
+def _layout_nodes(view: RelationshipGraph) -> tuple[dict[str, tuple[float, float]], int, int]:
+    groups: dict[int, list[RelationshipNode]] = defaultdict(list)
+    for node in view.nodes:
+        groups[node.depth].append(node)
+    positions: dict[str, tuple[float, float]] = {}
+    column_offset = 0
+    max_rows = max((min(len(group), 16) for group in groups.values()), default=1)
+    height = max(420, max_rows * 100 + 100)
+    for distance in sorted(groups):
+        group = sorted(groups[distance], key=lambda node: (node.label, node.id))
+        columns = math.ceil(len(group) / 16)
+        for index, node in enumerate(group):
+            column, row = divmod(index, 16)
+            rows = min(16, len(group) - column * 16)
+            x = 130 + (column_offset + column) * 285
+            y = (height - rows * 100) / 2 + row * 100 + 50
+            positions[node.id] = (x, y)
+        column_offset += columns
+    return positions, max(800, column_offset * 285), height
+
+
+def _graph_markup(view: RelationshipGraph) -> str:
+    positions, width, height = _layout_nodes(view)
+    pairs: dict[tuple[str, str], list[RelationshipEdge]] = defaultdict(list)
+    for edge in view.edges:
+        pairs[tuple(sorted((edge.subject_id, edge.object_id)))].append(edge)
+    paths: list[str] = []
+    buttons: list[str] = []
+    for pair in sorted(pairs):
+        for index, edge in enumerate(pairs[pair]):
+            if edge.subject_id not in positions or edge.object_id not in positions:
+                continue
+            start_x, start_y = positions[edge.subject_id]
+            end_x, end_y = positions[edge.object_id]
+            offset = (index - (len(pairs[pair]) - 1) / 2) * 30
+            if edge.subject_id == edge.object_id:
+                path = (
+                    f"M {start_x - 45:g} {start_y - 37:g} "
+                    f"C {start_x - 100:g} {start_y - 110:g}, "
+                    f"{start_x + 100:g} {start_y - 110:g}, {start_x + 45:g} {start_y - 37:g}"
+                )
+                label_x, label_y = start_x, start_y - 92
+            else:
+                dx, dy = end_x - start_x, end_y - start_y
+                length = math.hypot(dx, dy)
+                ux, uy = dx / length, dy / length
+                start_scale = min(99 / abs(ux) if ux else math.inf, 39 / abs(uy) if uy else math.inf)
+                end_scale = min(101 / abs(ux) if ux else math.inf, 41 / abs(uy) if uy else math.inf)
+                label_x = (start_x + end_x) / 2 - uy * offset
+                label_y = (start_y + end_y) / 2 + ux * offset
+                path = (
+                    f"M {start_x + ux * start_scale:g} {start_y + uy * start_scale:g} "
+                    f"Q {label_x:g} {label_y:g}, "
+                    f"{end_x - ux * end_scale:g} {end_y - uy * end_scale:g}"
+                )
+            edge_id = html.escape(edge.id, quote=True)
+            paths.append(
+                f'<path d="{path}" class="graph-edge {edge.polarity}" '
+                f'data-edge-path="{edge_id}" marker-end="url(#arrow-{edge.polarity})"/>'
+            )
+            buttons.append(
+                f'<button type="button" class="edge-label {edge.polarity}" data-edge-id="{edge_id}" '
+                f'style="left:{label_x:g}px;top:{label_y:g}px" '
+                f'title="{html.escape(edge.predicate + " · " + edge.polarity, quote=True)}">'
+                f"{html.escape(edge.predicate)} · {edge.polarity}</button>"
+            )
+    node_buttons: list[str] = []
+    for node in view.nodes:
+        x, y = positions[node.id]
+        center_class = " center" if node.is_center else ""
+        node_buttons.append(
+            f'<button type="button" class="graph-node{center_class}" '
+            f'data-node-id="{html.escape(node.id, quote=True)}" '
+            f'style="left:{x:g}px;top:{y:g}px">'
+            f'<strong>{html.escape(node.label)}</strong>'
+            f'<span>{html.escape(node.kind)} · 第 {node.depth} 层</span></button>'
+        )
+    markers = "".join(
+        f'<marker id="arrow-{polarity}" viewBox="0 0 10 10" refX="9" refY="5" '
+        f'markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+        f'<path d="M 0 0 L 10 5 L 0 10 z" fill="{color}"/></marker>'
+        for polarity, color in (("supports", "#167665"), ("refutes", "#b34a49"), ("uncertain", "#8a6a20"))
+    )
+    return (
+        f'<div class="graph-stage" style="width:{width}px;height:{height}px">'
+        f'<svg class="graph-lines" width="{width}" height="{height}" aria-hidden="true">'
+        f'<defs>{markers}</defs>{"".join(paths)}</svg>'
+        f'{"".join(buttons)}{"".join(node_buttons)}</div>'
+    )
+
+
+def _claim_rows(view: RelationshipGraph) -> str:
+    labels = {node.id: node.label for node in view.nodes}
+    source_anchors = {
+        (source.id, source.version): f"source_{index}" for index, source in enumerate(view.sources, start=1)
+    }
+    rows: list[str] = []
+    for edge in view.edges:
+        references: list[str] = []
+        for reference in edge.provenance:
+            source_label = (
+                f"{html.escape(reference.source_id)} "
+                f'@{html.escape(reference.source_version or "版本未确定")}'
+            )
+            anchor = source_anchors.get((reference.source_id, reference.source_version))
+            source_link = f'<a href="#{anchor}">{source_label}</a>' if anchor else source_label
+            references.append(
+                f"<li>{source_link}<br>"
+                f'<code>{html.escape(reference.locator or "定位未提供")}</code><br>'
+                f'字符 [{reference.start}, {reference.end}) · {html.escape(reference.resolution)}'
+                f'<blockquote>{html.escape(reference.text)}</blockquote></li>'
+            )
+        rows.append(
+            "<tr>"
+            f'<td>{html.escape(labels.get(edge.subject_id, edge.subject_id))} → '
+            f'{html.escape(labels.get(edge.object_id, edge.object_id))}</td>'
+            f'<td><button type="button" class="text-button" '
+            f'data-edge-id="{html.escape(edge.id, quote=True)}">{html.escape(edge.predicate)}</button>'
+            f'<br>{html.escape(edge.polarity)} · {edge.confidence:g}</td>'
+            f'<td><ul>{"".join(references)}</ul></td></tr>'
+        )
+    return "".join(rows) or '<tr><td colspan="3">当前范围内没有关系。</td></tr>'
+
+
+def render_html(graph: EvidenceGraph | RelationshipGraph) -> str:
+    """Render an offline interactive relationship graph with escaped embedded data."""
+    view = _as_relationship_graph(graph)
+    data = json.dumps(view.model_dump(mode="json"), ensure_ascii=False, separators=(",", ":"))
+    for character, escaped in (("&", "\\u0026"), ("<", "\\u003c"), (">", "\\u003e"),
+                               ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
+        data = data.replace(character, escaped)
+    status = "点击实体或关系，查看方向和证据来源。"
+    if view.status == "no_match":
+        status = "未找到匹配的实体。"
+    elif view.status == "no_relationships":
+        status = "已找到实体，当前范围内没有关系。"
+    query_description = "完整导入图谱"
+    if view.query is not None:
+        query_description = f"检索 {view.query} · 展开 {view.depth} 层"
+    source_rows = "".join(
+        f'<tr id="source_{index}"><td>{html.escape(source.id)}</td><td>{html.escape(source.version)}</td>'
+        f"<td><code>{html.escape(source.locator)}</code></td>"
+        f"<td>{html.escape(json.dumps(source.metadata, ensure_ascii=False, sort_keys=True))}</td></tr>"
+        for index, source in enumerate(view.sources, start=1)
+    ) or '<tr><td colspan="4">当前范围内没有来源。</td></tr>'
+    diagnostics = "".join(
+        f'<li>{html.escape(item.severity)} · {html.escape(item.code)} · {html.escape(item.message)}</li>'
+        for item in view.diagnostics
+    )
+    diagnostic_section = f'<section><h2>导入诊断</h2><ul>{diagnostics}</ul></section>' if diagnostics else ""
+    replacements = {
+        "__GRAPH_DATA__": data,
+        "__QUERY_DESCRIPTION__": html.escape(query_description),
+        "__SUMMARY__": f"{len(view.nodes)} 个实体 · {len(view.edges)} 条关系 · {len(view.sources)} 个来源版本",
+        "__STATUS__": status,
+        "__GRAPH_MARKUP__": _graph_markup(view),
+        "__CLAIM_ROWS__": _claim_rows(view),
+        "__SOURCE_ROWS__": source_rows,
+        "__DIAGNOSTICS__": diagnostic_section,
+    }
+    return re.sub(r"__[A-Z_]+__", lambda match: replacements[match.group()], _HTML_TEMPLATE)
+
+
+_HTML_TEMPLATE = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实体关系证据图</title>
+<style>
+:root { color-scheme: light; font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; color: #203b46; background: #f4f7f6; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px; }
+header, main { max-width: 1600px; margin: auto; }
+h1 { font-size: 1.8rem; margin: 0 0 10px; }
+h2 { font-size: 1.1rem; margin: 0 0 14px; }
+h3 { font-size: 1rem; overflow-wrap: anywhere; }
+p { line-height: 1.6; }
+.summary, .muted { color: #587078; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+section, aside { background: #fff; border: 1px solid #d5e1dc; border-radius: 12px; padding: 20px; margin: 18px 0; }
+.graph-section { min-width: 0; padding: 0; overflow: hidden; }
+.graph-section > p { margin: 0; padding: 16px 20px; border-bottom: 1px solid #d5e1dc; }
+.graph-scroll { overflow: auto; max-height: 72vh; background-image: radial-gradient(#dbe5e1 .7px, transparent .7px); background-size: 18px 18px; }
+.graph-stage { position: relative; }
+.graph-lines { position: absolute; inset: 0; pointer-events: none; }
+.graph-edge { fill: none; stroke-width: 2; opacity: .7; }
+.graph-edge.supports { stroke: #167665; }
+.graph-edge.refutes { stroke: #b34a49; stroke-dasharray: 7 4; }
+.graph-edge.uncertain { stroke: #8a6a20; stroke-dasharray: 2 4; }
+.graph-edge.selected { stroke-width: 4; opacity: 1; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #256da7; outline-offset: 3px; }
+.graph-node { position: absolute; z-index: 2; transform: translate(-50%, -50%); width: 196px; height: 76px; padding: 10px 12px; background: #fff; border: 1px solid #8ba9a0; border-radius: 10px; color: #203b46; box-shadow: 0 3px 8px #173d2910; }
+.graph-node strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; font-size: .88rem; }
+.graph-node span { display: block; color: #587078; font-size: .72rem; margin-top: 5px; }
+.graph-node.center { background: #e1f1ee; border: 2px solid #12695c; }
+.graph-node[aria-pressed="true"] { box-shadow: 0 0 0 3px #2d76ac55; }
+.edge-label { position: absolute; z-index: 3; transform: translate(-50%, -50%); max-width: 205px; padding: 3px 7px; border: 1px solid #d5e1dc; border-radius: 6px; background: #fffef9; color: #3e5f56; font-size: .65rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edge-label.refutes { color: #a13c3c; }
+.edge-label.uncertain { color: #8a6a20; }
+.edge-label[aria-pressed="true"] { outline: 2px solid #256da7; }
+aside { position: sticky; top: 18px; max-height: 80vh; overflow: auto; }
+#detail-panel { overflow-wrap: anywhere; }
+dl { margin: 10px 0; }
+dt { font-size: .78rem; color: #587078; margin-top: 10px; }
+dd { margin: 3px 0 0; line-height: 1.5; white-space: pre-wrap; }
+.text-button { color: #12695c; background: transparent; border: 0; padding: 3px 0; text-align: left; text-decoration: underline; }
+.detail-relation { display: block; width: 100%; margin: 7px 0; line-height: 1.5; }
+.table-scroll { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th, td { border-bottom: 1px solid #e5ebe8; padding: 12px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { color: #587078; }
+td ul { margin: 0; padding-left: 18px; }
+blockquote { margin: 8px 0 12px; border-left: 3px solid #d5e1dc; padding-left: 10px; white-space: pre-wrap; }
+code { font-size: .82rem; overflow-wrap: anywhere; }
+@media (max-width: 950px) { body { padding: 16px; } .workspace { grid-template-columns: 1fr; gap: 0; } aside { position: static; max-height: none; margin-top: 0; } }
+</style>
+</head>
+<body>
+<header>
+<h1>实体关系证据图</h1>
+<p>__QUERY_DESCRIPTION__</p>
+<p class="summary">__SUMMARY__</p>
+</header>
+<main>
+<div class="workspace">
+<section class="graph-section" aria-label="关系图">
+<p role="status">__STATUS__</p>
+<div class="graph-scroll">__GRAPH_MARKUP__</div>
+</section>
+<aside><h2>实体与关系详情</h2><div id="detail-panel" aria-live="polite"><p>__STATUS__</p></div></aside>
+</div>
+<section><h2>关系与证据</h2><div class="table-scroll"><table>
+<thead><tr><th>关系方向</th><th>关系、立场与置信度</th><th>来源版本与原文</th></tr></thead>
+<tbody>__CLAIM_ROWS__</tbody></table></div></section>
+<section><h2>来源</h2><div class="table-scroll"><table>
+<thead><tr><th>来源 ID</th><th>版本</th><th>定位</th><th>元数据</th></tr></thead>
+<tbody>__SOURCE_ROWS__</tbody></table></div></section>
+__DIAGNOSTICS__
+</main>
+<footer><p class="muted">仅用于知识整理，不构成诊断或治疗建议。</p></footer>
+<script id="graph-data" type="application/json">__GRAPH_DATA__</script>
+<script>
+"use strict";
+const graph = JSON.parse(document.getElementById("graph-data").textContent);
+const nodes = new Map(graph.nodes.map(node => [node.id, node]));
+const edges = new Map(graph.edges.map(edge => [edge.id, edge]));
+const sourceAnchors = new Map(graph.sources.map((source, index) => [
+  JSON.stringify([source.id, source.version]), `source_${index + 1}`
+]));
+const panel = document.getElementById("detail-panel");
+function element(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+function field(list, label, value) {
+  list.append(element("dt", label), element("dd", String(value)));
+}
+function select(kind, id) {
+  document.querySelectorAll("[data-node-id]").forEach(button => {
+    button.setAttribute("aria-pressed", String(kind === "node" && button.dataset.nodeId === id));
+  });
+  document.querySelectorAll("[data-edge-id]").forEach(button => {
+    button.setAttribute("aria-pressed", String(kind === "edge" && button.dataset.edgeId === id));
+  });
+  document.querySelectorAll("[data-edge-path]").forEach(path => {
+    path.classList.toggle("selected", kind === "edge" && path.dataset.edgePath === id);
+  });
+  panel.replaceChildren();
+}
+function showEdge(id) {
+  const edge = edges.get(id);
+  if (!edge) return;
+  select("edge", id);
+  const subject = nodes.get(edge.subject_id);
+  const object = nodes.get(edge.object_id);
+  panel.append(element("h3", `${subject ? subject.label : edge.subject_id} → ${object ? object.label : edge.object_id}`));
+  const details = element("dl");
+  field(details, "关系 ID", edge.id);
+  field(details, "方向", `${edge.subject_id} → ${edge.object_id}`);
+  field(details, "关系", edge.predicate);
+  field(details, "立场", edge.polarity);
+  field(details, "置信度", edge.confidence);
+  panel.append(details);
+  edge.provenance.forEach(reference => {
+    panel.append(element("h3", "证据来源"));
+    const sourceDetails = element("dl");
+    field(sourceDetails, "来源 ID", reference.source_id);
+    field(sourceDetails, "版本", reference.source_version === null ? "版本未确定" : reference.source_version);
+    field(sourceDetails, "定位", reference.locator || "定位未提供");
+    field(sourceDetails, "字符范围", `[${reference.start}, ${reference.end})`);
+    field(sourceDetails, "来源解析", reference.resolution);
+    Object.entries(reference.metadata).sort().forEach(([key, value]) => field(sourceDetails, key, value));
+    panel.append(sourceDetails, element("blockquote", reference.text));
+    const anchor = sourceAnchors.get(JSON.stringify([reference.source_id, reference.source_version]));
+    if (anchor) {
+      const link = element("a", "查看来源版本");
+      link.href = `#${anchor}`;
+      panel.append(link);
+    }
+  });
+}
+function showNode(id) {
+  const node = nodes.get(id);
+  if (!node) return;
+  select("node", id);
+  panel.append(element("h3", node.label));
+  const details = element("dl");
+  field(details, "实体 ID", node.id);
+  field(details, "类型", node.kind);
+  field(details, "深度", node.depth);
+  if (node.aliases.length) field(details, "别名", node.aliases.join("、"));
+  panel.append(details);
+  const related = graph.edges.filter(edge => edge.subject_id === id || edge.object_id === id);
+  if (!related.length) panel.append(element("p", "当前范围内没有关系。"));
+  related.forEach(edge => {
+    const outgoing = edge.subject_id === id;
+    const other = nodes.get(outgoing ? edge.object_id : edge.subject_id);
+    const direction = outgoing ? "出向 →" : "入向 ←";
+    const label = `${direction} ${edge.predicate} · ${other ? other.label : ""} · ${edge.polarity}`;
+    const button = element("button", label, "text-button detail-relation");
+    button.type = "button";
+    button.addEventListener("click", () => showEdge(edge.id));
+    panel.append(button);
+  });
+}
+document.querySelectorAll("[data-node-id]").forEach(button => {
+  button.addEventListener("click", () => showNode(button.dataset.nodeId));
+});
+document.querySelectorAll("[data-edge-id]").forEach(button => {
+  button.addEventListener("click", () => showEdge(button.dataset.edgeId));
+});
+if (graph.matched_entity_ids.length) showNode(graph.matched_entity_ids[0]);
+else if (graph.nodes.length) showNode(graph.nodes[0].id);
+</script>
+</body>
+</html>
+"""

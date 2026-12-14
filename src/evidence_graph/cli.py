@@ -1,4 +1,4 @@
-"""JSONL command line interface for evidence graph ingestion."""
+"""Command-line ingestion, relationship exploration, and evidence graph exports."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 from collections.abc import Iterator
+from pathlib import Path
 
 from evidence_graph.ingest import IngestionLimits, ingest_records
 
@@ -47,30 +48,75 @@ def _read_jsonl(stream: Iterator[str]) -> Iterator[dict[str, object]]:
             yield {"_invalid_line": line_number, "_error": "JSONL value must be an object"}
 
 
-def main() -> int:
-    parser = _ChineseArgumentParser(
-        description="导入受限且带版本信息的临床证据 JSONL 文件。"
-    )
-    parser.add_argument("input", nargs="?", default="-", help="JSONL 文件路径；使用 - 从标准输入读取")
+def add_arguments(parser: argparse.ArgumentParser) -> None:
+    """Share evidence graph arguments between both installed CLI entry points."""
+    parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--entity", help="按实体 ID、名称或别名展开关系；省略输入文件时查询内置医学图谱")
+    parser.add_argument("--depth", type=int, choices=(1, 2), default=1, help="关系展开层数（默认：1）")
+    parser.add_argument("--format", choices=("json", "html", "mermaid"), default="json", help="导出格式（默认：json）")
+    parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
     parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
     parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
     parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
-    args = parser.parse_args()
+
+
+def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Execute a parsed evidence graph command without changing stdout contracts."""
+    from evidence_graph.relationships import (
+        expand_relationships,
+        render_html,
+        render_json,
+        render_mermaid,
+    )
+
+    if args.input is not None and args.input_option is not None:
+        parser.error("输入路径只能通过位置参数或 --input 指定一次")
     if min(args.max_records, args.max_record_bytes, args.max_text_chars) <= 0:
         parser.error("所有限制值都必须为正数")
-    if args.input == "-":
-        records = _read_jsonl(iter(sys.stdin))
-        graph = ingest_records(records, IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars))
-        print(graph.stable_json())
-        return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+    if args.entity is not None and not args.entity.strip():
+        parser.error("实体名称或 ID 不能为空")
+
+    input_path = args.input_option if args.input_option is not None else args.input
+    limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
     try:
-        with open(args.input, encoding="utf-8") as stream:
-            graph = ingest_records(_read_jsonl(iter(stream)), IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars))
-    except OSError as error:
+        if input_path is None and args.entity is not None:
+            from medgraph_agent.evidence_graph import build_builtin_graph
+
+            graph = build_builtin_graph()
+        elif input_path in (None, "-"):
+            graph = ingest_records(_read_jsonl(iter(sys.stdin)), limits)
+        else:
+            with open(input_path, encoding="utf-8") as stream:
+                graph = ingest_records(_read_jsonl(iter(stream)), limits)
+
+        result = expand_relationships(graph, args.entity, args.depth) if args.entity is not None else graph
+        status = getattr(result, "status", "ok")
+        if status == "no_match":
+            print(f"未找到匹配实体：{args.entity}。", file=sys.stderr)
+        elif status == "no_relationships":
+            print(f"实体“{args.entity}”在 {args.depth} 层范围内没有关系。", file=sys.stderr)
+
+        render = {"json": render_json, "html": render_html, "mermaid": render_mermaid}[args.format]
+        content = render(result)
+        if args.output is not None:
+            args.output.write_text(content, encoding="utf-8")
+        else:
+            print(content, end="" if content.endswith("\n") else "\n")
+    except (OSError, UnicodeError, ValueError) as error:
         print(f"evidence-graph: {error}", file=sys.stderr)
         return 2
-    print(graph.stable_json())
     return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _ChineseArgumentParser(
+        prog="evidence-graph",
+        description="导入临床证据 JSONL，按实体展开 1–2 层关系并导出带来源的证据图。",
+    )
+    add_arguments(parser)
+    args = parser.parse_args(argv)
+    return run_command(args, parser)
 
 
 if __name__ == "__main__":

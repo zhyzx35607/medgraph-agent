@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+USAGE_NOTICE = "仅用于知识整理，不构成诊断或治疗建议。"
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -13,6 +15,7 @@ class StrictModel(BaseModel):
 
 class ProvenanceSpan(StrictModel):
     source_id: str = Field(min_length=1)
+    source_version: str | None = Field(default=None, min_length=1)
     start: int = Field(ge=0)
     end: int = Field(gt=0)
     text: str
@@ -53,6 +56,7 @@ class Diagnostic(StrictModel):
 
 class EvidenceGraph(StrictModel):
     schema_version: Literal["1"] = "1"
+    disclaimer: str = USAGE_NOTICE
     sources: tuple[EvidenceSource, ...] = ()
     entities: tuple[Entity, ...] = ()
     claims: tuple[Claim, ...] = ()

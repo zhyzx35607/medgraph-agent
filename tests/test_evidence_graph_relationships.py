@@ -1,0 +1,361 @@
+"""Exercise bounded relationship expansion and portable graph exports."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pytest
+
+from evidence_graph.ingest import ingest_records
+from evidence_graph.models import Entity, EvidenceGraph
+from evidence_graph.relationships import (
+    expand_relationships,
+    render_html,
+    render_json,
+    render_mermaid,
+)
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+
+
+class _GraphHTML(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.graph_json = []
+        self.scripts = []
+        self.node_ids = set()
+        self.edge_ids = set()
+        self.element_ids = set()
+        self.tags = []
+        self.external_scripts = []
+        self.visible_text = []
+        self._script = None
+        self._is_graph_data = False
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        self.tags.append(tag)
+        self.element_ids.add(attributes.get("id"))
+        if tag == "button" and "data-node-id" in attributes:
+            self.node_ids.add(attributes["data-node-id"])
+        if tag == "button" and "data-edge-id" in attributes:
+            self.edge_ids.add(attributes["data-edge-id"])
+        if tag == "script":
+            self._script = []
+            self._is_graph_data = attributes.get("id") == "graph-data"
+            if self._is_graph_data:
+                assert attributes.get("type") == "application/json"
+            if attributes.get("src"):
+                self.external_scripts.append(attributes["src"])
+
+    def handle_data(self, data):
+        if self._script is None:
+            self.visible_text.append(data)
+        else:
+            self._script.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._script is not None:
+            content = "".join(self._script)
+            if self._is_graph_data:
+                self.graph_json.append(content)
+            else:
+                self.scripts.append(content)
+            self._script = None
+
+
+def _record(source_id, version, subject, obj, quote, *, polarity="supports", confidence=0.7):
+    prefix = "背景文字。"
+    return {
+        "source_id": source_id,
+        "source_version": version,
+        "locator": f"documents/{source_id}-{version}.md#results",
+        "metadata": {"title": f"合成研究 {source_id} {version}"},
+        "text": prefix + quote + "附录略。",
+        "start": len(prefix),
+        "end": len(prefix) + len(quote),
+        "subject": subject,
+        "predicate": "关联",
+        "object": obj,
+        "polarity": polarity,
+        "confidence": confidence,
+    }
+
+
+@pytest.fixture
+def evidence_records():
+    return [
+        _record("paper-a", "v1", "药物甲", "症状乙", "药物甲与症状乙的关联得到支持。", confidence=0.75),
+        _record("paper-a", "v2", "药物甲", "症状乙", "药物甲与症状乙的关联未得到支持。",
+                polarity="refutes", confidence=0.9),
+        _record("paper-b", "v1", "暴露丙", "药物甲", "暴露丙与药物甲有关联。"),
+        _record("paper-c", "v1", "症状乙", "结局丁", "症状乙与结局丁的关联尚不确定。", polarity="uncertain"),
+        _record("paper-d", "v1", "结局丁", "远端戊", "结局丁与远端戊有关联。"),
+        _record("paper-e", "v1", "独立己", "独立庚", "独立己与独立庚有关联。"),
+    ]
+
+
+@pytest.fixture
+def graph(evidence_records):
+    return ingest_records(evidence_records)
+
+
+def _run_cli(*arguments, input_text="", module="evidence_graph.cli"):
+    environment = os.environ.copy()
+    import_paths = [str(REPOSITORY / "src"), str(REPOSITORY)]
+    if environment.get("PYTHONPATH"):
+        import_paths.append(environment["PYTHONPATH"])
+    environment["PYTHONPATH"] = os.pathsep.join(import_paths)
+    return subprocess.run(
+        [sys.executable, "-m", module, *map(str, arguments)],
+        input=input_text,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=REPOSITORY,
+        env=environment,
+        timeout=30,
+        check=False,
+    )
+
+
+def _jsonl(records):
+    return "\n".join(json.dumps(record, ensure_ascii=False) for record in records) + "\n"
+
+
+def test_expansion_traverses_both_directions_and_preserves_directed_claims(graph):
+    before = graph.stable_json()
+    one = expand_relationships(graph, "  药物甲  ", depth=1)
+    two = expand_relationships(graph, "药物甲", depth=2)
+
+    assert one.status == "ok"
+    assert {node.label: node.depth for node in one.nodes} == {"药物甲": 0, "症状乙": 1, "暴露丙": 1}
+    assert {node.id for node in one.nodes if node.is_center} == set(one.matched_entity_ids)
+    labels = {node.id: node.label for node in one.nodes}
+    assert {
+        (labels[edge.subject_id], labels[edge.object_id], edge.polarity)
+        for edge in one.edges
+    } == {
+        ("药物甲", "症状乙", "supports"),
+        ("药物甲", "症状乙", "refutes"),
+        ("暴露丙", "药物甲", "supports"),
+    }
+    assert {node.label: node.depth for node in two.nodes} == {
+        "药物甲": 0, "症状乙": 1, "暴露丙": 1, "结局丁": 2,
+    }
+    assert len(two.edges) == 4
+    by_id = expand_relationships(graph, one.matched_entity_ids[0], 1)
+    assert by_id.nodes == one.nodes
+    assert by_id.edges == one.edges
+    assert by_id.matched_entity_ids == one.matched_entity_ids
+    assert graph.stable_json() == before
+
+
+def test_json_export_resolves_each_source_version_locator_and_exact_quote(graph, evidence_records):
+    view = expand_relationships(graph, "药物甲", 2)
+    exported = json.loads(render_json(view))
+    assert exported["query"] == "药物甲"
+    assert exported["depth"] == 2
+    assert exported["status"] == "ok"
+    assert len(exported["nodes"]) == 4
+
+    spans = [
+        (edge, span)
+        for edge in exported["edges"]
+        for span in edge["provenance"]
+        if span["source_id"] == "paper-a"
+    ]
+    assert {span["source_version"] for _, span in spans} == {"v1", "v2"}
+    records = {record["source_version"]: record for record in evidence_records if record["source_id"] == "paper-a"}
+    for edge, span in spans:
+        original = records[span["source_version"]]
+        assert span["resolution"] == "resolved"
+        assert span["locator"] == original["locator"]
+        assert span["metadata"] == original["metadata"]
+        assert (span["start"], span["end"]) == (original["start"], original["end"])
+        assert span["text"] == original["text"][span["start"]:span["end"]]
+        assert edge["confidence"] == original["confidence"]
+        assert edge["polarity"] == original["polarity"]
+    assert render_json(view) == render_json(expand_relationships(graph, "药物甲", 2))
+
+
+def test_legacy_provenance_resolves_unique_source_and_retains_version_ambiguity(graph):
+    legacy_data = graph.model_dump()
+    for claim in legacy_data["claims"]:
+        for span in claim["provenance"]:
+            span.pop("source_version")
+    legacy = EvidenceGraph.model_validate(legacy_data)
+    view = expand_relationships(legacy, "药物甲")
+    references = [span for edge in view.edges for span in edge.provenance]
+
+    ambiguous = [span for span in references if span.source_id == "paper-a"]
+    assert len(ambiguous) == 2
+    assert all(span.resolution == "ambiguous" for span in ambiguous)
+    assert all(span.source_version is None and span.locator == "" and span.metadata == {} for span in ambiguous)
+    assert {span.text for span in ambiguous} == {
+        span.text for claim in graph.claims for span in claim.provenance if span.source_id == "paper-a"
+    }
+    unique = next(span for span in references if span.source_id == "paper-b")
+    original = next(source for source in graph.sources if source.id == "paper-b")
+    assert unique.resolution == "resolved"
+    assert unique.source_version == original.version
+    assert unique.locator == original.locator
+    assert unique.metadata == original.metadata
+    assert {(source.id, source.version) for source in view.sources} == {
+        ("paper-a", "v1"), ("paper-a", "v2"), ("paper-b", "v1"),
+    }
+
+
+def test_explicit_missing_source_version_preserves_quote_and_reports_missing(graph):
+    incomplete = graph.model_copy(update={
+        "sources": tuple(source for source in graph.sources if (source.id, source.version) != ("paper-a", "v2")),
+    })
+    view = expand_relationships(incomplete, "药物甲")
+    reference = next(
+        span for edge in view.edges for span in edge.provenance
+        if span.source_id == "paper-a" and span.source_version == "v2"
+    )
+    assert reference.resolution == "missing"
+    assert reference.locator == ""
+    assert reference.metadata == {}
+    assert reference.text == "药物甲与症状乙的关联未得到支持。"
+
+
+def test_no_match_and_isolated_entity_have_distinct_empty_states(graph):
+    missing = expand_relationships(graph, "没有这个实体", 2)
+    assert missing.status == "no_match"
+    assert not missing.matched_entity_ids
+    assert not missing.nodes
+    assert not missing.edges
+
+    isolated = EvidenceGraph(entities=(Entity(
+        id="isolated", kind="concept", label="孤立实体", normalized_label="孤立实体",
+    ),))
+    result = expand_relationships(isolated, "isolated")
+    assert result.status == "no_relationships"
+    assert [node.id for node in result.nodes] == ["isolated"]
+    assert not result.edges
+
+
+@pytest.mark.parametrize("depth", [0, 3])
+def test_expansion_rejects_unsupported_depth(graph, depth):
+    with pytest.raises(ValueError):
+        expand_relationships(graph, "药物甲", depth)
+
+
+def test_cli_jsonl_stdin_preserves_existing_ingestion_and_reports_invalid_records(evidence_records):
+    valid = _run_cli("-", input_text=_jsonl(evidence_records))
+    assert valid.returncode == 0, valid.stderr
+    payload = json.loads(valid.stdout)
+    assert len(payload["claims"]) == len(evidence_records)
+    assert len(payload["entities"]) == 7
+    assert len(payload["sources"]) == 6
+
+    invalid = _run_cli("-", input_text=_jsonl(evidence_records[:1]) + "{broken json\n")
+    assert invalid.returncode == 1
+    payload = json.loads(invalid.stdout)
+    assert len(payload["claims"]) == 1
+    assert any(item["severity"] == "error" for item in payload["diagnostics"])
+
+
+def test_cli_file_query_writes_json_and_mermaid_with_matching_direction(tmp_path, evidence_records):
+    source = tmp_path / "证据.jsonl"
+    source.write_text(_jsonl(evidence_records), encoding="utf-8")
+    output = tmp_path / "关系图.json"
+    result = _run_cli(source, "--entity", "药物甲", "--depth", "2", "--format", "json", "--output", output)
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert {node["label"] for node in payload["nodes"]} == {"药物甲", "症状乙", "暴露丙", "结局丁"}
+    assert len(payload["edges"]) == 4
+    expected = expand_relationships(ingest_records(evidence_records), "药物甲", 2)
+    assert payload == json.loads(render_json(expected))
+
+    mermaid = tmp_path / "关系图.mmd"
+    result = _run_cli("--input", source, "--entity", "药物甲", "--depth", "2",
+                      "--format", "mermaid", "--output", mermaid)
+    assert result.returncode == 0, result.stderr
+    assert mermaid.read_text(encoding="utf-8").strip() == render_mermaid(expected).strip()
+    assert "-->" in mermaid.read_text(encoding="utf-8")
+
+
+def test_cli_html_export_embeds_matching_graph_click_handlers_and_source_details(tmp_path, evidence_records):
+    source = tmp_path / "evidence.jsonl"
+    source.write_text(_jsonl(evidence_records), encoding="utf-8")
+    output = tmp_path / "关系图.html"
+    result = _run_cli("-i", source, "--entity", "药物甲", "--depth", "2", "--format", "html", "-o", output)
+    assert result.returncode == 0, result.stderr
+    parsed = _GraphHTML()
+    parsed.feed(output.read_text(encoding="utf-8"))
+    assert len(parsed.graph_json) == 1
+    embedded = json.loads(parsed.graph_json[0])
+    expected = json.loads(render_json(expand_relationships(ingest_records(evidence_records), "药物甲", 2)))
+    assert embedded == expected
+    assert parsed.node_ids == {node["id"] for node in embedded["nodes"]}
+    assert parsed.edge_ids == {edge["id"] for edge in embedded["edges"]}
+    assert "detail-panel" in parsed.element_ids
+    assert not parsed.external_scripts
+    script = "\n".join(parsed.scripts)
+    assert "[data-node-id]" in script
+    assert "[data-edge-id]" in script
+    assert re.search(r"addEventListener\(\s*['\"]click['\"]", script)
+    assert "detail-panel" in script
+    assert "textContent" in script
+    visible_text = "".join(parsed.visible_text)
+    for original in evidence_records[:2]:
+        assert original["locator"] in visible_text
+        assert original["source_version"] in visible_text
+        assert original["text"][original["start"]:original["end"]] in visible_text
+
+
+def test_html_preserves_untrusted_labels_and_quotes_without_creating_elements():
+    label = "</script><script>alert('entity')</script>"
+    quote = "</script><img src=x onerror=alert('quote')>"
+    graph = ingest_records([_record("untrusted", "v1", label, "目标", quote)])
+    view = expand_relationships(graph, "目标")
+    parsed = _GraphHTML()
+    parsed.feed(render_html(view))
+    assert parsed.tags.count("script") == 2
+    assert "img" not in parsed.tags
+    embedded = json.loads(parsed.graph_json[0])
+    assert label in {node["label"] for node in embedded["nodes"]}
+    assert embedded["edges"][0]["provenance"][0]["text"] == quote
+
+
+def test_cli_no_result_keeps_json_machine_readable_and_errors_are_nonzero(tmp_path, evidence_records):
+    source = tmp_path / "evidence.jsonl"
+    source.write_text(_jsonl(evidence_records), encoding="utf-8")
+    empty = _run_cli(source, "--entity", "没有这个实体", "--format", "json")
+    assert empty.returncode == 0, empty.stderr
+    payload = json.loads(empty.stdout)
+    assert payload["status"] == "no_match"
+    assert payload["nodes"] == payload["edges"] == []
+    assert empty.stderr.strip()
+
+    html_empty = _run_cli(source, "--entity", "没有这个实体", "--format", "html")
+    assert html_empty.returncode == 0, html_empty.stderr
+    assert "未找到匹配的实体" in html_empty.stdout
+
+    invalid_depth = _run_cli(source, "--entity", "药物甲", "--depth", "3")
+    assert invalid_depth.returncode == 2
+    assert invalid_depth.stderr.strip()
+    missing_file = _run_cli(tmp_path / "missing.jsonl")
+    assert missing_file.returncode == 2
+    assert missing_file.stderr.strip()
+
+
+def test_medgraph_cli_queries_existing_medical_knowledge_without_jsonl_input():
+    result = _run_cli("evidence-graph", "--entity", "HP:0007906", "--depth", "1", "--format", "json",
+                      module="medgraph_agent.cli")
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "ok"
+    assert payload["matched_entity_ids"]
+    assert payload["nodes"]
+    assert payload["edges"]
+    assert all(span["source_version"] and span["locator"] for edge in payload["edges"] for span in edge["provenance"])

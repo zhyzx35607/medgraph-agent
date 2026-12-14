@@ -160,6 +160,9 @@ def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from evidence_graph.cli import add_arguments as add_evidence_graph_arguments
+    from evidence_graph.cli import run_command as run_evidence_graph_command
+
     if hasattr(sys.stdout, "reconfigure"):
         try:
             sys.stdout.reconfigure(encoding="utf-8")
@@ -170,6 +173,9 @@ def main(argv: list[str] | None = None) -> int:
         description="MedGraph-Agent：可解释表型知识图谱与信息增益问诊命令行工具",
     )
     sub = parser.add_subparsers(dest="command", required=True, parser_class=_ChineseArgumentParser)
+
+    evidence_p = sub.add_parser("evidence-graph", help="查询内置医学实体或导入 JSONL，展开并导出带来源的关系图")
+    add_evidence_graph_arguments(evidence_p)
 
     serve_p = sub.add_parser("serve", help="启动 FastAPI 服务和 Web 推理工作台")
     serve_p.add_argument("--host", default="127.0.0.1", help="绑定地址（默认：127.0.0.1）")
@@ -295,6 +301,9 @@ def main(argv: list[str] | None = None) -> int:
     summary_export.add_argument("--output", type=Path, help="将资料包写入文件（默认输出到终端）")
 
     args = parser.parse_args(argv)
+
+    if args.command == "evidence-graph":
+        return run_evidence_graph_command(args, evidence_p)
 
     if args.command == "visit-questions":
         try:

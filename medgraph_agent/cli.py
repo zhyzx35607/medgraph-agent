@@ -10,6 +10,9 @@ from pathlib import Path
 import uvicorn
 
 from medgraph_agent.benchmark import evaluate, evaluate_live, render_offline_markdown
+from medgraph_agent.evidence_table import compare_directory as compare_evidence_directory
+from medgraph_agent.evidence_table import to_csv as evidence_table_to_csv
+from medgraph_agent.evidence_table import to_pico_markdown
 from medgraph_agent.family_history import (
     FAMILY_SIDES,
     FamilyHistoryStore,
@@ -251,6 +254,13 @@ def main(argv: list[str] | None = None) -> int:
     guideline_p.add_argument("--filter-topic", help="只显示此主题对应的记录")
     guideline_p.add_argument("--filter-guideline", help="只显示此指南文件对应的记录")
 
+    evidence_table_p = sub.add_parser("evidence-table", help="按来源文献整理 PICO 证据对照表")
+    evidence_table_sub = evidence_table_p.add_subparsers(dest="evidence_table_action", required=True)
+    evidence_compare_p = evidence_table_sub.add_parser("compare", help="比较目录中的文献并保留原文引用")
+    evidence_compare_p.add_argument("directory", type=Path, help="包含 TXT 或 Markdown 文献的目录")
+    evidence_compare_p.add_argument("--format", choices=("markdown", "csv"), default="markdown", help="导出格式")
+    evidence_compare_p.add_argument("--output", type=Path, help="将对照表写入指定文件（默认输出到终端）")
+
     visit_p = sub.add_parser("visit-questions", help="创建并导出带来源引用的就诊问题清单")
     visit_sub = visit_p.add_subparsers(dest="visit_action", required=True)
 
@@ -459,6 +469,20 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(rendered)
         except (OSError, UnicodeError, TypeError, ValueError) as exc:
             print(f"medgraph guideline-compare: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "evidence-table":
+        try:
+            table = compare_evidence_directory(args.directory)
+            render = evidence_table_to_csv if args.format == "csv" else to_pico_markdown
+            rendered = render(table)
+            if args.output:
+                args.output.write_text(rendered, encoding="utf-8", newline="")
+            else:
+                sys.stdout.write(rendered)
+        except (OSError, UnicodeError, TypeError, ValueError) as exc:
+            print(f"medgraph evidence-table: {exc}", file=sys.stderr)
             return 2
         return 0
 

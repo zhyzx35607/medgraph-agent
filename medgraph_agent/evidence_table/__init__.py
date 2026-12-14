@@ -10,6 +10,7 @@ from medgraph_agent.evidence_table.core import (
     extract_papers,
     to_csv,
     to_markdown,
+    to_pico_markdown,
 )
 
 __all__ = [
@@ -22,4 +23,5 @@ __all__ = [
     "extract_papers",
     "to_csv",
     "to_markdown",
+    "to_pico_markdown",
 ]

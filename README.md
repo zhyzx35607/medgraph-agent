@@ -100,6 +100,26 @@ medgraph timeline docs/sample-treatment-note.txt
 medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.csv
 ```
 
+### PICO 证据对照表
+
+在仓库根目录运行命令，可对 `examples/pico-evidence` 中的文献样例生成 PICO 对照表：
+
+```bash
+medgraph evidence-table compare examples/pico-evidence --output /tmp/pico-evidence-table.md
+```
+
+也可通过 Python 模块入口运行同一命令：
+
+```bash
+python -m medgraph_agent.cli evidence-table compare examples/pico-evidence --output /tmp/pico-evidence-table.md
+```
+
+表格按来源文献整理人群、干预、对照和结局等信息；提取内容保留对应来源和原文，便于回到样例核对。来源未报告的项目标记为“未报告”，不会根据上下文补猜。自动整理结果仅用于文献比较，使用前请核对原文，不构成诊断或治疗建议。样例目录 `examples/pico-evidence/` 包含完整字段、缺少对照和多个缺项的文献文本。可运行冒烟脚本验证该命令：
+
+```bash
+python scripts/smoke_pico_evidence.py
+```
+
 ## 医学证据图谱
 
 图谱用于整理医学实体、关系和证据来源。可以查询仓库内置的医学目录，也可以导入已整理为 JSONL 的论文或指南摘要关系记录。示例资料全部为脱敏、虚构的教学材料，仅用于知识整理和软件验证，不构成诊断、处方或医疗建议。
@@ -380,7 +400,6 @@ node scripts/smoke_medication_list.mjs
 medgraph demo --case acute_glaucoma --json
 medgraph validate-kg
 medgraph benchmark --suite clinical_300
-python -m medgraph_agent.evidence_table compare examples/evidence-papers --output /tmp/evidence-table.md
 ```
 
 通过 `medgraph --help` 和 `medgraph serve --help` 查看帮助。服务端 API 文档在启动后访问 <http://127.0.0.1:8000/docs>。

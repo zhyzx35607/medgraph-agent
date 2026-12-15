@@ -145,8 +145,6 @@ async function clickSelector(devtools, sessionId, selector) {
   let lastHit = null;
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const point = await devtools.evaluate(`(async () => {
-      const element = document.querySelector(${JSON.stringify(selector)});
-      if (!element) return null;
       let previousScroll = window.scrollY;
       let stableScrollFrames = 0;
       for (let frame = 0; frame < 180 && stableScrollFrames < 3; frame += 1) {
@@ -154,12 +152,16 @@ async function clickSelector(devtools, sessionId, selector) {
         stableScrollFrames = Math.abs(window.scrollY - previousScroll) < 0.5 ? stableScrollFrames + 1 : 0;
         previousScroll = window.scrollY;
       }
+      const element = document.querySelector(${JSON.stringify(selector)});
+      if (!element) return null;
       element.scrollIntoView({ block: 'center', behavior: 'instant' });
       let previous = null;
       let stableFrames = 0;
       for (let frame = 0; frame < 180; frame += 1) {
         await new Promise(requestAnimationFrame);
-        const rect = element.getBoundingClientRect();
+        const currentElement = document.querySelector(${JSON.stringify(selector)});
+        if (!currentElement) return null;
+        const rect = currentElement.getBoundingClientRect();
         const current = [rect.x, rect.y, rect.width, rect.height, window.scrollX, window.scrollY];
         stableFrames = previous && current.every((value, index) => Math.abs(value - previous[index]) < 0.5)
           ? stableFrames + 1 : 0;
@@ -169,7 +171,7 @@ async function clickSelector(devtools, sessionId, selector) {
         const y = rect.y + rect.height / 2;
         if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) continue;
         const hit = document.elementFromPoint(x, y);
-        if (hit && (hit === element || element.contains(hit))) return { x, y };
+        if (hit && (hit === currentElement || currentElement.contains(hit))) return { x, y };
       }
       return { diagnostic: true, rect: previous && { x: previous[0], y: previous[1], width: previous[2], height: previous[3] }, scroll: { x: window.scrollX, y: window.scrollY }, viewport: { width: innerWidth, height: innerHeight } };
     })()`, sessionId);

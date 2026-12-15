@@ -281,7 +281,7 @@ try {
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
     `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(temporary, "chrome-profile")}`, "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
+  ], { env: { ...process.env, HOME: temporary, XDG_CONFIG_HOME: join(temporary, "config") }, stdio: ["ignore", "ignore", "pipe"] });
   chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
   let version;
   const chromeDeadline = Date.now() + 45000;

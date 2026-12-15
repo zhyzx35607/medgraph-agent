@@ -2,7 +2,7 @@
 
 // 在真实 Chromium 中验证患者就诊资料包的选择、预览、来源详情和打印。
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, access, readFile } from "node:fs/promises";
+import { mkdtemp, rm, access, readFile, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
@@ -144,6 +144,7 @@ const debugUrl = `http://127.0.0.1:${debugPort}`;
 let app;
 let chrome;
 let devtools;
+let chromeTempDirectory;
 let appStderr = "";
 const pageIdsToClose = [];
 
@@ -221,12 +222,20 @@ try {
   }
 
   const chromeBinary = await findChrome();
+  chromeTempDirectory = await mkdtemp(join("/tmp", "mg-"));
+  const chromeTempAlias = join(chromeTempDirectory, "tmp");
+  await symlink(temporary, chromeTempAlias, "dir");
   let chromeStderr = "";
   chrome = spawn(chromeBinary, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--disable-popup-blocking", "--no-first-run", "--no-default-browser-check",
     `--remote-debugging-port=${debugPort}`, `--user-data-dir=${join(temporary, "chrome-profile")}`, "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
+  ], { env: {
+    ...process.env,
+    HOME: temporary,
+    XDG_CONFIG_HOME: join(temporary, "config"),
+    TMPDIR: chromeTempAlias,
+  }, stdio: ["ignore", "ignore", "pipe"] });
   chrome.stderr.setEncoding("utf8").on("data", (chunk) => { chromeStderr = `${chromeStderr}${chunk}`.slice(-4000); });
   let version;
   const chromeDeadline = Date.now() + 45000;
@@ -333,5 +342,6 @@ try {
   }
   await stop(chrome);
   await stop(app);
+  if (chromeTempDirectory) await rm(chromeTempDirectory, { recursive: true, force: true });
   await rm(temporary, { recursive: true, force: true });
 }

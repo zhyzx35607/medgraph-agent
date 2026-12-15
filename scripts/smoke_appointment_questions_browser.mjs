@@ -437,6 +437,7 @@ try {
     const card = document.querySelector('#visitQuestionItems [data-question-id="${secondId}"]');
     card.querySelector('[data-question-answer]').value = ${JSON.stringify(secondAnswer)};
     card.querySelector('[data-question-answer]').dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('#visitQuestionStatus').textContent = '';
   })()`, pageSession);
   await clickSelector(devtools, pageSession, `#visitQuestionItems [data-question-id="${secondId}"] [data-question-answer-form] button[type='submit']`);
   await devtools.waitFor(

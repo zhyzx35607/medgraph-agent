@@ -166,6 +166,12 @@ medgraph evidence-ris \
 
 多选时可重复指定 `--select`。示例 ID 对应仓库内置教学材料。检索和导出在本机使用这些离线材料完成，不需要外部模型密钥或实时文献数据库。导入文献管理器前请核对原始来源；目录未提供 URL、DOI 等字段时，导出文件会省略这些字段。
 
+可运行所选循证 RIS 冒烟脚本，实际调用 `evidence-brief` 和 `evidence-ris`，复现年份与研究类型筛选到所选记录导出的完整链路，并用独立读取器核对 RIS 记录数、字段、来源 URL/DOI 缺失时的省略及中文编码：
+
+```bash
+python scripts/smoke_selected_evidence_ris.py
+```
+
 ### PICO 证据对照表
 
 在仓库根目录运行命令，可对 `examples/pico-evidence` 中的文献样例生成 PICO 对照表：

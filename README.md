@@ -22,6 +22,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **核对与导出**：按药名筛选，为并列记录保存人工核对备注。备注单独保存，不会修改病历原文；可导出包含来源链接的中文用药清单，并重新打开确认备注仍在。
 - **可解释推理**：从表型抽取到知识图谱评分、信息增益追问、证据检索和 EMR 质控，每一步都保留来源与结构化结果。
 - **循证摘要导出**支持按年份和研究类型筛选内置离线指南检索结果，并整理为带 `evidence_id`、`guideline_id`、来源、年份、研究类型、证据级别和 `grade` 的 Markdown 摘要；未命中或缺少来源时会明确标记状态，不补写引用或结论。
+- **循证 RIS 导出**：可按年份和研究类型筛选内置证据卡，并将人工选定的证据 ID 导出为 RIS，保留卡片中提供的书目信息，不补造缺失字段。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
@@ -90,6 +91,7 @@ MEDGRAPH_PORT=8000 docker compose up --build
 medgraph --help
 medgraph serve --help
 medgraph evidence-brief --help
+medgraph evidence-ris --help
 medgraph evidence-graph --help
 ```
 
@@ -147,6 +149,22 @@ medgraph evidence-brief \
 python scripts/smoke_evidence_brief.py
 python scripts/smoke_medgraph_search_filters.py
 ```
+
+### 选定证据导出为 RIS
+
+`evidence-ris` 使用仓库内置的离线指南证据卡检索，并要求通过 `--select` 明确指定要导出的证据 ID。先用 `evidence-brief` 核对候选结果及其来源，再导出所选记录：
+
+```bash
+medgraph evidence-ris \
+  --query "急性闭角型青光眼临床指南" \
+  --year-from 2024 \
+  --year-to 2024 \
+  --study-type 指南 \
+  --select GL-2024-AACG \
+  --output /tmp/selected-evidence.ris
+```
+
+多选时可重复指定 `--select`。示例 ID 对应仓库内置教学材料。检索和导出在本机使用这些离线材料完成，不需要外部模型密钥或实时文献数据库。导入文献管理器前请核对原始来源；目录未提供 URL、DOI 等字段时，导出文件会省略这些字段。
 
 ### PICO 证据对照表
 

@@ -50,6 +50,9 @@ class EvidenceBriefItem:
     source_missing: bool = False
     source_url: str = ""
     study_type: str = "未提供"
+    authors: tuple[str, ...] = ()
+    journal: str = ""
+    doi: str = ""
 
 
 @dataclass(frozen=True)
@@ -268,6 +271,21 @@ def _build_item(card: object, index: int) -> EvidenceBriefItem:
     evidence_id, _ = _card_identifier(card, index)
     source, source_url = _source_parts(card)
     year = _value(card, "year", "")
+    authors: tuple[str, ...] = ()
+    for key in ("authors", "author", "creators"):
+        authors = _string_values(_value(card, key, ()))
+        if authors:
+            break
+    journal = ""
+    for key in ("journal", "journal_title", "publication", "container_title"):
+        journal = _text(_value(card, key, ""))
+        if journal:
+            break
+    doi = ""
+    for key in ("doi", "DOI"):
+        doi = _text(_value(card, key, ""))
+        if doi:
+            break
     return EvidenceBriefItem(
         citation_id=f"E{index + 1}",
         evidence_id=evidence_id,
@@ -284,6 +302,9 @@ def _build_item(card: object, index: int) -> EvidenceBriefItem:
         source_missing=not bool(source),
         source_url=source_url,
         study_type=_display(_value(card, "study_type", "")),
+        authors=authors,
+        journal=journal,
+        doi=doi,
     )
 
 

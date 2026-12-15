@@ -180,6 +180,10 @@ class EvidenceCard(BaseModel):
     title: str
     source: str
     year: int
+    authors: list[str] = Field(default_factory=list)
+    journal: str | None = None
+    doi: str | None = None
+    source_url: str | None = None
     evidence_level: Literal["Level I", "Level II", "Level III", "Level IV"]
     grade: str
     bm25_score: float

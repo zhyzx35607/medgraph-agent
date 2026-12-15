@@ -143,9 +143,11 @@ async function clickSelector(devtools, sessionId, selector) {
   await devtools.send("Page.bringToFront", {}, sessionId);
   let lastPoint = null;
   let lastHit = null;
+  let lastDiagnostic = null;
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const point = await devtools.evaluate(`(async () => {
-      const element = document.querySelector(${JSON.stringify(selector)});
+      const selector = ${JSON.stringify(selector)};
+      let element = document.querySelector(selector);
       if (!element) return null;
       let previousScroll = window.scrollY;
       let stableScrollFrames = 0;
@@ -159,6 +161,19 @@ async function clickSelector(devtools, sessionId, selector) {
       let stableFrames = 0;
       for (let frame = 0; frame < 180; frame += 1) {
         await new Promise(requestAnimationFrame);
+        const currentElement = document.querySelector(selector);
+        if (!currentElement) {
+          previous = null;
+          stableFrames = 0;
+          continue;
+        }
+        if (currentElement !== element) {
+          element = currentElement;
+          element.scrollIntoView({ block: 'center', behavior: 'instant' });
+          previous = null;
+          stableFrames = 0;
+          continue;
+        }
         const rect = element.getBoundingClientRect();
         const current = [rect.x, rect.y, rect.width, rect.height, window.scrollX, window.scrollY];
         stableFrames = previous && current.every((value, index) => Math.abs(value - previous[index]) < 0.5)
@@ -173,7 +188,10 @@ async function clickSelector(devtools, sessionId, selector) {
       }
       return { diagnostic: true, rect: previous && { x: previous[0], y: previous[1], width: previous[2], height: previous[3] }, scroll: { x: window.scrollX, y: window.scrollY }, viewport: { width: innerWidth, height: innerHeight } };
     })()`, sessionId);
-    if (!point || point.diagnostic) throw new Error(`找不到滚动稳定且可点击的元素：${selector}；诊断：${JSON.stringify(point)}`);
+    if (!point || point.diagnostic) {
+      lastDiagnostic = point;
+      continue;
+    }
     await devtools.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y }, sessionId);
     const hoveredPoint = await devtools.evaluate(`(async () => {
       await new Promise(requestAnimationFrame);
@@ -199,6 +217,9 @@ async function clickSelector(devtools, sessionId, selector) {
     }
     lastPoint = hoveredPoint || point;
     lastHit = hoveredPoint?.hit || "不可见";
+  }
+  if (lastDiagnostic) {
+    throw new Error(`找不到滚动稳定且可点击的元素：${selector}；诊断：${JSON.stringify(lastDiagnostic)}`);
   }
   throw new Error(`鼠标悬停后点击目标仍被遮挡：${selector}；最后命中：${JSON.stringify({ ...lastPoint, hit: lastHit })}`);
 }

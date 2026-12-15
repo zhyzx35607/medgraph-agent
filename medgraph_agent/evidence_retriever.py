@@ -58,6 +58,41 @@ class GuidelineEntry:
     key_points: str
     differential_pearls: str
     tokens: tuple[str, ...]
+    authors: tuple[str, ...] = ()
+    journal: str | None = None
+    doi: str | None = None
+    source_url: str | None = None
+
+
+def _first_catalog_text(item: dict, *keys: str) -> str | None:
+    """Return the first nonblank catalog value for a bibliographic field."""
+    for key in keys:
+        value = item.get(key)
+        if value is not None:
+            text = str(value).strip()
+            if text:
+                return text
+    return None
+
+
+def _catalog_authors(value: object) -> tuple[str, ...]:
+    """Normalize string or list-valued catalog author fields."""
+    if isinstance(value, str):
+        values = [value]
+    elif isinstance(value, (list, tuple)):
+        values = list(value)
+    elif isinstance(value, dict):
+        values = [value.get("name", value.get("author", ""))]
+    else:
+        values = []
+    authors: list[str] = []
+    for author in values:
+        if isinstance(author, dict):
+            author = author.get("name", author.get("author", ""))
+        text = str(author).strip() if author is not None else ""
+        if text and text.casefold() not in {"none", "null", "unknown", "n/a", "na"}:
+            authors.append(text)
+    return tuple(authors)
 
 
 class EvidenceGuidelineRetriever:
@@ -134,6 +169,16 @@ class EvidenceGuidelineRetriever:
                 key_points=item["key_points"],
                 differential_pearls=item["differential_pearls"],
                 tokens=tuple(toks),
+                authors=_catalog_authors(
+                    item.get("authors", item.get("author", item.get("creators", ())))
+                ),
+                journal=_first_catalog_text(
+                    item, "journal", "journal_title", "publication", "container_title"
+                ),
+                doi=_first_catalog_text(item, "doi", "DOI"),
+                source_url=_first_catalog_text(
+                    item, "source_url", "url", "source_link", "reference_url", "href", "link"
+                ),
             )
             self.guidelines.append(entry)
             tf = Counter(toks)
@@ -264,6 +309,10 @@ class EvidenceGuidelineRetriever:
                     title=g.title,
                     source=g.source,
                     year=g.year,
+                    authors=list(g.authors),
+                    journal=g.journal,
+                    doi=g.doi,
+                    source_url=g.source_url,
                     evidence_level=g.evidence_level,  # type: ignore[arg-type]
                     grade=g.grade,
                     bm25_score=round(bm25_raw, 4),

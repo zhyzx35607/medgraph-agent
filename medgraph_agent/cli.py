@@ -222,6 +222,35 @@ def main(argv: list[str] | None = None) -> int:
         help="按研究类型筛选；可重复指定多个类型（类型之间为或，与年份条件为且）",
     )
 
+    ris_p = sub.add_parser(
+        "evidence-ris",
+        help="检索循证指南并按选定证据 ID 导出 RIS",
+        description="检索 Stage 4 指南证据，并将指定证据卡导出为 RIS 文件。",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "示例（导出两条选定指南）：\n"
+            "  medgraph evidence-ris --query '右眼突发剧痛，虹视，角膜水肿，瞳孔散大固定，眼压52mmHg' "
+            "--select GL-2024-AACG --select GL-2024-POAG --output selected-evidence.ris"
+        ),
+    )
+    ris_p.add_argument("--query", required=True, help="临床检索问题或病历描述")
+    ris_p.add_argument(
+        "--select",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="必填；要导出的证据标识（可重复指定多个）",
+    )
+    ris_p.add_argument("--output", type=Path, required=True, help="RIS 输出文件路径")
+    ris_p.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）")
+    ris_p.add_argument("--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）")
+    ris_p.add_argument(
+        "--study-type",
+        action="append",
+        metavar="研究类型",
+        help="按研究类型筛选；可重复指定多个类型（类型之间为或，与年份条件为且）",
+    )
+
     sub.add_parser("validate-kg", help="校验内置知识图谱的一致性")
     benchmark_p = sub.add_parser("benchmark", help="运行确定性的合成病例评测")
     benchmark_p.add_argument("--suite", choices=["clinical_300"], default="clinical_300", help="选择评测套件")
@@ -557,6 +586,50 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         except (ImportError, OSError, RuntimeError, TypeError, UnicodeError, ValueError) as exc:
             print(f"medgraph evidence-brief: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "evidence-ris":
+        try:
+            if not args.query.strip():
+                raise ValueError("检索问题不能为空")
+            selected_ids = [selected_id.strip() for selected_id in args.select]
+            if not selected_ids or any(not selected_id for selected_id in selected_ids):
+                raise ValueError("请至少通过 --select 指定一个非空证据 ID")
+            if args.year_from is not None and args.year_to is not None and args.year_from > args.year_to:
+                raise ValueError("发表年份下限不能大于上限")
+
+            study_types = args.study_type or []
+            if any(not study_type.strip() for study_type in study_types):
+                raise ValueError("研究类型不能为空")
+
+            request = ConsultationRequest(
+                clinical_text=args.query,
+                year_from=args.year_from,
+                year_to=args.year_to,
+                study_types=study_types,
+            )
+            response = MedGraphPipeline().run_sync(request)
+            evidence = response.stage4_evidence
+            if not evidence.evidence_cards:
+                raise ValueError("检索未找到符合筛选条件的指南证据")
+
+            available_ids = {card.guideline_id for card in evidence.evidence_cards}
+            missing_ids = sorted(set(selected_ids) - available_ids)
+            if missing_ids:
+                raise ValueError(f"找不到所选证据 ID：{', '.join(missing_ids)}")
+
+            from medgraph_agent.evidence_ris import render_selected_evidence_ris
+
+            rendered = render_selected_evidence_ris(evidence, selected_ids=selected_ids)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered, encoding="utf-8")
+            print(f"已导出选定循证指南 RIS：{args.output}")
+        except ValidationError:
+            print("medgraph evidence-ris: 请求参数校验失败，请检查检索问题、发表年份和研究类型", file=sys.stderr)
+            return 2
+        except (ImportError, OSError, RuntimeError, TypeError, UnicodeError, ValueError) as exc:
+            print(f"medgraph evidence-ris: {exc}", file=sys.stderr)
             return 2
         return 0
 

@@ -371,9 +371,9 @@ python3 -m pytest -q tests/test_blood_pressure_diary_web.py
 node scripts/smoke_visit_pack_browser.mjs
 ```
 
-该脚本需要 Chromium；如浏览器不在默认路径，可设置 `CHROME_BIN`。新增的个人记录、用药和问题均保存在临时目录，脚本结束后会清理。
+该脚本需要 Chromium；如浏览器不在默认路径，可设置 `CHROME_BIN`。新增的个人记录、用药和问题均保存在临时目录，脚本结束后会清理。需要保留并检查 PDF 时，可设置 `VISIT_PACK_PDF_OUTPUT=/path/to/visit-pack.pdf`；否则打印产物随临时目录一起清理。
 
-验证记录（2026-12-10）：Chromium 159.0.8154.6、患者 `demo-linlan`，全流程通过；打印得到 195,918 字节的有效 PDF。
+验证记录（2026-12-15）：Chromium 159.0.8154.6、患者 `demo-linlan`，全流程通过；打印得到 196,057 字节、1 页的 PDF。提取文本确认中文患者名、阿司匹林剂量与频次、两条待问问题均在产物中；已取消记录和日期范围外记录未进入打印件。
 
 症状日记冒烟脚本会启动真实 FastAPI 服务，使用临时数据库完成记录新增、修改、删除、日期与症状筛选、趋势核对、患者隔离、重启持久化、打印页和 CSV 导出验证：
 

@@ -2,7 +2,7 @@
 
 // 在真实 Chromium 中验证患者就诊资料包的选择、预览、来源详情和打印。
 import { spawn } from "node:child_process";
-import { mkdtemp, rm, access, readFile, symlink } from "node:fs/promises";
+import { mkdtemp, rm, access, readFile, writeFile, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
@@ -332,6 +332,10 @@ try {
   const pdfBytes = Buffer.from(pdf.data, "base64");
   if (pdfBytes.subarray(0, 4).toString() !== "%PDF" || pdfBytes.length < 1000) {
     throw new Error("浏览器打印未生成有效 PDF");
+  }
+  if (process.env.VISIT_PACK_PDF_OUTPUT) {
+    await writeFile(process.env.VISIT_PACK_PDF_OUTPUT, pdfBytes);
+    console.log(`打印产物：${process.env.VISIT_PACK_PDF_OUTPUT}`);
   }
   console.log("真实 Chromium 烟测通过：预览包含 demo-linlan 的仓库阿司匹林演示记录和临时烟测就诊/问题资料；可取消记录、打开原始详情并打印 PDF。");
   console.log(`验证环境：${version.Browser}；患者 ${patientId}；就诊与问题为本次烟测临时新增，全部保存在临时 API 存储中；打印 PDF ${pdfBytes.length} 字节。`);

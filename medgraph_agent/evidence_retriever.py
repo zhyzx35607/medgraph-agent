@@ -50,6 +50,7 @@ class GuidelineEntry:
     title: str
     source: str
     year: int
+    study_type: str
     evidence_level: str
     grade: str
     disease_ids: tuple[str, ...]
@@ -65,13 +66,51 @@ class EvidenceGuidelineRetriever:
     K1 = 1.5
     B = 0.75
 
+    @staticmethod
+    def _study_type_from_row(item: dict) -> str:
+        raw_value = item.get("study_type")
+        if not isinstance(raw_value, str):
+            return "未提供"
+        return raw_value.strip() or "未提供"
+
+    @staticmethod
+    def _normalize_study_type(value: str) -> str:
+        normalized = re.sub(r"[\s_\-]+", "", value.casefold())
+        aliases = {
+            "rct": "randomizedcontrolledtrial",
+            "randomizedcontrolledtrial": "randomizedcontrolledtrial",
+            "randomisedcontrolledtrial": "randomizedcontrolledtrial",
+            "随机对照试验": "randomizedcontrolledtrial",
+            "随机对照研究": "randomizedcontrolledtrial",
+            "随机临床试验": "randomizedcontrolledtrial",
+            "systematicreview": "systematicreview",
+            "systematicreviews": "systematicreview",
+            "系统综述": "systematicreview",
+            "系统评价": "systematicreview",
+            "metaanalysis": "metaanalysis",
+            "荟萃分析": "metaanalysis",
+            "meta分析": "metaanalysis",
+            "clinicalpracticeguideline": "guideline",
+            "practiceguideline": "guideline",
+            "指南": "guideline",
+            "临床指南": "guideline",
+            "临床实践指南": "guideline",
+            "expertconsensus": "consensus",
+            "共识": "consensus",
+            "专家共识": "consensus",
+            "科学声明": "scientificstatement",
+        }
+        return aliases.get(normalized, normalized)
+
     def __init__(
         self,
         reasoner: KnowledgeGraphReasoner | None = None,
         guidelines_path: Path | None = None,
     ) -> None:
         self.reasoner = reasoner or KnowledgeGraphReasoner()
-        rows = catalog_rows(guidelines_path or DEFAULT_GUIDELINES_PATH, "guidelines", guidelines_path is None)
+        rows = catalog_rows(
+            guidelines_path or DEFAULT_GUIDELINES_PATH, "guidelines", guidelines_path is None
+        )
 
         self.guidelines: list[GuidelineEntry] = []
         self.doc_tf: list[Counter[str]] = []
@@ -87,6 +126,7 @@ class EvidenceGuidelineRetriever:
                 title=item["title"],
                 source=item["source"],
                 year=int(item["year"]),
+                study_type=self._study_type_from_row(item),
                 evidence_level=item["evidence_level"],
                 grade=item["grade"],
                 disease_ids=tuple(item.get("disease_ids", [])),
@@ -103,8 +143,7 @@ class EvidenceGuidelineRetriever:
         n_docs = max(len(self.guidelines), 1)
         self.avgdl = sum(len(g.tokens) for g in self.guidelines) / n_docs
         self.idf: dict[str, float] = {
-            tok: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0)
-            for tok, freq in df.items()
+            tok: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0) for tok, freq in df.items()
         }
         self.token_documents: dict[str, list[tuple[int, float]]] = {}
         self.disease_documents: dict[str, list[int]] = {}
@@ -141,8 +180,19 @@ class EvidenceGuidelineRetriever:
         extraction: Stage1ExtractionResult,
         reasoning: Stage2ReasoningResult,
         top_n: int = 4,
+        year_from: int | None = None,
+        year_to: int | None = None,
+        study_types: list[str] | None = None,
     ) -> Stage4EvidenceResult:
         """Ranks evidence cards using BM25 lexical similarity + disease/phenotype graph overlap + GRADE weight."""
+        if year_from is not None and year_to is not None and year_from > year_to:
+            raise ValueError("year_from 不能大于 year_to")
+
+        normalized_study_types = {
+            self._normalize_study_type(value)
+            for value in (study_types or [])
+            if isinstance(value, str) and value.strip()
+        }
         top_candidates = reasoning.candidates[:4]
         top_disease_weights = {c.disease_id: max(c.posterior_probability, 0.15) for c in top_candidates}
         present_ids = {p.id for p in extraction.present_phenotypes}
@@ -176,10 +226,21 @@ class EvidenceGuidelineRetriever:
             g = self.guidelines[idx]
             matched_dis_ids = disease_matches.get(idx, ())
             matched_phen_ids = phenotype_matches.get(idx, ())
-            dis_boost = 3.2 * sum(top_disease_weights[did] for did in matched_dis_ids) if matched_dis_ids else 0.0
+            dis_boost = (
+                3.2 * sum(top_disease_weights[did] for did in matched_dis_ids) if matched_dis_ids else 0.0
+            )
             entity_boost = dis_boost + 0.65 * len(matched_phen_ids)
             if bm25_raw <= 0.1 and entity_boost == 0.0:
                 continue
+            if year_from is not None and g.year < year_from:
+                continue
+            if year_to is not None and g.year > year_to:
+                continue
+            if normalized_study_types:
+                if g.study_type == "未提供":
+                    continue
+                if self._normalize_study_type(g.study_type) not in normalized_study_types:
+                    continue
             total = (bm25_raw + entity_boost) * self.evidence_multipliers[idx]
             scores.append((-round(total, 4), g.id, idx, bm25_raw, entity_boost))
 
@@ -212,6 +273,7 @@ class EvidenceGuidelineRetriever:
                     matched_phenotypes=matched_phen_names,
                     key_points=g.key_points,
                     differential_pearls=g.differential_pearls,
+                    study_type=g.study_type,
                 )
             )
 

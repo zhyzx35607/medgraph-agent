@@ -21,7 +21,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **化验指标趋势**：在患者详情中手动录入检验结果，或先预览 CSV 再确认导入；可按需明确合并同义项目名称。搜索项目、筛选日期后查看历次结果，数值趋势按单位分开展示，定性结果与缺失值保留在记录表中。每次记录保留自己的单位、原报告参考范围和来源，可编辑记录、打开来源报告，并打印或导出当前项目的中文明细。
 - **核对与导出**：按药名筛选，为并列记录保存人工核对备注。备注单独保存，不会修改病历原文；可导出包含来源链接的中文用药清单，并重新打开确认备注仍在。
 - **可解释推理**：从表型抽取到知识图谱评分、信息增益追问、证据检索和 EMR 质控，每一步都保留来源与结构化结果。
-- **循证摘要导出**支持将内置离线指南检索结果整理为带 `evidence_id`、`guideline_id`、来源、年份、证据级别和 `grade` 的 Markdown 摘要；未命中或缺少来源时会明确标记状态，不补写引用或结论。
+- **循证摘要导出**支持按年份和研究类型筛选内置离线指南检索结果，并整理为带 `evidence_id`、`guideline_id`、来源、年份、研究类型、证据级别和 `grade` 的 Markdown 摘要；未命中或缺少来源时会明确标记状态，不补写引用或结论。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
@@ -89,6 +89,7 @@ MEDGRAPH_PORT=8000 docker compose up --build
 ```bash
 medgraph --help
 medgraph serve --help
+medgraph evidence-brief --help
 medgraph evidence-graph --help
 ```
 
@@ -103,7 +104,7 @@ medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.
 
 ### 离线指南检索与来源引用
 
-`medgraph demo --case acute_glaucoma --json` 运行完整的确定性五阶段演示；第四阶段从仓库内置指南目录 `medgraph_agent/data/guidelines.json` 检索证据卡，不会联网获取或更新指南。该流程没有单独的 `medgraph retrieve` 子命令。JSON 的 `stage4_evidence.evidence_cards` 保留 `guideline_id`、`title`、`source`、`year`、`evidence_level` 和 `grade` 等来源与证据标注；终端摘要仅显示部分字段。使用前请根据来源信息核对原始指南及其版本，证据卡不构成诊断或治疗建议。
+`medgraph demo --case acute_glaucoma --json` 运行完整的确定性五阶段演示；第四阶段从仓库内置指南目录 `medgraph_agent/data/guidelines.json` 及扩展专科目录检索证据卡，不会联网获取或更新指南。JSON 的 `stage4_evidence.evidence_cards` 保留 `guideline_id`、`title`、`source`、`year`、`study_type`、`evidence_level` 和 `grade` 等来源与证据标注；终端摘要仅显示部分字段。使用前请根据来源信息核对原始指南及其版本，证据卡不构成诊断或治疗建议。
 
 本地指南文本可用 `guideline-compare` 按主题比较；提取结果保留来源文件、章节、行号和原文引用：
 
@@ -122,21 +123,29 @@ python scripts/smoke_ci_recovery.py
 
 ### 循证摘要导出
 
-安装项目后，可用 `evidence-brief` 根据临床检索问题查询内置离线指南，并将结果导出为 Markdown 文件：
+安装项目后，可用 `evidence-brief` 根据临床检索问题查询内置离线指南，并将结果导出为 Markdown 文件。以下脱敏示例限定证据卡年份为 2023–2024 年、研究类型为指南：
 
 ```bash
 python3 -m pip install -e .
 medgraph evidence-brief \
-  --query "急性青光眼" \
+  --query "脱敏示例：右眼突发剧痛、虹视、角膜水肿与瞳孔散大固定。" \
+  --year-from 2023 \
+  --year-to 2024 \
+  --study-type 指南 \
   --output /tmp/acute-glaucoma-evidence-brief.md
 ```
 
-`--output` 可选，省略时 Markdown 直接输出到终端；`--title` 可选，用于修改摘要标题。摘要逐条保留 `evidence_id`、`guideline_id`、来源、年份、证据级别和 `grade` 等字段，便于打开原始指南核对。没有匹配证据时会写出“未检索到可核对的指南证据（Stage 4 返回 0 条证据卡）”；条目缺少来源时会标为“⚠ 来源信息缺失，无法独立核对原始指南”，没有提供 URL 时会提示根据来源、标题和年份人工核对。系统不会根据查询文本补造引用、年份或证据结论。导出的摘要包含统一免责声明，说明内容仅供科研与软件工程参考，不构成真实临床诊断或处方建议。
+`--output` 可选，省略时 Markdown 直接输出到终端；`--title` 可选，用于修改摘要标题。`--year-from` 是年份下限，`--year-to` 是年份上限，两个边界都包含在筛选范围内；只提供一个边界时，另一侧不限制。不提供年份和研究类型筛选参数时，保持默认检索行为。年份筛选直接使用证据卡的 `year` 字段；内置教学材料中的合成年份仅用于演示，不代表所引用原始论文或指南的真实发表年份。
 
-可运行一键冒烟脚本，使用真实 CLI 检查文件导出、终端输出和无结果标记：
+`--study-type` 按记录中明确提供的研究类型筛选，支持 `guideline` / `指南` / `临床指南`、`RCT` / `随机对照试验`、`systematic review` / `系统综述`、`meta-analysis` / `荟萃分析` 等别名；示例中的 `指南` 可匹配标注为 `临床指南` 的证据卡。可重复指定多个值，例如 `--study-type 指南 --study-type 专家共识`；多个研究类型之间是“或”，研究类型条件与年份条件之间是“且”。缺失研究类型的证据卡显示为“未提供”，不根据标题、来源或证据级别推断类型；设置研究类型条件后，这类无类型记录不会命中。摘要会在“筛选条件”中记录实际传入的年份和研究类型。若目录中没有满足条件的已标注证据，会输出无结果提示；去掉 `--study-type` 可在不限制研究类型的情况下查看年份范围内的相关证据。
+
+摘要逐条保留 `evidence_id`、`guideline_id`、来源、年份、研究类型、证据级别和 `grade` 等字段，便于打开原始指南核对。没有匹配证据时，终端直接输出或导出的 Markdown 会包含“未检索到可核对的指南证据（Stage 4 返回 0 条证据卡）”；条目缺少来源时会标为“⚠ 来源信息缺失，无法独立核对原始指南”，没有提供 URL 时会提示根据来源、标题和年份人工核对。检索完全使用仓库内置指南目录及扩展专科目录，不联网获取、更新或替代实时数据库检索；来源、原始指南及其版本仍需人工独立核对。系统不会根据查询文本补造引用、年份、研究类型或证据结论。导出的摘要包含统一免责声明，说明内容仅供科研、教学与软件工程参考，不构成真实临床诊断、治疗或处方建议。
+
+可运行证据摘要冒烟脚本检查真实 CLI 文件导出、无结果及缺失来源提示，再运行检索筛选冒烟脚本核对年份与研究类型筛选：
 
 ```bash
 python scripts/smoke_evidence_brief.py
+python scripts/smoke_medgraph_search_filters.py
 ```
 
 ### PICO 证据对照表

@@ -81,7 +81,17 @@ class MedGraphPipeline:
         timings["stage3_questions_ms"] = round((time.perf_counter() - t0) * 1000, 3)
 
         t0 = time.perf_counter()
-        s4 = self.retriever.retrieve(request.clinical_text, s1, s2)
+        if request.year_from is None and request.year_to is None and not request.study_types:
+            s4 = self.retriever.retrieve(request.clinical_text, s1, s2)
+        else:
+            s4 = self.retriever.retrieve(
+                request.clinical_text,
+                s1,
+                s2,
+                year_from=request.year_from,
+                year_to=request.year_to,
+                study_types=request.study_types,
+            )
         timings["stage4_evidence_ms"] = round((time.perf_counter() - t0) * 1000, 3)
 
         t0 = time.perf_counter()
@@ -155,7 +165,17 @@ class MedGraphPipeline:
         timings["stage3_questions_ms"] = round((time.perf_counter() - t0) * 1000, 3)
 
         t0 = time.perf_counter()
-        s4 = self.retriever.retrieve(request.clinical_text, s1, s2)
+        if request.year_from is None and request.year_to is None and not request.study_types:
+            s4 = self.retriever.retrieve(request.clinical_text, s1, s2)
+        else:
+            s4 = self.retriever.retrieve(
+                request.clinical_text,
+                s1,
+                s2,
+                year_from=request.year_from,
+                year_to=request.year_to,
+                study_types=request.study_types,
+            )
         timings["stage4_evidence_ms"] = round((time.perf_counter() - t0) * 1000, 3)
 
         t0 = time.perf_counter()

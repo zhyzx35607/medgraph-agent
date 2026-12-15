@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import uvicorn
+from pydantic import ValidationError
 
 from medgraph_agent.benchmark import evaluate, evaluate_live, render_offline_markdown
 from medgraph_agent.evidence_table import compare_directory as compare_evidence_directory
@@ -82,6 +83,16 @@ class _ChineseArgumentParser(argparse.ArgumentParser):
 _FAMILY_UNSET = object()
 
 
+def _publication_year(value: str) -> int:
+    try:
+        year = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("发表年份必须是正整数") from exc
+    if year <= 0:
+        raise argparse.ArgumentTypeError("发表年份必须是正整数")
+    return year
+
+
 def _family_age(value: str) -> int | None:
     if value.casefold() == "unknown":
         return None
@@ -152,8 +163,13 @@ def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
 
     s4 = resp_dict["stage4_evidence"]
     print("[Stage 4] 循证指南卡:")
+    if not s4["evidence_cards"]:
+        print("  没有符合筛选条件的文献。")
     for ev in s4["evidence_cards"][:2]:
-        print(f"  - [{ev['evidence_level']} | {ev['guideline_id']}] {ev['title']} (score={ev['total_score']:.2f})")
+        print(
+            f"  - [{ev['evidence_level']} | {ev['guideline_id']}] {ev['title']} "
+            f"(年份={ev['year']} | 研究类型={ev.get('study_type', '未提供')} | score={ev['total_score']:.2f})"
+        )
 
     s5 = resp_dict["stage5_emr_guard"]
     print(f"[Stage 5] 病历质控: passed={s5['passed']} | score={s5['quality_score']}/100")
@@ -197,6 +213,14 @@ def main(argv: list[str] | None = None) -> int:
     brief_p.add_argument("--query", required=True, help="临床检索问题或病历描述")
     brief_p.add_argument("--output", type=Path, help="将 Markdown 摘要写入文件（默认输出到终端）")
     brief_p.add_argument("--title", default="循证证据摘要", help="摘要标题")
+    brief_p.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年，省略时不限）")
+    brief_p.add_argument("--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年，省略时不限）")
+    brief_p.add_argument(
+        "--study-type",
+        action="append",
+        metavar="研究类型",
+        help="按研究类型筛选；可重复指定多个类型（类型之间为或，与年份条件为且）",
+    )
 
     sub.add_parser("validate-kg", help="校验内置知识图谱的一致性")
     benchmark_p = sub.add_parser("benchmark", help="运行确定性的合成病例评测")
@@ -495,13 +519,31 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if not args.query.strip():
                 raise ValueError("检索问题不能为空")
+            if args.year_from is not None and args.year_to is not None and args.year_from > args.year_to:
+                raise ValueError("发表年份下限不能大于上限")
             from medgraph_agent.evidence_brief import render_evidence_brief
 
-            response = MedGraphPipeline().run_sync(ConsultationRequest(clinical_text=args.query))
+            study_types = args.study_type or []
+            if any(not study_type.strip() for study_type in study_types):
+                raise ValueError("研究类型不能为空")
+            request = ConsultationRequest(
+                clinical_text=args.query,
+                year_from=args.year_from,
+                year_to=args.year_to,
+                study_types=study_types,
+            )
+            response = MedGraphPipeline().run_sync(request)
             # The pipeline response contains Stage 4 cards but does not carry
             # the original retrieval text. Pass it explicitly so exported
             # briefs remain traceable to the query supplied at the CLI.
-            rendered = render_evidence_brief(response, title=args.title, query=args.query)
+            rendered = render_evidence_brief(
+                response,
+                title=args.title,
+                query=args.query,
+                year_from=request.year_from,
+                year_to=request.year_to,
+                study_types=request.study_types,
+            )
             if args.output:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(rendered, encoding="utf-8")
@@ -510,6 +552,9 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(rendered)
                 if rendered and not rendered.endswith("\n"):
                     sys.stdout.write("\n")
+        except ValidationError:
+            print("medgraph evidence-brief: 请求参数校验失败，请检查检索问题、发表年份和研究类型", file=sys.stderr)
+            return 2
         except (ImportError, OSError, RuntimeError, TypeError, UnicodeError, ValueError) as exc:
             print(f"medgraph evidence-brief: {exc}", file=sys.stderr)
             return 2

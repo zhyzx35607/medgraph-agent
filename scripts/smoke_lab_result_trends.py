@@ -14,8 +14,8 @@ import tempfile
 import time
 from io import StringIO
 from pathlib import Path
-from urllib.parse import urlencode
 from urllib.error import URLError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,7 +139,7 @@ def main() -> int:
 
             _, page = request(base_url, "/")
             assert b"labResultTrendPanel" in page and b"/static/app.js" in page
-            assert "仅整理原始记录，不生成诊断或用药建议".encode("utf-8") in page
+            assert "仅整理原始记录，不生成诊断或用药建议".encode() in page
             assert b"printLabTrendBtn" in page and b"saveLabTrendCsvBtn" in page
             _, client_script = request(base_url, "/static/app.js")
             assert b"window.print()" in client_script and b"lab-trend-unit" in client_script
@@ -349,7 +349,7 @@ def main() -> int:
             _, printable_styles = request(base_url, "/static/style.css")
             assert b"#labResultTrendPanel .lab-trend-table-section" in printable_styles
             assert b'class="lab-trend-table"' in client_script
-            assert "来源报告 / 原始记录".encode("utf-8") in client_script
+            assert "来源报告 / 原始记录".encode() in client_script
 
             stop_workbench(process)
             process = start_workbench()

@@ -27,18 +27,43 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 
 ## 安装与启动
 
-需要 Python 3.10 或更高版本。以下命令适用于 macOS/Linux，将虚拟环境放在临时目录，安装项目并启动本地工作台：
+需要 Python 3.10 或更高版本。以下步骤适用于 macOS/Linux；虚拟环境与临时验收文件放在仓库之外：
 
 ```bash
 git clone https://github.com/zhyzx35607/medgraph-agent.git
 cd medgraph-agent
-python3 -m venv "${TMPDIR:-/tmp}/venvs/medgraph-agent"
-source "${TMPDIR:-/tmp}/venvs/medgraph-agent/bin/activate"
-python -m pip install -e .
+export TMPDIR="${TMPDIR:-$HOME/.cache/medgraph-agent-tmp}"
+mkdir -p "$TMPDIR"
+python3 -m venv "$TMPDIR/medgraph-agent-venv"
+source "$TMPDIR/medgraph-agent-venv/bin/activate"
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+### 快速验收
+
+安装完成后，在仓库根目录运行检索恢复冒烟脚本。脚本会在 `$TMPDIR` 下新建干净虚拟环境、安装当前项目，并通过安装后的 `medgraph` 命令执行带年份和研究类型筛选的检索，核对证据来源，再检查实际导出的 Markdown 摘要内容：
+
+```bash
+python scripts/smoke_ci_search_recovery.py
+```
+
+本地循证语料不需要外部文献服务或密钥。也可在已激活的环境中运行完整 lint 和测试验收：
+
+```bash
+python -m ruff check .
+pytest -v
+```
+
+### 启动工作台
+
+在已激活的虚拟环境中运行：
+
+```bash
 medgraph serve
 ```
 
-服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
+服务默认绑定 `127.0.0.1:8000`。在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。按 `Ctrl+C` 停止服务。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
 
 ### 症状日记记录与就诊准备
 

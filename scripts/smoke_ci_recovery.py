@@ -11,7 +11,6 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_GUIDELINE_ID = "GL-2024-AACG"
 OUTPUT_PATH = Path(os.environ.get("TMPDIR", tempfile.gettempdir())) / "medgraph-ci-recovery-cli-output.txt"
@@ -39,7 +38,11 @@ def _validate_result(payload: Any) -> None:
     _require(isinstance(cards, list) and cards, "Stage 4 returned no evidence cards")
 
     expected = next(
-        (card for card in cards if isinstance(card, dict) and card.get("guideline_id") == EXPECTED_GUIDELINE_ID),
+        (
+            card
+            for card in cards
+            if isinstance(card, dict) and card.get("guideline_id") == EXPECTED_GUIDELINE_ID
+        ),
         None,
     )
     _require(expected is not None, f"Stage 4 did not return {EXPECTED_GUIDELINE_ID}")
@@ -76,11 +79,7 @@ def main() -> int:
             timeout=60,
             check=False,
         )
-        transcript = (
-            f"$ {' '.join(CLI_COMMAND)}\n"
-            f"\n[stdout]\n{result.stdout}"
-            f"\n[stderr]\n{result.stderr}"
-        )
+        transcript = f"$ {' '.join(CLI_COMMAND)}\n\n[stdout]\n{result.stdout}\n[stderr]\n{result.stderr}"
         OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT_PATH.write_text(transcript, encoding="utf-8")
         print(transcript, end="" if transcript.endswith("\n") else "\n")

@@ -40,6 +40,25 @@ medgraph serve
 
 服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
 
+### 本地浏览器与打印验证
+
+工作台页面的打印入口可由任意支持打印的浏览器使用。运行仓库中的真实浏览器冒烟脚本还需要 Node.js 22 或更高版本，以及支持 DevTools Protocol 的 Chromium。CI 使用 Node.js 22 和 `browser-actions/setup-chrome` 安装稳定版 Chrome；本地可按操作系统安装对应版本的 Node.js 和 Chromium。Ubuntu/Debian 可执行 `sudo apt-get update && sudo apt-get install -y chromium`，macOS（Homebrew）可执行 `brew install --cask chromium`。
+
+先确认版本并运行一个完整的浏览器打印验收脚本：
+
+```bash
+node --version                     # 应为 v22 或更高版本
+node scripts/smoke_visit_pack_browser.mjs
+```
+
+脚本会自行启动临时工作台和 Chromium，使用仓库中的虚构患者及临时数据完成资料选择、打印预览和 PDF 生成，结束后清理临时数据。成功时终端会输出“真实 Chromium 烟测通过”及 PDF 字节数。Chromium 不在脚本的默认查找路径时，设置 `CHROME_BIN` 指向浏览器可执行文件：
+
+```bash
+CHROME_BIN=/path/to/chromium node scripts/smoke_visit_pack_browser.mjs
+```
+
+也可以手动核对页面打印。启动 `medgraph serve` 后打开 <http://127.0.0.1:8000/>，选择虚构患者并进入任一带有“打印”按钮的记录或资料页，检查日期和记录内容后点击打印，在浏览器对话框选择打印机或“另存为 PDF”，再打开生成的文件确认内容可读。各功能对应的浏览器脚本见下方“冒烟验证”一节。
+
 ### 症状日记记录与就诊准备
 
 在患者详情展开“症状日记”，填写症状和观察时间后点击“记录症状”。影响程度为可选的 0–10 分自述（0 表示无影响，10 表示影响极大）；持续时间和备注也可留空。同一天可录入多条记录。已有记录可点击“编辑”修改，或点击“删除”移除。

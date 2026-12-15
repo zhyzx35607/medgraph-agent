@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 MEDICAL_DISCLAIMER = (
     "免责声明：本框架为医疗 AI 工程架构与算法研究演示系统，内置公开教科书级合成表型知识图谱样例，"
@@ -189,6 +189,7 @@ class EvidenceCard(BaseModel):
     matched_phenotypes: list[str] = Field(default_factory=list)
     key_points: str
     differential_pearls: str
+    study_type: str = "未提供"
 
 
 class Stage4EvidenceResult(BaseModel):
@@ -252,7 +253,31 @@ class ConsultationRequest(BaseModel):
     proposed_plan: list[str] = Field(default_factory=list)
     top_k_diseases: int = Field(default=6, ge=2, le=15)
     max_questions: int = Field(default=3, ge=1, le=5)
+    year_from: int | None = None
+    year_to: int | None = None
+    study_types: list[str] = Field(default_factory=list)
     llm_config: LLMConfig | None = None
+
+    @field_validator("study_types")
+    @classmethod
+    def normalize_study_types(cls, values: list[str]) -> list[str]:
+        normalized: list[str] = []
+        seen: set[str] = set()
+        for value in values:
+            cleaned = value.strip()
+            if not cleaned:
+                raise ValueError("study_types 不得包含空字符串")
+            key = cleaned.casefold()
+            if key not in seen:
+                normalized.append(cleaned)
+                seen.add(key)
+        return normalized
+
+    @model_validator(mode="after")
+    def validate_year_range(self) -> ConsultationRequest:
+        if self.year_from is not None and self.year_to is not None and self.year_from > self.year_to:
+            raise ValueError("year_from 不能大于 year_to")
+        return self
 
 
 class ConsultationResponse(BaseModel):

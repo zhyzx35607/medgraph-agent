@@ -63,6 +63,7 @@
       "properties": {
         "id": {"$ref": "#/$defs/text"}, "title": {"$ref": "#/$defs/text"},
         "source": {"$ref": "#/$defs/text"}, "year": {"type": "integer"},
+        "study_type": {"$ref": "#/$defs/text"},
         "evidence_level": {"enum": ["Level I", "Level II", "Level III", "Level IV"]},
         "grade": {"pattern": "^(High|Moderate|Low|Very low)"},
         "disease_ids": {"$ref": "#/$defs/terms"}, "phenotype_ids": {"$ref": "#/$defs/terms"},

@@ -14,7 +14,7 @@ up a link.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from medgraph_agent.schemas import MEDICAL_DISCLAIMER
@@ -49,6 +49,7 @@ class EvidenceBriefItem:
     total_score: Any = None
     source_missing: bool = False
     source_url: str = ""
+    study_type: str = "未提供"
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,9 @@ class EvidenceBrief:
     selection_warning: str = ""
     source_missing_count: int = 0
     query: str = ""
+    year_from: int | None = None
+    year_to: int | None = None
+    study_types: tuple[str, ...] = ()
 
     def to_markdown(self) -> str:
         """Render this brief using the module's canonical Markdown format."""
@@ -259,6 +263,8 @@ def _card_identifier(card: object, index: int) -> tuple[str, str]:
 
 
 def _build_item(card: object, index: int) -> EvidenceBriefItem:
+    if isinstance(card, EvidenceBriefItem):
+        return replace(card, citation_id=f"E{index + 1}")
     evidence_id, _ = _card_identifier(card, index)
     source, source_url = _source_parts(card)
     year = _value(card, "year", "")
@@ -277,6 +283,7 @@ def _build_item(card: object, index: int) -> EvidenceBriefItem:
         total_score=_value(card, "total_score", None),
         source_missing=not bool(source),
         source_url=source_url,
+        study_type=_display(_value(card, "study_type", "")),
     )
 
 
@@ -320,6 +327,9 @@ def build_evidence_brief(
     title: str = DEFAULT_TITLE,
     disclaimer: str | None = None,
     query: str | None = None,
+    year_from: int | None = None,
+    year_to: int | None = None,
+    study_types: Iterable[str] | None = None,
 ) -> EvidenceBrief:
     """Build a structured evidence brief from common Stage 4 response shapes.
 
@@ -328,16 +338,24 @@ def build_evidence_brief(
     :class:`EvidenceBrief`.
     """
     if isinstance(source, EvidenceBrief):
-        if selected_ids is None and title == DEFAULT_TITLE and disclaimer is None and query is None:
+        if (
+            selected_ids is None
+            and title == DEFAULT_TITLE
+            and disclaimer is None
+            and query is None
+            and year_from is None
+            and year_to is None
+            and study_types is None
+        ):
             return source
         rows: list[object] = list(source.items)
         summary = dict(source.evidence_summary or {})
-        warning = ""
+        warning = source.selection_warning
         if selected_ids is not None:
             rows, warning = _selected_card_rows(rows, selected_ids)
         items = tuple(_build_item(card, index) for index, card in enumerate(rows))
         return EvidenceBrief(
-            title=_text(title, DEFAULT_TITLE),
+            title=source.title if title == DEFAULT_TITLE else _text(title, DEFAULT_TITLE),
             disclaimer=disclaimer if disclaimer is not None else source.disclaimer,
             items=items,
             evidence_summary=_normalise_summary(summary, items),
@@ -345,6 +363,9 @@ def build_evidence_brief(
             selection_warning=warning,
             source_missing_count=sum(item.source_missing for item in items),
             query=_text(query) if query is not None else source.query,
+            year_from=year_from if year_from is not None else source.year_from,
+            year_to=year_to if year_to is not None else source.year_to,
+            study_types=_string_values(study_types) if study_types is not None else source.study_types,
         )
 
     cards, raw_summary, _ = _extract_stage4(source)
@@ -370,6 +391,9 @@ def build_evidence_brief(
         selection_warning=warning,
         source_missing_count=sum(item.source_missing for item in items),
         query=_text(query) if query is not None else _extract_query(source),
+        year_from=year_from,
+        year_to=year_to,
+        study_types=_string_values(study_types),
     )
 
 
@@ -382,9 +406,21 @@ def _render_brief(brief: EvidenceBrief) -> str:
     lines = [f"# {_display(brief.title)}", "", f"> {_line_text(brief.disclaimer)}", ""]
     if brief.query:
         lines.extend(["## 检索问题", "", f"{_line_text(brief.query)}", ""])
+    has_filters = brief.year_from is not None or brief.year_to is not None or bool(brief.study_types)
+    no_results_notice = f"没有符合筛选条件的文献。{NO_RESULTS_NOTICE}" if has_filters else NO_RESULTS_NOTICE
+    if has_filters:
+        year_range = "不限"
+        if brief.year_from is not None and brief.year_to is not None:
+            year_range = f"{brief.year_from}–{brief.year_to}（含起止年份）"
+        elif brief.year_from is not None:
+            year_range = f"{brief.year_from} 年及以后"
+        elif brief.year_to is not None:
+            year_range = f"{brief.year_to} 年及以前"
+        study_types = "、".join(_line_text(value) for value in brief.study_types) or "不限"
+        lines.extend(["## 筛选条件", "", f"- 发表年份：{year_range}", f"- 研究类型：{study_types}", ""])
     lines.extend(["## Stage 4 证据状态", ""])
     if brief.no_results:
-        lines.extend([f"- 检索状态：{NO_RESULTS_NOTICE}", ""])
+        lines.extend([f"- 检索状态：{no_results_notice}", ""])
     else:
         lines.extend([f"- 检索状态：已返回 {len(brief.items)} 条证据卡。", ""])
 
@@ -409,6 +445,7 @@ def _render_brief(brief: EvidenceBrief) -> str:
                     f"- 证据标识：{_line_text(item.evidence_id)}",
                     f"- 来源：{_line_text(item.source)}",
                     f"- 年份：{_line_text(item.year)}",
+                    f"- 研究类型：{_line_text(item.study_type)}",
                     f"- 证据级别：{_line_text(item.evidence_level)}",
                     f"- Grade：{_line_text(item.grade)}",
                     f"- 关键要点：{_line_text(item.key_points)}",
@@ -425,7 +462,7 @@ def _render_brief(brief: EvidenceBrief) -> str:
     else:
         # Keep a standalone marker even if a caller only consumes the card
         # section and misses the Stage 4 status line above.
-        lines.extend([NO_RESULTS_NOTICE, ""])
+        lines.extend([no_results_notice, ""])
 
     lines.extend(["## 来源核对", ""])
     if brief.items:
@@ -442,7 +479,7 @@ def _render_brief(brief: EvidenceBrief) -> str:
                     lines.append(f"  - {URL_MISSING_NOTICE}")
         lines.append("")
     else:
-        lines.extend([f"- {NO_RESULTS_NOTICE}", ""])
+        lines.extend([f"- {no_results_notice}", ""])
 
     return "\n".join(lines).rstrip() + "\n"
 
@@ -454,6 +491,9 @@ def render_evidence_brief(
     title: str = DEFAULT_TITLE,
     disclaimer: str | None = None,
     query: str | None = None,
+    year_from: int | None = None,
+    year_to: int | None = None,
+    study_types: Iterable[str] | None = None,
 ) -> str:
     """Render a Stage 4 evidence source as Markdown."""
     return build_evidence_brief(
@@ -462,6 +502,9 @@ def render_evidence_brief(
         title=title,
         disclaimer=disclaimer,
         query=query,
+        year_from=year_from,
+        year_to=year_to,
+        study_types=study_types,
     ).to_markdown()
 
 
@@ -472,6 +515,9 @@ def render_markdown(
     title: str = DEFAULT_TITLE,
     disclaimer: str | None = None,
     query: str | None = None,
+    year_from: int | None = None,
+    year_to: int | None = None,
+    study_types: Iterable[str] | None = None,
 ) -> str:
     """Compatibility alias for :func:`render_evidence_brief`."""
     return render_evidence_brief(
@@ -480,6 +526,9 @@ def render_markdown(
         title=title,
         disclaimer=disclaimer,
         query=query,
+        year_from=year_from,
+        year_to=year_to,
+        study_types=study_types,
     )
 
 
@@ -490,6 +539,9 @@ def to_markdown(
     title: str = DEFAULT_TITLE,
     disclaimer: str | None = None,
     query: str | None = None,
+    year_from: int | None = None,
+    year_to: int | None = None,
+    study_types: Iterable[str] | None = None,
 ) -> str:
     """Compatibility alias for :func:`render_evidence_brief`."""
     return render_evidence_brief(
@@ -498,6 +550,9 @@ def to_markdown(
         title=title,
         disclaimer=disclaimer,
         query=query,
+        year_from=year_from,
+        year_to=year_to,
+        study_types=study_types,
     )
 
 

@@ -32,6 +32,16 @@ DP  - 2022 Oct
 JT  - Synthetic Research Reports
 AID - 10.5555/smoke.2022 [doi]
 """
+EDGE_NBIB = """TI  - A Synthetic Record with a
+      Continued Title
+
+TI  - Sparse Synthetic Record
+
+PMID- not-a-number
+TI  - Synthetic Record with an Invalid PMID
+
+AU  - Synthetic record without a title
+"""
 
 
 def _require(condition: bool, message: str) -> None:
@@ -39,7 +49,7 @@ def _require(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
-def _run_cli(store: Path, *arguments: str) -> str:
+def _run_cli(store: Path, *arguments: str) -> tuple[str, str]:
     command = [
         sys.executable,
         "-m",
@@ -78,7 +88,7 @@ def _run_cli(store: Path, *arguments: str) -> str:
         f"CLI 命令失败（退出码 {result.returncode}）："
         f"{result.stderr.strip() or result.stdout.strip() or '无诊断信息'}",
     )
-    return result.stdout
+    return result.stdout, result.stderr
 
 
 def _parse_ris_independently(text: str) -> list[dict[str, list[str]]]:
@@ -158,29 +168,28 @@ def main() -> int:
             output_path = temporary_path / "selected.ris"
             input_path.write_text(NBIB, encoding="utf-8")
 
-            first_import = _run_cli(store, "import-nbib", str(input_path))
+            first_import, _ = _run_cli(store, "import-nbib", str(input_path))
             _require("新增 2 条" in first_import, "首次导入未报告新增两条记录")
             _require("补充 0 条" in first_import and "未变更 0 条" in first_import,
                      "首次导入的补充/未变更计数不符")
             _require(FIRST_TITLE in first_import and SECOND_TITLE in first_import,
                      "首次导入预览缺少合成标题")
 
-            duplicate_import = _run_cli(store, "import-nbib", str(input_path))
+            duplicate_import, _ = _run_cli(store, "import-nbib", str(input_path))
             _require("新增 0 条" in duplicate_import, "重复导入意外新增了记录")
             _require("补充 0 条" in duplicate_import and "未变更 2 条" in duplicate_import,
                      "重复导入未报告两条记录均未变更")
 
-            listing = _run_cli(store, "list")
+            listing, _ = _run_cli(store, "list")
             _require(FIRST_ID in listing and SECOND_ID in listing, "查询未列出两条 PMID 记录")
             _require(FIRST_TITLE in listing and SECOND_TITLE in listing, "查询结果缺少文献标题")
 
-            note_result = _run_cli(store, "note", FIRST_ID, "--text", NOTE)
+            note_result, _ = _run_cli(store, "note", FIRST_ID, "--text", NOTE)
             _require(FIRST_ID in note_result and "已保存人工备注" in note_result,
                      "CLI 未确认人工备注已保存")
-            reimport_after_note = _run_cli(store, "import-nbib", str(input_path))
+            reimport_after_note, _ = _run_cli(store, "import-nbib", str(input_path))
             _require("新增 0 条" in reimport_after_note, "备注保存后重复导入意外新增记录")
-            _require(NOTE in _run_cli(store, "list"), "重复导入覆盖了已有人工备注")
-            noted_listing = _run_cli(store, "list")
+            noted_listing, _ = _run_cli(store, "list")
             _require(NOTE in noted_listing, "查询结果未确认人工备注已保存")
 
             export_result = _run_cli(
@@ -191,8 +200,40 @@ def main() -> int:
                 "--output",
                 str(output_path),
             )
-            _require("已导出所选文献 RIS" in export_result, "CLI 未确认选择性 RIS 导出")
+            _require("已导出所选文献 RIS" in export_result[0], "CLI 未确认选择性 RIS 导出")
             _validate_ris(output_path)
+
+            edge_store = temporary_path / "edge-evidence.sqlite3"
+            edge_input_path = temporary_path / "synthetic-edge-cases.nbib"
+            edge_input_path.write_text(EDGE_NBIB, encoding="utf-8")
+            edge_import, edge_diagnostics = _run_cli(
+                edge_store, "import-nbib", str(edge_input_path)
+            )
+            _require(
+                "A Synthetic Record with a Continued Title" in edge_import,
+                "真实 CLI 预览未合并多行标题",
+            )
+            _require(
+                "Sparse Synthetic Record | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供"
+                in edge_import,
+                "真实 CLI 预览未如实呈现缺失书目字段",
+            )
+            _require("新增 3 条" in edge_import, "无标题记录应跳过且其余三条记录应导入")
+            _require(
+                "第 3 条记录（源文件第 6 行）：PMID 格式无效：not-a-number"
+                in edge_diagnostics,
+                "真实 CLI 未报告无效 PMID 所在记录和行号",
+            )
+            _require(
+                "第 4 条记录（源文件第 9 行）：缺少标题，记录未导入" in edge_diagnostics,
+                "真实 CLI 未报告缺失标题记录的位置",
+            )
+            edge_listing, _ = _run_cli(edge_store, "list")
+            _require(
+                "Sparse Synthetic Record | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供"
+                in edge_listing,
+                "缺失字段记录在本地清单中显示不正确",
+            )
     except (
         AssertionError,
         OSError,
@@ -205,7 +246,7 @@ def main() -> int:
 
     print(
         "PubMed NBIB 导入冒烟验证通过：首次导入、重复导入、书目查询、人工备注保存/确认、"
-        "选择性 RIS 导出及独立 RIS 内容验收。"
+        "选择性 RIS 导出及独立 RIS 内容验收；多行标题、缺失字段和错误行号验收。"
     )
     return 0
 

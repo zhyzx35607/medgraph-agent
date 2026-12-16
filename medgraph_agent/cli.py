@@ -297,6 +297,12 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_list.add_argument(
         "--export-markdown", type=Path, metavar="路径", help="将筛选结果导出为 Markdown 核对清单"
     )
+    pubmed_list.add_argument(
+        "--export-evidence-table",
+        type=Path,
+        metavar="路径",
+        help="将筛选结果导出为研究证据表 Markdown",
+    )
     pubmed_detail = pubmed_actions.add_parser("detail", help="查看本地文献的完整书目信息与摘要")
     pubmed_detail.add_argument("identifier", metavar="文献ID", help="文献 ID，例如 PMID:12345678")
     pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
@@ -768,6 +774,13 @@ def main(argv: list[str] | None = None) -> int:
                     args.export_markdown.parent.mkdir(parents=True, exist_ok=True)
                     args.export_markdown.write_text(rendered, encoding="utf-8")
                     print(f"已导出本地文献核对清单：{args.export_markdown}")
+                if args.export_evidence_table:
+                    from medgraph_agent.evidence_table import to_study_markdown
+
+                    rendered = to_study_markdown(publications)
+                    args.export_evidence_table.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_evidence_table.write_text(rendered, encoding="utf-8")
+                    print(f"已导出研究证据表：{args.export_evidence_table}")
             elif args.pubmed_action == "detail":
                 publication = library.get_record(args.identifier)
                 authors = ", ".join(publication.authors) or "未提供"
@@ -812,7 +825,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(rendered + ("\n" if rendered else ""), encoding="utf-8")
                 print(f"已导出所选文献 RIS：{args.output}")
-        except (OSError, RuntimeError, sqlite3.Error, UnicodeError, ValueError) as exc:
+        except (ImportError, OSError, RuntimeError, sqlite3.Error, TypeError, UnicodeError, ValueError) as exc:
             print(f"medgraph pubmed: {exc}", file=sys.stderr)
             return 2
         return 0

@@ -8,6 +8,9 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from io import StringIO
 from pathlib import Path
+from urllib.parse import quote as quote_url
+
+from medgraph_agent.pubmed_nbib import Publication
 
 
 @dataclass(frozen=True)
@@ -108,6 +111,51 @@ _FINDING = re.compile(
     r"confidence interval|p\s*[<=>])\b",
     re.IGNORECASE,
 )
+_ABSTRACT_SECTION = re.compile(
+    r"^(?P<section>background|objectives?|aims?|purpose|methods?|materials and methods|"
+    r"study design|design|participants|setting|results?(?: and conclusions?)?|"
+    r"conclusions?|interpretation|findings|limitations?)\s*:\s*(?P<body>.*)$",
+    re.IGNORECASE,
+)
+_ABSTRACT_SECTION_HEADING = re.compile(
+    r"^(background|objectives?|aims?|purpose|methods?|materials and methods|"
+    r"study design|design|participants|setting|results?(?: and conclusions?)?|"
+    r"conclusions?|interpretation|findings|limitations?)\s*:?$",
+    re.IGNORECASE,
+)
+_ABSTRACT_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])")
+_STUDY_DESIGN_CUE = re.compile(
+    r"\b(?:study design|randomi[sz](?:ed|ation)|randomly assign(?:ed|ing)|"
+    r"assigned at random|clinical trial|controlled trial|cohort study|cohort|"
+    r"case[- ]control|cross[- ]sectional|case series|case report|observational|"
+    r"prospective|retrospective|longitudinal|quasi[- ]experimental|noninferiority|"
+    r"open[- ]label|double[- ]blind|systematic review|meta-analysis|qualitative study)\b",
+    re.IGNORECASE,
+)
+_SAMPLE_CUE = re.compile(
+    r"\bn\s*=\s*\d[\d,]*\b|\b\d[\d,]*\s+(?:patients?|participants?|subjects?|"
+    r"adults?|children|individuals?|people|volunteers?|cases?|controls?|records?|"
+    r"persons?|women|men|samples?)\b|\b(?:a total of|total of|we enrolled|enrolled|"
+    r"recruited|included|sample comprised|consisted of|randomi[sz]ed)\s+"
+    r"(?:a total of\s+)?\d[\d,]*\b|\bparticipants?\s+(?:were|who were|aged)\b",
+    re.IGNORECASE,
+)
+_ABSTRACT_RESULT_CUE = re.compile(
+    r"\b(?:results?\s+(?:show(?:ed|s)?|suggest(?:ed|s)?|indicat(?:ed|es)?|"
+    r"demonstrat(?:ed|es)?)|found that|showed that|demonstrated that|observed|"
+    r"occurred|was associated|were associated|increased|decreased|reduced|improved|"
+    r"worsened|higher|lower|no significant|significantly|difference|hazard ratio|"
+    r"odds ratio|risk ratio|confidence interval|p\s*[<=>])\b",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True)
+class _AbstractSentence:
+    section: str
+    section_position: int
+    abstract_position: int
+    quote: str
 
 
 def _sentences(text: str) -> list[tuple[str, str]]:
@@ -214,6 +262,180 @@ def _claims(study: StudyEvidence, field: str) -> list[EvidenceClaim]:
         claim = getattr(study, field)
         return [claim] if claim else []
     return list(getattr(study, field))
+
+
+def _publication_abstract_sentences(abstract: str | None) -> list[_AbstractSentence]:
+    if not abstract:
+        return []
+    section = "未分节摘要"
+    section_positions: dict[str, int] = {}
+    sentences: list[_AbstractSentence] = []
+    for line in abstract.splitlines():
+        content = line.strip()
+        if not content:
+            continue
+        labeled_section = _ABSTRACT_SECTION.fullmatch(content)
+        heading = _ABSTRACT_SECTION_HEADING.fullmatch(content)
+        if labeled_section:
+            section = labeled_section.group("section").strip()
+            content = labeled_section.group("body").strip()
+        elif heading:
+            section = heading.group(1).strip()
+            continue
+        if not content:
+            continue
+        for sentence in _ABSTRACT_SENTENCE_BREAK.split(content):
+            sentence = sentence.strip()
+            if not sentence:
+                continue
+            section_key = section.casefold()
+            section_positions[section_key] = section_positions.get(section_key, 0) + 1
+            sentences.append(
+                _AbstractSentence(
+                    section=section,
+                    section_position=section_positions[section_key],
+                    abstract_position=len(sentences) + 1,
+                    quote=sentence,
+                )
+            )
+    return sentences
+
+
+def _is_results_section(section: str) -> bool:
+    return bool(re.match(r"^results?\b", section.strip(), re.IGNORECASE))
+
+
+def _is_research_question_section(section: str) -> bool:
+    return bool(re.match(r"^(?:objectives?|aims?|purpose)\b", section.strip(), re.IGNORECASE))
+
+
+def _markdown_text(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("|", r"\|").replace("[", r"\[").replace("]", r"\]")
+
+
+def _publication_doi(publication: Publication) -> str | None:
+    if not publication.doi:
+        return None
+    match = re.search(r"10\.\d{4,9}/[^\s<>]+", publication.doi, re.IGNORECASE)
+    return match.group(0).rstrip(".,;:") if match else None
+
+
+def _publication_identifiers(publication: Publication) -> tuple[str | None, str | None]:
+    pmid = publication.pmid.strip() if publication.pmid else None
+    if pmid and not pmid.isdigit():
+        pmid = None
+    return pmid, _publication_doi(publication)
+
+
+def _identifier_url(pmid: str | None, doi: str | None) -> str | None:
+    if pmid:
+        return f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+    if doi:
+        return f"https://doi.org/{quote_url(doi, safe='/-._')}"
+    return None
+
+
+def _publication_title(publication: Publication) -> str:
+    title = str(publication.title or "").strip()
+    if not title:
+        return "未提供"
+    pmid, doi = _publication_identifiers(publication)
+    url = _identifier_url(pmid, doi)
+    escaped_title = _markdown_text(title)
+    return f"[{escaped_title}]({url})" if url else escaped_title
+
+
+def _publication_record_id(publication: Publication) -> str:
+    record_id = str(publication.record_id or "").strip()
+    pmid, doi = _publication_identifiers(publication)
+    linked_id: str | None = None
+    if pmid and record_id.casefold() == f"pmid:{pmid}".casefold():
+        linked_id = _identifier_url(pmid, None)
+    elif doi and record_id.casefold() == f"doi:{doi}".casefold():
+        linked_id = _identifier_url(None, doi)
+    rendered_id = (
+        f"[{_markdown_text(record_id)}]({linked_id})"
+        if record_id and linked_id
+        else _markdown_text(record_id) if record_id else "未提供"
+    )
+    linked_identifiers = []
+    if pmid and record_id.casefold() != f"pmid:{pmid}".casefold():
+        linked_identifiers.append(f"[PMID: {pmid}]({_identifier_url(pmid, None)})")
+    if doi and record_id.casefold() != f"doi:{doi}".casefold():
+        linked_identifiers.append(
+            f"[DOI: {_markdown_text(doi)}]({_identifier_url(None, doi)})"
+        )
+    values = ([rendered_id] if rendered_id else []) + linked_identifiers
+    return "<br>".join(values) if values else "未提供"
+
+
+def _abstract_cell(
+    sentences: list[_AbstractSentence],
+    field: str,
+    publication: Publication,
+    references: list[tuple[Publication, str, _AbstractSentence]],
+) -> str:
+    if not sentences:
+        return "未提供"
+    links = []
+    for sentence in sentences:
+        anchor = len(references) + 1
+        references.append((publication, field, sentence))
+        links.append(f"[{_markdown_text(sentence.quote)}](#quote-{anchor})")
+    return "<br>".join(links)
+
+
+def to_study_markdown(publications: Iterable[Publication]) -> str:
+    """Render PubMed-style records as conservative, source-linked Chinese evidence rows."""
+    lines = [
+        "# 研究证据表",
+        "",
+        "研究问题仅摘录摘要中明确标为 Objective(s)、Aim(s) 或 Purpose 的原句，不作推断；其他字段也仅从所给摘要逐句摘取。未提供表示未从摘要提取到，不代表原文明确声明缺失。",
+        "本表用于文献核对，不构成诊断、治疗建议或其他医疗建议；请核对原文。",
+        "",
+        "| 题名 | 来源 ID（record_id） | 研究问题 | 研究设计 | 样本信息 | 主要结果 |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    references: list[tuple[Publication, str, _AbstractSentence]] = []
+    fields = (
+        ("研究问题", lambda sentence: _is_research_question_section(sentence.section)),
+        ("研究设计", lambda sentence: bool(_STUDY_DESIGN_CUE.search(sentence.quote))),
+        ("样本信息", lambda sentence: bool(_SAMPLE_CUE.search(sentence.quote))),
+        (
+            "主要结果",
+            lambda sentence: _is_results_section(sentence.section)
+            or bool(_ABSTRACT_RESULT_CUE.search(sentence.quote)),
+        ),
+    )
+    for publication in publications:
+        abstract_sentences = _publication_abstract_sentences(publication.abstract)
+        cells = [
+            _publication_title(publication),
+            _publication_record_id(publication),
+        ]
+        for label, predicate in fields:
+            selected = [sentence for sentence in abstract_sentences if predicate(sentence)]
+            cells.append(_abstract_cell(selected, label, publication, references))
+        lines.append("| " + " | ".join(cells) + " |")
+    lines.extend(["", "## 摘要原文定位", ""])
+    if not references:
+        lines.append("未提取到可引用的摘要句子。")
+    for index, (publication, field, sentence) in enumerate(references, 1):
+        record_id = str(publication.record_id or "未提供").strip() or "未提供"
+        locator = (
+            f"{sentence.section}第 {sentence.section_position} 句；"
+            f"摘要第 {sentence.abstract_position} 句"
+        )
+        lines.extend(
+            [
+                f'<a id="quote-{index}"></a>',
+                f"**来源 ID：{_markdown_text(record_id)} · 字段：{field} · 摘要定位：{_markdown_text(locator)}**",
+                "",
+                f"> {sentence.quote}",
+                "",
+            ]
+        )
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def _cell(claims: list[EvidenceClaim], anchor_start: int | None = None) -> str:

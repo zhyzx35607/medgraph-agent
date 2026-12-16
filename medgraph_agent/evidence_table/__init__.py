@@ -11,6 +11,7 @@ from medgraph_agent.evidence_table.core import (
     to_csv,
     to_markdown,
     to_pico_markdown,
+    to_study_markdown,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "to_csv",
     "to_markdown",
     "to_pico_markdown",
+    "to_study_markdown",
 ]

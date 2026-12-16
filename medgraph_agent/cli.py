@@ -725,14 +725,24 @@ def main(argv: list[str] | None = None) -> int:
                     doi = publication.doi or "未提供"
                     print(
                         f"{number}. {publication.title} | 作者：{authors} | 年份：{year} "
-                        f"| PMID：{pmid} | DOI：{doi}"
+                        f"| PMID：{pmid} | DOI：{doi} "
+                        f"| 来源：{args.input.name}（第 {publication.source_line} 行）"
                     )
-                summary = library.import_records(publications, skip_existing=True)
+                summary = library.import_records(
+                    publications,
+                    skip_existing=True,
+                    source_name=args.input.name,
+                )
                 print(f"导入完成：新增 {summary.inserted} 条，跳过 {summary.skipped} 条重复记录。")
                 print(
                     f"兼容统计：补充 {summary.updated} 条，"
                     f"未变更 {summary.unchanged + summary.skipped} 条。"
                 )
+                for source_publication, stored_publication in zip(publications, summary.records):
+                    print(
+                        f"导入来源：{args.input.name}（第 {source_publication.source_line} 行）"
+                        f"→ 本地记录 {stored_publication.record_id}"
+                    )
                 if summary.duplicates:
                     duplicate_ids = list(dict.fromkeys(
                         duplicate.identifier for duplicate in summary.duplicates
@@ -740,7 +750,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"重复文献 ID：{'、'.join(duplicate_ids)}")
                 for duplicate in summary.duplicates:
                     print(
-                        f"重复文献标识：源文件第 {duplicate.source_line} 行 "
+                        f"重复文献标识：{args.input.name}（第 {duplicate.source_line} 行） "
                         f"{duplicate.identifier}（本地记录 {duplicate.record_id}）"
                     )
                 print("仅整理书目信息；不生成诊断或治疗建议。")
@@ -760,10 +770,11 @@ def main(argv: list[str] | None = None) -> int:
                 for publication in publications:
                     authors = ", ".join(publication.authors) or "未提供"
                     year = str(publication.year) if publication.year is not None else "未提供"
+                    source_count = len(getattr(publication, "sources", ()))
                     print(
                         f"{publication.record_id} | {publication.title} | 作者：{authors} "
                         f"| 年份：{year} | PMID：{publication.pmid or '未提供'} "
-                        f"| DOI：{publication.doi or '未提供'}"
+                        f"| DOI：{publication.doi or '未提供'} | 来源记录：{source_count} 条"
                     )
                     if publication.note:
                         print(f"  人工备注：{publication.note}")
@@ -808,6 +819,24 @@ def main(argv: list[str] | None = None) -> int:
                 print(publication.abstract or "未提供摘要。")
                 if publication.note:
                     print(f"人工备注：{publication.note}")
+                sources = getattr(publication, "sources", ())
+                if sources:
+                    print(f"来源记录（{len(sources)} 条）：")
+                    for source in sources:
+                        source_authors = ", ".join(source.authors) or "未提供"
+                        source_year = str(source.year) if source.year is not None else "未提供"
+                        print(
+                            f"- {source.source_name or '未提供'}（第 {source.source_line} 行）"
+                            f" | 原始记录 ID：{source.record_id or '未提供'}"
+                        )
+                        print(f"  原始标题：{source.title or '未提供标题'}")
+                        print(
+                            f"  作者：{source_authors} | 年份：{source_year} "
+                            f"| 期刊：{source.journal or '未提供'}"
+                        )
+                        print(
+                            f"  PMID：{source.pmid or '未提供'} | DOI：{source.doi or '未提供'}"
+                        )
             elif args.pubmed_action == "note":
                 publication = library.set_note(args.identifier, args.text)
                 print(f"已保存人工备注：{publication.record_id}")

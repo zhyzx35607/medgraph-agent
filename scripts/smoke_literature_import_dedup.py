@@ -101,7 +101,7 @@ def _validate_import_summary(output: str, inserted: int, skipped: int) -> None:
 
 def _reported_duplicate_ids(output: str) -> set[str]:
     pattern = re.compile(
-        r"^重复文献标识：源文件第 \d+ 行 ((?:PMID|DOI|LOCAL):\S+)（本地记录 "
+        r"^重复文献标识：.+（第 \d+ 行） ((?:PMID|DOI|LOCAL):\S+)（本地记录 "
     )
     identifiers = set()
     for line in output.splitlines():
@@ -113,7 +113,7 @@ def _reported_duplicate_ids(output: str) -> set[str]:
 
 
 def _reported_duplicate_count(output: str) -> int:
-    return sum(line.startswith("重复文献标识：源文件第 ") for line in output.splitlines())
+    return sum(line.startswith("重复文献标识：") for line in output.splitlines())
 
 
 def _validate_library(store: Path) -> None:

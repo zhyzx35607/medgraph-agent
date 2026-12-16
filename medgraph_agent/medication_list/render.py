@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 from collections.abc import Mapping, Sequence
-from datetime import date, datetime
+from datetime import datetime
 from typing import Any
 
 
@@ -51,7 +51,7 @@ def render_html(
     history_entries = [entry for entry in entries if not entry.get("active", True)]
     content = section("当前用药", active_entries) + section("历史用药", history_entries)
     name = html.escape(patient_name or "未填写")
-    generated_on = date.today().isoformat()
+    generated_on = datetime.now().astimezone().date().isoformat()
     last_updated = html.escape(_display_updated_at(updated_at, entries))
     return f"""<!doctype html>
 <html lang="zh-CN">

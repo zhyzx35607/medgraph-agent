@@ -328,9 +328,11 @@ def _record_time(value: Any, record_day: date | None) -> datetime | None:
         try:
             result = datetime.fromisoformat(text.replace("Z", "+00:00"))
         except ValueError:
-            result = datetime.combine(record_day, datetime.min.time())
+            result = datetime.combine(record_day, datetime.min.time(), tzinfo=timezone.utc)
     if result.tzinfo is not None:
-        result = result.astimezone(timezone.utc).replace(tzinfo=None)
+        result = result.astimezone(timezone.utc)
+    else:
+        result = result.replace(tzinfo=timezone.utc)
     return result
 
 
@@ -340,7 +342,7 @@ def _record_sort_key(record: Mapping[str, Any]) -> tuple[Any, ...]:
     return (
         record_day is None,
         record_day or date.max,
-        _record_time(record.get("date"), record_day) or datetime.max,
+        _record_time(record.get("date"), record_day) or datetime.max.replace(tzinfo=timezone.utc),
         _KIND_ORDER.get(kind, len(_KIND_ORDER)),
         str(record.get("title") or "").strip().casefold(),
         _record_source(record).casefold(),

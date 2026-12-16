@@ -7,7 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -48,7 +48,7 @@ def main() -> int:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
-        today = date.today()
+        today = datetime.now().astimezone().date()
         end_day = today + timedelta(days=6)
         try:
             _wait_until_ready(base_url, process)

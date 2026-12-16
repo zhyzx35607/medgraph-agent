@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import datetime
 
 _MEDLINEPLUS = "MedlinePlus, U.S. National Library of Medicine"
 _TERMS = (
@@ -140,7 +140,7 @@ def read_report(text: str, source: str = "Uploaded report") -> dict:
             )
     non_overlapping.sort(key=lambda item: (item["start"], item["end"]))
 
-    retrieved_at = date.today().isoformat()
+    retrieved_at = datetime.now().astimezone().date().isoformat()
     occurrences: list[dict] = []
     terms_by_id: dict[str, dict] = {}
     for index, match in enumerate(non_overlapping, start=1):

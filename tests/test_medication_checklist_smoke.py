@@ -1,6 +1,6 @@
 """服药清单的真实 API、持久化与打印冒烟。"""
 
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 
 from fastapi.testclient import TestClient
 
@@ -11,7 +11,7 @@ from medgraph_agent.web.app import app
 def test_patient_checklist_persists_prints_seven_days_and_corrects_status(tmp_path, monkeypatch):
     database = tmp_path / "medication-checklist.sqlite3"
     monkeypatch.setattr(app.state, "medication_checklist", MedicationChecklistStore(database))
-    end_date = date.today()
+    end_date = datetime.now().astimezone().date()
     start_date = end_date - timedelta(days=6)
     prior_date = end_date - timedelta(days=1)
 

@@ -217,7 +217,10 @@ def _validate_linked_quote(markdown: str, row: list[str], quote: str, locator: s
         f"来源 ID：{ALPHA_FIRST_ID}" in metadata
         and "字段：结果/结论" in metadata
         and f"摘要定位：{locator}" in metadata
-        and f"来源文件：synthetic.nbib（第 {SOURCE_LINES[ALPHA_FIRST_TITLE]} 行）" in metadata,
+        and (
+            f"来源文件：synthetic.nbib（第 {SOURCE_LINES[ALPHA_FIRST_TITLE]} 行；"
+            "摘要快照匹配当前摘要）"
+        ) in metadata,
         f"quote anchor #{anchor} has incorrect PMID, field, locator, or source metadata",
     )
     _require(rendered_quote == quote, f"quote anchor #{anchor} contains {rendered_quote!r}, expected {quote!r}")
@@ -238,7 +241,7 @@ def _validate_included_rows(rows: dict[str, list[list[str]]], markdown: str) -> 
         ALPHA_SECOND_TITLE: (
             f"[DOI:{ALPHA_SECOND_DOI}](https://doi.org/{ALPHA_SECOND_DOI})"
         ),
-        BETA_TITLE: f"[PMID:76543103](https://pubmed.ncbi.nlm.nih.gov/76543103/)",
+        BETA_TITLE: "[PMID:76543103](https://pubmed.ncbi.nlm.nih.gov/76543103/)",
     }
     for title, identifier in expected_ids.items():
         row = row_by_title[title]
@@ -265,9 +268,9 @@ def _validate_sparse_row(markdown: str, local_id: str) -> None:
         _require(row[index] == "未提供", f"sparse row does not mark its {field} as 未提供")
     _require("PMID/DOI：未提供" in row[9], "sparse row does not mark PMID and DOI as missing")
     _require(
-        f"来源文件：synthetic.nbib" in row[9]
+        "来源文件：synthetic.nbib" in row[9]
         and f"行号：{SOURCE_LINES[SPARSE_TITLE]}" in row[9]
-        and "当前摘要未提供，无法核对快照" in row[9],
+        and "来源摘要未提供" in row[9],
         "sparse row does not retain its NBIB source line and empty-abstract status",
     )
     _require("#quote-" not in markdown and '<a id="quote-' not in markdown, "sparse row unexpectedly has quote anchors")

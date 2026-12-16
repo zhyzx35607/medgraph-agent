@@ -150,7 +150,7 @@ class MedicationScheduleStore(MedicationChecklistStore):
         if plan is None:
             return None
         if active_through is None:
-            last_active = date.today().isoformat()
+            last_active = datetime.now().astimezone().date().isoformat()
         elif isinstance(active_through, datetime):
             last_active = active_through.date().isoformat()
         elif isinstance(active_through, date):

@@ -49,7 +49,9 @@ def _require(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
-def _run_cli(store: Path, *arguments: str) -> tuple[str, str]:
+def _run_cli(
+    store: Path, *arguments: str, expected_exit_code: int = 0
+) -> tuple[str, str]:
     command = [
         sys.executable,
         "-m",
@@ -84,7 +86,7 @@ def _run_cli(store: Path, *arguments: str) -> tuple[str, str]:
     print("[stderr]", flush=True)
     print(result.stderr.rstrip() or "<empty>", flush=True)
     _require(
-        result.returncode == 0,
+        result.returncode == expected_exit_code,
         f"CLI 命令失败（退出码 {result.returncode}）："
         f"{result.stderr.strip() or result.stdout.strip() or '无诊断信息'}",
     )
@@ -234,6 +236,32 @@ def main() -> int:
                 in edge_listing,
                 "缺失字段记录在本地清单中显示不正确",
             )
+
+            rejected_store = temporary_path / "rejected-evidence.sqlite3"
+            rejected_input_path = temporary_path / "no-importable-records.nbib"
+            rejected_input_path.write_text(
+                "PMID- 11111111\nAU  - Synthetic record without a title\n",
+                encoding="utf-8",
+            )
+            _, rejected_diagnostics = _run_cli(
+                rejected_store,
+                "import-nbib",
+                str(rejected_input_path),
+                expected_exit_code=2,
+            )
+            _require(
+                "第 1 条记录（源文件第 1 行）：缺少标题，记录未导入"
+                in rejected_diagnostics,
+                "全部记录均不可导入时未报告具体记录位置",
+            )
+            _require(
+                "没有可导入的有效文献记录" in rejected_diagnostics,
+                "全部记录均不可导入时未返回明确错误",
+            )
+            _require(
+                not rejected_store.exists(),
+                "没有有效记录时仍创建了本地证据数据库",
+            )
     except (
         AssertionError,
         OSError,
@@ -246,7 +274,8 @@ def main() -> int:
 
     print(
         "PubMed NBIB 导入冒烟验证通过：首次导入、重复导入、书目查询、人工备注保存/确认、"
-        "选择性 RIS 导出及独立 RIS 内容验收；多行标题、缺失字段和错误行号验收。"
+        "选择性 RIS 导出及独立 RIS 内容验收；多行标题、缺失字段、错误行号和无有效记录时的"
+        "失败处理验收。"
     )
     return 0
 

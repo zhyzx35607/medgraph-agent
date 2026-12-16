@@ -182,21 +182,28 @@ python scripts/smoke_selected_evidence_ris.py
 medgraph pubmed import-nbib ~/Downloads/pubmed-results.nbib
 ```
 
-导入结果会报告新增、补充和未变更的记录数量；缺少标题的记录会跳过并提示，PMID 格式问题会标出对应源文件行号。重复导入可用于补充已有记录中缺失的书目字段；按 PMID 或 DOI 关联的重复条目会合并，已有人工备注会保留。默认清单保存在 `~/.local/share/medgraph-agent/evidence.sqlite3`。如需使用其他数据库，可在 `pubmed` 后、操作名称前传入 `--store`，并在后续命令中继续使用同一路径：
+导入结果会报告新增、补充和未变更的记录数量；缺少标题的记录会跳过并提示。无效 PMID 会标出记录和源文件行号；标题有效的记录仍会导入，并按 DOI 或 `LOCAL:...` 标识。重复导入可用于补充已有记录中缺失的书目字段；按 PMID 或 DOI 关联的重复条目会合并，已有人工备注会保留。默认清单保存在 `~/.local/share/medgraph-agent/evidence.sqlite3`。如需使用其他数据库，可在 `pubmed` 后、操作名称前传入 `--store`，并在后续命令中继续使用同一路径：
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 import-nbib ~/Downloads/pubmed-results.nbib
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list
 ```
 
-也可通过环境变量 `MEDGRAPH_PUBMED_DB` 设置清单路径。查看本地记录时，从 `list` 输出复制完整文献 ID；常见格式为 `PMID:...`、`DOI:...`，无 PMID 或 DOI 时使用 `LOCAL:...`。以下示例沿用前面的自定义数据库路径：
+也可通过环境变量 `MEDGRAPH_PUBMED_DB` 设置清单路径：
+
+```bash
+export MEDGRAPH_PUBMED_DB="$HOME/.local/share/medgraph-agent/review.sqlite3"
+medgraph pubmed list
+```
+
+查看本地记录时，从 `list` 输出复制完整文献 ID；常见格式为 `PMID:...`、`DOI:...`，无 PMID 或 DOI 时使用 `LOCAL:...`。以下示例沿用前面的自定义数据库路径。`PMID:12345678` 仅作格式示例，使用前请替换为 `list` 输出中的实际 ID：
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 note PMID:12345678 --text "待核对研究设计与结局数据"
 medgraph pubmed --store /tmp/my-evidence.sqlite3 export-ris --select PMID:12345678 --output /tmp/pubmed-selected.ris
 ```
 
-导出多条记录时可重复指定 `--select`。备注单独保存在本地清单中，不会写入 RIS；RIS 仅包含记录中可用的书目信息，缺失字段不会被补造。可运行 `python scripts/smoke_pubmed_nbib_import.py`，用合成 NBIB 和临时证据库验证导入预览、重复导入、备注保留、本地查询及选中文献 RIS 导出。
+导出多条记录时可重复指定 `--select`。保存的备注会显示在本地 `list` 输出中，并单独保存在清单里，不会写入 RIS；RIS 仅包含记录中可用的书目信息，缺失字段不会被补造。可运行 `python scripts/smoke_pubmed_nbib_import.py`，用合成 NBIB 和临时证据库验证导入预览、重复导入、备注保留、本地查询及选中文献 RIS 导出。
 
 ### PICO 证据对照表
 

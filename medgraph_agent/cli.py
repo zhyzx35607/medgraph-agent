@@ -657,7 +657,6 @@ def main(argv: list[str] | None = None) -> int:
         try:
             from medgraph_agent.pubmed_nbib import EvidenceLibrary, parse_nbib
 
-            library = EvidenceLibrary(args.store)
             if args.pubmed_action == "import-nbib":
                 publications, issues = parse_nbib(args.input.read_text(encoding="utf-8-sig"))
                 for issue in issues:
@@ -669,6 +668,8 @@ def main(argv: list[str] | None = None) -> int:
                 if not publications:
                     raise ValueError("没有可导入的有效文献记录")
 
+            library = EvidenceLibrary(args.store)
+            if args.pubmed_action == "import-nbib":
                 print("导入预览（仅书目信息）：")
                 for number, publication in enumerate(publications, start=1):
                     authors = ", ".join(publication.authors) or "未提供"

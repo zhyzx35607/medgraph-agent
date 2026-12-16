@@ -303,6 +303,9 @@ def main(argv: list[str] | None = None) -> int:
         metavar="路径",
         help="将筛选结果导出为研究证据表 Markdown",
     )
+    pubmed_list.add_argument(
+        "--export-bibtex", type=Path, metavar="路径", help="将筛选结果导出为 BibTeX"
+    )
     pubmed_detail = pubmed_actions.add_parser("detail", help="查看本地文献的完整书目信息与摘要")
     pubmed_detail.add_argument("identifier", metavar="文献ID", help="文献 ID，例如 PMID:12345678")
     pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
@@ -792,6 +795,20 @@ def main(argv: list[str] | None = None) -> int:
                     args.export_evidence_table.parent.mkdir(parents=True, exist_ok=True)
                     args.export_evidence_table.write_text(rendered, encoding="utf-8")
                     print(f"已导出研究证据表：{args.export_evidence_table}")
+                if args.export_bibtex:
+                    from medgraph_agent.bibtex import render_publications_bibtex
+
+                    rendered, missing_by_record = render_publications_bibtex(publications)
+                    if not publications:
+                        rendered = "% 没有匹配记录；当前筛选结果为空。\n"
+                    args.export_bibtex.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_bibtex.write_text(rendered, encoding="utf-8")
+                    if publications:
+                        print(f"已导出本地文献 BibTeX：{args.export_bibtex}")
+                    else:
+                        print(f"没有匹配记录；已生成 BibTeX 空结果文件：{args.export_bibtex}")
+                    for record_id, missing_fields in missing_by_record:
+                        print(f"导出提示：文献 {record_id} 缺少{'、'.join(missing_fields)}")
             elif args.pubmed_action == "detail":
                 publication = library.get_record(args.identifier)
                 authors = ", ".join(publication.authors) or "未提供"

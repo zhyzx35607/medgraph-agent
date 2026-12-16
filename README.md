@@ -211,6 +211,20 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试�
 python scripts/smoke_evidence_checklist.py
 ```
 
+也可将同一条 `list` 查询筛选出的本地记录直接导出为 BibTeX，无需另行选择文献；`--query`、`--year-from` 和 `--year-to` 与清单查询使用相同筛选条件。导出只使用 NBIB 导入并保存在本地的书目信息，不联网补全；缺失的 DOI、作者或年份不会伪造，并会在导出提示中指出。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --export-bibtex "$TMPDIR/evidence-checklist.bib"
+```
+
+可运行以下冒烟命令验证 BibTeX 导出及缺失书目字段提示：
+
+```bash
+python scripts/smoke_bibliography_export.py
+```
+
 查看本地记录时，从 `list` 输出复制完整文献 ID；常见格式为 `PMID:...`、`DOI:...`，无 PMID 或 DOI 时使用 `LOCAL:...`。以下示例沿用前面的自定义数据库路径。`PMID:12345678` 和 `PMID:23456789` 仅作格式示例，使用前请替换为 `list` 输出中的实际 ID：
 
 ```bash

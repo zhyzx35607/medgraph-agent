@@ -57,6 +57,27 @@ def _render_item(item: EvidenceBriefItem) -> str:
     return "\n".join(lines)
 
 
+def render_publications_ris(publications: Iterable[object]) -> str:
+    """Render locally imported publication records with the same RIS conventions."""
+    rendered = []
+    for publication in publications:
+        fields = [("ID", publication.record_id), ("AN", publication.pmid)]
+        fields.extend(("AU", author) for author in publication.authors)
+        fields.extend(
+            [
+                ("TI", publication.title),
+                ("JO", publication.journal),
+                ("PY", publication.year),
+                ("DO", publication.doi),
+            ]
+        )
+        lines = ["TY  - JOUR"]
+        lines.extend(f"{tag}  - {text}" for tag, value in fields if (text := _ris_text(value)))
+        lines.append("ER  -")
+        rendered.append("\n".join(lines))
+    return "\n\n".join(rendered)
+
+
 def render_selected_evidence_ris(
     source: object,
     selected_ids: Iterable[str] | None = None,

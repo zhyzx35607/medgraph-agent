@@ -279,12 +279,23 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
 
 矩阵仅整理本地已导入记录，不联网补全文献。请结合矩阵中的摘要原句定位及出处信息核对摘要和书目信息；有 PMID / DOI 时，可用 `detail` 查看出处链接。矩阵仅用于研究比较，不构成诊断或治疗建议。
 
-至少选择两条文献记录后，可以将已保存的摘要并排查看。先从 `list` 输出复制完整文献 ID，再对每条记录重复使用 `--select`。表格按指定顺序显示标题、摘要、期刊、年份、PMID 和 DOI；本地记录缺少的摘要或书目字段会标为未提供，不会联网补全。下例 ID 仅作格式示例，请替换为 `list` 输出中的实际 ID。
+### 并排比较本地 PubMed 文献
+
+`compare` 可并排查看至少两条本地记录。可用 `--query` 按题名、作者、年份、标识、期刊或摘要筛选，并用 `--year-from`、`--year-to` 限定发表年份（包含边界年份）；至少需要两条符合条件的记录。也可先运行 `list`，复制输出中的完整文献 ID（`PMID:...`、`DOI:...` 或 `LOCAL:...`），再重复指定 `--select` 精确选择记录；比较列按 ID 指定顺序排列。`--select` 可与筛选条件组合使用，此时只比较所选且符合筛选条件的记录。传入 `--export-markdown` 会将研究设计、样本、干预、对照和结局/结果等摘要信息整理为 Markdown 对照表。打开导出的文件，可按文献 ID 核对记录，并查看来源文件名及行号；“缺失提示”列会标出缺少的标识、来源信息或未能从摘要提取的信息。缺失项不会联网补全或推断；可用 `detail` 查看本地书目信息、摘要及 NBIB 导入来源快照。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 compare \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --export-markdown /tmp/study-comparison.md
+```
+
+如需指定特定记录，可改用重复的 `--select`。以下 ID 仅作格式示例，请替换为 `list` 输出中的实际 ID：
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 compare \
   --select PMID:12345678 \
-  --select PMID:23456789
+  --select PMID:23456789 \
+  --export-markdown /tmp/study-comparison.md
 ```
 
 导出多条记录时可重复指定 `--select`。保存的备注会显示在本地 `list` 输出中，并单独保存在清单里，不会写入 RIS；RIS 仅包含记录中可用的书目信息，缺失字段不会被补造。可运行 `python scripts/smoke_pubmed_nbib_import.py` 验证导入与 RIS 导出；新增的 `python scripts/smoke_ris_export.py` 验证重复选择多篇记录导出及缺失书目字段的处理。也可运行 `python scripts/smoke_imported_abstract_reader.py`，用合成 NBIB 和临时证据库验证多行摘要导入、详情查询、PMID / DOI 来源信息及缺失摘要处理，以及 `python scripts/smoke_literature_comparison.py` 验证摘要并排比较、缺失字段标记及文献 ID 核对。

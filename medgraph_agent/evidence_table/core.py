@@ -141,6 +141,11 @@ _SAMPLE_CUE = re.compile(
     r"(?:a total of\s+)?\d[\d,]*\b|\bparticipants?\s+(?:were|who were|aged)\b",
     re.IGNORECASE,
 )
+_PUBLICATION_INTERVENTION_CUE = re.compile(
+    r"\b(?:intervention|treatments?|therap(?:y|ies)|treated|received|administered|"
+    r"assigned to|randomi[sz]ed to|medications?|drugs?|placebo|usual care|standard care)\b",
+    re.IGNORECASE,
+)
 _ABSTRACT_RESULT_CUE = re.compile(
     r"\b(?:results?\s+(?:show(?:ed|s)?|suggest(?:ed|s)?|indicat(?:ed|es)?|"
     r"demonstrat(?:ed|es)?)|found that|showed that|demonstrated that|observed|"
@@ -437,6 +442,117 @@ def to_study_markdown(publications: Iterable[Publication]) -> str:
             ]
         )
     return "\n".join(lines).rstrip() + "\n"
+
+
+def to_publication_comparison_markdown(publications: Iterable[Publication]) -> str:
+    """Render bibliographic records as a Chinese side-by-side abstract comparison."""
+    lines = [
+        "# 文献并列比较表",
+        "",
+        "研究设计、样本、干预、对照及结局/结果仅摘录摘要中符合明确文本线索的原句，不作推断；“未从摘要提取到”不代表论文未报告。来源出处取自本地记录的 source_name 与 source_line。",
+        "",
+        "| record_id | 题名 | PMID-DOI | 研究设计 | 样本 | 干预 | 对照 | 结局或结果 | 来源出处 | 缺失提示 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    records = list(publications)
+    if not records:
+        lines.append("未提供文献。")
+        return "\n".join(lines) + "\n"
+
+    for publication in records:
+        missing: list[str] = []
+        record_id = str(publication.record_id or "").strip()
+        if not record_id:
+            missing.append("record_id")
+
+        title = str(publication.title or "").strip()
+        if not title:
+            missing.append("题名")
+
+        pmid, doi = _publication_identifiers(publication)
+        identifiers = []
+        if pmid:
+            identifiers.append(f"PMID：{_matrix_text(pmid)}")
+        else:
+            identifiers.append("PMID：未提供")
+            missing.append("PMID")
+        if doi:
+            identifiers.append(f"DOI：{_matrix_text(doi)}")
+        else:
+            identifiers.append("DOI：未提供")
+            missing.append("DOI")
+
+        abstract_sentences = _publication_abstract_sentences(publication.abstract)
+        fields = (
+            (
+                "研究设计",
+                lambda sentence: bool(_STUDY_DESIGN_CUE.search(sentence.quote)),
+            ),
+            ("样本", lambda sentence: bool(_SAMPLE_CUE.search(sentence.quote))),
+            (
+                "干预",
+                lambda sentence: bool(_PUBLICATION_INTERVENTION_CUE.search(sentence.quote)),
+            ),
+            (
+                "对照",
+                lambda sentence: bool(_FIELD_PATTERNS["comparison"].search(sentence.quote)),
+            ),
+            (
+                "结局或结果",
+                lambda sentence: _is_results_or_conclusion_section(sentence.section)
+                or bool(_ABSTRACT_RESULT_CUE.search(sentence.quote))
+                or bool(_FIELD_PATTERNS["outcome"].search(sentence.quote)),
+            ),
+        )
+        abstract_available = bool(publication.abstract and publication.abstract.strip())
+        abstract_cells: list[str] = []
+        for label, predicate in fields:
+            selected = [sentence for sentence in abstract_sentences if predicate(sentence)]
+            if selected:
+                abstract_cells.append(
+                    "<br>".join(_matrix_text(sentence.quote) for sentence in selected)
+                )
+            else:
+                abstract_cells.append("未从摘要提取到" if abstract_available else "摘要未提供")
+                missing.append(label)
+
+        sources = publication.sources or ()
+        source_entries = []
+        source_missing = not sources
+        for source in sources:
+            source_name = str(source.source_name or "").strip()
+            if not source_name or source_name.casefold() == "unspecified":
+                rendered_name = "未提供"
+                source_missing = True
+            else:
+                rendered_name = _matrix_text(source_name)
+            source_line = (
+                str(source.source_line)
+                if isinstance(source.source_line, int) and source.source_line > 0
+                else "未提供"
+            )
+            if source_line == "未提供":
+                source_missing = True
+            source_entries.append(
+                f"source_name：{rendered_name}；source_line：{source_line}"
+            )
+        if not source_entries:
+            source_entries.append("source_name：未提供；source_line：未提供")
+        if source_missing:
+            missing.append("来源出处（source_name、source_line）")
+
+        missing_cell = "、".join(missing) if missing else "无"
+        cells = [
+            _matrix_text(record_id) if record_id else "未提供",
+            _matrix_text(title) if title else "未提供",
+            "<br>".join(identifiers),
+            *abstract_cells,
+            "<br>".join(source_entries),
+            _matrix_text(missing_cell) if missing_cell != "无" else "无",
+        ]
+        lines.append("| " + " | ".join(cells) + " |")
+
+    return "\n".join(lines) + "\n"
 
 
 def _is_results_or_conclusion_section(section: str) -> bool:

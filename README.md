@@ -206,7 +206,15 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 export-ris --select PMID:123456
 
 `detail` 会逐项显示完整书目信息和多行摘要，保留结构化段落及段落间空行，并提供可用于核对原始出处的 PMID / DOI 链接。若记录缺少摘要、PMID 或 DOI，会如实标为未提供，不联网补全；请根据本地记录中的稳定文献 ID 查询详情。旧版证据库会自动补充摘要字段；若旧记录尚未保存摘要，可重新导入原 NBIB 文件补齐，已有摘要和人工备注不会被覆盖。阅读清单和详情不会修改文献内容、去重结果或人工备注。
 
-导出多条记录时可重复指定 `--select`。保存的备注会显示在本地 `list` 输出中，并单独保存在清单里，不会写入 RIS；RIS 仅包含记录中可用的书目信息，缺失字段不会被补造。可运行 `python scripts/smoke_pubmed_nbib_import.py` 验证导入与 RIS 导出，或运行 `python scripts/smoke_imported_abstract_reader.py`，用合成 NBIB 和临时证据库验证多行摘要导入、详情查询、PMID / DOI 来源信息及缺失摘要处理。
+至少选择两条文献记录后，可以将已保存的摘要并排查看。先从 `list` 输出复制完整文献 ID，再对每条记录重复使用 `--select`。表格按指定顺序显示标题、摘要、期刊、年份、PMID 和 DOI；本地记录缺少的摘要或书目字段会标为未提供，不会联网补全。下例 ID 仅作格式示例，请替换为 `list` 输出中的实际 ID。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 compare \
+  --select PMID:12345678 \
+  --select PMID:23456789
+```
+
+导出多条记录时可重复指定 `--select`。保存的备注会显示在本地 `list` 输出中，并单独保存在清单里，不会写入 RIS；RIS 仅包含记录中可用的书目信息，缺失字段不会被补造。可运行 `python scripts/smoke_pubmed_nbib_import.py` 验证导入与 RIS 导出，或运行 `python scripts/smoke_imported_abstract_reader.py`，用合成 NBIB 和临时证据库验证多行摘要导入、详情查询、PMID / DOI 来源信息及缺失摘要处理。也可运行 `python scripts/smoke_literature_comparison.py`，用合成 NBIB 和临时证据库验证摘要并排比较、缺失字段标记及文献 ID 核对。
 
 ### PICO 证据对照表
 

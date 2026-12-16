@@ -52,6 +52,66 @@ class ImportSummary:
     unchanged: int
 
 
+@dataclass(frozen=True)
+class PublicationComparison:
+    """The bibliographic fields needed to compare one selected publication."""
+
+    record_id: str
+    title: str
+    abstract: str | None
+    year: int | None
+    journal: str | None
+    pmid: str | None
+    doi: str | None
+    missing_fields: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, str | int | list[str] | None]:
+        """Return a JSON-ready representation while preserving absent values as null."""
+        return {
+            "record_id": self.record_id,
+            "title": self.title,
+            "abstract": self.abstract,
+            "year": self.year,
+            "journal": self.journal,
+            "pmid": self.pmid,
+            "doi": self.doi,
+            "missing_fields": list(self.missing_fields),
+        }
+
+
+@dataclass(frozen=True)
+class LiteratureComparison:
+    """Selected publications in caller-supplied order, prepared for comparison."""
+
+    records: tuple[PublicationComparison, ...]
+
+    def to_dict(self) -> dict[str, list[dict[str, str | int | list[str] | None]]]:
+        """Return the comparison as a JSON-ready object."""
+        return {"records": [record.to_dict() for record in self.records]}
+
+
+_COMPARISON_FIELDS = ("title", "abstract", "year", "journal", "pmid", "doi")
+
+
+def _publication_comparison(publication: Publication) -> PublicationComparison:
+    missing_fields = tuple(
+        field_name
+        for field_name in _COMPARISON_FIELDS
+        if not (value := getattr(publication, field_name))
+        or (isinstance(value, str) and not value.strip())
+    )
+    return PublicationComparison(
+        record_id=publication.record_id,
+        title=publication.title,
+        abstract=publication.abstract,
+        year=publication.year,
+        journal=publication.journal,
+        pmid=publication.pmid,
+        doi=publication.doi,
+        missing_fields=missing_fields,
+    )
+
+
 def _clean(value: str | None) -> str | None:
     if value is None:
         return None
@@ -451,6 +511,33 @@ class EvidenceLibrary:
             raise ValueError(f"找不到文献 ID：{identifier}")
         return self._from_row(row)
 
+    def select_records(self, identifiers: list[str]) -> list[Publication]:
+        """Load selected records in input order, ignoring repeated IDs after the first."""
+        if not identifiers or any(not identifier.strip() for identifier in identifiers):
+            raise ValueError("请至少指定一个非空文献 ID")
+
+        unique_ids = list(dict.fromkeys(identifier.strip() for identifier in identifiers))
+        by_id: dict[str, sqlite3.Row] = {}
+        with self._connect() as connection:
+            for start in range(0, len(unique_ids), 500):
+                selected_ids = unique_ids[start : start + 500]
+                placeholders = ",".join("?" for _ in selected_ids)
+                rows = connection.execute(
+                    f"SELECT * FROM publications WHERE record_id IN ({placeholders})",
+                    selected_ids,
+                ).fetchall()
+                by_id.update({row["record_id"]: row for row in rows})
+
+        missing = [identifier for identifier in unique_ids if identifier not in by_id]
+        if missing:
+            raise ValueError(f"找不到所选文献 ID：{', '.join(missing)}")
+        return [self._from_row(by_id[identifier]) for identifier in unique_ids]
+
+    def compare_records(self, identifiers: list[str]) -> LiteratureComparison:
+        """Build a stable, selection-ordered comparison from local publication IDs."""
+        records = self.select_records(identifiers)
+        return LiteratureComparison(tuple(_publication_comparison(record) for record in records))
+
     def set_note(self, identifier: str, note: str) -> Publication:
         normalized_note = note.strip()
         with self._connect() as connection:
@@ -465,20 +552,7 @@ class EvidenceLibrary:
         return self._from_row(row)
 
     def export_ris(self, identifiers: list[str]) -> str:
-        if not identifiers or any(not identifier.strip() for identifier in identifiers):
-            raise ValueError("请至少指定一个非空文献 ID")
-        unique_ids = list(dict.fromkeys(identifier.strip() for identifier in identifiers))
-        with self._connect() as connection:
-            rows = connection.execute(
-                f"SELECT * FROM publications WHERE record_id IN ({','.join('?' for _ in unique_ids)})",
-                unique_ids,
-            ).fetchall()
-        by_id = {row["record_id"]: row for row in rows}
-        missing = [identifier for identifier in unique_ids if identifier not in by_id]
-        if missing:
-            raise ValueError(f"找不到所选文献 ID：{', '.join(missing)}")
-
         from medgraph_agent.evidence_ris import render_publications_ris
 
-        publications = [self._from_row(by_id[identifier]) for identifier in unique_ids]
+        publications = self.select_records(identifiers)
         return render_publications_ris(publications)

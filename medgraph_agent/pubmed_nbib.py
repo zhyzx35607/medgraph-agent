@@ -31,6 +31,7 @@ class Publication:
     authors: list[str] = field(default_factory=list)
     year: int | None = None
     journal: str | None = None
+    abstract: str | None = None
     source_line: int = 0
     record_id: str = ""
     note: str = ""
@@ -89,18 +90,33 @@ def _field_values(lines: list[tuple[int, str]]) -> dict[str, list[str]]:
     last_tag: str | None = None
     for _, line in lines:
         if not line.strip():
-            last_tag = None
+            if last_tag == "AB" and values.get("AB"):
+                abstract = values["AB"][-1].rstrip("\n")
+                if abstract:
+                    values["AB"][-1] = f"{abstract}\n\n"
+            else:
+                last_tag = None
             continue
         match = _TAG_LINE.match(line)
         if match:
             last_tag = match.group(1)
-            value = _clean(match.group(2))
-            if value is not None:
+            if last_tag == "AB":
+                value = match.group(2).strip()
                 values.setdefault(last_tag, []).append(value)
+            else:
+                value = _clean(match.group(2))
+                if value is not None:
+                    values.setdefault(last_tag, []).append(value)
         elif line[:1].isspace() and last_tag and values.get(last_tag):
-            continuation = _clean(line)
-            if continuation:
-                values[last_tag][-1] = f"{values[last_tag][-1]} {continuation}"
+            if last_tag == "AB":
+                continuation = line.strip()
+                if continuation:
+                    separator = "" if values[last_tag][-1].endswith("\n") else "\n"
+                    values[last_tag][-1] = f"{values[last_tag][-1]}{separator}{continuation}"
+            else:
+                continuation = _clean(line)
+                if continuation:
+                    values[last_tag][-1] = f"{values[last_tag][-1]} {continuation}"
         else:
             last_tag = None
     return values
@@ -117,13 +133,30 @@ def _field_line(lines: list[tuple[int, str]], field_name: str) -> int:
 def _split_records(text: str) -> list[list[tuple[int, str]]]:
     records: list[list[tuple[int, str]]] = []
     current: list[tuple[int, str]] = []
-    for line_number, line in enumerate(text.lstrip("\ufeff").splitlines(), start=1):
+    lines = text.lstrip("\ufeff").splitlines()
+    last_tag: str | None = None
+    for index, line in enumerate(lines):
+        line_number = index + 1
         if not line.strip():
+            next_index = index + 1
+            while next_index < len(lines) and not lines[next_index].strip():
+                next_index += 1
+            if (
+                last_tag == "AB"
+                and next_index < len(lines)
+                and lines[next_index][:1].isspace()
+            ):
+                current.append((line_number, line))
+                continue
             if current:
                 records.append(current)
                 current = []
+            last_tag = None
             continue
         current.append((line_number, line.rstrip()))
+        match = _TAG_LINE.match(line)
+        if match:
+            last_tag = match.group(1)
     if current:
         records.append(current)
     return records
@@ -179,6 +212,8 @@ def parse_nbib(text: str) -> tuple[list[Publication], list[ImportIssue]]:
                 None,
             )
         )
+        abstract_text = "\n".join(value for value in values.get("AB", []) if value.strip()).strip()
+        abstract = abstract_text or None
         record_id = _record_id(pmid, doi, title, authors, year)
         publications.append(
             Publication(
@@ -188,6 +223,7 @@ def parse_nbib(text: str) -> tuple[list[Publication], list[ImportIssue]]:
                 authors=authors,
                 year=year,
                 journal=journal,
+                abstract=abstract,
                 source_line=source_line,
                 record_id=record_id,
             )
@@ -213,10 +249,17 @@ class EvidenceLibrary:
                     authors TEXT NOT NULL,
                     year INTEGER,
                     journal TEXT,
+                    abstract TEXT,
                     note TEXT NOT NULL DEFAULT ''
                 )
                 """
             )
+            columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(publications)").fetchall()
+            }
+            if "abstract" not in columns:
+                connection.execute("ALTER TABLE publications ADD COLUMN abstract TEXT")
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS publications_pmid_idx ON publications(pmid)"
             )
@@ -238,6 +281,7 @@ class EvidenceLibrary:
             authors=json.loads(row["authors"]),
             year=row["year"],
             journal=row["journal"],
+            abstract=row["abstract"],
             record_id=row["record_id"],
             note=row["note"],
         )
@@ -279,8 +323,8 @@ class EvidenceLibrary:
                     connection.execute(
                         """
                         INSERT INTO publications
-                        (record_id, pmid, doi, doi_normalized, title, authors, year, journal, note)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, '')
+                        (record_id, pmid, doi, doi_normalized, title, authors, year, journal, abstract, note)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '')
                         """,
                         (
                             record_id,
@@ -291,6 +335,7 @@ class EvidenceLibrary:
                             json.dumps(publication.authors, ensure_ascii=False),
                             publication.year,
                             publication.journal,
+                            publication.abstract,
                         ),
                     )
                     row = connection.execute(
@@ -340,6 +385,8 @@ class EvidenceLibrary:
                         + [publication.year],
                         "journal": [match["journal"] for match in matched_rows]
                         + [publication.journal],
+                        "abstract": [match["abstract"] for match in matched_rows]
+                        + [publication.abstract],
                     }
                     changes = {
                         key: next((value for value in candidates if value), None)
@@ -358,7 +405,7 @@ class EvidenceLibrary:
                         connection.execute(
                             """
                             UPDATE publications
-                            SET pmid = ?, doi = ?, doi_normalized = ?, title = ?, authors = ?, year = ?, journal = ?, note = ?
+                            SET pmid = ?, doi = ?, doi_normalized = ?, title = ?, authors = ?, year = ?, journal = ?, abstract = ?, note = ?
                             WHERE record_id = ?
                             """,
                             (
@@ -369,6 +416,7 @@ class EvidenceLibrary:
                                 changes["authors"],
                                 changes["year"],
                                 changes["journal"],
+                                changes["abstract"],
                                 note,
                                 row["record_id"],
                             ),
@@ -393,6 +441,15 @@ class EvidenceLibrary:
                 "SELECT * FROM publications ORDER BY COALESCE(year, 0) DESC, title COLLATE NOCASE, record_id"
             ).fetchall()
         return [self._from_row(row) for row in rows]
+
+    def get_record(self, identifier: str) -> Publication:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM publications WHERE record_id = ?", (identifier.strip(),)
+            ).fetchone()
+        if row is None:
+            raise ValueError(f"找不到文献 ID：{identifier}")
+        return self._from_row(row)
 
     def set_note(self, identifier: str, note: str) -> Publication:
         normalized_note = note.strip()

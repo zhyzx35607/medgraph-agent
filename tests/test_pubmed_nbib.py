@@ -1,5 +1,6 @@
 """Tests for parsing PubMed NBIB records and importing them safely."""
 
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,100 @@ def test_parse_nbib_joins_indented_title_continuation_lines():
     assert publications[0].pmid == "12345"
     assert publications[0].authors == ["Smith J"]
     assert publications[0].source_line == 1
+
+
+def test_parse_nbib_preserves_multiline_abstract_text():
+    publications, issues = parse_nbib(
+        "PMID- 12345\n"
+        "TI  - Article with abstract\n"
+        "AB  - First abstract line\n"
+        "      Second abstract line\n"
+        "\n"
+        "      A separate abstract paragraph\n"
+    )
+
+    assert issues == []
+    assert publications[0].abstract == (
+        "First abstract line\nSecond abstract line\n\nA separate abstract paragraph"
+    )
+
+
+def test_legacy_database_migrates_abstract_without_losing_researcher_note(tmp_path: Path):
+    database_path = tmp_path / "legacy-evidence.sqlite3"
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            """
+            CREATE TABLE publications (
+                record_id TEXT PRIMARY KEY,
+                pmid TEXT,
+                doi TEXT,
+                doi_normalized TEXT,
+                title TEXT NOT NULL,
+                authors TEXT NOT NULL,
+                year INTEGER,
+                journal TEXT,
+                note TEXT NOT NULL DEFAULT ''
+            )
+            """
+        )
+        connection.execute(
+            """
+            INSERT INTO publications
+            (record_id, pmid, doi, doi_normalized, title, authors, year, journal, note)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "PMID:12345",
+                "12345",
+                None,
+                None,
+                "Legacy article",
+                '["Legacy Author"]',
+                2020,
+                "Legacy Journal",
+                "迁移前的人工备注",
+            ),
+        )
+
+    library = EvidenceLibrary(database_path)
+    migrated = library.get_record("PMID:12345")
+    with sqlite3.connect(database_path) as connection:
+        columns = {row[1] for row in connection.execute("PRAGMA table_info(publications)")}
+
+    assert "abstract" in columns
+    assert migrated.abstract is None
+    assert migrated.note == "迁移前的人工备注"
+    assert migrated.title == "Legacy article"
+
+    publications, issues = parse_nbib(
+        "PMID- 12345\nTI  - Legacy article\nAB  - 补充旧记录缺失的摘要\n"
+    )
+    summary = library.import_records(publications)
+
+    assert issues == []
+    assert (summary.inserted, summary.updated, summary.unchanged) == (0, 1, 0)
+    assert library.get_record("PMID:12345").abstract == "补充旧记录缺失的摘要"
+    assert library.get_record("PMID:12345").note == "迁移前的人工备注"
+
+
+def test_abstract_does_not_change_local_record_identity(tmp_path: Path):
+    publications, issues = parse_nbib(
+        "TI  - Article without external identifiers\n"
+        "AB  - First abstract\n"
+        "\n"
+        "TI  - Article without external identifiers\n"
+        "AB  - Different abstract\n"
+    )
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+
+    summary = library.import_records(publications)
+
+    assert issues == []
+    assert len(publications) == 2
+    assert publications[0].record_id.startswith("LOCAL:")
+    assert publications[0].record_id == publications[1].record_id
+    assert (summary.inserted, summary.updated, summary.unchanged) == (1, 0, 1)
+    assert len(library.list_records()) == 1
 
 
 def test_parse_nbib_allows_missing_optional_bibliographic_fields():
@@ -103,6 +198,48 @@ def test_reimport_preserves_researcher_note(tmp_path: Path):
     assert summary.records[0].journal == "Example Journal"
     assert summary.records[0].note == "保留这条人工备注"
     assert library.list_records()[0].note == "保留这条人工备注"
+
+
+def test_detail_lookup_returns_abstract_and_rejects_unknown_id(tmp_path: Path):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    publications, issues = parse_nbib(
+        "PMID- 12345\nTI  - Article with abstract\nAB  - Abstract text\n"
+    )
+    library.import_records(publications)
+
+    assert issues == []
+    assert library.get_record("PMID:12345").abstract == "Abstract text"
+    with pytest.raises(ValueError, match="找不到文献 ID：PMID:99999"):
+        library.get_record("PMID:99999")
+
+
+def test_reimport_without_abstract_preserves_existing_abstract_and_note(tmp_path: Path):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    initial, initial_issues = parse_nbib(
+        "TI  - Article without external identifiers\n"
+        "AU  - Smith J\n"
+        "AB  - First complete abstract line\n"
+        "      Second complete abstract line\n"
+    )
+    imported = library.import_records(initial)
+    expected_abstract = "First complete abstract line\nSecond complete abstract line"
+    library.set_note(imported.records[0].record_id, "人工备注不可丢失")
+    refreshed, refreshed_issues = parse_nbib(
+        "TI  - Article without external identifiers\n"
+        "AU  - Smith J\n"
+    )
+
+    summary = library.import_records(refreshed)
+
+    assert initial_issues == []
+    assert refreshed_issues == []
+    assert refreshed[0].record_id == imported.records[0].record_id
+    assert refreshed[0].abstract is None
+    assert (summary.inserted, summary.updated, summary.unchanged) == (0, 0, 1)
+    assert summary.records[0].abstract == expected_abstract
+    assert summary.records[0].note == "人工备注不可丢失"
+    assert library.get_record(imported.records[0].record_id).abstract == expected_abstract
+    assert library.get_record(imported.records[0].record_id).note == "人工备注不可丢失"
 
 
 def test_import_merges_records_linked_by_pmid_and_doi_without_losing_notes(tmp_path: Path):

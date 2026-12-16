@@ -325,7 +325,13 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_note.add_argument("--text", required=True, help="要保存的人工备注")
     pubmed_compare = pubmed_actions.add_parser("compare", help="并排对照本地文献的书目信息与摘要")
     pubmed_compare.add_argument(
-        "--select", action="append", required=True, metavar="ID", help="要对照的文献 ID（可重复指定）"
+        "--select", action="append", metavar="ID", help="要对照的文献 ID（可重复指定；可与筛选条件组合）"
+    )
+    pubmed_compare.add_argument("--query", metavar="关键词", help="按题名、作者、年份、标识、期刊或摘要筛选")
+    pubmed_compare.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）")
+    pubmed_compare.add_argument("--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）")
+    pubmed_compare.add_argument(
+        "--export-markdown", type=Path, metavar="路径", help="将文献对照表 Markdown 写入文件"
     )
     pubmed_export = pubmed_actions.add_parser("export-ris", help="将选中的本地文献导出为 RIS")
     pubmed_export.add_argument(
@@ -890,14 +896,52 @@ def main(argv: list[str] | None = None) -> int:
                 publication = library.set_note(args.identifier, args.text)
                 print(f"已保存人工备注：{publication.record_id}")
             elif args.pubmed_action == "compare":
-                selected_ids = [selected_id.strip() for selected_id in args.select]
-                if not selected_ids or any(not selected_id for selected_id in selected_ids):
+                selected_ids = [selected_id.strip() for selected_id in (args.select or [])]
+                if any(not selected_id for selected_id in selected_ids):
                     raise ValueError("请至少指定一个非空文献 ID")
                 distinct_ids = list(dict.fromkeys(selected_ids))
-                if len(distinct_ids) < 2:
+                has_filters = args.query is not None or args.year_from is not None or args.year_to is not None
+                if args.query is not None and not args.query.strip():
+                    raise ValueError("筛选关键词不能为空")
+                if not distinct_ids and not has_filters:
+                    raise ValueError("请至少指定 --select 文献 ID 或一种筛选条件")
+
+                if distinct_ids:
+                    publications = library.select_records(distinct_ids)
+                    if has_filters:
+                        matching_ids = {
+                            publication.record_id
+                            for publication in library.filter_records(
+                                query=args.query,
+                                year_from=args.year_from,
+                                year_to=args.year_to,
+                            )
+                        }
+                        publications = [
+                            publication for publication in publications if publication.record_id in matching_ids
+                        ]
+                else:
+                    publications = library.filter_records(
+                        query=args.query,
+                        year_from=args.year_from,
+                        year_to=args.year_to,
+                    )
+
+                if not publications:
+                    raise ValueError("没有符合条件的本地文献，无法进行对照")
+                publication_ids = list(dict.fromkeys(publication.record_id for publication in publications))
+                if len(publication_ids) < 2:
                     raise ValueError("至少需要选择两篇不同的文献进行对照")
-                comparison = library.compare_records(distinct_ids)
+
+                comparison = library.compare_records(publication_ids)
                 print(_render_pubmed_comparison(comparison.to_dict()["records"]))
+                if args.export_markdown:
+                    from medgraph_agent.evidence_table.core import to_publication_comparison_markdown
+
+                    rendered = to_publication_comparison_markdown(publications)
+                    args.export_markdown.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_markdown.write_text(rendered, encoding="utf-8")
+                    print(f"已导出文献对照 Markdown：{args.export_markdown}")
             elif args.pubmed_action == "export-ris":
                 rendered = library.export_ris(args.select)
                 args.output.parent.mkdir(parents=True, exist_ok=True)

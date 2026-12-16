@@ -146,3 +146,36 @@ def test_export_ris_keeps_selected_order_and_deduplicates_ids(tmp_path: Path):
         for block in rendered.split("\n\n")
     ]
     assert record_ids == ["PMID:202", "PMID:101"]
+
+
+def test_pubmed_export_ris_cli_exports_multiple_unique_records_with_missing_fields(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    database_path = tmp_path / "evidence.sqlite3"
+    _create_library(database_path)
+    output_path = tmp_path / "nested" / "selected.ris"
+
+    exit_code = cli.main(
+        [
+            "pubmed",
+            "--store",
+            str(database_path),
+            "export-ris",
+            "--select",
+            "PMID:202",
+            "--select",
+            "PMID:101",
+            "--select",
+            "PMID:202",
+            "--output",
+            str(output_path),
+        ]
+    )
+    entries = output_path.read_text(encoding="utf-8").strip().split("\n\n")
+
+    assert exit_code == 0
+    assert "已导出所选文献 RIS" in capsys.readouterr().out
+    assert len(entries) == 2
+    assert entries[0] == "TY  - JOUR\nID  - PMID:202\nAN  - 202\nTI  - Sparse study\nER  -"
+    assert entries[1].startswith("TY  - JOUR\nID  - PMID:101\nAN  - 101\nTI  - Complete study\n")
+    assert entries[1].endswith("ER  -")

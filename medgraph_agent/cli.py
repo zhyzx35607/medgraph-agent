@@ -715,11 +715,22 @@ def main(argv: list[str] | None = None) -> int:
                         f"{number}. {publication.title} | 作者：{authors} | 年份：{year} "
                         f"| PMID：{pmid} | DOI：{doi}"
                     )
-                summary = library.import_records(publications)
+                summary = library.import_records(publications, skip_existing=True)
+                print(f"导入完成：新增 {summary.inserted} 条，跳过 {summary.skipped} 条重复记录。")
                 print(
-                    f"导入完成：新增 {summary.inserted} 条，补充 {summary.updated} 条，"
-                    f"未变更 {summary.unchanged} 条。"
+                    f"兼容统计：补充 {summary.updated} 条，"
+                    f"未变更 {summary.unchanged + summary.skipped} 条。"
                 )
+                if summary.duplicates:
+                    duplicate_ids = list(dict.fromkeys(
+                        duplicate.identifier for duplicate in summary.duplicates
+                    ))
+                    print(f"重复文献 ID：{'、'.join(duplicate_ids)}")
+                for duplicate in summary.duplicates:
+                    print(
+                        f"重复文献标识：源文件第 {duplicate.source_line} 行 "
+                        f"{duplicate.identifier}（本地记录 {duplicate.record_id}）"
+                    )
                 print("仅整理书目信息；不生成诊断或治疗建议。")
             elif args.pubmed_action == "list":
                 publications = library.list_records()

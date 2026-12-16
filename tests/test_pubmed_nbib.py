@@ -179,6 +179,160 @@ def test_import_nbib_deduplicates_by_pmid_or_normalized_doi(
     assert library.list_records()[0].record_id == expected_record_id
 
 
+def test_skip_existing_reports_saved_and_same_batch_identifiers(tmp_path: Path):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    saved, saved_issues = parse_nbib(
+        "PMID- 12345\n"
+        "TI  - Saved PMID article\n"
+        "\n"
+        "AID - 10.1234/Example.1. [doi]\n"
+        "TI  - Saved DOI article\n"
+    )
+    initial_summary = library.import_records(saved)
+    incoming, issues = parse_nbib(
+        "PMID- 12345\n"
+        "TI  - Changed PMID title\n"
+        "\n"
+        "DO  - https://doi.org/10.1234/EXAMPLE.1\n"
+        "TI  - Changed DOI title\n"
+        "\n"
+        "PMID- 67890\n"
+        "TI  - New PMID article\n"
+        "\n"
+        "PMID- 67890\n"
+        "TI  - Repeated new PMID article\n"
+        "\n"
+        "TI  - New article without external identifiers\n"
+    )
+
+    summary = library.import_records(incoming, skip_existing=True)
+
+    assert saved_issues == []
+    assert issues == []
+    assert initial_summary.inserted == 2
+    assert (summary.inserted, summary.updated, summary.unchanged, summary.skipped) == (
+        2,
+        0,
+        0,
+        3,
+    )
+    assert [
+        (duplicate.source_line, duplicate.identifier, duplicate.record_id)
+        for duplicate in summary.duplicates
+    ] == [
+        (1, "PMID:12345", "PMID:12345"),
+        (4, "DOI:10.1234/example.1", "DOI:10.1234/example.1"),
+        (10, "PMID:67890", "PMID:67890"),
+    ]
+    assert [record.record_id for record in summary.records] == [
+        "PMID:12345",
+        "DOI:10.1234/example.1",
+        "PMID:67890",
+        "PMID:67890",
+        incoming[4].record_id,
+    ]
+    assert summary.records[0].title == "Saved PMID article"
+    assert summary.records[1].title == "Saved DOI article"
+    assert summary.records[4].pmid is None
+    assert summary.records[4].doi is None
+    assert summary.records[4].record_id.startswith("LOCAL:")
+    assert len(library.list_records()) == 4
+
+
+def test_skip_existing_still_imports_new_records_without_external_identifiers(
+    tmp_path: Path,
+):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    publications, issues = parse_nbib(
+        "TI  - Article without PMID or DOI\n"
+        "AU  - Local Author\n"
+    )
+
+    summary = library.import_records(publications, skip_existing=True)
+
+    assert issues == []
+    assert len(summary.records) == 1
+    assert (summary.inserted, summary.updated, summary.unchanged, summary.skipped) == (
+        1,
+        0,
+        0,
+        0,
+    )
+    assert summary.duplicates == []
+    assert summary.records[0].pmid is None
+    assert summary.records[0].doi is None
+    assert summary.records[0].record_id.startswith("LOCAL:")
+    assert library.get_record(summary.records[0].record_id) == summary.records[0]
+
+
+def test_skip_existing_skips_saved_local_id_without_backfilling_fields(tmp_path: Path):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    saved, saved_issues = parse_nbib(
+        "TI  - Article without external identifiers\n"
+        "AU  - Local Author\n"
+    )
+    initial_summary = library.import_records(saved)
+    incoming, incoming_issues = parse_nbib(
+        "TI  - Article without external identifiers\n"
+        "AU  - Local Author\n"
+        "JT  - Added Journal\n"
+        "AB  - Added abstract\n"
+    )
+
+    summary = library.import_records(incoming, skip_existing=True)
+
+    local_id = saved[0].record_id
+    assert saved_issues == []
+    assert incoming_issues == []
+    assert initial_summary.inserted == 1
+    assert incoming[0].record_id == local_id
+    assert (summary.inserted, summary.updated, summary.unchanged, summary.skipped) == (
+        0,
+        0,
+        0,
+        1,
+    )
+    assert [
+        (duplicate.source_line, duplicate.identifier, duplicate.record_id)
+        for duplicate in summary.duplicates
+    ] == [(1, local_id, local_id)]
+    stored = library.get_record(local_id)
+    assert stored.journal is None
+    assert stored.abstract is None
+
+
+def test_skip_existing_skips_same_batch_local_id(tmp_path: Path):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    publications, issues = parse_nbib(
+        "TI  - Repeated local article\n"
+        "AU  - Local Author\n"
+        "\n"
+        "TI  - Repeated local article\n"
+        "AU  - Local Author\n"
+        "JT  - Added Journal\n"
+        "AB  - Added abstract\n"
+    )
+
+    summary = library.import_records(publications, skip_existing=True)
+
+    local_id = publications[0].record_id
+    assert issues == []
+    assert publications[1].record_id == local_id
+    assert (summary.inserted, summary.updated, summary.unchanged, summary.skipped) == (
+        1,
+        0,
+        0,
+        1,
+    )
+    assert [
+        (duplicate.source_line, duplicate.identifier, duplicate.record_id)
+        for duplicate in summary.duplicates
+    ] == [(4, local_id, local_id)]
+    stored = library.get_record(local_id)
+    assert stored.journal is None
+    assert stored.abstract is None
+
+
 def test_reimport_preserves_researcher_note(tmp_path: Path):
     library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
     initial, initial_issues = parse_nbib("PMID- 12345\nTI  - Same article\n")

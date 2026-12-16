@@ -182,7 +182,9 @@ python scripts/smoke_selected_evidence_ris.py
 medgraph pubmed import-nbib ~/Downloads/pubmed-results.nbib
 ```
 
-导入结果会报告新增、补充和未变更的记录数量；缺少标题的记录会跳过并提示。无效 PMID 会标出记录和源文件行号；标题有效的记录仍会导入，并按 DOI 或 `LOCAL:...` 标识。重复导入可用于补充已有记录中缺失的书目字段；按 PMID 或 DOI 关联的重复条目会合并，已有人工备注会保留。默认清单保存在 `~/.local/share/medgraph-agent/evidence.sqlite3`。如需使用其他数据库，可在 `pubmed` 后、操作名称前传入 `--store`，并在后续命令中继续使用同一路径：
+导入时会按 PMID、标准化 DOI 查找已有记录；两者都缺失时，会使用标题、作者和年份生成的本地文献 ID 查重。同一文献重复出现在文件中或被再次导入时，不会重复建档；重复导入不会修改已有记录。
+
+导入结果会报告新增数量和跳过的重复记录数量，并逐条列出重复项的源文件行号、匹配到的 PMID/DOI/本地标识及本地记录 ID。缺少标题的记录会跳过，并通过导入提示指出记录序号和源文件行号；这类记录不计入重复跳过数。无效 PMID 会单独提示；只要标题有效，该记录仍会导入，并按 DOI 或 `LOCAL:...` 标识。默认清单保存在 `~/.local/share/medgraph-agent/evidence.sqlite3`。如需使用其他数据库，可在 `pubmed` 后、操作名称前传入 `--store`，并在后续命令中继续使用同一路径：
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 import-nbib ~/Downloads/pubmed-results.nbib

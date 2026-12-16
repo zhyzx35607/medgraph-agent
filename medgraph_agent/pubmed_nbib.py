@@ -45,11 +45,20 @@ class ImportIssue:
 
 
 @dataclass(frozen=True)
+class ImportDuplicate:
+    source_line: int
+    identifier: str
+    record_id: str
+
+
+@dataclass(frozen=True)
 class ImportSummary:
     records: list[Publication]
     inserted: int
     updated: int
     unchanged: int
+    skipped: int = 0
+    duplicates: list[ImportDuplicate] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -128,9 +137,47 @@ def _normalized_doi(value: str | None) -> str | None:
     return match.group(0).rstrip(".,;:").casefold()
 
 
-def _record_id(pmid: str | None, doi: str | None, title: str, authors: list[str], year: int | None) -> str:
+def _normalized_pmid(value: str | None) -> str | None:
+    normalized = _clean(value)
+    return normalized if normalized and normalized.isdigit() else None
+
+
+def _publication_identifiers(publication: Publication) -> list[tuple[str, str]]:
+    identifiers: list[tuple[str, str]] = []
+    pmid = _normalized_pmid(publication.pmid)
     if pmid:
-        return f"PMID:{pmid}"
+        identifiers.append(("PMID", pmid))
+    doi = _normalized_doi(publication.doi)
+    if doi:
+        identifiers.append(("DOI", doi))
+    return identifiers
+
+
+def _row_identifiers(row: sqlite3.Row) -> list[tuple[str, str]]:
+    identifiers: list[tuple[str, str]] = []
+    pmid = _normalized_pmid(row["pmid"])
+    if pmid:
+        identifiers.append(("PMID", pmid))
+    doi = _normalized_doi(row["doi_normalized"]) or _normalized_doi(row["doi"])
+    if doi:
+        identifiers.append(("DOI", doi))
+
+    record_id = row["record_id"]
+    if record_id.startswith("PMID:"):
+        record_pmid = _normalized_pmid(record_id.removeprefix("PMID:"))
+        if record_pmid:
+            identifiers.append(("PMID", record_pmid))
+    elif record_id.startswith("DOI:"):
+        record_doi = _normalized_doi(record_id.removeprefix("DOI:"))
+        if record_doi:
+            identifiers.append(("DOI", record_doi))
+    return list(dict.fromkeys(identifiers))
+
+
+def _record_id(pmid: str | None, doi: str | None, title: str, authors: list[str], year: int | None) -> str:
+    normalized_pmid = _normalized_pmid(pmid)
+    if normalized_pmid:
+        return f"PMID:{normalized_pmid}"
     normalized_doi = _normalized_doi(doi)
     if normalized_doi:
         return f"DOI:{normalized_doi}"
@@ -346,14 +393,65 @@ class EvidenceLibrary:
             note=row["note"],
         )
 
-    def import_records(self, publications: list[Publication]) -> ImportSummary:
+    def import_records(
+        self,
+        publications: list[Publication],
+        *,
+        skip_existing: bool = False,
+    ) -> ImportSummary:
         inserted = 0
         updated = 0
         unchanged = 0
+        skipped = 0
+        duplicates: list[ImportDuplicate] = []
         imported: list[Publication] = []
         with self._connect() as connection:
+            existing_by_identifier: dict[tuple[str, str], sqlite3.Row] = {}
+            existing_by_record_id: dict[str, sqlite3.Row] = {}
+            batch_by_identifier: dict[tuple[str, str], sqlite3.Row] = {}
+            batch_by_record_id: dict[str, sqlite3.Row] = {}
+            if skip_existing:
+                for row in connection.execute("SELECT * FROM publications").fetchall():
+                    for identity in _row_identifiers(row):
+                        existing_by_identifier.setdefault(identity, row)
+                    if row["record_id"].startswith("LOCAL:"):
+                        existing_by_record_id.setdefault(row["record_id"], row)
+
             for publication in publications:
                 normalized_doi = _normalized_doi(publication.doi)
+                identities = _publication_identifiers(publication)
+                duplicate_row = None
+                duplicate_identifier = None
+                if skip_existing:
+                    for identity in identities:
+                        duplicate_row = existing_by_identifier.get(identity)
+                        if duplicate_row is None:
+                            duplicate_row = batch_by_identifier.get(identity)
+                        if duplicate_row is not None:
+                            duplicate_identifier = f"{identity[0]}:{identity[1]}"
+                            break
+                    if duplicate_row is None:
+                        duplicate_row = existing_by_record_id.get(publication.record_id)
+                        if duplicate_row is None:
+                            duplicate_row = batch_by_record_id.get(publication.record_id)
+                        if duplicate_row is not None:
+                            duplicate_identifier = publication.record_id
+
+                if duplicate_row is not None:
+                    skipped += 1
+                    duplicates.append(
+                        ImportDuplicate(
+                            source_line=publication.source_line,
+                            identifier=duplicate_identifier or publication.record_id,
+                            record_id=duplicate_row["record_id"],
+                        )
+                    )
+                    imported.append(self._from_row(duplicate_row))
+                    for identity in identities:
+                        batch_by_identifier.setdefault(identity, duplicate_row)
+                    batch_by_record_id.setdefault(publication.record_id, duplicate_row)
+                    continue
+
                 matches = connection.execute(
                     """
                     SELECT * FROM publications
@@ -491,9 +589,24 @@ class EvidenceLibrary:
                         ).fetchone()
                         updated += 1
                     else:
-                        unchanged += 1
+                        if skip_existing and not identities and row["record_id"] == publication.record_id:
+                            skipped += 1
+                            duplicates.append(
+                                ImportDuplicate(
+                                    source_line=publication.source_line,
+                                    identifier=publication.record_id,
+                                    record_id=row["record_id"],
+                                )
+                            )
+                        else:
+                            unchanged += 1
                 imported.append(self._from_row(row))
-        return ImportSummary(imported, inserted, updated, unchanged)
+                if skip_existing:
+                    for identity in identities:
+                        batch_by_identifier.setdefault(identity, row)
+                        existing_by_identifier.setdefault(identity, row)
+                    batch_by_record_id.setdefault(publication.record_id, row)
+        return ImportSummary(imported, inserted, updated, unchanged, skipped, duplicates)
 
     def list_records(self) -> list[Publication]:
         with self._connect() as connection:

@@ -24,6 +24,20 @@ def default_library_path() -> Path:
 
 
 @dataclass(frozen=True)
+class PublicationSource:
+    source_name: str
+    source_line: int
+    record_id: str
+    title: str
+    authors: list[str]
+    year: int | None
+    journal: str | None
+    abstract: str | None
+    pmid: str | None
+    doi: str | None
+
+
+@dataclass(frozen=True)
 class Publication:
     title: str
     pmid: str | None = None
@@ -35,6 +49,7 @@ class Publication:
     source_line: int = 0
     record_id: str = ""
     note: str = ""
+    sources: tuple[PublicationSource, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -420,6 +435,30 @@ class EvidenceLibrary:
             if "abstract" not in columns:
                 connection.execute("ALTER TABLE publications ADD COLUMN abstract TEXT")
             connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS publication_sources (
+                    source_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    canonical_record_id TEXT NOT NULL,
+                    source_name TEXT NOT NULL,
+                    source_line INTEGER NOT NULL,
+                    record_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    authors TEXT NOT NULL,
+                    year INTEGER,
+                    journal TEXT,
+                    abstract TEXT,
+                    pmid TEXT,
+                    doi TEXT
+                )
+                """
+            )
+            connection.execute(
+                """
+                CREATE INDEX IF NOT EXISTS publication_sources_record_id_idx
+                ON publication_sources(canonical_record_id)
+                """
+            )
+            connection.execute(
                 "CREATE INDEX IF NOT EXISTS publications_pmid_idx ON publications(pmid)"
             )
             connection.execute(
@@ -432,7 +471,66 @@ class EvidenceLibrary:
         return connection
 
     @staticmethod
-    def _from_row(row: sqlite3.Row) -> Publication:
+    def _sources_for_record(
+        connection: sqlite3.Connection, record_id: str
+    ) -> tuple[PublicationSource, ...]:
+        rows = connection.execute(
+            """
+            SELECT source_name, source_line, record_id, title, authors, year,
+                   journal, abstract, pmid, doi
+            FROM publication_sources
+            WHERE canonical_record_id = ?
+            ORDER BY source_id
+            """,
+            (record_id,),
+        ).fetchall()
+        return tuple(
+            PublicationSource(
+                source_name=source_row["source_name"],
+                source_line=source_row["source_line"],
+                record_id=source_row["record_id"],
+                title=source_row["title"],
+                authors=json.loads(source_row["authors"]),
+                year=source_row["year"],
+                journal=source_row["journal"],
+                abstract=source_row["abstract"],
+                pmid=source_row["pmid"],
+                doi=source_row["doi"],
+            )
+            for source_row in rows
+        )
+
+    @staticmethod
+    def _save_source(
+        connection: sqlite3.Connection,
+        publication: Publication,
+        source_name: str,
+        canonical_record_id: str,
+    ) -> None:
+        connection.execute(
+            """
+            INSERT INTO publication_sources
+            (canonical_record_id, source_name, source_line, record_id, title, authors,
+             year, journal, abstract, pmid, doi)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                canonical_record_id,
+                source_name,
+                publication.source_line,
+                publication.record_id,
+                publication.title,
+                json.dumps(publication.authors, ensure_ascii=False),
+                publication.year,
+                publication.journal,
+                publication.abstract,
+                publication.pmid,
+                publication.doi,
+            ),
+        )
+
+    @classmethod
+    def _from_row(cls, connection: sqlite3.Connection, row: sqlite3.Row) -> Publication:
         return Publication(
             title=row["title"],
             pmid=row["pmid"],
@@ -443,6 +541,7 @@ class EvidenceLibrary:
             abstract=row["abstract"],
             record_id=row["record_id"],
             note=row["note"],
+            sources=cls._sources_for_record(connection, row["record_id"]),
         )
 
     def import_records(
@@ -450,6 +549,7 @@ class EvidenceLibrary:
         publications: list[Publication],
         *,
         skip_existing: bool = False,
+        source_name: str | None = None,
     ) -> ImportSummary:
         inserted = 0
         updated = 0
@@ -457,6 +557,7 @@ class EvidenceLibrary:
         skipped = 0
         duplicates: list[ImportDuplicate] = []
         imported: list[Publication] = []
+        normalized_source_name = source_name or "unspecified"
         with self._connect() as connection:
             existing_by_identifier: dict[tuple[str, str], sqlite3.Row] = {}
             existing_by_record_id: dict[str, sqlite3.Row] = {}
@@ -498,7 +599,10 @@ class EvidenceLibrary:
                             record_id=duplicate_row["record_id"],
                         )
                     )
-                    imported.append(self._from_row(duplicate_row))
+                    self._save_source(
+                        connection, publication, normalized_source_name, duplicate_row["record_id"]
+                    )
+                    imported.append(self._from_row(connection, duplicate_row))
                     for identity in identities:
                         batch_by_identifier.setdefault(identity, duplicate_row)
                     batch_by_record_id.setdefault(publication.record_id, duplicate_row)
@@ -633,6 +737,17 @@ class EvidenceLibrary:
                         )
                         if len(matched_rows) > 1:
                             connection.executemany(
+                                """
+                                UPDATE publication_sources
+                                SET canonical_record_id = ?
+                                WHERE canonical_record_id = ?
+                                """,
+                                [
+                                    (row["record_id"], match["record_id"])
+                                    for match in matched_rows[1:]
+                                ],
+                            )
+                            connection.executemany(
                                 "DELETE FROM publications WHERE record_id = ?",
                                 [(match["record_id"],) for match in matched_rows[1:]],
                             )
@@ -652,7 +767,8 @@ class EvidenceLibrary:
                             )
                         else:
                             unchanged += 1
-                imported.append(self._from_row(row))
+                self._save_source(connection, publication, normalized_source_name, row["record_id"])
+                imported.append(self._from_row(connection, row))
                 if skip_existing:
                     for identity in identities:
                         batch_by_identifier.setdefault(identity, row)
@@ -665,7 +781,7 @@ class EvidenceLibrary:
             rows = connection.execute(
                 "SELECT * FROM publications ORDER BY COALESCE(year, 0) DESC, title COLLATE NOCASE, record_id"
             ).fetchall()
-        return [self._from_row(row) for row in rows]
+            return [self._from_row(connection, row) for row in rows]
 
     def filter_records(
         self,
@@ -708,9 +824,9 @@ class EvidenceLibrary:
             row = connection.execute(
                 "SELECT * FROM publications WHERE record_id = ?", (identifier.strip(),)
             ).fetchone()
-        if row is None:
-            raise ValueError(f"找不到文献 ID：{identifier}")
-        return self._from_row(row)
+            if row is None:
+                raise ValueError(f"找不到文献 ID：{identifier}")
+            return self._from_row(connection, row)
 
     def select_records(self, identifiers: list[str]) -> list[Publication]:
         """Load selected records in input order, ignoring repeated IDs after the first."""
@@ -728,11 +844,10 @@ class EvidenceLibrary:
                     selected_ids,
                 ).fetchall()
                 by_id.update({row["record_id"]: row for row in rows})
-
-        missing = [identifier for identifier in unique_ids if identifier not in by_id]
-        if missing:
-            raise ValueError(f"找不到所选文献 ID：{', '.join(missing)}")
-        return [self._from_row(by_id[identifier]) for identifier in unique_ids]
+            missing = [identifier for identifier in unique_ids if identifier not in by_id]
+            if missing:
+                raise ValueError(f"找不到所选文献 ID：{', '.join(missing)}")
+            return [self._from_row(connection, by_id[identifier]) for identifier in unique_ids]
 
     def compare_records(self, identifiers: list[str]) -> LiteratureComparison:
         """Build a stable, selection-ordered comparison from local publication IDs."""
@@ -750,7 +865,7 @@ class EvidenceLibrary:
             row = connection.execute(
                 "SELECT * FROM publications WHERE record_id = ?", (identifier,)
             ).fetchone()
-        return self._from_row(row)
+            return self._from_row(connection, row)
 
     def export_ris(self, identifiers: list[str]) -> str:
         from medgraph_agent.evidence_ris import render_publications_ris

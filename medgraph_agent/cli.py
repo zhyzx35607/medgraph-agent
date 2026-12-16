@@ -179,6 +179,35 @@ def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
     print("=" * 72)
 
 
+def _markdown_table_cell(value: str) -> str:
+    normalized = value.replace("\r\n", "\n").replace("\r", "\n")
+    return normalized.replace("\\", "\\\\").replace("|", "\\|").replace("\n", "<br>")
+
+
+def _render_pubmed_comparison(records: list[dict[str, str | int | list[str] | None]]) -> str:
+    columns = [f"文献 ID：{_markdown_table_cell(record['record_id'])}" for record in records]
+    rows = [
+        ("标题", "title", "未提供标题"),
+        ("摘要", "abstract", "未提供摘要"),
+        ("期刊", "journal", "未提供期刊"),
+        ("年份", "year", "未提供年份"),
+        ("PMID", "pmid", "未提供 PMID"),
+        ("DOI", "doi", "未提供 DOI"),
+    ]
+    rendered_rows = [
+        "| 字段 | " + " | ".join(columns) + " |",
+        "| " + " | ".join(["---"] * (len(columns) + 1)) + " |",
+    ]
+    for label, field_name, missing_marker in rows:
+        values = []
+        for record in records:
+            value = record[field_name]
+            rendered_value = str(value) if value is not None and value != "" else missing_marker
+            values.append(_markdown_table_cell(rendered_value))
+        rendered_rows.append(f"| {label} | " + " | ".join(values) + " |")
+    return "\n".join(rendered_rows)
+
+
 def main(argv: list[str] | None = None) -> int:
     from evidence_graph.cli import add_arguments as add_evidence_graph_arguments
     from evidence_graph.cli import run_command as run_evidence_graph_command
@@ -267,6 +296,10 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
     pubmed_note.add_argument("identifier", help="文献 ID，例如 PMID:12345678")
     pubmed_note.add_argument("--text", required=True, help="要保存的人工备注")
+    pubmed_compare = pubmed_actions.add_parser("compare", help="并排对照本地文献的书目信息与摘要")
+    pubmed_compare.add_argument(
+        "--select", action="append", required=True, metavar="ID", help="要对照的文献 ID（可重复指定）"
+    )
     pubmed_export = pubmed_actions.add_parser("export-ris", help="将选中的本地文献导出为 RIS")
     pubmed_export.add_argument(
         "--select", action="append", required=True, metavar="ID", help="要导出的文献 ID（可重复指定）"
@@ -732,6 +765,15 @@ def main(argv: list[str] | None = None) -> int:
             elif args.pubmed_action == "note":
                 publication = library.set_note(args.identifier, args.text)
                 print(f"已保存人工备注：{publication.record_id}")
+            elif args.pubmed_action == "compare":
+                selected_ids = [selected_id.strip() for selected_id in args.select]
+                if not selected_ids or any(not selected_id for selected_id in selected_ids):
+                    raise ValueError("请至少指定一个非空文献 ID")
+                distinct_ids = list(dict.fromkeys(selected_ids))
+                if len(distinct_ids) < 2:
+                    raise ValueError("至少需要选择两篇不同的文献进行对照")
+                comparison = library.compare_records(distinct_ids)
+                print(_render_pubmed_comparison(comparison.to_dict()["records"]))
             elif args.pubmed_action == "export-ris":
                 rendered = library.export_ris(args.select)
                 args.output.parent.mkdir(parents=True, exist_ok=True)

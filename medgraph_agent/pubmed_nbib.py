@@ -100,6 +100,12 @@ class LiteratureComparison:
 
 
 _COMPARISON_FIELDS = ("title", "abstract", "year", "journal", "pmid", "doi")
+_CHECKLIST_FIELDS = (
+    ("PMID", "pmid"),
+    ("DOI", "doi"),
+    ("年份", "year"),
+    ("期刊", "journal"),
+)
 
 
 def _publication_comparison(publication: Publication) -> PublicationComparison:
@@ -119,6 +125,52 @@ def _publication_comparison(publication: Publication) -> PublicationComparison:
         doi=publication.doi,
         missing_fields=missing_fields,
     )
+
+
+def _markdown_cell(value: str | int | None) -> str:
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return "未提供"
+    normalized = str(value).replace("\r\n", "\n").replace("\r", "\n")
+    return normalized.replace("\\", "\\\\").replace("|", r"\|").replace("\n", "<br>")
+
+
+def render_evidence_checklist_markdown(publications: list[Publication]) -> str:
+    """Render saved bibliographic records without implying external verification."""
+    lines = [
+        "# 本地文献证据核对清单",
+        "",
+        "以下信息来自本地已保存记录；是否提供均不代表已外部核实，缺失项仅表示本地记录未提供。",
+        "",
+        "| 文献 ID | 题名 | 作者 | PMID | DOI | 年份 | 期刊 | 缺失字段 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for publication in publications:
+        authors = ", ".join(publication.authors)
+        missing_fields = [
+            label
+            for label, field_name in _CHECKLIST_FIELDS
+            if (value := getattr(publication, field_name)) is None
+            or (isinstance(value, str) and not value.strip())
+        ]
+        lines.append(
+            "| "
+            + " | ".join(
+                (
+                    _markdown_cell(publication.record_id),
+                    _markdown_cell(publication.title),
+                    _markdown_cell(authors),
+                    _markdown_cell(publication.pmid),
+                    _markdown_cell(publication.doi),
+                    _markdown_cell(publication.year),
+                    _markdown_cell(publication.journal),
+                    _markdown_cell("、".join(missing_fields) if missing_fields else "无"),
+                )
+            )
+            + " |"
+        )
+    if not publications:
+        lines.append("| — | 无符合条件的本地文献 | — | — | — | — | — | — |")
+    return "\n".join(lines) + "\n"
 
 
 def _clean(value: str | None) -> str | None:
@@ -614,6 +666,42 @@ class EvidenceLibrary:
                 "SELECT * FROM publications ORDER BY COALESCE(year, 0) DESC, title COLLATE NOCASE, record_id"
             ).fetchall()
         return [self._from_row(row) for row in rows]
+
+    def filter_records(
+        self,
+        *,
+        query: str | None = None,
+        year_from: int | None = None,
+        year_to: int | None = None,
+    ) -> list[Publication]:
+        """Filter locally saved publications by text and inclusive publication-year bounds."""
+        if year_from is not None and year_to is not None and year_from > year_to:
+            raise ValueError("发表年份下限不能大于上限")
+        normalized_query = query.strip().casefold() if query else ""
+        records = self.list_records()
+        filtered: list[Publication] = []
+        for publication in records:
+            if year_from is not None and (publication.year is None or publication.year < year_from):
+                continue
+            if year_to is not None and (publication.year is None or publication.year > year_to):
+                continue
+            if normalized_query:
+                searchable = " ".join(
+                    (
+                        publication.record_id,
+                        publication.title,
+                        " ".join(publication.authors),
+                        str(publication.year or ""),
+                        publication.journal or "",
+                        publication.pmid or "",
+                        publication.doi or "",
+                        publication.abstract or "",
+                    )
+                )
+                if normalized_query not in searchable.casefold():
+                    continue
+            filtered.append(publication)
+        return filtered
 
     def get_record(self, identifier: str) -> Publication:
         with self._connect() as connection:

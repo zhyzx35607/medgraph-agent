@@ -290,7 +290,13 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_actions = pubmed_p.add_subparsers(dest="pubmed_action", required=True)
     pubmed_import = pubmed_actions.add_parser("import-nbib", help="预览并导入 NBIB 文件中的文献")
     pubmed_import.add_argument("input", type=Path, help="PubMed 导出的 .nbib 文件")
-    pubmed_actions.add_parser("list", help="查看本地书目证据清单")
+    pubmed_list = pubmed_actions.add_parser("list", help="查看或筛选本地书目证据清单")
+    pubmed_list.add_argument("--query", metavar="关键词", help="按题名、作者、年份、标识、期刊或摘要筛选")
+    pubmed_list.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）")
+    pubmed_list.add_argument("--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）")
+    pubmed_list.add_argument(
+        "--export-markdown", type=Path, metavar="路径", help="将筛选结果导出为 Markdown 核对清单"
+    )
     pubmed_detail = pubmed_actions.add_parser("detail", help="查看本地文献的完整书目信息与摘要")
     pubmed_detail.add_argument("identifier", metavar="文献ID", help="文献 ID，例如 PMID:12345678")
     pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
@@ -733,9 +739,18 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 print("仅整理书目信息；不生成诊断或治疗建议。")
             elif args.pubmed_action == "list":
-                publications = library.list_records()
+                if args.query is not None and not args.query.strip():
+                    raise ValueError("筛选关键词不能为空")
+                publications = library.filter_records(
+                    query=args.query,
+                    year_from=args.year_from,
+                    year_to=args.year_to,
+                )
                 if not publications:
-                    print("本地证据清单为空。")
+                    if args.query is None and args.year_from is None and args.year_to is None:
+                        print("本地证据清单为空。")
+                    else:
+                        print("没有符合条件的本地文献。")
                 for publication in publications:
                     authors = ", ".join(publication.authors) or "未提供"
                     year = str(publication.year) if publication.year is not None else "未提供"
@@ -746,6 +761,13 @@ def main(argv: list[str] | None = None) -> int:
                     )
                     if publication.note:
                         print(f"  人工备注：{publication.note}")
+                if args.export_markdown:
+                    from medgraph_agent.pubmed_nbib import render_evidence_checklist_markdown
+
+                    rendered = render_evidence_checklist_markdown(publications)
+                    args.export_markdown.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_markdown.write_text(rendered, encoding="utf-8")
+                    print(f"已导出本地文献核对清单：{args.export_markdown}")
             elif args.pubmed_action == "detail":
                 publication = library.get_record(args.identifier)
                 authors = ", ".join(publication.authors) or "未提供"

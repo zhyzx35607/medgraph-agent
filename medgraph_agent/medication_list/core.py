@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import sqlite3
 from contextlib import closing
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -48,7 +48,16 @@ def _date(value: Any, field: str) -> str:
     if not result:
         return ""
     try:
-        return datetime.strptime(result, "%Y-%m-%d").date().isoformat()
+        if (
+            len(result) != 10
+            or result[4] != "-"
+            or result[7] != "-"
+            or not result[:4].isdecimal()
+            or not result[5:7].isdecimal()
+            or not result[8:].isdecimal()
+        ):
+            raise ValueError
+        return date.fromisoformat(result).isoformat()
     except ValueError as exc:
         raise ValueError(f"{field} must use YYYY-MM-DD format") from exc
 
@@ -201,7 +210,7 @@ class MedicationListStore:
                 else:
                     updated[field] = _text(value, field, required=field != "notes")
             if "active" in changes and not updated["active"] and not updated["end_date"]:
-                updated["end_date"] = datetime.now().date().isoformat()
+                updated["end_date"] = datetime.now().astimezone().date().isoformat()
             elif "active" in changes and updated["active"] and "end_date" not in changes:
                 updated["end_date"] = ""
             timestamp = _now()
@@ -239,7 +248,7 @@ class MedicationListStore:
                 return current
             timestamp = _now()
             # Preserve a stop date the user entered; use today only when it is blank.
-            stopped_on = current["end_date"] or datetime.now().date().isoformat()
+            stopped_on = current["end_date"] or datetime.now().astimezone().date().isoformat()
             connection.execute(
                 """UPDATE medication_list_entries SET active = 0, end_date = ?, updated_at = ?
                    WHERE id = ? AND patient_id = ?""",

@@ -7,7 +7,7 @@ import json
 import math
 import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -111,9 +111,16 @@ def _date(value: Any, location: str) -> str:
     try:
         return date.fromisoformat(text[:10]).isoformat()
     except ValueError:
-        for pattern in ("%Y/%m/%d", "%m/%d/%Y", "%d/%m/%Y"):
+        for year_index, month_index, day_index in ((0, 1, 2), (2, 0, 1), (2, 1, 0)):
+            components = text.split("/")
+            if len(components) != 3:
+                break
             try:
-                return datetime.strptime(text, pattern).date().isoformat()
+                return date(
+                    int(components[year_index]),
+                    int(components[month_index]),
+                    int(components[day_index]),
+                ).isoformat()
             except ValueError:
                 continue
     raise ValueError(f"{location}: date must be a valid calendar date, got {text!r}")

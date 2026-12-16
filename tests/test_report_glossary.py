@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import datetime
 
 from medgraph_agent.report_glossary import read_report
 
@@ -40,4 +40,4 @@ def test_explanations_include_source_link_and_retrieval_date():
     assert term["status"] == "explained"
     assert term["source"] == "MedlinePlus, U.S. National Library of Medicine"
     assert term["source_url"].startswith("https://medlineplus.gov/")
-    assert term["retrieved_at"] == date.today().isoformat()
+    assert term["retrieved_at"] == datetime.now().astimezone().date().isoformat()

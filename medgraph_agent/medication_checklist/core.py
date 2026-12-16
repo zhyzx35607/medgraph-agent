@@ -258,7 +258,7 @@ class MedicationChecklistStore:
         return sorted(items, key=lambda item: (item["scheduled_time"], item["medication_name"], item["plan_id"]))
 
     def get_day(self, patient_id: str, on_date: str | date | datetime | None = None) -> dict[str, Any]:
-        day = _parse_date(on_date or date.today(), "on_date")
+        day = _parse_date(on_date or datetime.now().astimezone().date(), "on_date")
         return {"patient_id": patient_id, "date": day, "items": self._items_for_date(patient_id, day)}
 
     def record_status(
@@ -307,7 +307,7 @@ class MedicationChecklistStore:
         return None
 
     def seven_day_report(self, patient_id: str, end_date: str | date | datetime | None = None) -> dict[str, Any]:
-        end = date.fromisoformat(_parse_date(end_date or date.today(), "end_date"))
+        end = date.fromisoformat(_parse_date(end_date or datetime.now().astimezone().date(), "end_date"))
         start = end - timedelta(days=6)
         days = [
             {"date": day.isoformat(), "items": self._items_for_date(patient_id, day.isoformat())}

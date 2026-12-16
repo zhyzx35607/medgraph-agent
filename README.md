@@ -258,6 +258,27 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
 
 提取仅依据已导入的摘要，不会联网补全文献或推断缺失内容；摘要缺项标为“未提供”。自动提取可能遗漏或误分信息，请对照摘要引文及 PMID / DOI 原始来源核实。证据表仅用于研究比较，不构成诊断或治疗建议。
 
+### 从筛选结果导出文献证据矩阵
+
+`list` 也可将筛选命中的本地文献整理为 Markdown 文献证据矩阵。省略研究问题时，矩阵按摘要中明确标记为 Objective(s)、Aim(s) 或 Purpose 的原句分组；未能从摘要提取到研究问题的记录归入“未提供研究问题”组。该分组依据摘要原文标签，不会替文献推断研究问题。矩阵保留摘要原句定位。出处列为记录已有的 PMID / DOI 提供链接，并保留可用的导入来源文件名和行号；同时标明来源摘要快照是否与当前摘要匹配。摘要原句定位只关联与当前摘要完全匹配的来源快照。可用 `detail` 查看本地记录中的 PMID / DOI 出处链接。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --export-evidence-matrix /tmp/study-evidence-matrix.md
+```
+
+也可通过 `--research-question` 提供人工指定的非空研究问题，筛选命中的记录将归入该问题。该参数至多指定一次，且只能与 `--export-evidence-matrix` 一起使用。这个分组反映用户给定的问题，不是根据摘要自动判断所得。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --export-evidence-matrix /tmp/study-evidence-matrix.md \
+  --research-question "该干预对目标患者的主要结局有何影响？"
+```
+
+矩阵仅整理本地已导入记录，不联网补全文献。请结合矩阵中的摘要原句定位及出处信息核对摘要和书目信息；有 PMID / DOI 时，可用 `detail` 查看出处链接。矩阵仅用于研究比较，不构成诊断或治疗建议。
+
 至少选择两条文献记录后，可以将已保存的摘要并排查看。先从 `list` 输出复制完整文献 ID，再对每条记录重复使用 `--select`。表格按指定顺序显示标题、摘要、期刊、年份、PMID 和 DOI；本地记录缺少的摘要或书目字段会标为未提供，不会联网补全。下例 ID 仅作格式示例，请替换为 `list` 输出中的实际 ID。
 
 ```bash

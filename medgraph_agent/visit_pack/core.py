@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 
@@ -60,7 +60,7 @@ def build_visit_pack(
     end = _iso_date(end_date, "end_date")
     if start and end and start > end:
         raise ValueError("开始日期不能晚于结束日期")
-    generated = _iso_date(generated_on, "generated_on") or date.today().isoformat()
+    generated = _iso_date(generated_on, "generated_on") or datetime.now().astimezone().date().isoformat()
 
     visit_rows = _rows(visits)
     if start or end:

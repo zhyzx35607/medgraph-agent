@@ -40,11 +40,17 @@ def main() -> int:
     )
     compare = subparsers.add_parser("compare", help="从文件夹提取对比表")
     compare.add_argument("directory", type=Path, help="包含 TXT 或 Markdown 文献的文件夹")
+    compare.add_argument(
+        "--select",
+        action="append",
+        dest="select",
+        help="选择要比较的文献 ID（可重复指定；ID 来自同名 JSON sidecar）",
+    )
     compare.add_argument("--output", "-o", type=Path, help="导出文件的路径")
     compare.add_argument("--format", choices=("markdown", "csv"), help="导出格式")
     args = parser.parse_args()
 
-    table = compare_directory(args.directory)
+    table = compare_directory(args.directory, selected_ids=args.select)
     output_format = args.format or ("csv" if args.output and args.output.suffix.lower() == ".csv" else "markdown")
     rendered = to_csv(table) if output_format == "csv" else to_markdown(table)
     if args.output:

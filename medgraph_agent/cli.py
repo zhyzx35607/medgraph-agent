@@ -316,6 +316,12 @@ def main(argv: list[str] | None = None) -> int:
     evidence_table_sub = evidence_table_p.add_subparsers(dest="evidence_table_action", required=True)
     evidence_compare_p = evidence_table_sub.add_parser("compare", help="比较目录中的文献并保留原文引用")
     evidence_compare_p.add_argument("directory", type=Path, help="包含 TXT 或 Markdown 文献的目录")
+    evidence_compare_p.add_argument(
+        "--select",
+        action="append",
+        dest="select",
+        help="选择要比较的文献 ID（可重复指定；ID 来自同名 JSON sidecar）",
+    )
     evidence_compare_p.add_argument("--format", choices=("markdown", "csv"), default="markdown", help="导出格式")
     evidence_compare_p.add_argument("--output", type=Path, help="将对照表写入指定文件（默认输出到终端）")
 
@@ -532,7 +538,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "evidence-table":
         try:
-            table = compare_evidence_directory(args.directory)
+            table = compare_evidence_directory(args.directory, selected_ids=args.select)
             render = evidence_table_to_csv if args.format == "csv" else to_pico_markdown
             rendered = render(table)
             if args.output:

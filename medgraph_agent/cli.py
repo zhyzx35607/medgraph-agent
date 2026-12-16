@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -250,6 +251,25 @@ def main(argv: list[str] | None = None) -> int:
         metavar="研究类型",
         help="按研究类型筛选；可重复指定多个类型（类型之间为或，与年份条件为且）",
     )
+
+    pubmed_p = sub.add_parser(
+        "pubmed",
+        help="导入本地 PubMed NBIB 文献并管理书目证据清单",
+        description="只整理书目信息，不生成诊断或治疗建议。",
+    )
+    pubmed_p.add_argument("--store", type=Path, help="本地证据库 SQLite 文件路径")
+    pubmed_actions = pubmed_p.add_subparsers(dest="pubmed_action", required=True)
+    pubmed_import = pubmed_actions.add_parser("import-nbib", help="预览并导入 NBIB 文件中的文献")
+    pubmed_import.add_argument("input", type=Path, help="PubMed 导出的 .nbib 文件")
+    pubmed_actions.add_parser("list", help="查看本地书目证据清单")
+    pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
+    pubmed_note.add_argument("identifier", help="文献 ID，例如 PMID:12345678")
+    pubmed_note.add_argument("--text", required=True, help="要保存的人工备注")
+    pubmed_export = pubmed_actions.add_parser("export-ris", help="将选中的本地文献导出为 RIS")
+    pubmed_export.add_argument(
+        "--select", action="append", required=True, metavar="ID", help="要导出的文献 ID（可重复指定）"
+    )
+    pubmed_export.add_argument("--output", type=Path, required=True, help="RIS 输出文件路径")
 
     sub.add_parser("validate-kg", help="校验内置知识图谱的一致性")
     benchmark_p = sub.add_parser("benchmark", help="运行确定性的合成病例评测")
@@ -630,6 +650,65 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         except (ImportError, OSError, RuntimeError, TypeError, UnicodeError, ValueError) as exc:
             print(f"medgraph evidence-ris: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "pubmed":
+        try:
+            from medgraph_agent.pubmed_nbib import EvidenceLibrary, parse_nbib
+
+            library = EvidenceLibrary(args.store)
+            if args.pubmed_action == "import-nbib":
+                publications, issues = parse_nbib(args.input.read_text(encoding="utf-8-sig"))
+                for issue in issues:
+                    print(
+                        f"导入提示：第 {issue.record_number} 条记录（源文件第 {issue.source_line} 行）："
+                        f"{issue.message}",
+                        file=sys.stderr,
+                    )
+                if not publications:
+                    raise ValueError("没有可导入的有效文献记录")
+
+                print("导入预览（仅书目信息）：")
+                for number, publication in enumerate(publications, start=1):
+                    authors = ", ".join(publication.authors) or "未提供"
+                    year = str(publication.year) if publication.year is not None else "未提供"
+                    pmid = publication.pmid or "未提供"
+                    doi = publication.doi or "未提供"
+                    print(
+                        f"{number}. {publication.title} | 作者：{authors} | 年份：{year} "
+                        f"| PMID：{pmid} | DOI：{doi}"
+                    )
+                summary = library.import_records(publications)
+                print(
+                    f"导入完成：新增 {summary.inserted} 条，补充 {summary.updated} 条，"
+                    f"未变更 {summary.unchanged} 条。"
+                )
+                print("仅整理书目信息；不生成诊断或治疗建议。")
+            elif args.pubmed_action == "list":
+                publications = library.list_records()
+                if not publications:
+                    print("本地证据清单为空。")
+                for publication in publications:
+                    authors = ", ".join(publication.authors) or "未提供"
+                    year = str(publication.year) if publication.year is not None else "未提供"
+                    print(
+                        f"{publication.record_id} | {publication.title} | 作者：{authors} "
+                        f"| 年份：{year} | PMID：{publication.pmid or '未提供'} "
+                        f"| DOI：{publication.doi or '未提供'}"
+                    )
+                    if publication.note:
+                        print(f"  人工备注：{publication.note}")
+            elif args.pubmed_action == "note":
+                publication = library.set_note(args.identifier, args.text)
+                print(f"已保存人工备注：{publication.record_id}")
+            elif args.pubmed_action == "export-ris":
+                rendered = library.export_ris(args.select)
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(rendered + ("\n" if rendered else ""), encoding="utf-8")
+                print(f"已导出所选文献 RIS：{args.output}")
+        except (OSError, RuntimeError, sqlite3.Error, UnicodeError, ValueError) as exc:
+            print(f"medgraph pubmed: {exc}", file=sys.stderr)
             return 2
         return 0
 

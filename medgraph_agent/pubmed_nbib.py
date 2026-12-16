@@ -1,0 +1,427 @@
+"""Import locally downloaded PubMed NBIB records into a small evidence library."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sqlite3
+from dataclasses import dataclass, field
+from pathlib import Path
+
+_TAG_LINE = re.compile(r"^([A-Z][A-Z0-9]{1,3})\s*-\s?(.*)$")
+_YEAR = re.compile(r"\b(1[0-9]{3}|20[0-9]{2}|2100)\b")
+_DOI = re.compile(r"10\.[0-9]{4,9}/[^\s\[\]<>]+", re.IGNORECASE)
+
+
+def default_library_path() -> Path:
+    """Return the per-user evidence database path, honoring a local override."""
+    configured = os.environ.get("MEDGRAPH_PUBMED_DB")
+    if configured:
+        return Path(configured).expanduser()
+    return Path.home() / ".local" / "share" / "medgraph-agent" / "evidence.sqlite3"
+
+
+@dataclass(frozen=True)
+class Publication:
+    title: str
+    pmid: str | None = None
+    doi: str | None = None
+    authors: list[str] = field(default_factory=list)
+    year: int | None = None
+    journal: str | None = None
+    source_line: int = 0
+    record_id: str = ""
+    note: str = ""
+
+
+@dataclass(frozen=True)
+class ImportIssue:
+    record_number: int
+    source_line: int
+    message: str
+
+
+@dataclass(frozen=True)
+class ImportSummary:
+    records: list[Publication]
+    inserted: int
+    updated: int
+    unchanged: int
+
+
+def _clean(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = " ".join(value.split()).strip()
+    return cleaned or None
+
+
+def _normalized_doi(value: str | None) -> str | None:
+    if not value:
+        return None
+    match = _DOI.search(value)
+    if not match:
+        return None
+    return match.group(0).rstrip(".,;:").casefold()
+
+
+def _record_id(pmid: str | None, doi: str | None, title: str, authors: list[str], year: int | None) -> str:
+    if pmid:
+        return f"PMID:{pmid}"
+    normalized_doi = _normalized_doi(doi)
+    if normalized_doi:
+        return f"DOI:{normalized_doi}"
+    identity = "|".join(
+        [
+            " ".join(title.casefold().split()),
+            "|".join(" ".join(author.casefold().split()) for author in authors),
+            str(year or ""),
+        ]
+    )
+    digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
+    return f"LOCAL:{digest}"
+
+
+def _field_values(lines: list[tuple[int, str]]) -> dict[str, list[str]]:
+    values: dict[str, list[str]] = {}
+    last_tag: str | None = None
+    for _, line in lines:
+        if not line.strip():
+            last_tag = None
+            continue
+        match = _TAG_LINE.match(line)
+        if match:
+            last_tag = match.group(1)
+            value = _clean(match.group(2))
+            if value is not None:
+                values.setdefault(last_tag, []).append(value)
+        elif line[:1].isspace() and last_tag and values.get(last_tag):
+            continuation = _clean(line)
+            if continuation:
+                values[last_tag][-1] = f"{values[last_tag][-1]} {continuation}"
+        else:
+            last_tag = None
+    return values
+
+
+def _field_line(lines: list[tuple[int, str]], field_name: str) -> int:
+    for line_number, line in lines:
+        match = _TAG_LINE.match(line)
+        if match and match.group(1) == field_name:
+            return line_number
+    return lines[0][0]
+
+
+def _split_records(text: str) -> list[list[tuple[int, str]]]:
+    records: list[list[tuple[int, str]]] = []
+    current: list[tuple[int, str]] = []
+    for line_number, line in enumerate(text.lstrip("\ufeff").splitlines(), start=1):
+        if not line.strip():
+            if current:
+                records.append(current)
+                current = []
+            continue
+        current.append((line_number, line.rstrip()))
+    if current:
+        records.append(current)
+    return records
+
+
+def parse_nbib(text: str) -> tuple[list[Publication], list[ImportIssue]]:
+    """Parse PubMed's tagged NBIB/Medline text without inferring absent fields."""
+    publications: list[Publication] = []
+    issues: list[ImportIssue] = []
+    for record_number, lines in enumerate(_split_records(text), start=1):
+        values = _field_values(lines)
+        source_line = lines[0][0]
+        titles = values.get("TI", [])
+        title = _clean(" ".join(titles))
+        if not title:
+            issues.append(ImportIssue(record_number, source_line, "缺少标题，记录未导入"))
+            continue
+
+        raw_pmid = _clean((values.get("PMID") or [None])[0])
+        pmid = raw_pmid if raw_pmid and raw_pmid.isdigit() else None
+        if raw_pmid and pmid is None:
+            issues.append(
+                ImportIssue(
+                    record_number,
+                    _field_line(lines, "PMID"),
+                    f"PMID 格式无效：{raw_pmid}；改用其他书目字段识别",
+                )
+            )
+
+        doi = None
+        for field_name in ("AID", "LID", "DO"):
+            for candidate in values.get(field_name, []):
+                doi = _normalized_doi(candidate)
+                if doi:
+                    break
+            if doi:
+                break
+
+        authors = [author for value in values.get("AU", []) if (author := _clean(value))]
+        if not authors:
+            authors = [author for value in values.get("FAU", []) if (author := _clean(value))]
+
+        year = None
+        for date_value in values.get("DP", []) + values.get("DEP", []):
+            year_match = _YEAR.search(date_value)
+            if year_match:
+                year = int(year_match.group(1))
+                break
+
+        journal = _clean(
+            next(
+                (value for field_name in ("JT", "TA", "JA") for value in values.get(field_name, [])),
+                None,
+            )
+        )
+        record_id = _record_id(pmid, doi, title, authors, year)
+        publications.append(
+            Publication(
+                title=title,
+                pmid=pmid,
+                doi=doi,
+                authors=authors,
+                year=year,
+                journal=journal,
+                source_line=source_line,
+                record_id=record_id,
+            )
+        )
+    return publications, issues
+
+
+class EvidenceLibrary:
+    """Persist bibliographic metadata while keeping researcher notes user-owned."""
+
+    def __init__(self, path: str | Path | None = None):
+        self.path = Path(path) if path is not None else default_library_path()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._connect() as connection:
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS publications (
+                    record_id TEXT PRIMARY KEY,
+                    pmid TEXT,
+                    doi TEXT,
+                    doi_normalized TEXT,
+                    title TEXT NOT NULL,
+                    authors TEXT NOT NULL,
+                    year INTEGER,
+                    journal TEXT,
+                    note TEXT NOT NULL DEFAULT ''
+                )
+                """
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS publications_pmid_idx ON publications(pmid)"
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS publications_doi_idx ON publications(doi_normalized)"
+            )
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, timeout=10)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    @staticmethod
+    def _from_row(row: sqlite3.Row) -> Publication:
+        return Publication(
+            title=row["title"],
+            pmid=row["pmid"],
+            doi=row["doi"],
+            authors=json.loads(row["authors"]),
+            year=row["year"],
+            journal=row["journal"],
+            record_id=row["record_id"],
+            note=row["note"],
+        )
+
+    def import_records(self, publications: list[Publication]) -> ImportSummary:
+        inserted = 0
+        updated = 0
+        unchanged = 0
+        imported: list[Publication] = []
+        with self._connect() as connection:
+            for publication in publications:
+                normalized_doi = _normalized_doi(publication.doi)
+                matches = connection.execute(
+                    """
+                    SELECT * FROM publications
+                    WHERE record_id = ?
+                       OR (? IS NOT NULL AND pmid = ?)
+                       OR (? IS NOT NULL AND doi_normalized = ?)
+                    ORDER BY CASE WHEN pmid = ? THEN 0 WHEN doi_normalized = ? THEN 1 ELSE 2 END
+                    """,
+                    (
+                        publication.record_id,
+                        publication.pmid,
+                        publication.pmid,
+                        normalized_doi,
+                        normalized_doi,
+                        publication.pmid,
+                        normalized_doi,
+                    ),
+                ).fetchall()
+                if not matches:
+                    record_id = publication.record_id or _record_id(
+                        publication.pmid,
+                        publication.doi,
+                        publication.title,
+                        publication.authors,
+                        publication.year,
+                    )
+                    connection.execute(
+                        """
+                        INSERT INTO publications
+                        (record_id, pmid, doi, doi_normalized, title, authors, year, journal, note)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, '')
+                        """,
+                        (
+                            record_id,
+                            publication.pmid,
+                            publication.doi,
+                            normalized_doi,
+                            publication.title,
+                            json.dumps(publication.authors, ensure_ascii=False),
+                            publication.year,
+                            publication.journal,
+                        ),
+                    )
+                    row = connection.execute(
+                        "SELECT * FROM publications WHERE record_id = ?", (record_id,)
+                    ).fetchone()
+                    inserted += 1
+                else:
+                    row = matches[0]
+                    matched_pmids = {match["pmid"] for match in matches if match["pmid"]}
+                    matched_dois = {
+                        match["doi_normalized"] for match in matches if match["doi_normalized"]
+                    }
+                    if publication.pmid:
+                        matched_pmids.add(publication.pmid)
+                    if normalized_doi:
+                        matched_dois.add(normalized_doi)
+                    ambiguous_identity = len(matched_pmids) > 1 or len(matched_dois) > 1
+                    if ambiguous_identity:
+                        matches = matches[:1]
+
+                    matched_rows = list(matches)
+                    imported_pmid = publication.pmid
+                    imported_doi = publication.doi
+                    imported_normalized_doi = normalized_doi
+                    if ambiguous_identity:
+                        if row["pmid"] and row["pmid"] != publication.pmid:
+                            imported_pmid = None
+                        if row["doi_normalized"] and row["doi_normalized"] != normalized_doi:
+                            imported_doi = None
+                            imported_normalized_doi = None
+                    values_by_field = {
+                        "pmid": [match["pmid"] for match in matched_rows] + [imported_pmid],
+                        "doi": [match["doi"] for match in matched_rows] + [imported_doi],
+                        "doi_normalized": [
+                            match["doi_normalized"] for match in matched_rows
+                        ]
+                        + [imported_normalized_doi],
+                        "title": [match["title"] for match in matched_rows]
+                        + [publication.title],
+                        "authors": [
+                            match["authors"]
+                            for match in matched_rows
+                            if json.loads(match["authors"])
+                        ]
+                        + [json.dumps(publication.authors, ensure_ascii=False)],
+                        "year": [match["year"] for match in matched_rows]
+                        + [publication.year],
+                        "journal": [match["journal"] for match in matched_rows]
+                        + [publication.journal],
+                    }
+                    changes = {
+                        key: next((value for value in candidates if value), None)
+                        for key, candidates in values_by_field.items()
+                    }
+                    note_values = dict.fromkeys(
+                        match["note"] for match in matched_rows if match["note"]
+                    )
+                    note = "\n".join(note_values)
+                    changed = (
+                        any(changes[key] != row[key] for key in changes)
+                        or note != row["note"]
+                        or len(matched_rows) > 1
+                    )
+                    if changed:
+                        connection.execute(
+                            """
+                            UPDATE publications
+                            SET pmid = ?, doi = ?, doi_normalized = ?, title = ?, authors = ?, year = ?, journal = ?, note = ?
+                            WHERE record_id = ?
+                            """,
+                            (
+                                changes["pmid"],
+                                changes["doi"],
+                                changes["doi_normalized"],
+                                changes["title"],
+                                changes["authors"],
+                                changes["year"],
+                                changes["journal"],
+                                note,
+                                row["record_id"],
+                            ),
+                        )
+                        if len(matched_rows) > 1:
+                            connection.executemany(
+                                "DELETE FROM publications WHERE record_id = ?",
+                                [(match["record_id"],) for match in matched_rows[1:]],
+                            )
+                        row = connection.execute(
+                            "SELECT * FROM publications WHERE record_id = ?", (row["record_id"],)
+                        ).fetchone()
+                        updated += 1
+                    else:
+                        unchanged += 1
+                imported.append(self._from_row(row))
+        return ImportSummary(imported, inserted, updated, unchanged)
+
+    def list_records(self) -> list[Publication]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM publications ORDER BY COALESCE(year, 0) DESC, title COLLATE NOCASE, record_id"
+            ).fetchall()
+        return [self._from_row(row) for row in rows]
+
+    def set_note(self, identifier: str, note: str) -> Publication:
+        normalized_note = note.strip()
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "UPDATE publications SET note = ? WHERE record_id = ?", (normalized_note, identifier)
+            )
+            if cursor.rowcount == 0:
+                raise ValueError(f"找不到文献 ID：{identifier}")
+            row = connection.execute(
+                "SELECT * FROM publications WHERE record_id = ?", (identifier,)
+            ).fetchone()
+        return self._from_row(row)
+
+    def export_ris(self, identifiers: list[str]) -> str:
+        if not identifiers or any(not identifier.strip() for identifier in identifiers):
+            raise ValueError("请至少指定一个非空文献 ID")
+        unique_ids = list(dict.fromkeys(identifier.strip() for identifier in identifiers))
+        with self._connect() as connection:
+            rows = connection.execute(
+                f"SELECT * FROM publications WHERE record_id IN ({','.join('?' for _ in unique_ids)})",
+                unique_ids,
+            ).fetchall()
+        by_id = {row["record_id"]: row for row in rows}
+        missing = [identifier for identifier in unique_ids if identifier not in by_id]
+        if missing:
+            raise ValueError(f"找不到所选文献 ID：{', '.join(missing)}")
+
+        from medgraph_agent.evidence_ris import render_publications_ris
+
+        publications = [self._from_row(by_id[identifier]) for identifier in unique_ids]
+        return render_publications_ris(publications)

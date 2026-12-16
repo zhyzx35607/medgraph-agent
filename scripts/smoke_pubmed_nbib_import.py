@@ -1,0 +1,214 @@
+"""Smoke-test PubMed NBIB import, notes, querying, and selective RIS export."""
+
+from __future__ import annotations
+
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIRST_ID = "PMID:12345678"
+SECOND_ID = "PMID:87654321"
+FIRST_TITLE = "A Synthetic PubMed Import Test: Structured Metadata and Continuation"
+SECOND_TITLE = "Another Synthetic Record for Selective Export"
+NOTE = "Smoke-test note: retain for the review meeting."
+NBIB = """PMID- 12345678
+TI  - A Synthetic PubMed Import Test: Structured Metadata
+      and Continuation
+AU  - Tester A
+AU  - Reviewer B
+DP  - 2024 Jan 15
+JT  - Journal of Synthetic Tests
+AID - 10.5555/smoke.2024 [doi]
+
+PMID- 87654321
+TI  - Another Synthetic Record for Selective Export
+AU  - Example C
+DP  - 2022 Oct
+JT  - Synthetic Research Reports
+AID - 10.5555/smoke.2022 [doi]
+"""
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def _run_cli(store: Path, *arguments: str) -> str:
+    command = [
+        sys.executable,
+        "-m",
+        "medgraph_agent.cli",
+        "pubmed",
+        "--store",
+        str(store),
+        *arguments,
+    ]
+    environment = os.environ.copy()
+    python_paths = [str(ROOT), str(ROOT / "src")]
+    if environment.get("PYTHONPATH"):
+        python_paths.append(environment["PYTHONPATH"])
+    environment["PYTHONPATH"] = os.pathsep.join(python_paths)
+    environment["PYTHONHASHSEED"] = "0"
+    environment["MEDGRAPH_PUBMED_DB"] = str(store)
+
+    print(f"\n$ {shlex.join(command)}", flush=True)
+    result = subprocess.run(
+        command,
+        cwd=ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    print(f"[exit {result.returncode}]", flush=True)
+    print("[stdout]", flush=True)
+    print(result.stdout.rstrip() or "<empty>", flush=True)
+    print("[stderr]", flush=True)
+    print(result.stderr.rstrip() or "<empty>", flush=True)
+    _require(
+        result.returncode == 0,
+        f"CLI 命令失败（退出码 {result.returncode}）："
+        f"{result.stderr.strip() or result.stdout.strip() or '无诊断信息'}",
+    )
+    return result.stdout
+
+
+def _parse_ris_independently(text: str) -> list[dict[str, list[str]]]:
+    """Parse exported RIS here instead of relying on the app's RIS renderer."""
+    records: list[dict[str, list[str]]] = []
+    record: dict[str, list[str]] | None = None
+    last_tag: str | None = None
+
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        if line.startswith("      "):
+            _require(
+                record is not None and last_tag is not None,
+                f"RIS 第 {line_number} 行续行前缺少字段",
+            )
+            record[last_tag][-1] += " " + line.strip()
+            continue
+
+        match = re.fullmatch(r"([A-Z0-9]{2})  -(?: ?)(.*)", line)
+        _require(match is not None, f"RIS 第 {line_number} 行格式错误：{line!r}")
+        tag, value = match.groups()
+        if tag == "ER":
+            _require(record is not None, f"RIS 第 {line_number} 行有多余 ER")
+            _require(not value.strip(), f"RIS 第 {line_number} 行 ER 带有值")
+            _require(record.get("TY") == ["JOUR"], "导出的记录类型不是 JOUR")
+            records.append(record)
+            record = None
+            last_tag = None
+            continue
+
+        if record is None:
+            record = {}
+        record.setdefault(tag, []).append(value)
+        last_tag = tag
+
+    _require(record is None, "RIS 最后一条记录缺少 ER")
+    return records
+
+
+def _validate_ris(path: Path) -> None:
+    _require(path.is_file(), "选择性 RIS 导出没有生成文件")
+    text = path.read_text(encoding="utf-8")
+    _require(text.strip(), "RIS 导出文件为空")
+    _require("\ufffd" not in text, "RIS 文件包含 Unicode 替换字符")
+    records = _parse_ris_independently(text)
+    _require(len(records) == 1, f"应只导出一条记录，实际为 {len(records)}")
+
+    record = records[0]
+    expected_fields = {
+        "ID": [FIRST_ID],
+        "AN": ["12345678"],
+        "AU": ["Tester A", "Reviewer B"],
+        "TI": [FIRST_TITLE],
+        "JO": ["Journal of Synthetic Tests"],
+        "PY": ["2024"],
+        "DO": ["10.5555/smoke.2024"],
+    }
+    for tag, expected_values in expected_fields.items():
+        _require(
+            record.get(tag) == expected_values,
+            f"RIS 字段 {tag} 不符：{record.get(tag)!r}，预期 {expected_values!r}",
+        )
+    _require("N1" not in record and "N2" not in record, "RIS 不应将人工备注当作书目字段导出")
+    _require(
+        SECOND_ID not in text and SECOND_TITLE not in text and "10.5555/smoke.2022" not in text,
+        "RIS 导出了未选择的第二条文献",
+    )
+
+
+def main() -> int:
+    try:
+        with tempfile.TemporaryDirectory(prefix="medgraph-pubmed-nbib-") as temporary:
+            temporary_path = Path(temporary)
+            store = temporary_path / "evidence.sqlite3"
+            input_path = temporary_path / "synthetic.nbib"
+            output_path = temporary_path / "selected.ris"
+            input_path.write_text(NBIB, encoding="utf-8")
+
+            first_import = _run_cli(store, "import-nbib", str(input_path))
+            _require("新增 2 条" in first_import, "首次导入未报告新增两条记录")
+            _require("补充 0 条" in first_import and "未变更 0 条" in first_import,
+                     "首次导入的补充/未变更计数不符")
+            _require(FIRST_TITLE in first_import and SECOND_TITLE in first_import,
+                     "首次导入预览缺少合成标题")
+
+            duplicate_import = _run_cli(store, "import-nbib", str(input_path))
+            _require("新增 0 条" in duplicate_import, "重复导入意外新增了记录")
+            _require("补充 0 条" in duplicate_import and "未变更 2 条" in duplicate_import,
+                     "重复导入未报告两条记录均未变更")
+
+            listing = _run_cli(store, "list")
+            _require(FIRST_ID in listing and SECOND_ID in listing, "查询未列出两条 PMID 记录")
+            _require(FIRST_TITLE in listing and SECOND_TITLE in listing, "查询结果缺少文献标题")
+
+            note_result = _run_cli(store, "note", FIRST_ID, "--text", NOTE)
+            _require(FIRST_ID in note_result and "已保存人工备注" in note_result,
+                     "CLI 未确认人工备注已保存")
+            reimport_after_note = _run_cli(store, "import-nbib", str(input_path))
+            _require("新增 0 条" in reimport_after_note, "备注保存后重复导入意外新增记录")
+            _require(NOTE in _run_cli(store, "list"), "重复导入覆盖了已有人工备注")
+            noted_listing = _run_cli(store, "list")
+            _require(NOTE in noted_listing, "查询结果未确认人工备注已保存")
+
+            export_result = _run_cli(
+                store,
+                "export-ris",
+                "--select",
+                FIRST_ID,
+                "--output",
+                str(output_path),
+            )
+            _require("已导出所选文献 RIS" in export_result, "CLI 未确认选择性 RIS 导出")
+            _validate_ris(output_path)
+    except (
+        AssertionError,
+        OSError,
+        subprocess.SubprocessError,
+        UnicodeError,
+        ValueError,
+    ) as error:
+        print(f"PubMed NBIB 导入冒烟验证失败：{error}", file=sys.stderr)
+        return 1
+
+    print(
+        "PubMed NBIB 导入冒烟验证通过：首次导入、重复导入、书目查询、人工备注保存/确认、"
+        "选择性 RIS 导出及独立 RIS 内容验收。"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -304,6 +304,18 @@ def main(argv: list[str] | None = None) -> int:
         help="将筛选结果导出为研究证据表 Markdown",
     )
     pubmed_list.add_argument(
+        "--export-evidence-matrix",
+        type=Path,
+        metavar="路径",
+        help="将筛选结果按研究问题汇总并导出为文献证据矩阵 Markdown",
+    )
+    pubmed_list.add_argument(
+        "--research-question",
+        action="append",
+        metavar="问题",
+        help="将筛选结果归入指定研究问题（至多指定一次）；仅可与 --export-evidence-matrix 连用",
+    )
+    pubmed_list.add_argument(
         "--export-bibtex", type=Path, metavar="路径", help="将筛选结果导出为 BibTeX"
     )
     pubmed_detail = pubmed_actions.add_parser("detail", help="查看本地文献的完整书目信息与摘要")
@@ -760,6 +772,16 @@ def main(argv: list[str] | None = None) -> int:
             elif args.pubmed_action == "list":
                 if args.query is not None and not args.query.strip():
                     raise ValueError("筛选关键词不能为空")
+                research_questions = args.research_question or []
+                if len(research_questions) > 1:
+                    raise ValueError("--research-question 至多只能指定一次")
+                research_question = research_questions[0] if research_questions else None
+                if research_question is not None:
+                    if not research_question.strip():
+                        raise ValueError("研究问题不能为空")
+                    if args.export_evidence_matrix is None:
+                        raise ValueError("--research-question 仅可与 --export-evidence-matrix 连用")
+                    research_question = research_question.strip()
                 publications = library.filter_records(
                     query=args.query,
                     year_from=args.year_from,
@@ -795,6 +817,16 @@ def main(argv: list[str] | None = None) -> int:
                     args.export_evidence_table.parent.mkdir(parents=True, exist_ok=True)
                     args.export_evidence_table.write_text(rendered, encoding="utf-8")
                     print(f"已导出研究证据表：{args.export_evidence_table}")
+                if args.export_evidence_matrix:
+                    from medgraph_agent.evidence_table import to_evidence_matrix_markdown
+
+                    rendered = to_evidence_matrix_markdown(
+                        publications,
+                        research_question=research_question,
+                    )
+                    args.export_evidence_matrix.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_evidence_matrix.write_text(rendered, encoding="utf-8")
+                    print(f"已导出按研究问题汇总的文献证据矩阵：{args.export_evidence_matrix}")
                 if args.export_bibtex:
                     from medgraph_agent.bibtex import render_publications_bibtex
 

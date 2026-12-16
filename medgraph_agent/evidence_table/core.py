@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import html
 import re
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
@@ -432,6 +433,287 @@ def to_study_markdown(publications: Iterable[Publication]) -> str:
                 f"**来源 ID：{_markdown_text(record_id)} · 字段：{field} · 摘要定位：{_markdown_text(locator)}**",
                 "",
                 f"> {sentence.quote}",
+                "",
+            ]
+        )
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _is_results_or_conclusion_section(section: str) -> bool:
+    return bool(
+        re.match(
+            r"^(?:results?|conclusions?|interpretation|findings)\b",
+            section.strip(),
+            re.IGNORECASE,
+        )
+    )
+
+
+def _matrix_question_groups(
+    publications: Iterable[Publication], research_question: str | None
+) -> list[tuple[str, list[tuple[Publication, _AbstractSentence | None]]]]:
+    publications = list(publications)
+    manual_question = " ".join(research_question.split()) if research_question else ""
+    if manual_question:
+        return (
+            [(manual_question, [(publication, None) for publication in publications])]
+            if publications
+            else []
+        )
+
+    groups: dict[str, list[tuple[Publication, _AbstractSentence | None]]] = {}
+    for publication in publications:
+        questions = [
+            sentence
+            for sentence in _publication_abstract_sentences(publication.abstract)
+            if _is_research_question_section(sentence.section)
+        ]
+        unique_questions = dict.fromkeys(sentence.quote for sentence in questions)
+        if unique_questions:
+            for question in unique_questions:
+                sentence = next(item for item in questions if item.quote == question)
+                groups.setdefault(question, []).append((publication, sentence))
+        else:
+            groups.setdefault("未提供研究问题", []).append((publication, None))
+    return list(groups.items())
+
+
+def _matrix_authors(publication: Publication) -> str:
+    authors = [
+        str(author).strip()
+        for author in (publication.authors or [])
+        if str(author).strip()
+    ]
+    return "<br>".join(_matrix_text(author) for author in authors) if authors else "未提供"
+
+
+def _matrix_text(value: str) -> str:
+    """Keep metadata on one Markdown table row and escape table delimiters."""
+    return html.escape(_escape_matrix_markdown(" ".join(value.split())), quote=False)
+
+
+def _escape_matrix_markdown(value: str) -> str:
+    escaped = value.replace("\\", "\\\\")
+    for character in "`*_{}[]()#+-.!|~":
+        escaped = escaped.replace(character, "\\" + character)
+    return escaped
+
+
+def _matrix_title(publication: Publication) -> str:
+    title = str(publication.title or "").strip()
+    if not title:
+        return "未提供"
+    pmid, doi = _publication_identifiers(publication)
+    url = _identifier_url(pmid, doi)
+    escaped_title = _matrix_text(title)
+    return f"[{escaped_title}]({url})" if url else escaped_title
+
+
+def _matrix_record_id(publication: Publication) -> str:
+    record_id = " ".join(str(publication.record_id or "").split())
+    pmid, doi = _publication_identifiers(publication)
+    linked_id = None
+    if pmid and record_id.casefold() == f"pmid:{pmid}".casefold():
+        linked_id = _identifier_url(pmid, None)
+    elif doi and record_id.casefold() == f"doi:{doi}".casefold():
+        linked_id = _identifier_url(None, doi)
+    rendered_id = (
+        f"[{_matrix_text(record_id)}]({linked_id})"
+        if record_id and linked_id
+        else _matrix_text(record_id) if record_id else "未提供"
+    )
+    linked_identifiers = []
+    if pmid and record_id.casefold() != f"pmid:{pmid}".casefold():
+        linked_identifiers.append(f"[PMID: {pmid}]({_identifier_url(pmid, None)})")
+    if doi and record_id.casefold() != f"doi:{doi}".casefold():
+        linked_identifiers.append(
+            f"[DOI: {_matrix_text(doi)}]({_identifier_url(None, doi)})"
+        )
+    values = ([rendered_id] if rendered_id else []) + linked_identifiers
+    return "<br>".join(values) if values else "未提供"
+
+
+def _matrix_source_status(publication: Publication, source) -> str:
+    if source.abstract is None:
+        return "来源摘要未提供"
+    if not publication.abstract:
+        return "当前摘要未提供，无法核对快照"
+    if source.abstract != publication.abstract:
+        return "摘要快照与当前摘要不匹配"
+    return "摘要快照匹配当前摘要"
+
+
+def _matrix_source_reference(publication: Publication) -> str:
+    if not publication.sources:
+        return " · 来源文件未提供（无本地导入来源）"
+    entries = []
+    for source in publication.sources:
+        source_name = str(source.source_name or "").strip()
+        rendered_name = (
+            "未指定（source_name: unspecified）"
+            if not source_name or source_name.casefold() == "unspecified"
+            else _matrix_text(source_name)
+        )
+        source_line = (
+            str(source.source_line)
+            if isinstance(source.source_line, int) and source.source_line > 0
+            else "未提供"
+        )
+        status = _matrix_source_status(publication, source)
+        if status != "摘要快照匹配当前摘要":
+            status += "，未关联原文"
+        entries.append(f"{rendered_name}（第 {source_line} 行；{status}）")
+    return " · 来源文件：" + "<br>".join(entries)
+
+
+def _matrix_source_entries(publication: Publication) -> list[str]:
+    entries = []
+    for source in publication.sources:
+        source_name = str(source.source_name or "").strip()
+        if not source_name or source_name.casefold() == "unspecified":
+            rendered_name = "未指定（source_name: unspecified）"
+        else:
+            rendered_name = _matrix_text(source_name)
+        source_line = (
+            str(source.source_line)
+            if isinstance(source.source_line, int) and source.source_line > 0
+            else "未提供"
+        )
+        if source.abstract is None:
+            snapshot_status = "来源摘要未提供"
+        elif not publication.abstract:
+            snapshot_status = "当前摘要未提供，无法核对快照"
+        elif source.abstract != publication.abstract:
+            snapshot_status = "摘要快照与当前摘要不匹配"
+        else:
+            snapshot_status = "摘要快照匹配当前摘要"
+        entries.append(f"来源文件：{rendered_name} · 行号：{source_line} · {snapshot_status}")
+    return entries
+
+
+def _matrix_source_cell(publication: Publication) -> str:
+    pmid, doi = _publication_identifiers(publication)
+    identifiers = []
+    if pmid:
+        identifiers.append(f"[PMID: {pmid}]({_identifier_url(pmid, None)})")
+    if doi:
+        identifiers.append(f"[DOI: {_markdown_text(doi)}]({_identifier_url(None, doi)})")
+    if not identifiers:
+        identifiers.append("PMID/DOI：未提供")
+
+    source_entries = _matrix_source_entries(publication)
+    if source_entries:
+        identifiers.extend(source_entries)
+    else:
+        identifiers.append("来源文件：未提供（无匹配摘要来源快照） · 行号：未提供")
+    return "<br>".join(identifiers)
+
+
+def _matrix_abstract_cell(
+    sentences: list[_AbstractSentence],
+    field: str,
+    publication: Publication,
+    references: list[tuple[Publication, str, _AbstractSentence]],
+) -> str:
+    links = []
+    for sentence in sentences:
+        if not sentence.quote.strip():
+            continue
+        anchor = len(references) + 1
+        references.append((publication, field, sentence))
+        links.append(f"[{_matrix_text(sentence.quote)}](#quote-{anchor})")
+    return "<br>".join(links) if links else "未提供"
+
+
+def _matrix_quote_text(value: str) -> str:
+    return html.escape(_escape_matrix_markdown(value), quote=False)
+
+
+def to_evidence_matrix_markdown(
+    publications: Iterable[Publication], *, research_question: str | None = None
+) -> str:
+    """Render publications as research-question groups with abstract quote anchors."""
+    lines = [
+        "# 研究问题证据矩阵",
+        "",
+        "研究问题按摘要中明确标记的 Objective(s)、Aim(s) 或 Purpose 原句分组；也可由调用者提供统一研究问题。设计、样本及结果/结论仅摘录摘要内容，不作研究问题推断。",
+        "未提供表示未从摘要提取到相应内容。摘要原句链接可定位到下方引用锚点。",
+        "",
+    ]
+    references: list[tuple[Publication, str, _AbstractSentence]] = []
+    groups = _matrix_question_groups(publications, research_question)
+    if not groups:
+        lines.append("未提供文献。")
+    for question, members in groups:
+        lines.extend(
+            [
+                f"## 研究问题：{_matrix_text(question)}",
+                "",
+                "| LOCAL/PMID/DOI ID | 题名 | 作者 | 年份 | 期刊 | 研究问题 | 研究设计 | 样本信息 | 结果/结论 | 出处 |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+            ]
+        )
+        for publication, question_sentence in members:
+            abstract_sentences = _publication_abstract_sentences(publication.abstract)
+            if question_sentence is not None:
+                question_cell = _matrix_abstract_cell(
+                    [question_sentence], "研究问题", publication, references
+                )
+            elif research_question and research_question.strip():
+                question_cell = _matrix_text(" ".join(research_question.split()))
+            else:
+                question_cell = "未提供"
+
+            design_sentences = [
+                sentence
+                for sentence in abstract_sentences
+                if _STUDY_DESIGN_CUE.search(sentence.quote)
+            ]
+            sample_sentences = [
+                sentence
+                for sentence in abstract_sentences
+                if _SAMPLE_CUE.search(sentence.quote)
+            ]
+            result_sentences = [
+                sentence
+                for sentence in abstract_sentences
+                if _is_results_or_conclusion_section(sentence.section)
+                or _ABSTRACT_RESULT_CUE.search(sentence.quote)
+            ]
+            cells = [
+                _matrix_record_id(publication),
+                _matrix_title(publication),
+                _matrix_authors(publication),
+                _matrix_text(str(publication.year))
+                if publication.year is not None
+                else "未提供",
+                _matrix_text(str(publication.journal).strip())
+                if publication.journal and str(publication.journal).strip()
+                else "未提供",
+                question_cell,
+                _matrix_abstract_cell(design_sentences, "研究设计", publication, references),
+                _matrix_abstract_cell(sample_sentences, "样本信息", publication, references),
+                _matrix_abstract_cell(result_sentences, "结果/结论", publication, references),
+                _matrix_source_cell(publication),
+            ]
+            lines.append("| " + " | ".join(cells) + " |")
+        lines.append("")
+
+    lines.extend(["## 摘要原文定位", ""])
+    if not references:
+        lines.append("未提取到可引用的摘要句子。")
+    for index, (publication, field, sentence) in enumerate(references, 1):
+        record_id = str(publication.record_id or "未提供").strip() or "未提供"
+        locator = (
+            f"{sentence.section}第 {sentence.section_position} 句；"
+            f"摘要第 {sentence.abstract_position} 句"
+        )
+        lines.extend(
+            [
+                f'<a id="quote-{index}"></a>',
+                f"**来源 ID：{_matrix_text(record_id)} · 字段：{_matrix_text(field)} · 摘要定位：{_matrix_text(locator)}{_matrix_source_reference(publication)}**",
+                "",
+                f"> {_matrix_quote_text(sentence.quote)}",
                 "",
             ]
         )

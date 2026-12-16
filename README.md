@@ -198,6 +198,19 @@ export MEDGRAPH_PUBMED_DB="$HOME/.local/share/medgraph-agent/review.sqlite3"
 medgraph pubmed list
 ```
 
+`list` 可按文本和年份筛选本地已保存的记录，也可将筛选结果导出为 Markdown 证据清单。文本和年份条件可按需组合；导出只读取本地清单中的记录，不会联网补全文献信息，也不会修改原记录。Markdown 清单展示文献 ID、标题、PMID、DOI、年份、期刊及缺失字段。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试验" --year-from 2020 --year-to 2024
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试验" --year-from 2020 --year-to 2024 --export-markdown /tmp/evidence-checklist.md
+```
+
+可运行以下冒烟命令验证证据清单导出：
+
+```bash
+python scripts/smoke_evidence_checklist.py
+```
+
 查看本地记录时，从 `list` 输出复制完整文献 ID；常见格式为 `PMID:...`、`DOI:...`，无 PMID 或 DOI 时使用 `LOCAL:...`。以下示例沿用前面的自定义数据库路径。`PMID:12345678` 和 `PMID:23456789` 仅作格式示例，使用前请替换为 `list` 输出中的实际 ID：
 
 ```bash

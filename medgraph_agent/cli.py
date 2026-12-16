@@ -262,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_import = pubmed_actions.add_parser("import-nbib", help="预览并导入 NBIB 文件中的文献")
     pubmed_import.add_argument("input", type=Path, help="PubMed 导出的 .nbib 文件")
     pubmed_actions.add_parser("list", help="查看本地书目证据清单")
+    pubmed_detail = pubmed_actions.add_parser("detail", help="查看本地文献的完整书目信息与摘要")
+    pubmed_detail.add_argument("identifier", metavar="文献ID", help="文献 ID，例如 PMID:12345678")
     pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
     pubmed_note.add_argument("identifier", help="文献 ID，例如 PMID:12345678")
     pubmed_note.add_argument("--text", required=True, help="要保存的人工备注")
@@ -700,6 +702,33 @@ def main(argv: list[str] | None = None) -> int:
                     )
                     if publication.note:
                         print(f"  人工备注：{publication.note}")
+            elif args.pubmed_action == "detail":
+                publication = library.get_record(args.identifier)
+                authors = ", ".join(publication.authors) or "未提供"
+                year = str(publication.year) if publication.year is not None else "未提供"
+                pmid = publication.pmid.strip() if publication.pmid else ""
+                doi = publication.doi.strip() if publication.doi else ""
+                print(f"文献 ID：{publication.record_id}")
+                print(f"标题：{publication.title}")
+                print(f"作者：{authors}")
+                print(f"年份：{year}")
+                print(f"期刊：{publication.journal or '未提供'}")
+                print(f"PMID：{pmid or '未提供'}")
+                if pmid:
+                    print(f"PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/{pmid}/")
+                else:
+                    print("PubMed 链接：无法生成（缺少 PMID）。")
+                print(f"DOI：{doi or '未提供'}")
+                if doi:
+                    print(f"DOI 链接：https://doi.org/{doi}")
+                else:
+                    print("DOI 链接：无法生成（缺少 DOI）。")
+                if not pmid and not doi:
+                    print("无法生成出处链接：PMID 和 DOI 均缺失。")
+                print("摘要：")
+                print(publication.abstract or "未提供摘要。")
+                if publication.note:
+                    print(f"人工备注：{publication.note}")
             elif args.pubmed_action == "note":
                 publication = library.set_note(args.identifier, args.text)
                 print(f"已保存人工备注：{publication.record_id}")

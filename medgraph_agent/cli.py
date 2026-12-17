@@ -326,6 +326,28 @@ def main(argv: list[str] | None = None) -> int:
         metavar="状态",
         help="阅读状态",
     )
+    pubmed_reading_list = pubmed_actions.add_parser("reading-list", help="管理待读与已完成的文献清单")
+    reading_list_actions = pubmed_reading_list.add_subparsers(
+        dest="reading_list_action", required=True
+    )
+    reading_list_add = reading_list_actions.add_parser("add", help="将本地文献加入待读清单")
+    reading_list_add.add_argument("--query", metavar="关键词", help="按题名、作者、年份、标识、期刊或摘要筛选")
+    reading_list_add.add_argument(
+        "--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）"
+    )
+    reading_list_add.add_argument(
+        "--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）"
+    )
+    reading_list_list = reading_list_actions.add_parser("list", help="查看阅读清单")
+    reading_list_list.add_argument(
+        "--status",
+        choices=("全部", "待读", "已完成"),
+        default="全部",
+        metavar="状态",
+        help="按阅读清单状态筛选（默认：全部）",
+    )
+    reading_list_complete = reading_list_actions.add_parser("complete", help="将清单中的文献标记为已完成")
+    reading_list_complete.add_argument("identifier", metavar="文献ID", help="文献 ID，例如 PMID:12345678")
     pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
     pubmed_note.add_argument("identifier", help="文献 ID，例如 PMID:12345678")
     pubmed_note.add_argument("--text", required=True, help="要保存的人工备注")
@@ -775,7 +797,79 @@ def main(argv: list[str] | None = None) -> int:
             library = EvidenceLibrary(
                 args.store, read_only=args.pubmed_action == "duplicate-audit"
             )
-            if args.pubmed_action == "import-nbib":
+            if args.pubmed_action == "reading-list":
+                if args.reading_list_action == "add":
+                    if args.query is not None and not args.query.strip():
+                        raise ValueError("筛选关键词不能为空")
+                    if (
+                        args.year_from is not None
+                        and args.year_to is not None
+                        and args.year_from > args.year_to
+                    ):
+                        raise ValueError("发表年份下限不能大于上限")
+                    matched_publications = library.filter_records(
+                        query=args.query,
+                        year_from=args.year_from,
+                        year_to=args.year_to,
+                    )
+                    matched_count, added_count = library.add_to_reading_list(
+                        query=args.query,
+                        year_from=args.year_from,
+                        year_to=args.year_to,
+                    )
+                    if matched_count == 0:
+                        print("没有匹配到本地文献，未添加任何文献。")
+                    else:
+                        print(
+                            f"阅读清单添加完成：匹配 {matched_count} 篇，新增 {added_count} 篇。"
+                        )
+                        if added_count == 0:
+                            print("重复添加未产生新增条目。")
+                        print(
+                            "匹配文献 ID："
+                            + "、".join(
+                                publication.record_id
+                                for publication in matched_publications
+                            )
+                        )
+                elif args.reading_list_action == "list":
+                    entries = library.list_reading_list(status=args.status)
+                    if not entries:
+                        if args.status == "全部":
+                            print("阅读清单为空。")
+                        else:
+                            print(f"阅读清单中没有“{args.status}”文献。")
+                    for publication, completed in entries:
+                        status = "已完成" if completed else "待读"
+                        identifiers = []
+                        if publication.pmid:
+                            identifiers.append(f"PMID：{publication.pmid}")
+                        if publication.doi:
+                            identifiers.append(f"DOI：{publication.doi}")
+                        details = " | ".join(identifiers)
+                        print(
+                            f"文献ID：{publication.record_id} | 标题：{publication.title}"
+                            f"{f' | {details}' if details else ''} | 状态：{status}"
+                        )
+                else:
+                    try:
+                        publication = library.complete_reading_list(args.identifier)
+                    except (LookupError, ValueError) as exc:
+                        message = exc.args[0] if exc.args else str(exc)
+                        print(f"无法完成阅读清单文献：{message}", file=sys.stderr)
+                        return 2
+                    identifiers = []
+                    if publication.pmid:
+                        identifiers.append(f"PMID：{publication.pmid}")
+                    if publication.doi:
+                        identifiers.append(f"DOI：{publication.doi}")
+                    details = " | ".join(identifiers)
+                    print(
+                        f"已将文献标记为已完成：文献ID：{publication.record_id}"
+                        f" | 标题：{publication.title}"
+                        f"{f' | {details}' if details else ''} | 状态：已完成"
+                    )
+            elif args.pubmed_action == "import-nbib":
                 print("导入预览（仅书目信息）：")
                 for number, publication in enumerate(publications, start=1):
                     authors = ", ".join(publication.authors) or "未提供"

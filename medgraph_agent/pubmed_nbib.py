@@ -660,6 +660,15 @@ class EvidenceLibrary:
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS publications_doi_idx ON publications(doi_normalized)"
             )
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS reading_list (
+                    entry_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    record_id TEXT NOT NULL UNIQUE,
+                    completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1))
+                )
+                """
+            )
 
     def _connect(self) -> sqlite3.Connection:
         if self._read_only:
@@ -1122,6 +1131,61 @@ class EvidenceLibrary:
 
             filtered.sort(key=sort_key)
         return filtered
+
+    def add_to_reading_list(
+        self,
+        query: str | None = None,
+        year_from: int | None = None,
+        year_to: int | None = None,
+    ) -> tuple[int, int]:
+        """Add matching locally saved publications to the persistent reading list."""
+        publications = self.filter_records(query=query, year_from=year_from, year_to=year_to)
+        added = 0
+        with self._connect() as connection:
+            for publication in publications:
+                cursor = connection.execute(
+                    "INSERT OR IGNORE INTO reading_list (record_id) VALUES (?)",
+                    (publication.record_id,),
+                )
+                added += cursor.rowcount
+        return len(publications), added
+
+    def list_reading_list(self, status: str = "全部") -> list[tuple[Publication, bool]]:
+        """Return saved reading-list records, optionally filtered by completion state."""
+        if status not in ("待读", "已完成", "全部"):
+            raise ValueError("阅读清单状态必须为：待读、已完成、全部")
+        conditions = "WHERE rl.completed = ?" if status != "全部" else ""
+        parameters = (0 if status == "待读" else 1,) if conditions else ()
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT p.*, rl.completed FROM reading_list AS rl "
+                "JOIN publications AS p ON p.record_id = rl.record_id "
+                f"{conditions} ORDER BY rl.entry_id",
+                parameters,
+            ).fetchall()
+            return [
+                (self._from_row(connection, row), bool(row["completed"])) for row in rows
+            ]
+
+    def complete_reading_list(self, identifier: str) -> Publication:
+        """Mark a matching reading-list entry complete and return its publication."""
+        normalized_identifier = identifier.strip()
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "UPDATE reading_list SET completed = 1 WHERE record_id = ?",
+                (normalized_identifier,),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(f"阅读清单中找不到文献 ID：{identifier}")
+            row = connection.execute(
+                "SELECT p.* FROM reading_list AS rl "
+                "JOIN publications AS p ON p.record_id = rl.record_id "
+                "WHERE rl.record_id = ?",
+                (normalized_identifier,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"找不到文献 ID：{identifier}")
+            return self._from_row(connection, row)
 
     def get_record(self, identifier: str) -> Publication:
         with self._connect() as connection:

@@ -228,9 +228,12 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list --year-from 2020 --sort-by
 python scripts/smoke_evidence_checklist.py
 ```
 
-也可将同一条 `list` 查询筛选出的本地记录直接导出为 BibTeX，无需另行选择文献；`--query`、`--year-from` 和 `--year-to` 与清单查询使用相同筛选条件。导出只使用 NBIB 导入并保存在本地的书目信息，不联网补全；缺失的 DOI、作者或年份不会伪造，并会在导出提示中指出。
+也可将本地文献记录导出为 BibTeX，直接导入常见文献管理工具。省略筛选条件时导出整个本地文献库；添加 `--query`、`--year-from`、`--year-to` 等 `list` 查询条件时，则只导出匹配记录。导出只使用 NBIB 导入并保存在本地的书目信息，不联网补全；引用键稳定生成，BibTeX 特殊字符会转义，缺失的 DOI、作者或年份不会伪造，并会在导出提示中指出。
 
 ```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --export-bibtex "${TMPDIR:-/tmp}/my-library.bib"
+
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
   --query "随机对照试验" --year-from 2020 --year-to 2024 \
   --export-bibtex "${TMPDIR:-/tmp}/evidence-checklist.bib"

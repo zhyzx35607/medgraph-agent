@@ -396,6 +396,24 @@ def main(argv: list[str] | None = None) -> int:
         metavar="路径",
         help="将重复记录审计结果导出为 CSV",
     )
+    pubmed_duplicate_merge = pubmed_actions.add_parser(
+        "duplicate-merge",
+        help="将已审计确认的重复文献合并为一条记录",
+        description="将一组当前重复记录的书目元数据合并到保留记录，并移除其余记录。",
+    )
+    pubmed_duplicate_merge.add_argument("--keep", required=True, metavar="文献ID", help="要保留的文献 ID")
+    pubmed_duplicate_merge.add_argument(
+        "--remove",
+        action="append",
+        required=True,
+        metavar="文献ID",
+        help="要移除并合并的重复文献 ID（可重复指定）",
+    )
+    pubmed_duplicate_merge.add_argument(
+        "--yes",
+        action="store_true",
+        help="明确确认合并；非交互模式下必须指定",
+    )
 
     sub.add_parser("validate-kg", help="校验内置知识图谱的一致性")
     benchmark_p = sub.add_parser("benchmark", help="运行确定性的合成病例评测")
@@ -1178,6 +1196,53 @@ def main(argv: list[str] | None = None) -> int:
                     args.export_csv.parent.mkdir(parents=True, exist_ok=True)
                     args.export_csv.write_text(rendered, encoding="utf-8")
                     print(f"已导出重复记录审计 CSV：{args.export_csv}")
+            elif args.pubmed_action == "duplicate-merge":
+                keep_id = args.keep.strip()
+                remove_ids = [identifier.strip() for identifier in args.remove]
+                if not keep_id or any(not identifier for identifier in remove_ids):
+                    raise ValueError("保留和移除的文献 ID 均不能为空")
+                if keep_id in remove_ids:
+                    raise ValueError("保留文献 ID 不能同时出现在 --remove 中")
+                if len(remove_ids) != len(set(remove_ids)):
+                    raise ValueError("--remove 中不能重复指定同一文献 ID")
+
+                selected_records = [
+                    ("保留", library.get_record(keep_id)),
+                    *(("移除", library.get_record(identifier)) for identifier in remove_ids),
+                ]
+                print("合并预览：以下记录的书目元数据将合并到保留记录；移除记录将从本地文献库删除。")
+                for action, publication in selected_records:
+                    print(f"{action}记录：{publication.record_id} | {publication.title}")
+                    print(
+                        f"  PMID：{publication.pmid or '未提供'} | DOI：{publication.doi or '未提供'}"
+                        f" | 年份：{publication.year or '未提供'} | 期刊：{publication.journal or '未提供'}"
+                    )
+                    if publication.authors:
+                        print(f"  作者：{'；'.join(publication.authors)}")
+                    if publication.note:
+                        print(f"  备注：{publication.note}")
+                    print(f"  阅读状态：{publication.reading_status}")
+
+                if not args.yes:
+                    if not getattr(sys.stdin, "isatty", lambda: False)():
+                        print(
+                            "非交互模式下已拒绝合并；请在确认后显式添加 --yes。",
+                            file=sys.stderr,
+                        )
+                        return 2
+                    try:
+                        answer = input("确认合并？[y/N]：")
+                    except EOFError:
+                        answer = ""
+                    if answer.strip().casefold() not in {"y", "yes", "是"}:
+                        print("已取消合并，文献库未更改。")
+                        return 0
+
+                merged = library.merge_duplicates(keep_id, remove_ids)
+                print(
+                    f"重复文献合并完成：保留 {merged.record_id} | {merged.title}；"
+                    f"已移除 {len(remove_ids)} 条记录（{'、'.join(remove_ids)}）。"
+                )
         except (ImportError, OSError, RuntimeError, sqlite3.Error, TypeError, UnicodeError, ValueError) as exc:
             print(f"medgraph pubmed: {exc}", file=sys.stderr)
             return 2

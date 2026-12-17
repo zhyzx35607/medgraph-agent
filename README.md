@@ -247,6 +247,20 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 duplicate-audit \
   --export-csv /tmp/duplicate-audit.csv
 ```
 
+核对审计结果后，可将确认属于同一篇文献的记录合并到一条保留记录中。候选记录仍按上述 `duplicate-audit` 逻辑匹配；请先检查每组的匹配依据、题名、DOI、PMID 等证据，再决定是否合并。以下 ID 仅为格式示例，执行时请替换成审计结果中的实际 ID，并在两个命令中使用同一个数据库路径：
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 duplicate-audit
+medgraph pubmed --store /tmp/my-evidence.sqlite3 duplicate-merge \
+  --keep PMID:12345678 --remove PMID:23456789
+```
+
+合并命令会先显示待合并记录并要求确认；脚本等非交互场景可加 `--yes` 明确确认执行。可重复指定 `--remove`，将多条记录合并到同一条 `--keep` 记录。合并会补齐并整合所选记录已有的书目元数据，不会合并未指定的其他记录。可运行以下冒烟命令验证重复文献审计与合并流程：
+
+```bash
+python scripts/smoke_reference_duplicates.py
+```
+
 `--year-from` 和 `--year-to` 分别设置发表年份下限与上限，边界均包含在内；只传一个参数时，另一侧不设限。只要指定任一年份边界，缺失或无法解析发表年份的记录就会被筛除。若需按发表年份排序，可用 `--sort-by-publication-year` 指定 `desc`（从新到旧）或 `asc`（从旧到新）；排序只在本地进行，缺失或无法解析的年份始终排在最后。排序不会改动书目展示字段或引文元数据，筛选、排序和查看本地清单无需调用外部服务。
 
 ```bash

@@ -312,6 +312,11 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_compare.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）")
     pubmed_compare.add_argument("--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）")
     pubmed_compare.add_argument(
+        "--differences-only",
+        action="store_true",
+        help="仅省略所有文献均已提供且内容相同的字段",
+    )
+    pubmed_compare.add_argument(
         "--export-markdown", type=Path, metavar="路径", help="将终端显示的文献对照表写入 Markdown 文件"
     )
     pubmed_export = pubmed_actions.add_parser("export-ris", help="将选中的本地文献导出为 RIS")
@@ -923,7 +928,10 @@ def main(argv: list[str] | None = None) -> int:
                 if len(publication_ids) > 5:
                     raise ValueError("最多只能选择五篇不同的文献进行对照")
 
-                rendered = to_publication_comparison_markdown(publications)
+                rendered = to_publication_comparison_markdown(
+                    publications,
+                    differences_only=args.differences_only,
+                )
                 print(rendered, end="")
                 if args.export_markdown:
                     args.export_markdown.parent.mkdir(parents=True, exist_ok=True)

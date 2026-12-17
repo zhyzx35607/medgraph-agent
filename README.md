@@ -322,13 +322,25 @@ medgraph pubmed --store ./my-evidence.sqlite3 compare \
 
 对照表以字段为行、每篇文献为列，按选择顺序保留题名、完整导入摘要、期刊、年份及标识，便于对照原始记录。本地 `Publication` 记录没有结构化研究字段，因此“研究类型”“研究对象”“样本量”和“主要结局”四行均明确显示“未提取（本地记录无结构化字段）”；不会自动从摘要提取或推断这些内容，也不代表论文未报告。请结合完整摘要和原始文献人工核对。
 
+若只需快速核对不同项，可添加 `--differences-only`。它只省略所有所选文献均已提供且内容相同的字段；缺失字段仍保留并标注，文献标识、来源出处和原文链接也始终保留。终端表格与 `--export-markdown` 文件使用完全相同的筛选结果：
+
+```bash
+medgraph pubmed --store ./my-evidence.sqlite3 compare \
+  --select PMID:12345678 \
+  --select PMID:23456789 \
+  --differences-only \
+  --export-markdown ./study-differences.md
+```
+
+若没有可展示的字段差异，结果会提示“已有字段未发现差异，不代表研究结论相同”。该提示不表示不同研究得出了相同结论，也不构成疗效优劣判断。
+
 表格保留本地记录已有的来源 NBIB 文件名及源文件行号，并提供 PubMed 或 DOI 原文链接（有 PMID 时优先使用 PubMed；否则使用 DOI）。打开 Markdown 文件可点击链接；也可用 `detail` 查看完整导入摘要、来源文件行号及终端中可复制的 PubMed / DOI 链接。下面的 `PMID:12345678` 仍是合成占位标识，执行前请换成 `list` 输出中的实际 ID：
 
 ```bash
 medgraph pubmed --store ./my-evidence.sqlite3 detail PMID:12345678
 ```
 
-缺失的书目字段、摘要、标识或来源信息会如实标记，不会联网补全或推测；记录缺少 PMID 和 DOI 时不会生成原文链接。该功能仅用于本地文献资料整理与比较，不构成诊断、治疗或其他医疗建议。可运行 `python scripts/smoke_pubmed_nbib_import.py` 验证导入与 RIS 导出；`python scripts/smoke_ris_export.py` 验证重复选择多篇记录导出及缺失书目字段的处理。也可运行 `python scripts/smoke_imported_abstract_reader.py`，用合成 NBIB 和临时证据库验证多行摘要导入、详情查询、PMID / DOI 来源信息及缺失摘要处理，以及 `python scripts/smoke_literature_comparison.py` 验证摘要并排比较、缺失字段标记及文献 ID 核对。
+缺失的书目字段、摘要、标识或来源信息会如实标记，不会联网补全或推测；记录缺少 PMID 和 DOI 时不会生成原文链接。该功能仅用于本地文献资料整理与比较，不构成诊断或治疗建议。可运行 `python scripts/smoke_study_comparison.py` 回放完整比较及 2–5 篇文献限制，并运行 `python scripts/smoke_study_comparison_differences.py` 验证仅看差异、缺失字段、来源定位及 Markdown 导出。其他导入与导出冒烟脚本包括 `python scripts/smoke_pubmed_nbib_import.py`、`python scripts/smoke_ris_export.py`、`python scripts/smoke_imported_abstract_reader.py` 和 `python scripts/smoke_literature_comparison.py`。
 
 ### PICO 证据对照表
 

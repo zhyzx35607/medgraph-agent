@@ -315,6 +315,9 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_list.add_argument(
         "--export-ris", type=Path, metavar="路径", help="将筛选结果导出为 RIS"
     )
+    pubmed_list.add_argument(
+        "--export-csv", type=Path, metavar="路径", help="将筛选结果导出为 CSV"
+    )
     pubmed_detail = pubmed_actions.add_parser("detail", help="查看本地文献的完整书目信息与摘要")
     pubmed_detail.add_argument("identifier", metavar="文献ID", help="文献 ID，例如 PMID:12345678")
     pubmed_reading_status = pubmed_actions.add_parser("reading-status", help="更新本地文献的阅读状态")
@@ -1022,6 +1025,20 @@ def main(argv: list[str] | None = None) -> int:
                         print(f"已导出本地文献 RIS：{args.export_ris}")
                     else:
                         print(f"没有匹配记录；已生成 RIS 空结果文件：{args.export_ris}")
+                if args.export_csv:
+                    from medgraph_agent.pubmed_nbib import render_publications_csv
+
+                    rendered = render_publications_csv(publications)
+                    try:
+                        args.export_csv.parent.mkdir(parents=True, exist_ok=True)
+                        args.export_csv.write_text(rendered, encoding="utf-8-sig")
+                    except OSError:
+                        print("CSV 导出失败，请检查输出路径和写入权限。", file=sys.stderr)
+                        return 2
+                    if publications:
+                        print(f"已导出本地文献 CSV：{args.export_csv}")
+                    else:
+                        print(f"没有匹配记录；已生成仅含表头的 CSV 空结果文件：{args.export_csv}")
             elif args.pubmed_action == "detail":
                 publication = library.get_record(args.identifier)
                 authors = ", ".join(publication.authors) or "未提供"

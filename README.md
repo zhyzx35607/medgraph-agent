@@ -219,6 +219,20 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试�
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试验" --year-from 2020 --year-to 2024 --export-markdown /tmp/evidence-checklist.md
 ```
 
+也可将当前筛选命中的本地文献清单导出为 UTF-8 CSV，供表格工具整理。CSV 按记录实际提供的信息包含文献 ID、题名、作者、年份、期刊、PMID、DOI、摘要和来源记录；来源记录保留可用的导入文件及行号，不会联网补全缺失字段。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --export-csv /tmp/filtered-literature.csv
+```
+
+筛选没有命中时仍会生成仅含列标题的 CSV。可运行冒烟脚本核对筛选、导出字段及空结果：
+
+```bash
+python scripts/smoke_reference_comparison_csv.py
+```
+
 可使用 `completeness-report` 汇总本地文献的引用字段完整情况。报告检查作者、发表年份、期刊和 DOI；终端列出缺失信息的文献 ID、题名与缺失字段，并显示不完整条数占全库的比例，也可将包含全部文献的报告导出为 CSV。完整度显示为“完整”或“缺少信息”；缺失字段按“作者、年份、期刊、DOI”的名称列出，并以中文顿号分隔。此报告只检查本地已保存的信息，不联网补全书目，也不修改文献记录。
 
 ```bash

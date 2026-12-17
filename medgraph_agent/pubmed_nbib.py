@@ -226,6 +226,53 @@ def render_duplicate_audit_csv(groups: Iterable[DuplicateAuditGroup]) -> str:
     return output.getvalue()
 
 
+def render_publications_csv(publications: Iterable[Publication]) -> str:
+    """Render bibliographic records and their import provenance as UTF-8 CSV."""
+    output = StringIO(newline="")
+    csv_writer = writer(output, lineterminator="\n")
+    csv_writer.writerow(
+        ("文献 ID", "题名", "作者", "年份", "期刊", "PMID", "DOI", "摘要", "来源记录")
+    )
+    for publication in publications:
+        authors = "；".join(
+            author.strip() for author in publication.authors if author.strip()
+        )
+        source_references: list[str] = []
+        for source in publication.sources:
+            details = []
+            if source.source_line:
+                details.append(f"第 {source.source_line} 行")
+            if source.record_id:
+                details.append(f"记录 ID：{source.record_id}")
+            source_reference = source.source_name
+            if details:
+                detail_text = "；".join(details)
+                source_reference = (
+                    f"{source_reference}（{detail_text}）"
+                    if source_reference
+                    else detail_text
+                )
+            if source_reference:
+                source_references.append(source_reference)
+        if not publication.sources and publication.source_line:
+            source_references.append(f"第 {publication.source_line} 行")
+
+        csv_writer.writerow(
+            (
+                publication.record_id,
+                publication.title,
+                authors,
+                publication.year if publication.year is not None else "",
+                publication.journal or "",
+                publication.pmid or "",
+                publication.doi or "",
+                publication.abstract or "",
+                "；".join(source_references),
+            )
+        )
+    return output.getvalue()
+
+
 def _markdown_cell(value: str | int | None) -> str:
     if value is None or (isinstance(value, str) and not value.strip()):
         return "未提供"

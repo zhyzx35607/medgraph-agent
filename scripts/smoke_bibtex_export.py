@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 QUERY = "BibTeX Export Smoke"
-COMPLETE_TITLE = "BibTeX Export Smoke Complete Study"
+COMPLETE_TITLE = "BibTeX Export Smoke Complete & Safety_Study {Plus} 100%"
+ESCAPED_COMPLETE_TITLE = r"BibTeX Export Smoke Complete \& Safety\_Study \{Plus\} 100\%"
 SPARSE_TITLE = "BibTeX Export Smoke Sparse Study"
 COMPLETE_DOI = "10.5555/bibtex-export-smoke.2024"
 NBIB = f"""PMID- 31415926
@@ -89,6 +90,14 @@ def _read_bibtex(path: Path) -> dict[str, dict[str, str]]:
     return records
 
 
+def _key_for_title(path: Path, escaped_title: str) -> str | None:
+    text = path.read_text(encoding="utf-8")
+    for key, body in re.findall(r"@article\{([^,]+),\n(.*?)\n\}", text, flags=re.DOTALL):
+        if f"title = {{{escaped_title}}}" in body:
+            return key
+    return None
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="medgraph-bibtex-smoke-") as temporary:
         directory = Path(temporary)
@@ -115,9 +124,16 @@ def main() -> None:
         _require(listed_ids == expected_ids, f"关键词筛选文献不符：{listed_ids!r}")
 
         records = _read_bibtex(output_path)
-        _require(set(records) == {COMPLETE_TITLE, SPARSE_TITLE}, "BibTeX 条目与筛选结果不符")
-        complete = records[COMPLETE_TITLE]
+        _require(
+            set(records) == {ESCAPED_COMPLETE_TITLE, SPARSE_TITLE},
+            "BibTeX 条目与筛选结果不符",
+        )
+        complete = records[ESCAPED_COMPLETE_TITLE]
         _require(complete.get("author") == "Alex Example and Blair Sample", "BibTeX 作者字段错误")
+        _require(
+            complete.get("title") == ESCAPED_COMPLETE_TITLE,
+            "BibTeX 题名中的特殊字符未正确转义",
+        )
         _require(complete.get("year") == "2024", "BibTeX 年份字段错误")
         _require(complete.get("doi") == COMPLETE_DOI, "BibTeX DOI 字段错误")
         _require(complete.get("pmid") == "31415926", "BibTeX PMID 字段错误")
@@ -129,6 +145,22 @@ def main() -> None:
             f"稀疏文献不应伪造缺失字段：{sparse!r}",
         )
         _require("缺少DOI、作者、年份" in listing, "缺失书目字段提示不清晰")
+
+        full_library_path = directory / "full-library.bib"
+        _run_cli(store, "list", "--export-bibtex", str(full_library_path))
+        full_records = _read_bibtex(full_library_path)
+        _require(
+            set(full_records)
+            == {ESCAPED_COMPLETE_TITLE, SPARSE_TITLE, "Unrelated Control Study"},
+            "未指定筛选条件时应导出完整本地文献库",
+        )
+        escaped_complete_title = complete["title"]
+        filtered_key = _key_for_title(output_path, escaped_complete_title)
+        full_key = _key_for_title(full_library_path, escaped_complete_title)
+        _require(
+            filtered_key is not None and filtered_key == full_key,
+            "同一文献在筛选导出与全库导出中的引用键不稳定",
+        )
 
         empty_path = directory / "empty.bib"
         empty_listing = _run_cli(
@@ -145,7 +177,7 @@ def main() -> None:
             "空结果 BibTeX 文件内容错误",
         )
 
-    print("通过：真实 CLI 筛选、BibTeX 字段与空结果提示均符合预期。")
+    print("通过：真实 CLI 筛选与全库导出、字段转义、缺失元数据及空结果均符合预期。")
 
 
 if __name__ == "__main__":

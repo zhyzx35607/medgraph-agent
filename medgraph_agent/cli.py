@@ -307,7 +307,10 @@ def main(argv: list[str] | None = None) -> int:
         help="将筛选结果归入指定研究问题（至多指定一次）；仅可与 --export-evidence-matrix 连用",
     )
     pubmed_list.add_argument(
-        "--export-bibtex", type=Path, metavar="路径", help="将筛选结果导出为 BibTeX"
+        "--export-bibtex",
+        type=Path,
+        metavar="路径",
+        help="将本地文献库或筛选结果导出为 BibTeX",
     )
     pubmed_list.add_argument(
         "--export-ris", type=Path, metavar="路径", help="将筛选结果导出为 RIS"

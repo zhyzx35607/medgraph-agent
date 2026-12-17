@@ -8,7 +8,9 @@ import os
 import re
 import sqlite3
 from collections.abc import Iterable
+from csv import writer
 from dataclasses import dataclass, field
+from io import StringIO
 from pathlib import Path
 from urllib.parse import quote
 
@@ -118,6 +120,15 @@ class LiteratureComparison:
         return {"records": [record.to_dict() for record in self.records]}
 
 
+@dataclass(frozen=True)
+class CitationCompletenessRecord:
+    """Missing required citation fields for one saved publication."""
+
+    record_id: str
+    title: str
+    missing_fields: tuple[str, ...]
+
+
 _COMPARISON_FIELDS = ("title", "abstract", "year", "journal", "pmid", "doi")
 _CHECKLIST_FIELDS = (
     ("PMID", "pmid"),
@@ -144,6 +155,25 @@ def _publication_comparison(publication: Publication) -> PublicationComparison:
         doi=publication.doi,
         missing_fields=missing_fields,
     )
+
+
+def render_citation_completeness_csv(
+    records: Iterable[CitationCompletenessRecord],
+) -> str:
+    """Render citation completeness rows as UTF-8 CSV text."""
+    output = StringIO(newline="")
+    csv_writer = writer(output, lineterminator="\n")
+    csv_writer.writerow(("文献 ID", "题名", "缺失字段", "完整度"))
+    for record in records:
+        csv_writer.writerow(
+            (
+                record.record_id,
+                record.title,
+                "、".join(record.missing_fields),
+                "完整" if not record.missing_fields else "缺少信息",
+            )
+        )
+    return output.getvalue()
 
 
 def _markdown_cell(value: str | int | None) -> str:
@@ -864,6 +894,28 @@ class EvidenceLibrary:
                 "SELECT * FROM publications ORDER BY COALESCE(year, 0) DESC, title COLLATE NOCASE, record_id"
             ).fetchall()
             return [self._from_row(connection, row) for row in rows]
+
+    def citation_completeness_report(self) -> tuple[CitationCompletenessRecord, ...]:
+        """Return required citation fields missing from every saved record."""
+        report: list[CitationCompletenessRecord] = []
+        for publication in self.list_records():
+            missing_fields: list[str] = []
+            if not any(isinstance(author, str) and author.strip() for author in publication.authors):
+                missing_fields.append("作者")
+            if publication.year is None:
+                missing_fields.append("年份")
+            if not publication.journal or not publication.journal.strip():
+                missing_fields.append("期刊")
+            if not publication.doi or not publication.doi.strip():
+                missing_fields.append("DOI")
+            report.append(
+                CitationCompletenessRecord(
+                    record_id=publication.record_id,
+                    title=publication.title,
+                    missing_fields=tuple(missing_fields),
+                )
+            )
+        return tuple(report)
 
     def filter_records(
         self,

@@ -24,6 +24,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **循证摘要导出**支持按年份和研究类型筛选内置离线指南检索结果，并整理为带 `evidence_id`、`guideline_id`、来源、年份、研究类型、证据级别和 `grade` 的 Markdown 摘要；未命中或缺少来源时会明确标记状态，不补写引用或结论。
 - **循证 RIS 导出**：可按年份和研究类型筛选内置证据卡，并将人工选定的证据 ID 导出为 RIS，保留卡片中提供的书目信息，不补造缺失字段。
 - **PubMed 文献管理与书目导出**：导入本地 NBIB 文件，在 SQLite 清单中筛选、查看和比较文献；可将筛选结果导出为 Markdown 参考文献列表或 BibTeX，或按文献 ID 选定记录导出为 RIS。导出仅包含本地已保存的书目信息，缺失字段不会补造。
+- **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
@@ -103,6 +104,7 @@ medgraph serve --help
 medgraph evidence-brief --help
 medgraph evidence-ris --help
 medgraph evidence-graph --help
+medgraph pubmed completeness-report --help
 ```
 
 运行内置演示、校验知识图谱，或整理本地治疗记录：
@@ -214,6 +216,24 @@ medgraph pubmed list
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试验" --year-from 2020 --year-to 2024
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试验" --year-from 2020 --year-to 2024 --export-markdown /tmp/evidence-checklist.md
 ```
+
+可使用 `completeness-report` 汇总本地文献的引用字段完整情况。报告检查作者、发表年份、期刊和 DOI；终端列出缺失信息的文献 ID、题名与缺失字段，并显示不完整条数占全库的比例，也可将包含全部文献的报告导出为 CSV。完整度显示为“完整”或“缺少信息”；缺失字段按“作者、年份、期刊、DOI”的名称列出，并以中文顿号分隔。此报告只检查本地已保存的信息，不联网补全书目，也不修改文献记录。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 completeness-report
+medgraph pubmed --store /tmp/my-evidence.sqlite3 completeness-report \
+  --export-csv /tmp/citation-completeness.csv
+```
+
+CSV 包含 `文献 ID`、`题名`、`缺失字段` 和 `完整度` 四列。以下记录仅示意列格式；导出文件会包含清单中的全部文献。
+
+```csv
+文献 ID,题名,缺失字段,完整度
+PMID:12345678,示例题名,"作者、年份、期刊、DOI",缺少信息
+PMID:23456789,完整示例题名,,完整
+```
+
+全库没有缺失项时，终端显示“所有 N 条文献引用信息完整”；空库则显示“文献库为空”，导出的 CSV 仅包含表头，不会与“全部完整”混淆。
 
 `--year-from` 和 `--year-to` 分别设置发表年份下限与上限，边界均包含在内；只传一个参数时，另一侧不设限。只要指定任一年份边界，缺失或无法解析发表年份的记录就会被筛除。若需按发表年份排序，可用 `--sort-by-publication-year` 指定 `desc`（从新到旧）或 `asc`（从旧到新）；排序只在本地进行，缺失或无法解析的年份始终排在最后。排序不会改动书目展示字段或引文元数据，筛选、排序和查看本地清单无需调用外部服务。
 

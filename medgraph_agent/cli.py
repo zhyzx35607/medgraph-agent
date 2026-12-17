@@ -352,6 +352,17 @@ def main(argv: list[str] | None = None) -> int:
         "--select", action="append", required=True, metavar="ID", help="要导出的文献 ID（可重复指定）"
     )
     pubmed_export.add_argument("--output", type=Path, required=True, help="RIS 输出文件路径")
+    pubmed_completeness = pubmed_actions.add_parser(
+        "completeness-report",
+        help="查看本地文献引用信息完整度报告",
+        description="检查本地文献的作者、年份、期刊和 DOI 引用信息。",
+    )
+    pubmed_completeness.add_argument(
+        "--export-csv",
+        type=Path,
+        metavar="路径",
+        help="将全部文献的引用信息完整度报告导出为 CSV",
+    )
 
     sub.add_parser("validate-kg", help="校验内置知识图谱的一致性")
     benchmark_p = sub.add_parser("benchmark", help="运行确定性的合成病例评测")
@@ -992,6 +1003,28 @@ def main(argv: list[str] | None = None) -> int:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(rendered + ("\n" if rendered else ""), encoding="utf-8")
                 print(f"已导出所选文献 RIS：{args.output}")
+            elif args.pubmed_action == "completeness-report":
+                from medgraph_agent.pubmed_nbib import render_citation_completeness_csv
+
+                records = library.citation_completeness_report()
+                if not records:
+                    print("文献库为空。")
+                else:
+                    incomplete_records = [record for record in records if record.missing_fields]
+                    if not incomplete_records:
+                        print(f"所有 {len(records)} 条文献引用信息完整。")
+                    else:
+                        print(f"引用信息不完整的文献：{len(incomplete_records)} / {len(records)} 条")
+                        for record in incomplete_records:
+                            missing_fields = "、".join(record.missing_fields)
+                            print(
+                                f"{record.record_id} | {record.title} | 缺失字段：{missing_fields}"
+                            )
+                if args.export_csv:
+                    rendered = render_citation_completeness_csv(records)
+                    args.export_csv.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_csv.write_text(rendered, encoding="utf-8")
+                    print(f"已导出引用信息完整度 CSV：{args.export_csv}")
         except (ImportError, OSError, RuntimeError, sqlite3.Error, TypeError, UnicodeError, ValueError) as exc:
             print(f"medgraph pubmed: {exc}", file=sys.stderr)
             return 2

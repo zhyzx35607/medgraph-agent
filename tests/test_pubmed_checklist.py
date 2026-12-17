@@ -179,6 +179,66 @@ def test_pubmed_list_cli_exports_filtered_checklist_markdown(
     assert "已导出" in captured.out
 
 
+def test_pubmed_list_cli_exports_filtered_ris_and_empty_result(
+    tmp_path: Path, capsys
+):
+    database_path = tmp_path / "evidence.sqlite3"
+    _create_library(database_path)
+    output_path = tmp_path / "nested" / "filtered.ris"
+
+    exit_code = cli.main(
+        [
+            "pubmed",
+            "--store",
+            str(database_path),
+            "list",
+            "--query",
+            "glaucoma",
+            "--year-from",
+            "2022",
+            "--year-to",
+            "2022",
+            "--export-ris",
+            str(output_path),
+        ]
+    )
+    records = output_path.read_text(encoding="utf-8").strip().split("\n\n")
+
+    assert exit_code == 0
+    assert records == [
+        (
+            "TY  - JOUR\nID  - PMID:304\nAN  - 304\nTI  - Glaucoma alpha\n"
+            "JO  - Journal Alpha\nPY  - 2022\nDO  - 10.1234/glaucoma-alpha\n"
+            "AB  - A complete glaucoma study\nER  -"
+        ),
+        (
+            "TY  - JOUR\nID  - PMID:301\nAN  - 301\nTI  - Glaucoma beta\n"
+            "JO  - Journal Beta\nPY  - 2022\nER  -"
+        ),
+    ]
+    assert "已导出本地文献 RIS" in capsys.readouterr().out
+
+    empty_path = tmp_path / "empty.ris"
+    exit_code = cli.main(
+        [
+            "pubmed",
+            "--store",
+            str(database_path),
+            "list",
+            "--query",
+            "no matching publication",
+            "--export-ris",
+            str(empty_path),
+        ]
+    )
+    output = capsys.readouterr().out
+
+    assert exit_code == 0
+    assert empty_path.read_text(encoding="utf-8") == ""
+    assert "没有匹配记录" in output
+    assert "已生成 RIS 空结果文件" in output
+
+
 def test_pubmed_list_cli_rejects_reversed_year_range(
     tmp_path: Path, capsys
 ):

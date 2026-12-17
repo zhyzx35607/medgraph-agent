@@ -28,6 +28,7 @@ AU  - Blair Sample
 DP  - 2024 Apr 12
 JT  - Journal of Synthetic Medicine
 AID - {COMPLETE_DOI} [doi]
+AB  - Synthetic complete abstract for RIS export verification.
 
 PMID- 27182818
 TI  - {SPARSE_TITLE}
@@ -139,6 +140,22 @@ def _parse_bibtex(text: str) -> list[dict[str, str]]:
     return records
 
 
+def _parse_ris(text: str) -> list[dict[str, list[str]]]:
+    """Read RIS tags independently of the exporter."""
+    records: list[dict[str, list[str]]] = []
+    for block in (block for block in text.strip().split("\n\n") if block):
+        fields: dict[str, list[str]] = {}
+        for line in block.splitlines():
+            field = re.fullmatch(r"([A-Z0-9]{2})  -(?: (.*))?", line)
+            _require(field is not None, f"RIS 行格式无效：{line!r}")
+            tag, value = field.groups()
+            fields.setdefault(tag, []).append(value or "")
+        _require(fields.get("TY") == ["JOUR"], "RIS 记录类型无效")
+        _require(fields.get("ER") == [""], "RIS 记录缺少唯一结束标记")
+        records.append(fields)
+    return records
+
+
 def _read_export(path: Path, description: str) -> str:
     _require(path.is_file(), f"CLI 未生成{description}文件：{path.name}")
     text = path.read_text(encoding="utf-8")
@@ -244,6 +261,64 @@ def _check_bibtex(text: str, expected: dict[str, str]) -> None:
         )
 
 
+def _check_ris(text: str, expected_ids: list[str]) -> None:
+    records = _parse_ris(text)
+    _require(len(records) == len(expected_ids), "RIS 记录数与关键词筛选结果数不符")
+    records_by_id = {record.get("ID", [""])[0]: record for record in records}
+    _require(
+        [record.get("ID", [""])[0] for record in records]
+        == expected_ids,
+        "RIS 文献 ID 或筛选结果顺序不符",
+    )
+
+    complete = records_by_id[COMPLETE_ID]
+    sparse = records_by_id[SPARSE_ID]
+    _require(
+        complete
+        == {
+            "TY": ["JOUR"],
+            "ID": [COMPLETE_ID],
+            "AN": ["31415926"],
+            "AU": ["Alex Example", "Blair Sample"],
+            "TI": [COMPLETE_TITLE],
+            "JO": ["Journal of Synthetic Medicine"],
+            "PY": ["2024"],
+            "DO": [COMPLETE_DOI],
+            "AB": ["Synthetic complete abstract for RIS export verification."],
+            "ER": [""],
+        },
+        f"RIS 完整记录未保留正确书目字段：{complete!r}",
+    )
+    _require(
+        sparse
+        == {
+            "TY": ["JOUR"],
+            "ID": [SPARSE_ID],
+            "AN": ["27182818"],
+            "TI": [SPARSE_TITLE],
+            "JO": ["Journal of Synthetic Medicine"],
+            "ER": [""],
+        },
+        f"RIS 稀疏记录未保留可用字段或生成了缺失字段：{sparse!r}",
+    )
+    older = records_by_id[OLDER_ID]
+    _require(
+        older
+        == {
+            "TY": ["JOUR"],
+            "ID": [OLDER_ID],
+            "AN": ["16180339"],
+            "AU": ["Casey Example"],
+            "TI": [OLDER_TITLE],
+            "JO": ["Journal of Synthetic Medicine"],
+            "PY": ["2021"],
+            "DO": ["10.5555/bibliography-smoke.2021"],
+            "ER": [""],
+        },
+        f"RIS 第三条记录未保留正确书目字段：{older!r}",
+    )
+
+
 def main() -> int:
     try:
         with tempfile.TemporaryDirectory(prefix="medgraph-bibliography-smoke-") as temporary:
@@ -253,6 +328,7 @@ def main() -> int:
             checklist_path = directory / "query-checklist.md"
             references_path = directory / "query-references.md"
             bibtex_path = directory / "query.bib"
+            ris_path = directory / "query.ris"
             input_path.write_text(NBIB, encoding="utf-8")
 
             imported = _run_cli(store, "import-nbib", str(input_path))
@@ -276,6 +352,8 @@ def main() -> int:
                 str(references_path),
                 "--export-bibtex",
                 str(bibtex_path),
+                "--export-ris",
+                str(ris_path),
             )
             query_expected = {
                 COMPLETE_ID: COMPLETE_TITLE,
@@ -288,6 +366,8 @@ def main() -> int:
             _check_checklist(_read_export(checklist_path, "Markdown 核对清单"), query_expected)
             _check_references_markdown(_read_export(references_path, "参考文献 Markdown"), query_expected)
             _check_bibtex(_read_export(bibtex_path, "BibTeX"), query_expected)
+            _check_ris(_read_export(ris_path, "RIS"), list(query_records))
+            print(f"核对：{ris_path.name} — 关键词筛选顺序及完整、稀疏 RIS 书目字段")
 
             year_checklist_path = directory / "year-checklist.md"
             year_references_path = directory / "year-references.md"
@@ -318,6 +398,7 @@ def main() -> int:
             _check_bibtex(_read_export(year_bibtex_path, "年份筛选 BibTeX"), year_expected)
 
             empty_bibtex_path = directory / "empty-filtered.bib"
+            empty_ris_path = directory / "empty-filtered.ris"
             empty_listing = _run_cli(
                 store,
                 "list",
@@ -325,6 +406,8 @@ def main() -> int:
                 "No Matching Bibliography Record",
                 "--export-bibtex",
                 str(empty_bibtex_path),
+                "--export-ris",
+                str(empty_ris_path),
             )
             _require(not _listing_records(empty_listing), "空筛选不应列出文献")
             _require(empty_bibtex_path.is_file(), "空筛选未生成 BibTeX 文件")
@@ -340,7 +423,16 @@ def main() -> int:
                 "没有匹配记录" in empty_listing and "空结果" in empty_listing,
                 "空筛选未显示明确的中文空结果提示",
             )
-            print(f"核对：{empty_bibtex_path.name} — 可读注释、无条目及中文空结果提示")
+            _require(empty_ris_path.is_file(), "空筛选未生成 RIS 文件")
+            _require(
+                empty_ris_path.read_text(encoding="utf-8") == "",
+                "空筛选 RIS 文件不应生成虚构记录",
+            )
+            _require(
+                "已生成 RIS 空结果文件" in empty_listing,
+                "空筛选未显示明确的 RIS 空结果提示",
+            )
+            print(f"核对：{empty_bibtex_path.name} 与 {empty_ris_path.name} — 空结果提示且无 RIS 条目")
     except (
         AssertionError,
         OSError,
@@ -353,7 +445,7 @@ def main() -> int:
 
     print(
         "书目冒烟验证通过：真实 CLI 检索、年份与空结果筛选及核对清单/"
-        "参考文献 Markdown/BibTeX 导出。"
+        "参考文献 Markdown/BibTeX/RIS 导出。"
     )
     return 0
 

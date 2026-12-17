@@ -106,7 +106,9 @@ def test_pubmed_compare_cli_renders_selected_records_in_order(
     abstract_row = next(line for line in output_lines if line.startswith("| 摘要 |"))
     assert "Study \\| abstract" in abstract_row
     assert "Second abstract line" in abstract_row
-    assert len(output_lines) == 8
+    table_lines = [line for line in output_lines if line.startswith("|")]
+    assert len(table_lines) == 15
+    assert "| 期刊 | 未提供期刊 | Journal A |" in output
     assert "| 年份 | 未提供年份 | 2020 |" in output
     assert "| PMID | 202 | 101 |" in output
 

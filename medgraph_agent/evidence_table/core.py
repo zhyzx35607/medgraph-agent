@@ -445,93 +445,78 @@ def to_study_markdown(publications: Iterable[Publication]) -> str:
 
 
 def to_publication_comparison_markdown(publications: Iterable[Publication]) -> str:
-    """Render bibliographic records as a Chinese side-by-side abstract comparison."""
+    """Compare local records without inferring unavailable structured study fields."""
     lines = [
         "# 文献并列比较表",
         "",
-        "研究设计、样本、干预、对照及结局/结果仅摘录摘要中符合明确文本线索的原句，不作推断；“未从摘要提取到”不代表论文未报告。来源出处取自本地记录的 source_name 与 source_line。",
+        (
+            "仅比较本地已导入记录，完整展示摘要，不从摘要关键词推断结构化研究信息。"
+            "本地记录无研究类型、研究对象、样本量和主要结局的结构化字段，因此标为“未提取”；"
+            "“未提取”不等于论文未报告。来源出处保留每条导入快照的 source_name 与 source_line。"
+            "原文链接优先使用 PMID 对应的 PubMed 页面，无 PMID 时使用 DOI 页面；均无时显示“未提供”。"
+            "本表仅用于文献资料整理，不构成诊断、治疗或其他医疗建议。"
+        ),
         "",
-        "| record_id | 题名 | PMID-DOI | 研究设计 | 样本 | 干预 | 对照 | 结局或结果 | 来源出处 | 缺失提示 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     records = list(publications)
     if not records:
         lines.append("未提供文献。")
         return "\n".join(lines) + "\n"
 
+    def render_text(value: str) -> str:
+        normalized = value.replace("\r\n", "\n").replace("\r", "\n")
+        return html.escape(_escape_matrix_markdown(normalized), quote=False).replace("\n", "<br>")
+
+    bibliographic_fields = (
+        ("标题", "title", "未提供标题"),
+        ("摘要", "abstract", "未提供摘要"),
+        ("期刊", "journal", "未提供期刊"),
+        ("年份", "year", "未提供年份"),
+        ("PMID", "pmid", "未提供 PMID"),
+        ("DOI", "doi", "未提供 DOI"),
+    )
+    study_fields = ("研究类型", "研究对象", "样本量", "主要结局")
+    row_labels = (
+        *(label for label, _, _ in bibliographic_fields),
+        *study_fields,
+        "来源出处",
+        "原文链接",
+        "缺失提示",
+    )
+    headers: list[str] = []
+    columns: list[list[str]] = []
     for publication in records:
         missing: list[str] = []
         record_id = str(publication.record_id or "").strip()
+        headers.append(f"文献 ID：{render_text(record_id) if record_id else '未提供'}")
         if not record_id:
-            missing.append("record_id")
-
-        title = str(publication.title or "").strip()
-        if not title:
-            missing.append("题名")
-
-        pmid, doi = _publication_identifiers(publication)
-        identifiers = []
-        if pmid:
-            identifiers.append(f"PMID：{_matrix_text(pmid)}")
-        else:
-            identifiers.append("PMID：未提供")
-            missing.append("PMID")
-        if doi:
-            identifiers.append(f"DOI：{_matrix_text(doi)}")
-        else:
-            identifiers.append("DOI：未提供")
-            missing.append("DOI")
-
-        abstract_sentences = _publication_abstract_sentences(publication.abstract)
-        fields = (
-            (
-                "研究设计",
-                lambda sentence: bool(_STUDY_DESIGN_CUE.search(sentence.quote)),
-            ),
-            ("样本", lambda sentence: bool(_SAMPLE_CUE.search(sentence.quote))),
-            (
-                "干预",
-                lambda sentence: bool(_PUBLICATION_INTERVENTION_CUE.search(sentence.quote)),
-            ),
-            (
-                "对照",
-                lambda sentence: bool(_FIELD_PATTERNS["comparison"].search(sentence.quote)),
-            ),
-            (
-                "结局或结果",
-                lambda sentence: _is_results_or_conclusion_section(sentence.section)
-                or bool(_ABSTRACT_RESULT_CUE.search(sentence.quote))
-                or bool(_FIELD_PATTERNS["outcome"].search(sentence.quote)),
-            ),
-        )
-        abstract_available = bool(publication.abstract and publication.abstract.strip())
-        abstract_cells: list[str] = []
-        for label, predicate in fields:
-            selected = [sentence for sentence in abstract_sentences if predicate(sentence)]
-            if selected:
-                abstract_cells.append(
-                    "<br>".join(_matrix_text(sentence.quote) for sentence in selected)
-                )
-            else:
-                abstract_cells.append("未从摘要提取到" if abstract_available else "摘要未提供")
+            missing.append("文献 ID")
+        cells: list[str] = []
+        for label, field_name, missing_marker in bibliographic_fields:
+            value = getattr(publication, field_name)
+            if value is None or (isinstance(value, str) and not value.strip()):
+                cells.append(missing_marker)
                 missing.append(label)
-
-        sources = publication.sources or ()
-        source_entries = []
-        source_missing = not sources
-        for source in sources:
-            source_name = str(source.source_name or "").strip()
-            if not source_name or source_name.casefold() == "unspecified":
-                rendered_name = "未提供"
-                source_missing = True
             else:
-                rendered_name = _matrix_text(source_name)
+                cells.append(render_text(str(value)))
+        cells.extend("未提取（本地记录无结构化字段）" for _ in study_fields)
+        missing.extend(study_fields)
+
+        source_entries: list[str] = []
+        source_missing = not publication.sources
+        for source in publication.sources or ():
+            source_name = str(source.source_name or "")
+            rendered_name = render_text(source_name) if source_name.strip() else "未提供"
             source_line = (
                 str(source.source_line)
                 if isinstance(source.source_line, int) and source.source_line > 0
                 else "未提供"
             )
-            if source_line == "未提供":
+            if (
+                not source_name.strip()
+                or source_name.strip().casefold() == "unspecified"
+                or source_line == "未提供"
+            ):
                 source_missing = True
             source_entries.append(
                 f"source_name：{rendered_name}；source_line：{source_line}"
@@ -540,18 +525,23 @@ def to_publication_comparison_markdown(publications: Iterable[Publication]) -> s
             source_entries.append("source_name：未提供；source_line：未提供")
         if source_missing:
             missing.append("来源出处（source_name、source_line）")
+        cells.append("<br>".join(source_entries))
 
-        missing_cell = "、".join(missing) if missing else "无"
-        cells = [
-            _matrix_text(record_id) if record_id else "未提供",
-            _matrix_text(title) if title else "未提供",
-            "<br>".join(identifiers),
-            *abstract_cells,
-            "<br>".join(source_entries),
-            _matrix_text(missing_cell) if missing_cell != "无" else "无",
-        ]
-        lines.append("| " + " | ".join(cells) + " |")
+        pmid, doi = _publication_identifiers(publication)
+        original_url = _identifier_url(pmid, doi)
+        if original_url:
+            label = "PubMed" if pmid else "DOI"
+            cells.append(f"[原文链接（{label}）]({original_url})")
+        else:
+            cells.append("未提供")
+            missing.append("原文链接")
+        cells.append(render_text("、".join(missing)))
+        columns.append(cells)
 
+    lines.append("| 字段 | " + " | ".join(headers) + " |")
+    lines.append("| " + " | ".join("---" for _ in range(len(headers) + 1)) + " |")
+    for position, label in enumerate(row_labels):
+        lines.append("| " + " | ".join([label, *(column[position] for column in columns)]) + " |")
     return "\n".join(lines) + "\n"
 
 

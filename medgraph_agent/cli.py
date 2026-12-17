@@ -15,6 +15,7 @@ from medgraph_agent.benchmark import evaluate, evaluate_live, render_offline_mar
 from medgraph_agent.evidence_table import compare_directory as compare_evidence_directory
 from medgraph_agent.evidence_table import to_csv as evidence_table_to_csv
 from medgraph_agent.evidence_table import to_pico_markdown
+from medgraph_agent.evidence_table.core import to_publication_comparison_markdown
 from medgraph_agent.family_history import (
     FAMILY_SIDES,
     FamilyHistoryStore,
@@ -179,35 +180,6 @@ def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
     print("=" * 72)
 
 
-def _markdown_table_cell(value: str) -> str:
-    normalized = value.replace("\r\n", "\n").replace("\r", "\n")
-    return normalized.replace("\\", "\\\\").replace("|", "\\|").replace("\n", "<br>")
-
-
-def _render_pubmed_comparison(records: list[dict[str, str | int | list[str] | None]]) -> str:
-    columns = [f"文献 ID：{_markdown_table_cell(record['record_id'])}" for record in records]
-    rows = [
-        ("标题", "title", "未提供标题"),
-        ("摘要", "abstract", "未提供摘要"),
-        ("期刊", "journal", "未提供期刊"),
-        ("年份", "year", "未提供年份"),
-        ("PMID", "pmid", "未提供 PMID"),
-        ("DOI", "doi", "未提供 DOI"),
-    ]
-    rendered_rows = [
-        "| 字段 | " + " | ".join(columns) + " |",
-        "| " + " | ".join(["---"] * (len(columns) + 1)) + " |",
-    ]
-    for label, field_name, missing_marker in rows:
-        values = []
-        for record in records:
-            value = record[field_name]
-            rendered_value = str(value) if value is not None and value != "" else missing_marker
-            values.append(_markdown_table_cell(rendered_value))
-        rendered_rows.append(f"| {label} | " + " | ".join(values) + " |")
-    return "\n".join(rendered_rows)
-
-
 def main(argv: list[str] | None = None) -> int:
     from evidence_graph.cli import add_arguments as add_evidence_graph_arguments
     from evidence_graph.cli import run_command as run_evidence_graph_command
@@ -329,15 +301,18 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
     pubmed_note.add_argument("identifier", help="文献 ID，例如 PMID:12345678")
     pubmed_note.add_argument("--text", required=True, help="要保存的人工备注")
-    pubmed_compare = pubmed_actions.add_parser("compare", help="并排对照本地文献的书目信息与摘要")
+    pubmed_compare = pubmed_actions.add_parser("compare", help="并排对照 2 至 5 篇本地文献的研究字段")
     pubmed_compare.add_argument(
-        "--select", action="append", metavar="ID", help="要对照的文献 ID（可重复指定；可与筛选条件组合）"
+        "--select",
+        action="append",
+        metavar="ID",
+        help="要对照的文献 ID（可重复指定；去重后须为 2 至 5 篇；可与筛选条件组合）",
     )
     pubmed_compare.add_argument("--query", metavar="关键词", help="按题名、作者、年份、标识、期刊或摘要筛选")
     pubmed_compare.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）")
     pubmed_compare.add_argument("--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）")
     pubmed_compare.add_argument(
-        "--export-markdown", type=Path, metavar="路径", help="将文献对照表 Markdown 写入文件"
+        "--export-markdown", type=Path, metavar="路径", help="将终端显示的文献对照表写入 Markdown 文件"
     )
     pubmed_export = pubmed_actions.add_parser("export-ris", help="将选中的本地文献导出为 RIS")
     pubmed_export.add_argument(
@@ -945,13 +920,12 @@ def main(argv: list[str] | None = None) -> int:
                 publication_ids = list(dict.fromkeys(publication.record_id for publication in publications))
                 if len(publication_ids) < 2:
                     raise ValueError("至少需要选择两篇不同的文献进行对照")
+                if len(publication_ids) > 5:
+                    raise ValueError("最多只能选择五篇不同的文献进行对照")
 
-                comparison = library.compare_records(publication_ids)
-                print(_render_pubmed_comparison(comparison.to_dict()["records"]))
+                rendered = to_publication_comparison_markdown(publications)
+                print(rendered, end="")
                 if args.export_markdown:
-                    from medgraph_agent.evidence_table.core import to_publication_comparison_markdown
-
-                    rendered = to_publication_comparison_markdown(publications)
                     args.export_markdown.parent.mkdir(parents=True, exist_ok=True)
                     args.export_markdown.write_text(rendered, encoding="utf-8")
                     print(f"已导出文献对照 Markdown：{args.export_markdown}")

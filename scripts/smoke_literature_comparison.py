@@ -46,7 +46,19 @@ TI  - {SPARSE_TITLE}
 TI  - {LOCAL_TITLE}
 """
 
-COMPARISON_FIELDS = ("标题", "摘要", "期刊", "年份", "PMID", "DOI")
+STUDY_FIELDS = ("研究类型", "研究对象", "样本量", "主要结局")
+COMPARISON_FIELDS = (
+    "标题",
+    "摘要",
+    "期刊",
+    "年份",
+    "PMID",
+    "DOI",
+    *STUDY_FIELDS,
+    "来源出处",
+    "原文链接",
+    "缺失提示",
+)
 
 
 def _require(condition: bool, message: str) -> None:
@@ -172,6 +184,47 @@ def _validate_comparison(markdown: str, local_id: str) -> None:
         rows["摘要"][1:3] == ["未提供摘要", "未提供摘要"],
         "missing abstract is not marked as unreported",
     )
+    for field in STUDY_FIELDS:
+        _require(
+            rows[field] == ["未提取（本地记录无结构化字段）"] * 4,
+            f"{field} 未在所有本地记录中标记为未提取",
+        )
+        _require(
+            all(field in missing for missing in rows["缺失提示"]),
+            f"缺失提示未标记尚未提取的{field}字段",
+        )
+
+    source_starts = (
+        "PMID- 22220002",
+        "PMID- 33330003",
+        f"TI  - {LOCAL_TITLE}",
+        "PMID- 11110001",
+    )
+    _require(
+        rows["来源出处"] == [
+            f"source_name：synthetic.nbib；source_line：{NBIB.splitlines().index(start) + 1}"
+            for start in source_starts
+        ],
+        "对照表中的来源文件名或 NBIB 起始行号与所选记录不一致",
+    )
+    for index, identifier in ((0, SECOND_ID), (1, SPARSE_ID), (3, FIRST_ID)):
+        _require(
+            rows["原文链接"][index] == (
+                "[原文链接（PubMed）]"
+                f"(https://pubmed.ncbi.nlm.nih.gov/{identifier.removeprefix('PMID:')}/)"
+            ),
+            f"对照表的原文链接未指向文献 {identifier}",
+        )
+    _require("未提供" in rows["原文链接"][2],
+             "无 PMID/DOI 的记录未标记原文链接缺失")
+    for index in (1, 2):
+        for field in ("摘要", "期刊", "年份", "DOI"):
+            _require(field in rows["缺失提示"][index],
+                     f"稀疏记录的缺失提示未标记{field}")
+    _require("PMID" in rows["缺失提示"][2],
+             "无 PMID/DOI 的记录未标记 PMID 缺失")
+    _require("原文链接" in rows["缺失提示"][2],
+             "无 PMID/DOI 的记录未在缺失提示中标记原文链接")
 
 
 def main() -> int:

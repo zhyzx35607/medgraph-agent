@@ -299,24 +299,36 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
 
 ### 并排比较本地 PubMed 文献
 
-`compare` 可并排查看至少两条本地记录。可用 `--query` 按题名、作者、年份、标识、期刊或摘要筛选，并用 `--year-from`、`--year-to` 限定发表年份（包含边界年份）；至少需要两条符合条件的记录。也可先运行 `list`，复制输出中的完整文献 ID（`PMID:...`、`DOI:...` 或 `LOCAL:...`），再重复指定 `--select` 精确选择记录；比较列按 ID 指定顺序排列。`--select` 可与筛选条件组合使用，此时只比较所选且符合筛选条件的记录。传入 `--export-markdown` 会将研究设计、样本、干预、对照和结局/结果等摘要信息整理为 Markdown 对照表。打开导出的文件，可按文献 ID 核对记录，并查看来源文件名及行号；“缺失提示”列会标出缺少的标识、来源信息或未能从摘要提取的信息。缺失项不会联网补全或推断；可用 `detail` 查看本地书目信息、摘要及 NBIB 导入来源快照。
+先运行 `list` 查看本地清单，从输出复制要比较的 2–5 篇记录的完整文献 ID（`PMID:...`、`DOI:...` 或 `LOCAL:...`）。然后对每篇记录重复指定一次 `--select`；ID 按指定顺序排列，必须是 2–5 个不同的本地 ID。以下 `PMID:12345678` 和 `PMID:23456789` 是合成占位标识，仅演示命令格式，不代表真实文献；请替换成 `list` 实际输出的 ID。`--store` 路径需与导入和列出清单时使用的路径一致：
 
 ```bash
-medgraph pubmed --store /tmp/my-evidence.sqlite3 compare \
-  --query "随机对照试验" --year-from 2020 --year-to 2024 \
-  --export-markdown /tmp/study-comparison.md
+medgraph pubmed --store ./my-evidence.sqlite3 list
 ```
 
-如需指定特定记录，可改用重复的 `--select`。以下 ID 仅作格式示例，请替换为 `list` 输出中的实际 ID：
+```bash
+medgraph pubmed --store ./my-evidence.sqlite3 compare \
+  --select PMID:12345678 \
+  --select PMID:23456789
+```
+
+对照表默认输出到终端。添加 `--export-markdown` 会在终端显示同一张表的同时，将 Markdown 保存到指定文件；选择 3–5 篇时继续添加对应的 `--select` 参数：
 
 ```bash
-medgraph pubmed --store /tmp/my-evidence.sqlite3 compare \
+medgraph pubmed --store ./my-evidence.sqlite3 compare \
   --select PMID:12345678 \
   --select PMID:23456789 \
-  --export-markdown /tmp/study-comparison.md
+  --export-markdown ./study-comparison.md
 ```
 
-导出多条记录时可重复指定 `--select`。保存的备注会显示在本地 `list` 输出中，并单独保存在清单里，不会写入 RIS；RIS 仅包含记录中可用的书目信息，缺失字段不会被补造。可运行 `python scripts/smoke_pubmed_nbib_import.py` 验证导入与 RIS 导出；新增的 `python scripts/smoke_ris_export.py` 验证重复选择多篇记录导出及缺失书目字段的处理。也可运行 `python scripts/smoke_imported_abstract_reader.py`，用合成 NBIB 和临时证据库验证多行摘要导入、详情查询、PMID / DOI 来源信息及缺失摘要处理，以及 `python scripts/smoke_literature_comparison.py` 验证摘要并排比较、缺失字段标记及文献 ID 核对。
+对照表以字段为行、每篇文献为列，按选择顺序保留题名、完整导入摘要、期刊、年份及标识，便于对照原始记录。本地 `Publication` 记录没有结构化研究字段，因此“研究类型”“研究对象”“样本量”和“主要结局”四行均明确显示“未提取（本地记录无结构化字段）”；不会自动从摘要提取或推断这些内容，也不代表论文未报告。请结合完整摘要和原始文献人工核对。
+
+表格保留本地记录已有的来源 NBIB 文件名及源文件行号，并提供 PubMed 或 DOI 原文链接（有 PMID 时优先使用 PubMed；否则使用 DOI）。打开 Markdown 文件可点击链接；也可用 `detail` 查看完整导入摘要、来源文件行号及终端中可复制的 PubMed / DOI 链接。下面的 `PMID:12345678` 仍是合成占位标识，执行前请换成 `list` 输出中的实际 ID：
+
+```bash
+medgraph pubmed --store ./my-evidence.sqlite3 detail PMID:12345678
+```
+
+缺失的书目字段、摘要、标识或来源信息会如实标记，不会联网补全或推测；记录缺少 PMID 和 DOI 时不会生成原文链接。该功能仅用于本地文献资料整理与比较，不构成诊断、治疗或其他医疗建议。可运行 `python scripts/smoke_pubmed_nbib_import.py` 验证导入与 RIS 导出；`python scripts/smoke_ris_export.py` 验证重复选择多篇记录导出及缺失书目字段的处理。也可运行 `python scripts/smoke_imported_abstract_reader.py`，用合成 NBIB 和临时证据库验证多行摘要导入、详情查询、PMID / DOI 来源信息及缺失摘要处理，以及 `python scripts/smoke_literature_comparison.py` 验证摘要并排比较、缺失字段标记及文献 ID 核对。
 
 ### PICO 证据对照表
 

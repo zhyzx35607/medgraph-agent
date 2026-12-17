@@ -7,8 +7,10 @@ import json
 import os
 import re
 import sqlite3
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import quote
 
 _TAG_LINE = re.compile(r"^([A-Z][A-Z0-9]{1,3})\s*-\s?(.*)$")
 _YEAR = re.compile(r"\b(1[0-9]{3}|20[0-9]{2}|2100)\b")
@@ -147,6 +149,67 @@ def _markdown_cell(value: str | int | None) -> str:
         return "未提供"
     normalized = str(value).replace("\r\n", "\n").replace("\r", "\n")
     return normalized.replace("\\", "\\\\").replace("|", r"\|").replace("\n", "<br>")
+
+
+_MARKDOWN_CITATION_ESCAPES = frozenset(r"\`*_{}[]<>()#+-.!|")
+
+
+def _markdown_citation_value(value: object) -> str:
+    if value is None:
+        return ""
+    normalized = " ".join(str(value).split())
+    return "".join(
+        f"\\{character}" if character in _MARKDOWN_CITATION_ESCAPES else character
+        for character in normalized
+    )
+
+
+def render_publications_markdown(publications: Iterable[Publication]) -> str:
+    """Render compact citations, omitting bibliographic fields that are unavailable."""
+    lines: list[str] = []
+    for publication in publications:
+        citation_parts: list[str] = []
+
+        authors = ", ".join(
+            author for value in publication.authors if (author := _markdown_citation_value(value))
+        )
+        if authors:
+            citation_parts.append(f"{authors}.")
+
+        year = _markdown_citation_value(publication.year)
+        if year:
+            citation_parts.append(f"({year}).")
+
+        title = _markdown_citation_value(publication.title)
+        if title:
+            citation_parts.append(f"{title}.")
+
+        journal = _markdown_citation_value(publication.journal)
+        if journal:
+            citation_parts.append(f"*{journal}*.")
+
+        normalized_doi = _normalized_doi(publication.doi)
+        if normalized_doi:
+            doi = _markdown_citation_value(normalized_doi)
+            doi_url = f"https://doi.org/{quote(normalized_doi, safe='/')}"
+            citation_parts.append(f"DOI: [{doi}]({doi_url}).")
+        else:
+            doi = _markdown_citation_value(publication.doi)
+            if doi:
+                citation_parts.append(f"DOI: {doi}.")
+
+        pmid = _markdown_citation_value(publication.pmid)
+        if pmid:
+            citation_parts.append(f"PMID: {pmid}.")
+
+        record_id = _markdown_citation_value(publication.record_id)
+        if record_id:
+            citation_parts.append(f"Record ID: {record_id}.")
+
+        if citation_parts:
+            lines.append("- " + " ".join(citation_parts))
+
+    return "\n".join(lines) + ("\n" if lines else "")
 
 
 def render_evidence_checklist_markdown(publications: list[Publication]) -> str:

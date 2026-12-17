@@ -298,6 +298,12 @@ def main(argv: list[str] | None = None) -> int:
         "--export-markdown", type=Path, metavar="路径", help="将筛选结果导出为 Markdown 核对清单"
     )
     pubmed_list.add_argument(
+        "--export-references-markdown",
+        type=Path,
+        metavar="路径",
+        help="将筛选结果导出为 Markdown 参考文献列表",
+    )
+    pubmed_list.add_argument(
         "--export-evidence-table",
         type=Path,
         metavar="路径",
@@ -816,6 +822,13 @@ def main(argv: list[str] | None = None) -> int:
                     args.export_markdown.parent.mkdir(parents=True, exist_ok=True)
                     args.export_markdown.write_text(rendered, encoding="utf-8")
                     print(f"已导出本地文献核对清单：{args.export_markdown}")
+                if args.export_references_markdown:
+                    from medgraph_agent.pubmed_nbib import render_publications_markdown
+
+                    rendered = render_publications_markdown(publications)
+                    args.export_references_markdown.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_references_markdown.write_text(rendered, encoding="utf-8")
+                    print(f"已导出 Markdown 参考文献列表：{args.export_references_markdown}")
                 if args.export_evidence_table:
                     from medgraph_agent.evidence_table import to_study_markdown
 

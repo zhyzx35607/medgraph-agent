@@ -772,7 +772,9 @@ def main(argv: list[str] | None = None) -> int:
                 if not publications:
                     raise ValueError("没有可导入的有效文献记录")
 
-            library = EvidenceLibrary(args.store)
+            library = EvidenceLibrary(
+                args.store, read_only=args.pubmed_action == "duplicate-audit"
+            )
             if args.pubmed_action == "import-nbib":
                 print("导入预览（仅书目信息）：")
                 for number, publication in enumerate(publications, start=1):
@@ -1065,7 +1067,11 @@ def main(argv: list[str] | None = None) -> int:
                                 f" | PMID：{publication.pmid or '未提供'}"
                             )
                 if args.export_csv:
-                    if args.export_csv.exists() and args.export_csv.samefile(library.path):
+                    if args.export_csv.resolve() == library.path.resolve() or (
+                        args.export_csv.exists()
+                        and library.path.exists()
+                        and args.export_csv.samefile(library.path)
+                    ):
                         raise ValueError("CSV 导出路径不能与文献库路径相同")
                     rendered = render_duplicate_audit_csv(summary.groups)
                     args.export_csv.parent.mkdir(parents=True, exist_ok=True)

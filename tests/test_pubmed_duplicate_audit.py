@@ -176,3 +176,122 @@ def test_duplicate_audit_cli_rejects_export_over_store(
     error = capsys.readouterr().err
     assert "CSV" in error and "文献库" in error
     assert database_path.read_bytes() == before
+
+
+@pytest.mark.parametrize("has_normalized_doi", [True, False], ids=["normalized-doi", "raw-doi"])
+def test_duplicate_audit_cli_reads_legacy_libraries_without_migration(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], has_normalized_doi: bool
+):
+    database_path = tmp_path / "legacy.sqlite3"
+    output_path = tmp_path / "exports" / "duplicate-audit.csv"
+    normalized_doi_column = "doi_normalized TEXT," if has_normalized_doi else ""
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            f"""
+            CREATE TABLE publications (
+                record_id TEXT PRIMARY KEY,
+                pmid TEXT,
+                doi TEXT,
+                {normalized_doi_column}
+                title TEXT NOT NULL,
+                authors TEXT NOT NULL,
+                year INTEGER,
+                journal TEXT,
+                note TEXT NOT NULL DEFAULT ''
+            )
+            """
+        )
+        connection.executemany(
+            """
+            INSERT INTO publications (record_id, pmid, doi, title, authors, year)
+            VALUES (?, ?, ?, ?, '[]', ?)
+            """,
+            [
+                ("PMID:101", "101", "https://doi.org/10.1234/SHARED", "First DOI record", 2020),
+                ("PMID:102", "102", "10.1234/shared", "Second DOI record", 2021),
+                ("PMID:201", "201", None, "A shared title!", 2022),
+                ("PMID:202", "202", None, "Ａ SHARED title", 2023),
+            ],
+        )
+        before_schema = connection.execute("SELECT * FROM sqlite_master ORDER BY type, name").fetchall()
+    before_bytes = database_path.read_bytes()
+
+    result = cli.main(
+        ["pubmed", "--store", str(database_path), "duplicate-audit", "--export-csv", str(output_path)]
+    )
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert "发现 2 组重复项，重复组中包含 4 条文献记录。" in captured.out
+    assert "匹配依据：DOI | 匹配值：10.1234/shared" in captured.out
+    assert "匹配依据：规范化标题 | 匹配值：a shared title" in captured.out
+    assert list(csv.reader(StringIO(output_path.read_text(encoding="utf-8")))) == [
+        _CSV_HEADER.rstrip("\n").split(","),
+        [
+            "DOI", "10.1234/shared", "PMID:101", "First DOI record", "101",
+            "https://doi.org/10.1234/SHARED", "2020",
+        ],
+        ["DOI", "10.1234/shared", "PMID:102", "Second DOI record", "102", "10.1234/shared", "2021"],
+        ["标题", "a shared title", "PMID:201", "A shared title!", "201", "", "2022"],
+        ["标题", "a shared title", "PMID:202", "Ａ SHARED title", "202", "", "2023"],
+    ]
+    assert database_path.read_bytes() == before_bytes
+    with sqlite3.connect(f"{database_path.as_uri()}?mode=ro", uri=True) as connection:
+        after_schema = connection.execute("SELECT * FROM sqlite_master ORDER BY type, name").fetchall()
+    assert after_schema == before_schema
+
+
+@pytest.mark.parametrize("export_csv", [False, True], ids=["without-export", "with-export"])
+def test_duplicate_audit_cli_does_not_create_missing_library(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], export_csv: bool
+):
+    missing_directory = tmp_path / "missing"
+    database_path = missing_directory / "nested" / "evidence.sqlite3"
+    output_path = tmp_path / "exports" / "duplicate-audit.csv"
+    arguments = ["pubmed", "--store", str(database_path), "duplicate-audit"]
+    if export_csv:
+        arguments.extend(["--export-csv", str(output_path)])
+
+    result = cli.main(arguments)
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert "本地文献库为空" in captured.out
+    assert not database_path.exists()
+    assert not missing_directory.exists()
+    if export_csv:
+        assert output_path.read_text(encoding="utf-8") == _CSV_HEADER
+    else:
+        assert not output_path.parent.exists()
+
+
+def test_duplicate_audit_cli_rejects_export_over_missing_store(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    missing_directory = tmp_path / "missing"
+    database_path = missing_directory / "nested" / "evidence.sqlite3"
+
+    result = cli.main(
+        ["pubmed", "--store", str(database_path), "duplicate-audit", "--export-csv", str(database_path)]
+    )
+
+    assert result == 2
+    error = capsys.readouterr().err
+    assert "CSV" in error and "文献库" in error
+    assert not database_path.exists()
+    assert not missing_directory.exists()
+
+
+def test_read_only_library_rejects_writes(tmp_path: Path):
+    database_path = tmp_path / "evidence.sqlite3"
+    library = EvidenceLibrary(database_path)
+    library.import_records([Publication(title="Saved study", pmid="1")])
+    before_bytes = database_path.read_bytes()
+    read_only_library = EvidenceLibrary(database_path, read_only=True)
+
+    with pytest.raises(sqlite3.OperationalError, match="readonly"):
+        read_only_library.set_note("PMID:1", "Do not persist")
+
+    assert database_path.read_bytes() == before_bytes

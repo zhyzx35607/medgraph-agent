@@ -147,18 +147,68 @@ def _seed_store(store: Path, records: tuple[dict[str, object], ...]) -> None:
             )
 
 
-def _database_snapshot(store: Path) -> tuple[object, object, object]:
-    """Read raw rows and file bytes after fixture creation, without initializing the library."""
+def _seed_legacy_store(store: Path) -> None:
+    with sqlite3.connect(store) as connection:
+        connection.execute(
+            """
+            CREATE TABLE publications (
+                record_id TEXT PRIMARY KEY,
+                pmid TEXT,
+                doi TEXT,
+                title TEXT NOT NULL,
+                authors TEXT NOT NULL,
+                year INTEGER,
+                journal TEXT,
+                note TEXT NOT NULL DEFAULT ''
+            )
+            """
+        )
+        connection.executemany(
+            """
+            INSERT INTO publications
+            (record_id, pmid, doi, title, authors, year, journal, note)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                (
+                    record["record_id"],
+                    record["pmid"],
+                    record["doi"],
+                    record["title"],
+                    json.dumps(record["authors"], ensure_ascii=False),
+                    record["year"],
+                    record["journal"],
+                    record["note"],
+                )
+                for record in RECORDS
+            ),
+        )
+
+
+def _database_snapshot(store: Path) -> tuple[object, object, object, object]:
+    """Read schema, raw rows, and file bytes without initializing the library."""
     with sqlite3.connect(f"{store.as_uri()}?mode=ro", uri=True) as connection:
+        schema_rows = tuple(
+            tuple(row)
+            for row in connection.execute(
+                "SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name"
+            )
+        )
         publication_rows = tuple(
             tuple(row)
             for row in connection.execute("SELECT * FROM publications ORDER BY record_id")
         )
-        source_rows = tuple(
-            tuple(row)
-            for row in connection.execute("SELECT * FROM publication_sources ORDER BY source_id")
+        source_rows = (
+            tuple(
+                tuple(row)
+                for row in connection.execute(
+                    "SELECT * FROM publication_sources ORDER BY source_id"
+                )
+            )
+            if any(row[0] == "table" and row[1] == "publication_sources" for row in schema_rows)
+            else ()
         )
-    return store.read_bytes(), publication_rows, source_rows
+    return store.read_bytes(), schema_rows, publication_rows, source_rows
 
 
 def _run_cli(store: Path, *arguments: str) -> str:
@@ -283,18 +333,54 @@ def main() -> int:
             _validate_terminal_output(output)
             _validate_csv(export_path)
             after = _database_snapshot(store)
-            _require(before == after, "重复文献审计改动了原有文献、来源记录或 SQLite 文件字节")
+            _require(before == after, "重复文献审计改动了表结构、原有文献、来源记录或 SQLite 文件字节")
+
+            legacy_store = directory / "legacy-library.sqlite3"
+            legacy_export_path = directory / "legacy-duplicate-audit.csv"
+            _seed_legacy_store(legacy_store)
+            legacy_before = _database_snapshot(legacy_store)
+            legacy_output = _run_cli(
+                legacy_store,
+                "duplicate-audit",
+                "--export-csv",
+                str(legacy_export_path),
+            )
+            _validate_terminal_output(legacy_output)
+            _validate_csv(legacy_export_path)
+            _require(
+                legacy_before == _database_snapshot(legacy_store),
+                "重复文献审计改动了旧库的表结构、原有文献或 SQLite 文件字节",
+            )
 
             empty_store = directory / "empty-library.sqlite3"
+            _seed_store(empty_store, ())
+            empty_before = _database_snapshot(empty_store)
             empty_output = _run_cli(empty_store, "duplicate-audit")
             _require("本地文献库为空" in empty_output, "空库未显示空库提示")
             _require("未发现重复记录" not in empty_output, "空库提示与无重复记录提示混淆")
+            _require(
+                empty_before == _database_snapshot(empty_store),
+                "重复文献审计改动了空库的表结构或 SQLite 文件字节",
+            )
+
+            missing_directory = directory / "never-created"
+            missing_store = missing_directory / "nested" / "library.sqlite3"
+            missing_output = _run_cli(missing_store, "duplicate-audit")
+            _require("本地文献库为空" in missing_output, "缺失库未显示空库提示")
+            _require("未发现重复记录" not in missing_output, "缺失库提示与无重复记录提示混淆")
+            _require(not missing_store.exists(), "重复文献审计创建了原本不存在的数据库文件")
+            _require(not missing_directory.exists(), "重复文献审计创建了原本不存在的目录")
 
             unique_store = directory / "unique-library.sqlite3"
             _seed_store(unique_store, (RECORDS[-1],))
+            unique_before = _database_snapshot(unique_store)
             unique_output = _run_cli(unique_store, "duplicate-audit")
             _require("未发现重复记录" in unique_output, "非空但无重复的库未显示无重复提示")
             _require("匹配依据：" not in unique_output, "唯一记录库不应显示重复组")
+            _require(
+                unique_before == _database_snapshot(unique_store),
+                "重复文献审计改动了无重复库的表结构、原有文献、来源记录或 SQLite 文件字节",
+            )
     except (
         AssertionError,
         OSError,
@@ -305,7 +391,7 @@ def main() -> int:
         print(f"重复文献审计冒烟验证失败：{error}", file=sys.stderr)
         return 1
 
-    print("重复文献审计冒烟验证通过：DOI 匹配、规范化标题兜底、CSV 导出、空库提示及只读行为。")
+    print("重复文献审计冒烟验证通过：DOI 匹配、规范化标题兜底、CSV 导出、旧库兼容、空库提示及缺失路径只读行为。")
     return 0
 
 

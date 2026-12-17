@@ -591,8 +591,11 @@ def parse_nbib(text: str) -> tuple[list[Publication], list[ImportIssue]]:
 class EvidenceLibrary:
     """Persist bibliographic metadata while keeping researcher notes user-owned."""
 
-    def __init__(self, path: str | Path | None = None):
+    def __init__(self, path: str | Path | None = None, *, read_only: bool = False):
         self.path = Path(path) if path is not None else default_library_path()
+        self._read_only = read_only
+        if read_only:
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as connection:
             connection.execute(
@@ -659,7 +662,12 @@ class EvidenceLibrary:
             )
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path, timeout=10)
+        if self._read_only:
+            connection = sqlite3.connect(
+                f"{self.path.resolve().as_uri()}?mode=ro", uri=True, timeout=10
+            )
+        else:
+            connection = sqlite3.connect(self.path, timeout=10)
         connection.row_factory = sqlite3.Row
         return connection
 
@@ -985,12 +993,21 @@ class EvidenceLibrary:
 
     def audit_duplicates(self) -> DuplicateAuditSummary:
         """Find duplicate DOI records, then title duplicates among records without a DOI."""
+        if not self.path.exists():
+            return DuplicateAuditSummary(0, ())
+
         doi_groups: dict[str, list[DuplicateAuditPublication]] = {}
         title_groups: dict[str, list[DuplicateAuditPublication]] = {}
 
         with self._connect() as connection:
+            columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(publications)")
+            }
+            doi_column = (
+                "doi_normalized" if "doi_normalized" in columns else "NULL AS doi_normalized"
+            )
             rows = connection.execute(
-                "SELECT record_id, title, pmid, doi, doi_normalized, year "
+                f"SELECT record_id, title, pmid, doi, {doi_column}, year "
                 "FROM publications ORDER BY record_id"
             ).fetchall()
 

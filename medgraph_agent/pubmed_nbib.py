@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sqlite3
+import unicodedata
 from collections.abc import Iterable
 from csv import writer
 from dataclasses import dataclass, field
@@ -129,6 +130,34 @@ class CitationCompletenessRecord:
     missing_fields: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class DuplicateAuditPublication:
+    """Bibliographic fields shown for one record in a duplicate-audit group."""
+
+    record_id: str
+    title: str
+    pmid: str | None
+    doi: str | None
+    year: int | None
+
+
+@dataclass(frozen=True)
+class DuplicateAuditGroup:
+    """Records sharing one DOI or a normalized title without a DOI."""
+
+    match_type: str
+    identifier: str
+    publications: tuple[DuplicateAuditPublication, ...]
+
+
+@dataclass(frozen=True)
+class DuplicateAuditSummary:
+    """Duplicate groups found among locally saved publications."""
+
+    total_records: int
+    groups: tuple[DuplicateAuditGroup, ...]
+
+
 _COMPARISON_FIELDS = ("title", "abstract", "year", "journal", "pmid", "doi")
 _CHECKLIST_FIELDS = (
     ("PMID", "pmid"),
@@ -173,6 +202,27 @@ def render_citation_completeness_csv(
                 "完整" if not record.missing_fields else "缺少信息",
             )
         )
+    return output.getvalue()
+
+
+def render_duplicate_audit_csv(groups: Iterable[DuplicateAuditGroup]) -> str:
+    """Render duplicate groups as UTF-8 CSV, with one row for each publication."""
+    output = StringIO(newline="")
+    csv_writer = writer(output, lineterminator="\n")
+    csv_writer.writerow(("匹配依据", "匹配值", "文献 ID", "题名", "PMID", "DOI", "年份"))
+    for group in groups:
+        for publication in group.publications:
+            csv_writer.writerow(
+                (
+                    group.match_type,
+                    group.identifier,
+                    publication.record_id,
+                    publication.title,
+                    publication.pmid or "",
+                    publication.doi or "",
+                    publication.year if publication.year is not None else "",
+                )
+            )
     return output.getvalue()
 
 
@@ -297,6 +347,44 @@ def _normalized_doi(value: str | None) -> str | None:
     if not match:
         return None
     return match.group(0).rstrip(".,;:").casefold()
+
+
+def _row_doi(row: sqlite3.Row) -> str | None:
+    """Resolve older and current DOI representations in their preferred order."""
+    return (
+        _normalized_doi(row["doi_normalized"])
+        or _normalized_doi(row["doi"])
+        or (
+            _normalized_doi(row["record_id"].removeprefix("DOI:"))
+            if row["record_id"].startswith("DOI:")
+            else None
+        )
+    )
+
+
+def _normalized_title(value: str) -> str:
+    normalized = unicodedata.normalize("NFKC", value).casefold()
+    normalized = unicodedata.normalize("NFKC", normalized)
+    without_punctuation = "".join(
+        " " if unicodedata.category(character).startswith("P") else character
+        for character in normalized
+    )
+    return " ".join(without_punctuation.split())
+
+
+def _display_doi(row: sqlite3.Row) -> str | None:
+    """Keep the original DOI for display, with stable identity values as fallbacks."""
+    doi = row["doi"]
+    if isinstance(doi, str) and doi.strip():
+        return doi
+    doi = row["doi_normalized"]
+    if isinstance(doi, str) and doi.strip():
+        return doi
+    record_id = row["record_id"]
+    if record_id.startswith("DOI:"):
+        fallback = record_id.removeprefix("DOI:")
+        return fallback or None
+    return None
 
 
 def _normalized_pmid(value: str | None) -> str | None:
@@ -894,6 +982,47 @@ class EvidenceLibrary:
                 "SELECT * FROM publications ORDER BY COALESCE(year, 0) DESC, title COLLATE NOCASE, record_id"
             ).fetchall()
             return [self._from_row(connection, row) for row in rows]
+
+    def audit_duplicates(self) -> DuplicateAuditSummary:
+        """Find duplicate DOI records, then title duplicates among records without a DOI."""
+        doi_groups: dict[str, list[DuplicateAuditPublication]] = {}
+        title_groups: dict[str, list[DuplicateAuditPublication]] = {}
+
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT record_id, title, pmid, doi, doi_normalized, year "
+                "FROM publications ORDER BY record_id"
+            ).fetchall()
+
+        for row in rows:
+            audit_publication = DuplicateAuditPublication(
+                record_id=row["record_id"],
+                title=row["title"],
+                pmid=row["pmid"],
+                doi=_display_doi(row),
+                year=row["year"],
+            )
+            doi = _row_doi(row)
+            if doi:
+                doi_groups.setdefault(doi, []).append(audit_publication)
+                continue
+
+            title = _normalized_title(row["title"])
+            if title:
+                title_groups.setdefault(title, []).append(audit_publication)
+
+        groups = [
+            DuplicateAuditGroup("DOI", identifier, tuple(publications))
+            for identifier, publications in doi_groups.items()
+            if len(publications) > 1
+        ]
+        groups.extend(
+            DuplicateAuditGroup("标题", identifier, tuple(publications))
+            for identifier, publications in title_groups.items()
+            if len(publications) > 1
+        )
+        groups.sort(key=lambda group: (0 if group.match_type == "DOI" else 1, group.identifier))
+        return DuplicateAuditSummary(len(rows), tuple(groups))
 
     def citation_completeness_report(self) -> tuple[CitationCompletenessRecord, ...]:
         """Return required citation fields missing from every saved record."""

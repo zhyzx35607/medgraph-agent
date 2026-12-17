@@ -1,0 +1,178 @@
+"""Tests for read-only duplicate audits of the local PubMed library."""
+
+import csv
+import sqlite3
+from io import StringIO
+from pathlib import Path
+
+import pytest
+
+from medgraph_agent import cli
+from medgraph_agent.pubmed_nbib import EvidenceLibrary, Publication, render_duplicate_audit_csv
+
+_CSV_HEADER = "匹配依据,匹配值,文献 ID,题名,PMID,DOI,年份\n"
+
+
+def _seed_records(
+    database_path: Path,
+    rows: list[tuple[str, str | None, str | None, str | None, str, int | None]],
+) -> EvidenceLibrary:
+    library = EvidenceLibrary(database_path)
+    with sqlite3.connect(database_path) as connection:
+        connection.executemany(
+            """
+            INSERT INTO publications (record_id, pmid, doi, doi_normalized, title, year, authors)
+            VALUES (?, ?, ?, ?, ?, ?, '[]')
+            """,
+            rows,
+        )
+    return library
+
+
+def test_audit_matches_normalized_dois_and_titles_without_valid_doi(tmp_path: Path):
+    library = _seed_records(
+        tmp_path / "evidence.sqlite3",
+        [
+            ("PMID:101", "101", "https://doi.org/10.1234/Example.1", None, "First DOI title", 2024),
+            ("PMID:102", "102", None, "10.1234/EXAMPLE.1.", "Second DOI title", 2024),
+            ("DOI:10.1234/example.1", None, None, None, "Third DOI title", None),
+            ("PMID:201", "201", "invalid DOI", None, "A study — with (matching) title!", 2020),
+            ("PMID:202", "202", None, None, "Ａ STUDY\twith matching title", 2021),
+            ("PMID:203", "203", "10.1234/unique", None, "A study with matching title", 2021),
+            ("PMID:301", "301", "10.1234/first", None, "Same title, different DOI", 2022),
+            ("PMID:302", "302", "10.1234/second", None, "Same title, different DOI", 2023),
+        ],
+    )
+
+    summary = library.audit_duplicates()
+
+    assert summary.total_records == 8
+    assert {
+        (group.match_type, group.identifier): {publication.record_id for publication in group.publications}
+        for group in summary.groups
+    } == {
+        ("DOI", "10.1234/example.1"): {"PMID:101", "PMID:102", "DOI:10.1234/example.1"},
+        ("标题", "a study with matching title"): {"PMID:201", "PMID:202"},
+    }
+
+
+def test_duplicate_audit_csv_contains_one_row_per_publication(tmp_path: Path):
+    library = _seed_records(
+        tmp_path / "evidence.sqlite3",
+        [
+            ("PMID:11", "11", "10.1234/shared", None, 'A title, with "quotes"', 2021),
+            ("LOCAL:12", None, "https://doi.org/10.1234/Shared", None, "A second title", None),
+        ],
+    )
+
+    rendered = render_duplicate_audit_csv(library.audit_duplicates().groups)
+
+    assert rendered.startswith(_CSV_HEADER)
+    rows = list(csv.DictReader(StringIO(rendered)))
+    assert sorted(rows, key=lambda row: row["文献 ID"]) == [
+        {
+            "匹配依据": "DOI",
+            "匹配值": "10.1234/shared",
+            "文献 ID": "LOCAL:12",
+            "题名": "A second title",
+            "PMID": "",
+            "DOI": "https://doi.org/10.1234/Shared",
+            "年份": "",
+        },
+        {
+            "匹配依据": "DOI",
+            "匹配值": "10.1234/shared",
+            "文献 ID": "PMID:11",
+            "题名": 'A title, with "quotes"',
+            "PMID": "11",
+            "DOI": "10.1234/shared",
+            "年份": "2021",
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    ("publications", "message"),
+    [
+        ([], "本地文献库为空"),
+        ([Publication(title="A unique study", pmid="1")], "未发现重复记录"),
+    ],
+    ids=["empty", "no-duplicates"],
+)
+def test_duplicate_audit_cli_reports_empty_and_nonduplicate_libraries(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], publications: list[Publication], message: str
+):
+    database_path = tmp_path / "evidence.sqlite3"
+    output_path = tmp_path / "duplicate-audit.csv"
+    library = EvidenceLibrary(database_path)
+    library.import_records(publications)
+
+    result = cli.main(
+        ["pubmed", "--store", str(database_path), "duplicate-audit", "--export-csv", str(output_path)]
+    )
+
+    assert result == 0
+    assert message in capsys.readouterr().out
+    summary = library.audit_duplicates()
+    assert summary.total_records == len(publications)
+    assert summary.groups == ()
+    assert output_path.read_text(encoding="utf-8") == _CSV_HEADER
+
+
+def test_duplicate_audit_cli_exports_csv_without_changing_publications(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    database_path = tmp_path / "evidence.sqlite3"
+    output_path = tmp_path / "nested" / "duplicate-audit.csv"
+    library = _seed_records(
+        database_path,
+        [
+            ("PMID:11", "11", "10.1234/shared", None, "Shared DOI article one", 2021),
+            ("PMID:12", "12", "10.1234/shared", None, "Shared DOI article two", 2022),
+            ("PMID:21", "21", None, None, "Shared title", None),
+            ("PMID:22", "22", None, None, "SHARED: title", None),
+        ],
+    )
+    library.set_note("PMID:11", "保留备注")
+    library.set_reading_status("PMID:11", "已读")
+    before = library.list_records()
+
+    result = cli.main(
+        ["pubmed", "--store", str(database_path), "duplicate-audit", "--export-csv", str(output_path)]
+    )
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert "发现 2 组重复项" in captured.out
+    assert "匹配依据：DOI | 匹配值：10.1234/shared" in captured.out
+    assert "匹配依据：规范化标题 | 匹配值：shared title" in captured.out
+    assert "PMID:11 | Shared DOI article one | DOI：10.1234/shared | PMID：11" in captured.out
+    assert "PMID:22 | SHARED: title | DOI：未提供 | PMID：22" in captured.out
+    assert "已导出重复记录审计 CSV" in captured.out
+    assert library.list_records() == before
+    assert output_path.read_text(encoding="utf-8") == render_duplicate_audit_csv(
+        library.audit_duplicates().groups
+    )
+
+
+@pytest.mark.parametrize("use_hardlink", [False, True], ids=["store-path", "hardlink"])
+def test_duplicate_audit_cli_rejects_export_over_store(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], use_hardlink: bool
+):
+    database_path = tmp_path / "evidence.sqlite3"
+    library = EvidenceLibrary(database_path)
+    library.import_records([Publication(title="Saved study", pmid="1")])
+    output_path = database_path
+    if use_hardlink:
+        output_path = tmp_path / "database-link.csv"
+        output_path.hardlink_to(database_path)
+    before = database_path.read_bytes()
+
+    result = cli.main(
+        ["pubmed", "--store", str(database_path), "duplicate-audit", "--export-csv", str(output_path)]
+    )
+
+    assert result == 2
+    error = capsys.readouterr().err
+    assert "CSV" in error and "文献库" in error
+    assert database_path.read_bytes() == before

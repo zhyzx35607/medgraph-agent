@@ -363,6 +363,17 @@ def main(argv: list[str] | None = None) -> int:
         metavar="路径",
         help="将全部文献的引用信息完整度报告导出为 CSV",
     )
+    pubmed_duplicate_audit = pubmed_actions.add_parser(
+        "duplicate-audit",
+        help="审计本地文献库中的重复记录",
+        description="按 DOI 和规范化标题检查本地书目记录；此操作只读。",
+    )
+    pubmed_duplicate_audit.add_argument(
+        "--export-csv",
+        type=Path,
+        metavar="路径",
+        help="将重复记录审计结果导出为 CSV",
+    )
 
     sub.add_parser("validate-kg", help="校验内置知识图谱的一致性")
     benchmark_p = sub.add_parser("benchmark", help="运行确定性的合成病例评测")
@@ -1025,6 +1036,41 @@ def main(argv: list[str] | None = None) -> int:
                     args.export_csv.parent.mkdir(parents=True, exist_ok=True)
                     args.export_csv.write_text(rendered, encoding="utf-8")
                     print(f"已导出引用信息完整度 CSV：{args.export_csv}")
+            elif args.pubmed_action == "duplicate-audit":
+                from medgraph_agent.pubmed_nbib import render_duplicate_audit_csv
+
+                summary = library.audit_duplicates()
+                if not summary.total_records:
+                    print("本地文献库为空，暂无可审计记录。")
+                elif not summary.groups:
+                    print(f"本地文献库包含 {summary.total_records} 条文献，未发现重复记录。")
+                else:
+                    grouped_record_count = sum(
+                        len(group.publications) for group in summary.groups
+                    )
+                    print(
+                        f"重复审计结果：发现 {len(summary.groups)} 组重复项，"
+                        f"重复组中包含 {grouped_record_count} 条文献记录。"
+                    )
+                    for group_number, group in enumerate(summary.groups, start=1):
+                        match_label = "规范化标题" if group.match_type == "标题" else group.match_type
+                        print(
+                            f"第 {group_number} 组 | 匹配依据：{match_label}"
+                            f" | 匹配值：{group.identifier}"
+                        )
+                        for publication in group.publications:
+                            print(
+                                f"  {publication.record_id} | {publication.title}"
+                                f" | DOI：{publication.doi or '未提供'}"
+                                f" | PMID：{publication.pmid or '未提供'}"
+                            )
+                if args.export_csv:
+                    if args.export_csv.exists() and args.export_csv.samefile(library.path):
+                        raise ValueError("CSV 导出路径不能与文献库路径相同")
+                    rendered = render_duplicate_audit_csv(summary.groups)
+                    args.export_csv.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_csv.write_text(rendered, encoding="utf-8")
+                    print(f"已导出重复记录审计 CSV：{args.export_csv}")
         except (ImportError, OSError, RuntimeError, sqlite3.Error, TypeError, UnicodeError, ValueError) as exc:
             print(f"medgraph pubmed: {exc}", file=sys.stderr)
             return 2

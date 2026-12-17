@@ -872,12 +872,15 @@ class EvidenceLibrary:
         year_from: int | None = None,
         year_to: int | None = None,
         reading_status: str | None = None,
+        publication_year_order: str | None = None,
     ) -> list[Publication]:
         """Filter locally saved publications by text, year, and reading status."""
         if year_from is not None and year_to is not None and year_from > year_to:
             raise ValueError("发表年份下限不能大于上限")
         if reading_status is not None and reading_status not in READING_STATUSES:
             raise ValueError(f"阅读状态必须为：{'、'.join(READING_STATUSES)}")
+        if publication_year_order not in (None, "asc", "desc"):
+            raise ValueError("发表年份排序必须为 asc 或 desc")
         normalized_query = query.strip().casefold() if query else ""
         records = self.list_records()
         filtered: list[Publication] = []
@@ -904,6 +907,22 @@ class EvidenceLibrary:
                 if normalized_query not in searchable.casefold():
                     continue
             filtered.append(publication)
+        if publication_year_order is not None:
+            year_direction = 1 if publication_year_order == "asc" else -1
+
+            def sort_key(publication: Publication) -> tuple[bool, int, str, str]:
+                year = publication.year
+                title = publication.title.casefold()
+                if not isinstance(year, int) or isinstance(year, bool):
+                    return True, 0, title, publication.record_id
+                return (
+                    False,
+                    year_direction * year,
+                    title,
+                    publication.record_id,
+                )
+
+            filtered.sort(key=sort_key)
         return filtered
 
     def get_record(self, identifier: str) -> Publication:

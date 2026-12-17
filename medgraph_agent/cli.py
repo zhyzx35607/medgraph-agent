@@ -267,6 +267,13 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_list.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）")
     pubmed_list.add_argument("--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）")
     pubmed_list.add_argument(
+        "--sort-by-publication-year",
+        choices=("asc", "desc"),
+        dest="publication_year_order",
+        metavar="{asc,desc}",
+        help="按发表年份排序（asc 为升序，desc 为降序）",
+    )
+    pubmed_list.add_argument(
         "--reading-status",
         choices=("待读", "阅读中", "已读"),
         metavar="状态",
@@ -797,6 +804,7 @@ def main(argv: list[str] | None = None) -> int:
                     year_from=args.year_from,
                     year_to=args.year_to,
                     reading_status=args.reading_status,
+                    publication_year_order=args.publication_year_order,
                 )
                 if not publications:
                     if (

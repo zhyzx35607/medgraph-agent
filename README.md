@@ -215,6 +215,13 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试�
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试验" --year-from 2020 --year-to 2024 --export-markdown /tmp/evidence-checklist.md
 ```
 
+`--year-from` 和 `--year-to` 分别设置发表年份下限与上限，边界均包含在内；只传一个参数时，另一侧不设限。只要指定任一年份边界，缺失或无法解析发表年份的记录就会被筛除。若需按发表年份排序，可用 `--sort-by-publication-year` 指定 `desc`（从新到旧）或 `asc`（从旧到新）；排序只在本地进行，缺失或无法解析的年份始终排在最后。排序不会改动书目展示字段或引文元数据，筛选、排序和查看本地清单无需调用外部服务。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list --year-from 2020 --year-to 2024 --sort-by-publication-year desc
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list --year-from 2020 --sort-by-publication-year asc
+```
+
 可运行以下冒烟命令验证证据清单导出：
 
 ```bash

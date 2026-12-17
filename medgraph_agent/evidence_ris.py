@@ -69,6 +69,7 @@ def render_publications_ris(publications: Iterable[object]) -> str:
                 ("JO", publication.journal),
                 ("PY", publication.year),
                 ("DO", publication.doi),
+                ("AB", publication.abstract),
             ]
         )
         lines = ["TY  - JOUR"]

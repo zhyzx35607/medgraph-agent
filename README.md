@@ -243,9 +243,13 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
   --export-references-markdown /tmp/references.md
 ```
 
-查看本地记录时，从 `list` 输出复制完整文献 ID；常见格式为 `PMID:...`、`DOI:...`，无 PMID 或 DOI 时使用 `LOCAL:...`。以下示例沿用前面的自定义数据库路径。`PMID:12345678` 和 `PMID:23456789` 仅作格式示例，使用前请替换为 `list` 输出中的实际 ID：
+可在 `list` 命令中直接将当前关键词和年份筛选结果导出为 RIS；导出与清单使用相同的筛选条件。若要从 `compare` 结果导出所选文献，则使用独立的 `export-ris` 命令，并重复指定 `--select`。文献 ID 常见格式为 `PMID:...`、`DOI:...`；无 PMID 或 DOI 时使用 `LOCAL:...`。`export-ris` 不直接执行查询或年份筛选，按 `--select` 的首次出现顺序导出，并忽略重复 ID。以下示例沿用前面的自定义数据库路径；`PMID:12345678` 和 `PMID:23456789` 是格式示例，执行前请替换为 `list` 或 `compare` 输出中的实际 ID：
 
 ```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --export-ris /tmp/filtered.ris
+
 medgraph pubmed --store /tmp/my-evidence.sqlite3 detail PMID:12345678
 medgraph pubmed --store /tmp/my-evidence.sqlite3 note PMID:12345678 --text "待核对研究设计与结局数据"
 medgraph pubmed --store /tmp/my-evidence.sqlite3 export-ris \
@@ -253,6 +257,8 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 export-ris \
   --select PMID:23456789 \
   --output /tmp/pubmed-selected.ris
 ```
+
+筛选结果为空时，`list --export-ris` 仍会创建空 RIS 文件并提示没有匹配记录；而 `export-ris` 的 `--output` 是必需参数，父目录不存在时会自动创建，传入本地不存在的 ID 会报错且不会生成文件。RIS 仅写入本地已有的文献 ID、PMID、作者、题名、期刊、年份、DOI 和摘要；缺失或占位字段会省略，不会联网补全或造值。
 
 `detail` 会逐项显示完整书目信息和多行摘要，保留结构化段落及段落间空行，并提供可用于核对原始出处的 PMID / DOI 链接。若记录缺少摘要、PMID 或 DOI，会如实标为未提供，不联网补全；请根据本地记录中的稳定文献 ID 查询详情。旧版证据库会自动补充摘要字段；若旧记录尚未保存摘要，可重新导入原 NBIB 文件补齐，已有摘要和人工备注不会被覆盖。阅读清单和详情不会修改文献内容、去重结果或人工备注。
 
@@ -340,7 +346,7 @@ medgraph pubmed --store ./my-evidence.sqlite3 compare \
 medgraph pubmed --store ./my-evidence.sqlite3 detail PMID:12345678
 ```
 
-缺失的书目字段、摘要、标识或来源信息会如实标记，不会联网补全或推测；记录缺少 PMID 和 DOI 时不会生成原文链接。该功能仅用于本地文献资料整理与比较，不构成诊断或治疗建议。可运行 `python scripts/smoke_study_comparison.py` 回放完整比较及 2–5 篇文献限制，并运行 `python scripts/smoke_study_comparison_differences.py` 验证仅看差异、缺失字段、来源定位及 Markdown 导出。其他导入与导出冒烟脚本包括 `python scripts/smoke_pubmed_nbib_import.py`、`python scripts/smoke_ris_export.py`、`python scripts/smoke_imported_abstract_reader.py` 和 `python scripts/smoke_literature_comparison.py`。
+缺失的书目字段、摘要、标识或来源信息会如实标记，不会联网补全或推测；记录缺少 PMID 和 DOI 时不会生成原文链接。该功能仅用于本地文献资料整理与比较，不构成诊断或治疗建议。可运行 `python scripts/smoke_study_comparison.py` 回放完整比较及 2–5 篇文献限制，并运行 `python scripts/smoke_study_comparison_differences.py` 验证仅看差异、缺失字段、来源定位及 Markdown 导出。`python scripts/smoke_ris_export.py` 使用临时清单和真实 CLI 检查多篇 RIS 记录、可用书目字段保留及缺失字段不生成空值或伪字段。其他导入与导出冒烟脚本包括 `python scripts/smoke_pubmed_nbib_import.py`、`python scripts/smoke_imported_abstract_reader.py` 和 `python scripts/smoke_literature_comparison.py`。
 
 ### PICO 证据对照表
 

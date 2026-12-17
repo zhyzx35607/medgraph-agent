@@ -267,6 +267,12 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_list.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）")
     pubmed_list.add_argument("--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）")
     pubmed_list.add_argument(
+        "--reading-status",
+        choices=("待读", "阅读中", "已读"),
+        metavar="状态",
+        help="按阅读状态筛选",
+    )
+    pubmed_list.add_argument(
         "--export-markdown", type=Path, metavar="路径", help="将筛选结果导出为 Markdown 核对清单"
     )
     pubmed_list.add_argument(
@@ -301,6 +307,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     pubmed_detail = pubmed_actions.add_parser("detail", help="查看本地文献的完整书目信息与摘要")
     pubmed_detail.add_argument("identifier", metavar="文献ID", help="文献 ID，例如 PMID:12345678")
+    pubmed_reading_status = pubmed_actions.add_parser("reading-status", help="更新本地文献的阅读状态")
+    pubmed_reading_status.add_argument("identifier", metavar="文献ID", help="文献 ID，例如 PMID:12345678")
+    pubmed_reading_status.add_argument(
+        "--status",
+        required=True,
+        choices=("待读", "阅读中", "已读"),
+        metavar="状态",
+        help="阅读状态",
+    )
     pubmed_note = pubmed_actions.add_parser("note", help="新增或修改文献的人工备注")
     pubmed_note.add_argument("identifier", help="文献 ID，例如 PMID:12345678")
     pubmed_note.add_argument("--text", required=True, help="要保存的人工备注")
@@ -781,9 +796,15 @@ def main(argv: list[str] | None = None) -> int:
                     query=args.query,
                     year_from=args.year_from,
                     year_to=args.year_to,
+                    reading_status=args.reading_status,
                 )
                 if not publications:
-                    if args.query is None and args.year_from is None and args.year_to is None:
+                    if (
+                        args.query is None
+                        and args.year_from is None
+                        and args.year_to is None
+                        and args.reading_status is None
+                    ):
                         print("本地证据清单为空。")
                     else:
                         print("没有符合条件的本地文献。")
@@ -794,7 +815,8 @@ def main(argv: list[str] | None = None) -> int:
                     print(
                         f"{publication.record_id} | {publication.title} | 作者：{authors} "
                         f"| 年份：{year} | PMID：{publication.pmid or '未提供'} "
-                        f"| DOI：{publication.doi or '未提供'} | 来源记录：{source_count} 条"
+                        f"| DOI：{publication.doi or '未提供'} | 阅读状态：{publication.reading_status} "
+                        f"| 来源记录：{source_count} 条"
                     )
                     if publication.note:
                         print(f"  人工备注：{publication.note}")
@@ -863,6 +885,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"标题：{publication.title}")
                 print(f"作者：{authors}")
                 print(f"年份：{year}")
+                print(f"阅读状态：{publication.reading_status}")
                 print(f"期刊：{publication.journal or '未提供'}")
                 print(f"PMID：{pmid or '未提供'}")
                 if pmid:
@@ -898,6 +921,9 @@ def main(argv: list[str] | None = None) -> int:
                         print(
                             f"  PMID：{source.pmid or '未提供'} | DOI：{source.doi or '未提供'}"
                         )
+            elif args.pubmed_action == "reading-status":
+                publication = library.set_reading_status(args.identifier, args.status)
+                print(f"已更新阅读状态：{publication.record_id} | 阅读状态：{publication.reading_status}")
             elif args.pubmed_action == "note":
                 publication = library.set_note(args.identifier, args.text)
                 print(f"已保存人工备注：{publication.record_id}")

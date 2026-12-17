@@ -270,6 +270,20 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 export-ris \
 
 NBIB 导入会在本地持久保存来源快照，包括来源文件名、源文件行号和原始书目信息快照。使用 `detail` 查看对应本地记录时，可一并核对这些导入来源信息；它们仅记录导入时的来源与书目内容，不代表外部核验。
 
+#### 阅读状态
+
+可为单篇文献设置个人阅读状态，并在清单中按状态筛选。状态仅支持“待读”“阅读中”和“已读”；当前状态会显示在 `detail` 详情中。阅读状态与个人备注分开保存：状态记录在本地 SQLite 文献清单中，使用同一数据库时，关闭命令后仍可查看。以下 `PMID:12345678` 是格式示例，请替换为清单中的实际文献 ID；使用自定义数据库时，状态设置、筛选和详情命令都应传入同一个 `--store` 路径：
+
+```bash
+medgraph pubmed reading-status PMID:12345678 --status 阅读中
+medgraph pubmed --store /path/db.sqlite3 reading-status PMID:12345678 --status 阅读中
+medgraph pubmed --store /path/db.sqlite3 list --reading-status 阅读中
+medgraph pubmed --store /path/db.sqlite3 detail PMID:12345678
+medgraph pubmed --store /path/db.sqlite3 note PMID:12345678 --text "待核对研究设计与结局数据"
+```
+
+最后一条命令仍用于维护文献的个人备注；`note ID --text ...` 与阅读状态互不替代。
+
 可运行 DOI 去重冒烟脚本，验证 DOI 合并、缺失 DOI 时的标识回退及来源快照持久化和查看：
 
 ```bash

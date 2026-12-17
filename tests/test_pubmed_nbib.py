@@ -83,7 +83,9 @@ def test_legacy_database_migrates_abstract_without_losing_researcher_note(tmp_pa
         columns = {row[1] for row in connection.execute("PRAGMA table_info(publications)")}
 
     assert "abstract" in columns
+    assert "reading_status" in columns
     assert migrated.abstract is None
+    assert migrated.reading_status == "待读"
     assert migrated.note == "迁移前的人工备注"
     assert migrated.title == "Legacy article"
 
@@ -352,6 +354,44 @@ def test_reimport_preserves_researcher_note(tmp_path: Path):
     assert summary.records[0].journal == "Example Journal"
     assert summary.records[0].note == "保留这条人工备注"
     assert library.list_records()[0].note == "保留这条人工备注"
+
+
+def test_reading_status_persists_filters_and_survives_reimport(tmp_path: Path):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    publications, issues = parse_nbib("PMID- 12345\nTI  - Article to read\n")
+
+    summary = library.import_records(publications)
+    record_id = summary.records[0].record_id
+    assert summary.records[0].reading_status == "待读"
+
+    library.set_note(record_id, "独立保存的人工备注")
+    updated = library.set_reading_status(record_id, "阅读中")
+    assert updated.reading_status == "阅读中"
+    assert updated.note == "独立保存的人工备注"
+
+    refreshed, refreshed_issues = parse_nbib("PMID- 12345\nTI  - Article to read\nAU  - Smith J\n")
+    reimported = library.import_records(refreshed)
+    reopened = EvidenceLibrary(library.path)
+
+    assert issues == []
+    assert refreshed_issues == []
+    assert reimported.records[0].reading_status == "阅读中"
+    assert reimported.records[0].note == "独立保存的人工备注"
+    assert [record.record_id for record in reopened.filter_records(reading_status="阅读中")] == [
+        record_id
+    ]
+    assert reopened.filter_records(reading_status="待读") == []
+
+
+def test_reading_status_rejects_unknown_status_values(tmp_path: Path):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    publications, _ = parse_nbib("PMID- 12345\nTI  - Article to read\n")
+    record_id = library.import_records(publications).records[0].record_id
+
+    with pytest.raises(ValueError, match="阅读状态必须为：待读、阅读中、已读"):
+        library.set_reading_status(record_id, "稍后")
+    with pytest.raises(ValueError, match="阅读状态必须为：待读、阅读中、已读"):
+        library.filter_records(reading_status="稍后")
 
 
 def test_detail_lookup_returns_abstract_and_rejects_unknown_id(tmp_path: Path):

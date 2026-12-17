@@ -316,6 +316,31 @@ def main() -> int:
                 _read_export(year_references_path, "年份筛选参考文献 Markdown"), year_expected
             )
             _check_bibtex(_read_export(year_bibtex_path, "年份筛选 BibTeX"), year_expected)
+
+            empty_bibtex_path = directory / "empty-filtered.bib"
+            empty_listing = _run_cli(
+                store,
+                "list",
+                "--query",
+                "No Matching Bibliography Record",
+                "--export-bibtex",
+                str(empty_bibtex_path),
+            )
+            _require(not _listing_records(empty_listing), "空筛选不应列出文献")
+            _require(empty_bibtex_path.is_file(), "空筛选未生成 BibTeX 文件")
+            empty_text = empty_bibtex_path.read_text(encoding="utf-8")
+            _require(empty_text.strip(), "空筛选导出文件应包含可读注释")
+            _require("\ufffd" not in empty_text, "空筛选文件包含 Unicode 替换字符")
+            _require(
+                all(line.lstrip().startswith("%") for line in empty_text.splitlines() if line.strip()),
+                "空筛选导出文件应仅包含 BibTeX 注释",
+            )
+            _require("@article" not in empty_text.casefold(), "空筛选不应生成 BibTeX 条目")
+            _require(
+                "没有匹配记录" in empty_listing and "空结果" in empty_listing,
+                "空筛选未显示明确的中文空结果提示",
+            )
+            print(f"核对：{empty_bibtex_path.name} — 可读注释、无条目及中文空结果提示")
     except (
         AssertionError,
         OSError,
@@ -326,7 +351,10 @@ def main() -> int:
         print(f"书目导出冒烟验证失败：{error}", file=sys.stderr)
         return 1
 
-    print("书目冒烟验证通过：真实 CLI 检索、年份筛选及核对清单/参考文献 Markdown/BibTeX 导出。")
+    print(
+        "书目冒烟验证通过：真实 CLI 检索、年份与空结果筛选及核对清单/"
+        "参考文献 Markdown/BibTeX 导出。"
+    )
     return 0
 
 

@@ -260,7 +260,7 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list --year-from 2020 --sort-by
 python scripts/smoke_evidence_checklist.py
 ```
 
-也可将本地文献记录导出为 BibTeX，直接导入常见文献管理工具。省略筛选条件时导出整个本地文献库；添加 `--query`、`--year-from`、`--year-to` 等 `list` 查询条件时，则只导出匹配记录。导出只使用 NBIB 导入并保存在本地的书目信息，不联网补全；引用键稳定生成，BibTeX 特殊字符会转义，缺失的 DOI、作者或年份不会伪造，并会在导出提示中指出。
+也可将本地文献记录导出为 BibTeX，直接导入常见文献管理工具。省略筛选条件时导出整个本地文献库；添加 `list` 查询条件时，则只导出匹配记录。导出只使用 NBIB 导入并保存在本地的书目信息，不联网补全；引用键稳定生成，BibTeX 特殊字符会转义，缺失的 DOI、作者或年份不会伪造，并会在导出提示中指出。
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
@@ -269,6 +269,48 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
   --query "随机对照试验" --year-from 2020 --year-to 2024 \
   --export-bibtex "${TMPDIR:-/tmp}/evidence-checklist.bib"
+```
+
+BibTeX 导出会沿用 `list` 的全部筛选参数。`--query` 在文献 ID、题名、作者、年份、期刊、PMID、DOI 和摘要中查找关键词。`--year-from` 与 `--year-to` 是包含边界的发表年份下限和上限，只提供一侧时另一侧不设限。`--reading-status` 可选“待读”“阅读中”或“已读”。`--sort-by-publication-year` 可取 `asc`（从旧到新）或 `desc`（从新到旧）。这些条件可以组合，关键词、年份和阅读状态均同时满足时才会导出。排序只改变导出顺序，不修改本地记录。指定年份筛选时，缺失或无法解析年份的记录不会命中。
+
+例如，下面命令只导出正在阅读、年份为 2020–2024 且包含关键词的记录，并按新到旧排列：
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --reading-status 阅读中 --sort-by-publication-year desc \
+  --export-bibtex /tmp/reading-rct.bib
+```
+
+每个条目只写入本地已有字段。可用字段包括 `author`、`title`、`journal`、`year`、`doi`、`pmid` 和 `abstract`。缺失字段会省略，不会写入空占位值。导出提示只针对 DOI、作者和年份，例如：
+
+```text
+导出提示：文献 PMID:27182818 缺少DOI、作者、年份
+```
+
+该提示表示本地 NBIB 记录未提供这些信息，需根据原始来源人工核对。题名等其他字段缺失时同样不会伪造，只有实际存在的字段会进入 BibTeX。
+
+筛选没有命中记录时，命令仍会创建目标文件，并显示“没有匹配记录；已生成 BibTeX 空结果文件”。文件只包含一行说明，不包含 `@article` 条目：
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --query "本地不存在的检索词" \
+  --export-bibtex /tmp/no-match.bib
+```
+
+```text
+% 没有匹配记录；当前筛选结果为空。
+```
+
+BibTeX 引用键由文献 ID 的可读部分和稳定的身份摘要组成。例如，`PMID:12345678` 会生成类似 `pmid-12345678-ca58fce7d7` 的键，同一条记录在全库导出和筛选导出中的键保持一致。若导出输入中出现相同键，系统按出现顺序追加 `-2`、`-3` 等后缀，确保每个 `@article` 的键唯一。后缀只解决 BibTeX 键冲突，不会合并或删除文献。冲突处理结果示意如下：
+
+```text
+@article{pmid-12345678-ca58fce7d7,
+  title = {示例题名}
+}
+@article{pmid-12345678-ca58fce7d7-2,
+  title = {另一条本地记录}
+}
 ```
 
 可运行精简冒烟命令，通过真实 CLI 检查检索筛选、BibTeX 字段、缺失元数据提示及空结果处理：

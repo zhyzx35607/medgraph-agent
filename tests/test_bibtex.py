@@ -45,6 +45,42 @@ def test_render_publications_bibtex_escapes_special_characters_in_text_fields():
     assert missing == []
 
 
+def test_render_publications_bibtex_preserves_doi_text_exactly():
+    doi = "10.1234/MixedCase.Reference-1"
+    publication = Publication(
+        title="A DOI record",
+        doi=doi,
+        record_id="DOI:10.1234/mixedcase.reference-1",
+    )
+
+    rendered, missing = render_publications_bibtex([publication])
+
+    assert f"doi = {{{doi}}}" in rendered
+    assert missing == [("DOI:10.1234/mixedcase.reference-1", ("作者", "年份"))]
+
+
+def test_render_publications_bibtex_does_not_mutate_publication_or_authors():
+    authors = ["  Ada Lovelace  ", "Grace Hopper"]
+    publication = Publication(
+        title="An unchanged record",
+        authors=authors,
+        doi="10.1234/unchanged",
+        record_id="PMID:200",
+    )
+    original_publication = Publication(
+        title=publication.title,
+        authors=list(publication.authors),
+        doi=publication.doi,
+        record_id=publication.record_id,
+    )
+    original_authors = list(authors)
+
+    render_publications_bibtex([publication])
+
+    assert publication == original_publication
+    assert authors == original_authors
+
+
 def test_render_publications_bibtex_citation_keys_are_stable_and_unique():
     publications = [
         Publication(

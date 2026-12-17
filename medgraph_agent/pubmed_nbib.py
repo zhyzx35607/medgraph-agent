@@ -1050,6 +1050,187 @@ class EvidenceLibrary:
         groups.sort(key=lambda group: (0 if group.match_type == "DOI" else 1, group.identifier))
         return DuplicateAuditSummary(len(rows), tuple(groups))
 
+    def merge_duplicates(
+        self, keep_id: str, remove_ids: Iterable[str]
+    ) -> Publication:
+        """Merge duplicate records into one keeper without dropping user-owned data."""
+        if not isinstance(keep_id, str) or not keep_id.strip():
+            raise ValueError("合并文献 ID 不能为空")
+        normalized_keep_id = keep_id.strip()
+        if isinstance(remove_ids, str):
+            remove_values = (remove_ids,)
+        else:
+            try:
+                remove_values = tuple(remove_ids)
+            except TypeError as error:
+                raise ValueError("请至少指定一个要合并的文献 ID") from error
+        if not remove_values or any(
+            not isinstance(record_id, str) or not record_id.strip()
+            for record_id in remove_values
+        ):
+            raise ValueError("请至少指定一个非空要合并的文献 ID")
+
+        normalized_remove_ids = tuple(record_id.strip() for record_id in remove_values)
+        record_ids = (normalized_keep_id, *normalized_remove_ids)
+        if len(set(record_ids)) != len(record_ids):
+            raise ValueError("合并文献 ID 必须互不相同")
+        if self._read_only:
+            raise RuntimeError("只读文献库不能合并记录")
+
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            all_rows = connection.execute(
+                "SELECT record_id, title, pmid, doi, doi_normalized, authors, year, "
+                "journal, abstract, note, reading_status FROM publications"
+            ).fetchall()
+            rows_by_id = {row["record_id"]: row for row in all_rows}
+            missing_ids = [record_id for record_id in record_ids if record_id not in rows_by_id]
+            if missing_ids:
+                raise ValueError(f"找不到文献 ID：{'、'.join(missing_ids)}")
+
+            duplicate_groups: dict[tuple[str, str], set[str]] = {}
+            for row in all_rows:
+                doi = _row_doi(row)
+                if doi:
+                    group_key = ("DOI", doi)
+                else:
+                    title = _normalized_title(row["title"])
+                    if not title:
+                        continue
+                    group_key = ("标题", title)
+                duplicate_groups.setdefault(group_key, set()).add(row["record_id"])
+
+            if not any(
+                len(group_ids) > 1 and all(record_id in group_ids for record_id in record_ids)
+                for group_ids in duplicate_groups.values()
+            ):
+                raise ValueError("指定的文献不属于同一重复组")
+
+            selected_rows = [rows_by_id[record_id] for record_id in record_ids]
+
+            def is_usable(value: object) -> bool:
+                return value is not None and (
+                    not isinstance(value, str) or bool(value.strip())
+                )
+
+            def field_value(row: sqlite3.Row, field_name: str) -> object:
+                if field_name == "pmid":
+                    pmid = _normalized_pmid(row["pmid"])
+                    if pmid:
+                        return pmid
+                    if row["record_id"].startswith("PMID:"):
+                        return _normalized_pmid(row["record_id"].removeprefix("PMID:"))
+                    return None
+                if field_name == "doi":
+                    if _normalized_doi(row["doi"]):
+                        return row["doi"]
+                    if _normalized_doi(row["doi_normalized"]):
+                        return row["doi_normalized"]
+                    if row["record_id"].startswith("DOI:"):
+                        return _normalized_doi(row["record_id"].removeprefix("DOI:"))
+                    return None
+                return row[field_name]
+
+            def bibliographic_value(field_name: str) -> object:
+                for row in selected_rows:
+                    value = field_value(row, field_name)
+                    if is_usable(value):
+                        return value
+                return None
+
+            title = bibliographic_value("title")
+            if title is None:
+                title = rows_by_id[normalized_keep_id]["title"]
+            pmid = bibliographic_value("pmid")
+            doi = bibliographic_value("doi")
+            year = bibliographic_value("year")
+            journal = bibliographic_value("journal")
+            abstract = bibliographic_value("abstract")
+            normalized_doi = _normalized_doi(doi if isinstance(doi, str) else None)
+
+            authors: list[str] = []
+            seen_authors: set[str] = set()
+            for row in selected_rows:
+                for author in json.loads(row["authors"]):
+                    if not isinstance(author, str) or not author.strip():
+                        continue
+                    author_key = " ".join(
+                        unicodedata.normalize("NFKC", author).casefold().split()
+                    )
+                    if author_key not in seen_authors:
+                        seen_authors.add(author_key)
+                        authors.append(author)
+
+            notes = list(
+                dict.fromkeys(
+                    row["note"]
+                    for row in selected_rows
+                    if isinstance(row["note"], str) and row["note"].strip()
+                )
+            )
+            note = "\n".join(notes)
+            reading_status = max(
+                (row["reading_status"] for row in selected_rows),
+                key=READING_STATUSES.index,
+            )
+
+            connection.execute(
+                """
+                UPDATE publications
+                SET pmid = ?, doi = ?, doi_normalized = ?, title = ?, authors = ?,
+                    year = ?, journal = ?, abstract = ?, note = ?, reading_status = ?
+                WHERE record_id = ?
+                """,
+                (
+                    pmid,
+                    doi,
+                    normalized_doi,
+                    title,
+                    json.dumps(authors, ensure_ascii=False),
+                    year,
+                    journal,
+                    abstract,
+                    note,
+                    reading_status,
+                    normalized_keep_id,
+                ),
+            )
+
+            reading_entries = [
+                row
+                for row in connection.execute(
+                    "SELECT entry_id, record_id, completed FROM reading_list"
+                ).fetchall()
+                if row["record_id"] in record_ids
+            ]
+            if reading_entries:
+                entry_id = min(row["entry_id"] for row in reading_entries)
+                completed = int(any(row["completed"] for row in reading_entries))
+                connection.executemany(
+                    "DELETE FROM reading_list WHERE record_id = ?",
+                    [(record_id,) for record_id in record_ids],
+                )
+                connection.execute(
+                    "INSERT INTO reading_list (entry_id, record_id, completed) "
+                    "VALUES (?, ?, ?)",
+                    (entry_id, normalized_keep_id, completed),
+                )
+
+            for record_id in normalized_remove_ids:
+                connection.execute(
+                    "UPDATE publication_sources SET canonical_record_id = ? "
+                    "WHERE canonical_record_id = ?",
+                    (normalized_keep_id, record_id),
+                )
+                connection.execute(
+                    "DELETE FROM publications WHERE record_id = ?", (record_id,)
+                )
+
+            keeper = connection.execute(
+                "SELECT * FROM publications WHERE record_id = ?", (normalized_keep_id,)
+            ).fetchone()
+            return self._from_row(connection, keeper)
+
     def citation_completeness_report(self) -> tuple[CitationCompletenessRecord, ...]:
         """Return required citation fields missing from every saved record."""
         report: list[CitationCompletenessRecord] = []

@@ -444,18 +444,27 @@ def to_study_markdown(publications: Iterable[Publication]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def to_publication_comparison_markdown(publications: Iterable[Publication]) -> str:
+def to_publication_comparison_markdown(
+    publications: Iterable[Publication], *, differences_only: bool = False
+) -> str:
     """Compare local records without inferring unavailable structured study fields."""
+    introduction = (
+        "仅比较本地已导入记录，完整展示摘要，不从摘要关键词推断结构化研究信息。"
+        "本地记录无研究类型、研究对象、样本量和主要结局的结构化字段，因此标为“未提取”；"
+        "“未提取”不等于论文未报告。来源出处保留每条导入快照的 source_name 与 source_line。"
+        "原文链接优先使用 PMID 对应的 PubMed 页面，无 PMID 时使用 DOI 页面；均无时显示“未提供”。"
+        "本表仅用于文献资料整理，不构成诊断、治疗或其他医疗建议。"
+    )
+    if differences_only:
+        introduction = (
+            "仅省略所有所选文献均已提供且内容相同的字段；含缺失值的字段继续显示。"
+            "文献标识、来源出处和原文链接始终保留。"
+            + introduction
+        )
     lines = [
         "# 文献并列比较表",
         "",
-        (
-            "仅比较本地已导入记录，完整展示摘要，不从摘要关键词推断结构化研究信息。"
-            "本地记录无研究类型、研究对象、样本量和主要结局的结构化字段，因此标为“未提取”；"
-            "“未提取”不等于论文未报告。来源出处保留每条导入快照的 source_name 与 source_line。"
-            "原文链接优先使用 PMID 对应的 PubMed 页面，无 PMID 时使用 DOI 页面；均无时显示“未提供”。"
-            "本表仅用于文献资料整理，不构成诊断、治疗或其他医疗建议。"
-        ),
+        introduction,
         "",
     ]
     records = list(publications)
@@ -485,6 +494,7 @@ def to_publication_comparison_markdown(publications: Iterable[Publication]) -> s
     )
     headers: list[str] = []
     columns: list[list[str]] = []
+    comparison_values: list[list[str | None]] = []
     for publication in records:
         missing: list[str] = []
         record_id = str(publication.record_id or "").strip()
@@ -492,14 +502,18 @@ def to_publication_comparison_markdown(publications: Iterable[Publication]) -> s
         if not record_id:
             missing.append("文献 ID")
         cells: list[str] = []
+        field_values: list[str | None] = []
         for label, field_name, missing_marker in bibliographic_fields:
             value = getattr(publication, field_name)
             if value is None or (isinstance(value, str) and not value.strip()):
                 cells.append(missing_marker)
+                field_values.append(None)
                 missing.append(label)
             else:
                 cells.append(render_text(str(value)))
+                field_values.append(render_text(str(value)))
         cells.extend("未提取（本地记录无结构化字段）" for _ in study_fields)
+        field_values.extend(None for _ in study_fields)
         missing.extend(study_fields)
 
         source_entries: list[str] = []
@@ -537,11 +551,27 @@ def to_publication_comparison_markdown(publications: Iterable[Publication]) -> s
             missing.append("原文链接")
         cells.append(render_text("、".join(missing)))
         columns.append(cells)
+        comparison_values.append(field_values)
 
     lines.append("| 字段 | " + " | ".join(headers) + " |")
     lines.append("| " + " | ".join("---" for _ in range(len(headers) + 1)) + " |")
-    for position, label in enumerate(row_labels):
+    rendered_rows = [
+        (position, label)
+        for position, label in enumerate(row_labels)
+        if not differences_only
+        or position >= len(bibliographic_fields) + len(study_fields)
+        or not (
+            all(values[position] is not None for values in comparison_values)
+            and len({values[position] for values in comparison_values}) == 1
+        )
+    ]
+    for position, label in rendered_rows:
         lines.append("| " + " | ".join([label, *(column[position] for column in columns)]) + " |")
+    if differences_only and not any(
+        len({values[position] for values in comparison_values}) > 1
+        for position in range(len(bibliographic_fields) + len(study_fields))
+    ):
+        lines.extend(["", "已有字段未发现差异，不代表研究结论相同。"])
     return "\n".join(lines) + "\n"
 
 

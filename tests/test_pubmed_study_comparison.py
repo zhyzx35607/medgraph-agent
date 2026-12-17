@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from medgraph_agent import cli
-from medgraph_agent.pubmed_nbib import EvidenceLibrary, parse_nbib
+from medgraph_agent.evidence_table.core import to_publication_comparison_markdown
+from medgraph_agent.pubmed_nbib import EvidenceLibrary, Publication, parse_nbib
 
 STUDY_FIELDS = ("研究类型", "研究对象", "样本量", "主要结局")
 UNEXTRACTED = "未提取（本地记录无结构化字段）"
@@ -117,6 +118,62 @@ def test_pubmed_compare_cli_filters_and_exports_study_comparison_markdown(
         assert rows[field] == [UNEXTRACTED, UNEXTRACTED]
     for field in ("摘要", "期刊", "PMID", "DOI", *STUDY_FIELDS):
         assert field in rows["缺失提示"][sparse_column]
+
+
+def test_pubmed_compare_cli_differences_only_filters_rows_and_exports(
+    tmp_path: Path, capsys
+):
+    database_path = tmp_path / "evidence.sqlite3"
+    nbib_path = tmp_path / "glaucoma-studies.nbib"
+    library, _, _ = _create_library(database_path, nbib_path)
+    sparse_record_id = next(
+        publication.record_id
+        for publication in library.list_records()
+        if publication.title == "Glaucoma sparse study"
+    )
+    output_path = tmp_path / "differences.md"
+
+    exit_code = cli.main(
+        [
+            "pubmed",
+            "--store",
+            str(database_path),
+            "compare",
+            "--select",
+            "PMID:51001",
+            "--select",
+            sparse_record_id,
+            "--differences-only",
+            "--export-markdown",
+            str(output_path),
+        ]
+    )
+    captured = capsys.readouterr()
+    markdown = output_path.read_text(encoding="utf-8")
+    rows = _comparison_rows(markdown)
+
+    assert exit_code == 0
+    assert captured.err == ""
+    assert captured.out == markdown + f"已导出文献对照 Markdown：{output_path}\n"
+    assert "仅省略所有所选文献均已提供且内容相同的字段" in markdown
+    assert set(rows["字段"]) == {"文献 ID：PMID:51001", f"文献 ID：{sparse_record_id}"}
+    assert {"标题", "摘要", "期刊", "年份", "PMID", "DOI", "来源出处", "原文链接"} <= set(rows)
+    assert set(STUDY_FIELDS) <= set(rows)
+    assert all(rows[field] == [UNEXTRACTED, UNEXTRACTED] for field in STUDY_FIELDS)
+    assert rows["DOI"][1] == "未提供 DOI"
+
+
+def test_comparison_differences_only_reports_when_all_displayed_fields_match():
+    markdown = to_publication_comparison_markdown(
+        [
+            Publication(title="Same study", record_id="local:one"),
+            Publication(title="Same study", record_id="local:two"),
+        ],
+        differences_only=True,
+    )
+
+    assert "已有字段未发现差异，不代表研究结论相同。" in markdown
+    assert "| 标题 |" not in markdown
 
 
 def test_pubmed_compare_selected_studies_preserve_abstracts_and_do_not_infer_fields(

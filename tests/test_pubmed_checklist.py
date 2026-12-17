@@ -5,8 +5,10 @@ from pathlib import Path
 from medgraph_agent import cli
 from medgraph_agent.pubmed_nbib import (
     EvidenceLibrary,
+    Publication,
     parse_nbib,
     render_evidence_checklist_markdown,
+    render_publications_markdown,
 )
 
 
@@ -99,6 +101,47 @@ def test_checklist_marks_only_actually_missing_metadata(tmp_path: Path):
         field in complete_missing_fields for field in ("PMID", "DOI", "年份", "期刊")
     )
     assert local_record_id in incomplete_row
+
+
+def test_citation_markdown_omits_missing_fields_and_preserves_record_order():
+    publications = [
+        Publication(
+            title="First [trial] | result",
+            authors=["Smith J", "Doe A"],
+            year=2024,
+            journal="Journal *One*",
+            doi="https://doi.org/10.5555/example(2024) [doi]",
+            pmid="12345",
+            record_id="PMID:12345",
+            abstract="Abstract is not part of the citation",
+            note="Researcher note is not part of the citation",
+        ),
+        Publication(
+            title="Second study",
+            record_id="LOCAL:second",
+            abstract="This abstract is also omitted",
+        ),
+    ]
+
+    markdown = render_publications_markdown(publications)
+    lines = markdown.splitlines()
+
+    assert len(lines) == 2
+    assert lines[0].startswith("- Smith J, Doe A. (2024). First \\[trial\\] \\| result.")
+    assert "*Journal \\*One\\**." in lines[0]
+    assert "[10\\.5555/example\\(2024\\)](https://doi.org/10.5555/example%282024%29)" in lines[0]
+    assert "PMID: 12345." in lines[0]
+    assert "Record ID: PMID:12345." in lines[0]
+    assert lines[1] == "- Second study. Record ID: LOCAL:second."
+    assert "DOI:" not in lines[1]
+    assert "PMID:" not in lines[1]
+    assert "未提供" not in markdown
+    assert "Abstract" not in markdown
+    assert "Researcher note" not in markdown
+
+
+def test_citation_markdown_returns_empty_text_without_publications():
+    assert render_publications_markdown([]) == ""
 
 
 def test_pubmed_list_cli_exports_filtered_checklist_markdown(

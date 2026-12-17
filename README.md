@@ -1,6 +1,6 @@
-# MedGraph-Agent 就诊记录工作台
+# MedGraph-Agent 临床记录与文献证据工作台
 
-MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识图谱演示工具。工作台提供患者详情、个人记录和打印入口，帮助用户在就诊前整理想咨询医生的问题、个人用药、症状及检查结果。问题清单支持按就诊主题新增、编辑、删除和排序，并可标记已经咨询的项目，按主题生成适合打印或另存为 PDF 的清单。仓库中的患者、病历与指南示例均为虚构或教学材料。本项目仅用于科研、教学和软件验证，不构成诊断、处方或医疗建议。
+MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识图谱演示工具，包含本地工作台、命令行工具和文献证据整理流程。工作台帮助用户在就诊前整理问题、个人用药、症状及检查结果，并生成可打印的就诊资料；文献流程可导入 PubMed NBIB 文件、筛选本地书目并导出 BibTeX 或 RIS。仓库中的患者、病历与指南示例均为虚构或教学材料。本项目仅用于科研、教学和软件验证，不构成诊断、处方或医疗建议。
 
 ## 功能亮点
 
@@ -23,10 +23,11 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **可解释推理**：从表型抽取到知识图谱评分、信息增益追问、证据检索和 EMR 质控，每一步都保留来源与结构化结果。
 - **循证摘要导出**支持按年份和研究类型筛选内置离线指南检索结果，并整理为带 `evidence_id`、`guideline_id`、来源、年份、研究类型、证据级别和 `grade` 的 Markdown 摘要；未命中或缺少来源时会明确标记状态，不补写引用或结论。
 - **循证 RIS 导出**：可按年份和研究类型筛选内置证据卡，并将人工选定的证据 ID 导出为 RIS，保留卡片中提供的书目信息，不补造缺失字段。
+- **PubMed 文献管理与书目导出**：导入本地 NBIB 文件，在 SQLite 清单中筛选、查看和比较文献；可将筛选结果导出为 Markdown 参考文献列表或 BibTeX，或按文献 ID 选定记录导出为 RIS。导出仅包含本地已保存的书目信息，缺失字段不会补造。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
-## 安装与启动
+## 快速开始：安装与启动
 
 需要 Python 3.10 或更高版本。以下命令适用于 macOS/Linux，将虚拟环境放在临时目录，安装项目并启动本地工作台：
 
@@ -40,6 +41,15 @@ medgraph serve
 ```
 
 服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
+
+文献整理功能也通过同一安装提供的 `medgraph` 命令运行。导入 PubMed 下载的 NBIB 文件并检查本地清单：
+
+```bash
+medgraph pubmed import-nbib ~/Downloads/pubmed-results.nbib
+medgraph pubmed list
+```
+
+本地文献的 BibTeX 导出示例见[PubMed NBIB 导入与本地证据清单](#pubmed-nbib-导入与本地证据清单)。
 
 ### 症状日记记录与就诊准备
 
@@ -216,13 +226,21 @@ python scripts/smoke_evidence_checklist.py
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
   --query "随机对照试验" --year-from 2020 --year-to 2024 \
-  --export-bibtex "$TMPDIR/evidence-checklist.bib"
+  --export-bibtex "${TMPDIR:-/tmp}/evidence-checklist.bib"
 ```
 
 可运行以下冒烟命令验证 BibTeX 导出及缺失书目字段提示：
 
 ```bash
 python scripts/smoke_bibliography_export.py
+```
+
+若要生成适合插入 Markdown 文档的紧凑参考文献条目，可使用 `--export-references-markdown`。它与 `--export-markdown` 共用 `--query`、`--year-from` 和 `--year-to` 筛选条件，但输出内容不同：核对清单以表格呈现书目字段及缺失字段，参考文献列表则按可用字段组成逐条引文，缺少的作者、年份、题名、期刊或标识会省略。引文保留本地已有的年份、DOI、PMID 和文献 ID；可识别的 DOI 会生成链接。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --export-references-markdown /tmp/references.md
 ```
 
 查看本地记录时，从 `list` 输出复制完整文献 ID；常见格式为 `PMID:...`、`DOI:...`，无 PMID 或 DOI 时使用 `LOCAL:...`。以下示例沿用前面的自定义数据库路径。`PMID:12345678` 和 `PMID:23456789` 仅作格式示例，使用前请替换为 `list` 输出中的实际 ID：

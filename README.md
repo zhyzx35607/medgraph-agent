@@ -326,6 +326,24 @@ medgraph pubmed --store /path/db.sqlite3 note PMID:12345678 --text "待核对研
 
 最后一条命令仍用于维护文献的个人备注；`note ID --text ...` 与阅读状态互不替代。
 
+#### 阅读清单
+
+`reading-list add` 会将本地书目中符合关键词和年份条件的文献加入待读清单；重复添加不会生成重复条目。阅读清单与书目保存在同一 SQLite 数据库中，默认使用 `~/.local/share/medgraph-agent/evidence.sqlite3`。使用自定义数据库时，在 `pubmed` 后、`reading-list` 前传入 `--store`，并在添加、查看和标记完成时继续使用同一路径：
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 reading-list add \
+  --query "随机对照试验" --year-from 2020 --year-to 2024
+medgraph pubmed --store /tmp/my-evidence.sqlite3 reading-list list --status 待读
+medgraph pubmed --store /tmp/my-evidence.sqlite3 reading-list list --status 已完成
+medgraph pubmed --store /tmp/my-evidence.sqlite3 reading-list complete PMID:12345678
+```
+
+`--query`、`--year-from` 和 `--year-to` 可组合筛选本地文献；将示例文献 ID 替换为清单中的实际 ID。可运行冒烟脚本验证筛选、状态变更及跨命令持久化：
+
+```bash
+python scripts/smoke_reading_list.py
+```
+
 可运行 DOI 去重冒烟脚本，验证 DOI 合并、缺失 DOI 时的标识回退及来源快照持久化和查看：
 
 ```bash

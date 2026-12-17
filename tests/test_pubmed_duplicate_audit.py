@@ -178,6 +178,77 @@ def test_duplicate_audit_cli_rejects_export_over_store(
     assert database_path.read_bytes() == before
 
 
+@pytest.mark.parametrize(
+    ("sidecar_suffix", "alias"),
+    [
+        ("-wal", "direct"),
+        ("-wal", "hardlink"),
+        ("-wal", "symlink"),
+        ("-shm", "direct"),
+        ("-shm", "hardlink"),
+        ("-shm", "symlink"),
+        ("-journal", "direct"),
+    ],
+    ids=["wal", "wal-hardlink", "wal-symlink", "shm", "shm-hardlink", "shm-symlink", "journal"],
+)
+def test_duplicate_audit_cli_rejects_export_over_sqlite_sidecars(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    sidecar_suffix: str,
+    alias: str,
+):
+    database_path = tmp_path / "evidence.sqlite3"
+    _seed_records(
+        database_path,
+        [("PMID:11", "11", "10.1234/shared", None, "First shared article", 2021)],
+    )
+    writer = sqlite3.connect(database_path)
+    try:
+        assert writer.execute("PRAGMA journal_mode=WAL").fetchone()[0].lower() == "wal"
+        writer.execute("PRAGMA wal_autocheckpoint=0")
+        writer.execute(
+            """
+            INSERT INTO publications (record_id, pmid, doi, doi_normalized, title, year, authors)
+            VALUES ('PMID:12', '12', '10.1234/shared', '10.1234/shared', 'Second shared article', 2022, '[]')
+            """
+        )
+        writer.commit()
+
+        wal_path = Path(f"{database_path}-wal")
+        sidecar_path = Path(f"{database_path}{sidecar_suffix}")
+        assert wal_path.exists() and wal_path.stat().st_size > 32
+        wal_before = wal_path.read_bytes()
+        sidecar_before = sidecar_path.read_bytes() if sidecar_path.exists() else None
+        if sidecar_suffix != "-journal":
+            assert sidecar_before is not None
+
+        output_path = sidecar_path
+        if alias != "direct":
+            output_path = tmp_path / f"export-{sidecar_suffix[1:]}-{alias}.csv"
+            if alias == "hardlink":
+                output_path.hardlink_to(sidecar_path)
+            else:
+                output_path.symlink_to(sidecar_path)
+
+        result = cli.main(
+            ["pubmed", "--store", str(database_path), "duplicate-audit", "--export-csv", str(output_path)]
+        )
+
+        assert result == 2
+        error = capsys.readouterr().err
+        assert "CSV" in error and "文献库" in error
+        assert wal_path.read_bytes() == wal_before
+        if sidecar_suffix == "-journal":
+            assert not sidecar_path.exists()
+        else:
+            assert not sidecar_path.read_bytes().startswith(_CSV_HEADER.encode("utf-8"))
+        assert writer.execute(
+            "SELECT record_id FROM publications ORDER BY record_id"
+        ).fetchall() == [("PMID:11",), ("PMID:12",)]
+    finally:
+        writer.close()
+
+
 @pytest.mark.parametrize("has_normalized_doi", [True, False], ids=["normalized-doi", "raw-doi"])
 def test_duplicate_audit_cli_reads_legacy_libraries_without_migration(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], has_normalized_doi: bool

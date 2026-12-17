@@ -1067,12 +1067,19 @@ def main(argv: list[str] | None = None) -> int:
                                 f" | PMID：{publication.pmid or '未提供'}"
                             )
                 if args.export_csv:
-                    if args.export_csv.resolve() == library.path.resolve() or (
-                        args.export_csv.exists()
-                        and library.path.exists()
-                        and args.export_csv.samefile(library.path)
+                    database_path = library.path.resolve()
+                    for protected_path in (
+                        database_path,
+                        Path(f"{database_path}-wal"),
+                        Path(f"{database_path}-shm"),
+                        Path(f"{database_path}-journal"),
                     ):
-                        raise ValueError("CSV 导出路径不能与文献库路径相同")
+                        if args.export_csv.resolve() == protected_path.resolve() or (
+                            args.export_csv.exists()
+                            and protected_path.exists()
+                            and args.export_csv.samefile(protected_path)
+                        ):
+                            raise ValueError("CSV 导出路径不能与文献库或其附属文件路径相同")
                     rendered = render_duplicate_audit_csv(summary.groups)
                     args.export_csv.parent.mkdir(parents=True, exist_ok=True)
                     args.export_csv.write_text(rendered, encoding="utf-8")

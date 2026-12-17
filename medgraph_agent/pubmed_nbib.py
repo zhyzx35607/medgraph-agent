@@ -15,6 +15,7 @@ from urllib.parse import quote
 _TAG_LINE = re.compile(r"^([A-Z][A-Z0-9]{1,3})\s*-\s?(.*)$")
 _YEAR = re.compile(r"\b(1[0-9]{3}|20[0-9]{2}|2100)\b")
 _DOI = re.compile(r"10\.[0-9]{4,9}/[^\s\[\]<>]+", re.IGNORECASE)
+READING_STATUSES = ("待读", "阅读中", "已读")
 
 
 def default_library_path() -> Path:
@@ -52,6 +53,7 @@ class Publication:
     record_id: str = ""
     note: str = ""
     sources: tuple[PublicationSource, ...] = ()
+    reading_status: str = "待读"
 
 
 @dataclass(frozen=True)
@@ -487,7 +489,9 @@ class EvidenceLibrary:
                     year INTEGER,
                     journal TEXT,
                     abstract TEXT,
-                    note TEXT NOT NULL DEFAULT ''
+                    note TEXT NOT NULL DEFAULT '',
+                    reading_status TEXT NOT NULL DEFAULT '待读'
+                        CHECK (reading_status IN ('待读', '阅读中', '已读'))
                 )
                 """
             )
@@ -497,6 +501,14 @@ class EvidenceLibrary:
             }
             if "abstract" not in columns:
                 connection.execute("ALTER TABLE publications ADD COLUMN abstract TEXT")
+            if "reading_status" not in columns:
+                connection.execute(
+                    """
+                    ALTER TABLE publications
+                    ADD COLUMN reading_status TEXT NOT NULL DEFAULT '待读'
+                        CHECK (reading_status IN ('待读', '阅读中', '已读'))
+                    """
+                )
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS publication_sources (
@@ -604,6 +616,7 @@ class EvidenceLibrary:
             abstract=row["abstract"],
             record_id=row["record_id"],
             note=row["note"],
+            reading_status=row["reading_status"],
             sources=cls._sources_for_record(connection, row["record_id"]),
         )
 
@@ -773,16 +786,21 @@ class EvidenceLibrary:
                         match["note"] for match in matched_rows if match["note"]
                     )
                     note = "\n".join(note_values)
+                    reading_status = max(
+                        (match["reading_status"] for match in matched_rows),
+                        key=READING_STATUSES.index,
+                    )
                     changed = (
                         any(changes[key] != row[key] for key in changes)
                         or note != row["note"]
+                        or reading_status != row["reading_status"]
                         or len(matched_rows) > 1
                     )
                     if changed:
                         connection.execute(
                             """
                             UPDATE publications
-                            SET pmid = ?, doi = ?, doi_normalized = ?, title = ?, authors = ?, year = ?, journal = ?, abstract = ?, note = ?
+                            SET pmid = ?, doi = ?, doi_normalized = ?, title = ?, authors = ?, year = ?, journal = ?, abstract = ?, note = ?, reading_status = ?
                             WHERE record_id = ?
                             """,
                             (
@@ -795,6 +813,7 @@ class EvidenceLibrary:
                                 changes["journal"],
                                 changes["abstract"],
                                 note,
+                                reading_status,
                                 row["record_id"],
                             ),
                         )
@@ -852,14 +871,19 @@ class EvidenceLibrary:
         query: str | None = None,
         year_from: int | None = None,
         year_to: int | None = None,
+        reading_status: str | None = None,
     ) -> list[Publication]:
-        """Filter locally saved publications by text and inclusive publication-year bounds."""
+        """Filter locally saved publications by text, year, and reading status."""
         if year_from is not None and year_to is not None and year_from > year_to:
             raise ValueError("发表年份下限不能大于上限")
+        if reading_status is not None and reading_status not in READING_STATUSES:
+            raise ValueError(f"阅读状态必须为：{'、'.join(READING_STATUSES)}")
         normalized_query = query.strip().casefold() if query else ""
         records = self.list_records()
         filtered: list[Publication] = []
         for publication in records:
+            if reading_status is not None and publication.reading_status != reading_status:
+                continue
             if year_from is not None and (publication.year is None or publication.year < year_from):
                 continue
             if year_to is not None and (publication.year is None or publication.year > year_to):
@@ -927,6 +951,22 @@ class EvidenceLibrary:
                 raise ValueError(f"找不到文献 ID：{identifier}")
             row = connection.execute(
                 "SELECT * FROM publications WHERE record_id = ?", (identifier,)
+            ).fetchone()
+            return self._from_row(connection, row)
+
+    def set_reading_status(self, identifier: str, status: str) -> Publication:
+        if status not in READING_STATUSES:
+            raise ValueError(f"阅读状态必须为：{'、'.join(READING_STATUSES)}")
+        normalized_identifier = identifier.strip()
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "UPDATE publications SET reading_status = ? WHERE record_id = ?",
+                (status, normalized_identifier),
+            )
+            if cursor.rowcount == 0:
+                raise ValueError(f"找不到文献 ID：{identifier}")
+            row = connection.execute(
+                "SELECT * FROM publications WHERE record_id = ?", (normalized_identifier,)
             ).fetchone()
             return self._from_row(connection, row)
 

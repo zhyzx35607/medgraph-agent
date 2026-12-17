@@ -229,7 +229,13 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
   --export-bibtex "${TMPDIR:-/tmp}/evidence-checklist.bib"
 ```
 
-可运行以下冒烟命令验证 BibTeX 导出及缺失书目字段提示：
+可运行精简冒烟命令，通过真实 CLI 检查检索筛选、BibTeX 字段、缺失元数据提示及空结果处理：
+
+```bash
+python scripts/smoke_bibtex_export.py
+```
+
+如需同时回归参考文献 Markdown 与 RIS 导出，可运行：
 
 ```bash
 python scripts/smoke_bibliography_export.py

@@ -124,12 +124,12 @@ async function readJson(path) {
   return JSON.parse(await readFile(path, "utf8"));
 }
 
-async function newPage(devtools, previousIds, pageSession) {
+async function newPage(devtools, previousIds) {
   const deadline = Date.now() + 10000;
   while (Date.now() < deadline) {
     const { targetInfos } = await devtools.send("Target.getTargets");
     const target = targetInfos.find((item) => item.type === "page"
-      && !previousIds.has(item.targetId) && item.openerId);
+      && !previousIds.has(item.targetId));
     if (target) return { target, sessionId: await devtools.attach(target.targetId) };
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
@@ -278,7 +278,7 @@ try {
   const previous = await devtools.send("Target.getTargets");
   const previousIds = new Set(previous.targetInfos.map((target) => target.targetId));
   await devtools.evaluate("document.querySelector('#generateVisitPackBtn').click()", pageSession);
-  const preview = await newPage(devtools, previousIds, pageSession);
+  const preview = await newPage(devtools, previousIds);
   pageIdsToClose.push(preview.target.targetId);
   await devtools.waitFor(
     "document.readyState === 'complete' && document.querySelectorAll('.pack-item').length >= 5 && document.querySelector('#printButton')",

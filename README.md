@@ -426,6 +426,39 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 reading-list complete PMID:1234
 python scripts/smoke_reading_list.py
 ```
 
+#### 从 NBIB 导入到 RIS 导出的完整示例
+
+以下示例使用 SPRINT 随机试验的真实 PMID `26551272`。先在 PubMed 按该 PMID 检索，只导出这篇文献的 NBIB 文件并保存为 `~/Downloads/sprint.nbib`。命令通过同一个 `--store` 路径依次导入、筛选、更新阅读状态和阅读清单，最后导出 RIS：
+
+```bash
+PUBMED_DB="$HOME/.local/share/medgraph-agent/sprint.sqlite3"
+
+medgraph pubmed --store "$PUBMED_DB" import-nbib "$HOME/Downloads/sprint.nbib"
+medgraph pubmed --store "$PUBMED_DB" list \
+  --query "Intensive versus Standard Blood-Pressure Control" \
+  --year-from 2015 --year-to 2015
+medgraph pubmed --store "$PUBMED_DB" reading-list add \
+  --query "Intensive versus Standard Blood-Pressure Control" \
+  --year-from 2015 --year-to 2015
+medgraph pubmed --store "$PUBMED_DB" reading-list list --status 待读
+medgraph pubmed --store "$PUBMED_DB" reading-status PMID:26551272 --status 已读
+medgraph pubmed --store "$PUBMED_DB" list --reading-status 已读
+medgraph pubmed --store "$PUBMED_DB" reading-list complete PMID:26551272
+medgraph pubmed --store "$PUBMED_DB" reading-list list --status 已完成
+medgraph pubmed --store "$PUBMED_DB" export-ris \
+  --select PMID:26551272 \
+  --output "$HOME/Downloads/sprint.ris"
+```
+
+阅读状态记录个人阅读进度，阅读清单的“已完成”记录清单处理状态。两者分别维护。RIS 文件会写入本地记录已有的书目信息。
+
+#### 常见问题恢复
+
+- 项目需要 Python 3.10 或更高版本。用 `python3 --version` 核对版本，在已激活的项目虚拟环境中运行 `python -m pip install -e .` 安装或修复依赖。
+- 找不到 `medgraph` 命令时，先激活安装项目时使用的虚拟环境，再运行 `python -m pip install -e .`。若多个 Python 环境并存，请确保安装和运行使用的是同一个环境。
+- 看不到已导入的文献或阅读状态时，确保命令指向同一数据库。默认位置为 `~/.local/share/medgraph-agent/evidence.sqlite3`，也可在所有命令中重复传入相同的 `--store`。未传 `--store` 时，`MEDGRAPH_PUBMED_DB` 可设置默认位置。
+- NBIB 或 RIS 路径不可用时，确认 NBIB 文件确实存在，并用引号括起包含空格的路径。导出时将 `--output` 或 `--export-ris` 指向当前用户可写的位置，例如 `"$HOME/Downloads/result.ris"`。若按 ID 导出失败，先用相同数据库的 `list` 确认该文献 ID 已导入。
+
 可运行 DOI 去重冒烟脚本，验证 DOI 合并、缺失 DOI 时的标识回退及来源快照持久化和查看：
 
 ```bash

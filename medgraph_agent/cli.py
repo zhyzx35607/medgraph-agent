@@ -313,7 +313,10 @@ def main(argv: list[str] | None = None) -> int:
         help="将本地文献库或筛选结果导出为 BibTeX",
     )
     pubmed_list.add_argument(
-        "--export-ris", type=Path, metavar="路径", help="将筛选结果导出为 RIS"
+        "--export-ris",
+        type=Path,
+        metavar="路径",
+        help="将筛选结果去重后导出为 Zotero 可导入的 RIS 文件",
     )
     pubmed_list.add_argument(
         "--export-csv", type=Path, metavar="路径", help="将筛选结果导出为 CSV"
@@ -372,11 +375,19 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_compare.add_argument(
         "--export-markdown", type=Path, metavar="路径", help="将终端显示的文献对照表写入 Markdown 文件"
     )
-    pubmed_export = pubmed_actions.add_parser("export-ris", help="将选中的本地文献导出为 RIS")
-    pubmed_export.add_argument(
-        "--select", action="append", required=True, metavar="ID", help="要导出的文献 ID（可重复指定）"
+    pubmed_export = pubmed_actions.add_parser(
+        "export-ris",
+        help="将选中的本地文献去重后导出为 RIS",
+        description="将指定文献 ID 对应的本地书目信息导出为 RIS 文件，可手动导入 Zotero；不下载全文。",
     )
-    pubmed_export.add_argument("--output", type=Path, required=True, help="RIS 输出文件路径")
+    pubmed_export.add_argument(
+        "--select",
+        action="append",
+        required=True,
+        metavar="ID",
+        help="要导出的文献 ID（可重复指定；重复 ID 仅导出一次）",
+    )
+    pubmed_export.add_argument("--output", type=Path, required=True, metavar="路径", help="RIS 输出文件路径")
     pubmed_completeness = pubmed_actions.add_parser(
         "completeness-report",
         help="查看本地文献引用信息完整度报告",
@@ -1019,12 +1030,13 @@ def main(argv: list[str] | None = None) -> int:
                     from medgraph_agent.evidence_ris import render_publications_ris
 
                     rendered = render_publications_ris(publications)
+                    exported_count = sum(line == "ER  -" for line in rendered.splitlines())
                     args.export_ris.parent.mkdir(parents=True, exist_ok=True)
                     args.export_ris.write_text(rendered + ("\n" if rendered else ""), encoding="utf-8")
-                    if publications:
-                        print(f"已导出本地文献 RIS：{args.export_ris}")
+                    if exported_count:
+                        print(f"已导出本地文献 RIS：{args.export_ris}（共 {exported_count} 条）")
                     else:
-                        print(f"没有匹配记录；已生成 RIS 空结果文件：{args.export_ris}")
+                        print(f"没有匹配记录；已生成 RIS 空结果文件：{args.export_ris}（共 0 条）")
                 if args.export_csv:
                     from medgraph_agent.pubmed_nbib import render_publications_csv
 
@@ -1142,9 +1154,13 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"已导出文献对照 Markdown：{args.export_markdown}")
             elif args.pubmed_action == "export-ris":
                 rendered = library.export_ris(args.select)
+                exported_count = sum(line == "ER  -" for line in rendered.splitlines())
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(rendered + ("\n" if rendered else ""), encoding="utf-8")
-                print(f"已导出所选文献 RIS：{args.output}")
+                if exported_count:
+                    print(f"已导出所选文献 RIS：{args.output}（共 {exported_count} 条）")
+                else:
+                    print(f"所选文献没有可导出记录；已生成 RIS 空结果文件：{args.output}（共 0 条）")
             elif args.pubmed_action == "completeness-report":
                 from medgraph_agent.pubmed_nbib import render_citation_completeness_csv
 

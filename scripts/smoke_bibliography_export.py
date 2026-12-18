@@ -150,7 +150,7 @@ def _parse_ris(text: str) -> list[dict[str, list[str]]]:
             _require(field is not None, f"RIS 行格式无效：{line!r}")
             tag, value = field.groups()
             fields.setdefault(tag, []).append(value or "")
-        _require(fields.get("TY") == ["JOUR"], "RIS 记录类型无效")
+        _require(fields.get("TY") == ["GEN"], "RIS 记录类型无效")
         _require(fields.get("ER") == [""], "RIS 记录缺少唯一结束标记")
         records.append(fields)
     return records
@@ -276,7 +276,7 @@ def _check_ris(text: str, expected_ids: list[str]) -> None:
     _require(
         complete
         == {
-            "TY": ["JOUR"],
+            "TY": ["GEN"],
             "ID": [COMPLETE_ID],
             "AN": ["31415926"],
             "AU": ["Alex Example", "Blair Sample"],
@@ -285,6 +285,7 @@ def _check_ris(text: str, expected_ids: list[str]) -> None:
             "PY": ["2024"],
             "DO": [COMPLETE_DOI],
             "AB": ["Synthetic complete abstract for RIS export verification."],
+            "UR": ["https://pubmed.ncbi.nlm.nih.gov/31415926/"],
             "ER": [""],
         },
         f"RIS 完整记录未保留正确书目字段：{complete!r}",
@@ -292,11 +293,12 @@ def _check_ris(text: str, expected_ids: list[str]) -> None:
     _require(
         sparse
         == {
-            "TY": ["JOUR"],
+            "TY": ["GEN"],
             "ID": [SPARSE_ID],
             "AN": ["27182818"],
             "TI": [SPARSE_TITLE],
             "JO": ["Journal of Synthetic Medicine"],
+            "UR": ["https://pubmed.ncbi.nlm.nih.gov/27182818/"],
             "ER": [""],
         },
         f"RIS 稀疏记录未保留可用字段或生成了缺失字段：{sparse!r}",
@@ -305,7 +307,7 @@ def _check_ris(text: str, expected_ids: list[str]) -> None:
     _require(
         older
         == {
-            "TY": ["JOUR"],
+            "TY": ["GEN"],
             "ID": [OLDER_ID],
             "AN": ["16180339"],
             "AU": ["Casey Example"],
@@ -313,6 +315,7 @@ def _check_ris(text: str, expected_ids: list[str]) -> None:
             "JO": ["Journal of Synthetic Medicine"],
             "PY": ["2021"],
             "DO": ["10.5555/bibliography-smoke.2021"],
+            "UR": ["https://pubmed.ncbi.nlm.nih.gov/16180339/"],
             "ER": [""],
         },
         f"RIS 第三条记录未保留正确书目字段：{older!r}",

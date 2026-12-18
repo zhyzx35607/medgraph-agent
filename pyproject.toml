@@ -44,7 +44,7 @@ dependencies = [
 
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.4.0"]
+dev = ["pytest>=8.0", "ruff>=0.4.0", "rispy"]
 
 [project.scripts]
 medgraph = "medgraph_agent.cli:main"

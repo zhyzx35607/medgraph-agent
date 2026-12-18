@@ -1480,6 +1480,7 @@ class EvidenceLibrary:
             return self._from_row(connection, row)
 
     def export_ris(self, identifiers: list[str]) -> str:
+        """Export selected identities once, retaining the first record's metadata."""
         from medgraph_agent.evidence_ris import render_publications_ris
 
         publications = self.select_records(identifiers)

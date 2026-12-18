@@ -207,13 +207,13 @@ def test_pubmed_list_cli_exports_filtered_ris_and_empty_result(
     assert exit_code == 0
     assert records == [
         (
-            "TY  - JOUR\nID  - PMID:304\nAN  - 304\nTI  - Glaucoma alpha\n"
+            "TY  - GEN\nID  - PMID:304\nAN  - 304\nTI  - Glaucoma alpha\n"
             "JO  - Journal Alpha\nPY  - 2022\nDO  - 10.1234/glaucoma-alpha\n"
-            "AB  - A complete glaucoma study\nER  -"
+            "AB  - A complete glaucoma study\nUR  - https://pubmed.ncbi.nlm.nih.gov/304/\nER  -"
         ),
         (
-            "TY  - JOUR\nID  - PMID:301\nAN  - 301\nTI  - Glaucoma beta\n"
-            "JO  - Journal Beta\nPY  - 2022\nER  -"
+            "TY  - GEN\nID  - PMID:301\nAN  - 301\nTI  - Glaucoma beta\n"
+            "JO  - Journal Beta\nPY  - 2022\nUR  - https://pubmed.ncbi.nlm.nih.gov/301/\nER  -"
         ),
     ]
     assert "已导出本地文献 RIS" in capsys.readouterr().out

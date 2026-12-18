@@ -1,11 +1,13 @@
 """Tests for selecting and comparing locally stored PubMed records."""
 
+import sqlite3
 from pathlib import Path
 
 import pytest
 
 from medgraph_agent import cli
-from medgraph_agent.pubmed_nbib import EvidenceLibrary, parse_nbib
+from medgraph_agent.evidence_ris import render_publications_ris, unique_publications_for_ris
+from medgraph_agent.pubmed_nbib import EvidenceLibrary, Publication, parse_nbib
 
 
 def _create_library(database_path: Path) -> EvidenceLibrary:
@@ -150,6 +152,121 @@ def test_export_ris_keeps_selected_order_and_deduplicates_ids(tmp_path: Path):
     assert record_ids == ["PMID:202", "PMID:101"]
 
 
+def test_publication_ris_deduplicates_identifiers_without_matching_titles():
+    publications = [
+        Publication(title="Shared title", doi="https://doi.org/10.1234/SHARED.", record_id="LOCAL:first"),
+        Publication(
+            title="Later DOI record",
+            pmid="999",
+            doi="doi:10.1234/shared",
+            authors=["Later Author"],
+            year=2024,
+            journal="Later journal",
+            abstract="Later abstract",
+            record_id="LOCAL:doi-duplicate",
+        ),
+        Publication(title="PMID record", pmid="123", record_id="LOCAL:pmid-first"),
+        Publication(title="Later PMID record", pmid=" 123 ", record_id="LOCAL:pmid-duplicate"),
+        Publication(title="Shared title", pmid="456", doi="10.1234/different", record_id="LOCAL:distinct"),
+        Publication(title="Shared title", record_id="LOCAL:without-identifiers-one"),
+        Publication(title="Shared title", record_id="LOCAL:without-identifiers-two"),
+    ]
+
+    selected = unique_publications_for_ris(iter(publications))
+    rendered = render_publications_ris(iter(publications))
+    entries = rendered.split("\n\n")
+
+    assert selected == [publications[index] for index in (0, 2, 4, 5, 6)]
+    assert [
+        next(line.removeprefix("ID  - ") for line in entry.splitlines() if line.startswith("ID  - "))
+        for entry in entries
+    ] == [publication.record_id for publication in selected]
+    assert all(entry.startswith("TY  - GEN\n") for entry in entries)
+    assert entries[0] == (
+        "TY  - GEN\nID  - LOCAL:first\nTI  - Shared title\n"
+        "DO  - https://doi.org/10.1234/SHARED.\nUR  - https://doi.org/10.1234/shared\nER  -"
+    )
+    assert "Later" not in rendered
+    assert rendered.count("TI  - Shared title\n") == 4
+
+
+@pytest.mark.parametrize(
+    ("pmid", "doi", "expected_url"),
+    [
+        (" 123 ", "10.1234/example", "https://pubmed.ncbi.nlm.nih.gov/123/"),
+        ("123", "invalid DOI", "https://pubmed.ncbi.nlm.nih.gov/123/"),
+        (None, "https://doi.org/10.1234/Example(2024).", "https://doi.org/10.1234/example%282024%29"),
+        ("invalid PMID", "doi:10.1234/example", "https://doi.org/10.1234/example"),
+        (None, None, None),
+        ("invalid PMID", "invalid DOI", None),
+    ],
+)
+def test_publication_ris_uses_only_valid_identifiers_for_urls(
+    pmid: str | None, doi: str | None, expected_url: str | None
+):
+    publication = Publication(
+        title="A title mentioning 10.1234/title-is-not-a-doi-field",
+        pmid=pmid,
+        doi=doi,
+        record_id="PMID:999",
+    )
+
+    rendered = render_publications_ris([publication])
+
+    assert [line for line in rendered.splitlines() if line.startswith("UR  - ")] == (
+        [f"UR  - {expected_url}"] if expected_url else []
+    )
+
+
+def test_export_ris_deduplicates_different_ids_without_changing_saved_records(tmp_path: Path):
+    database_path = tmp_path / "evidence.sqlite3"
+    EvidenceLibrary(database_path)
+    with sqlite3.connect(database_path) as connection:
+        connection.executemany(
+            """
+            INSERT INTO publications (record_id, pmid, doi, title, authors, year, journal, abstract)
+            VALUES (?, ?, ?, ?, '[]', ?, ?, ?)
+            """,
+            [
+                ("LOCAL:doi-first", None, "10.1234/SHARED", "Shared title", None, None, None),
+                ("LOCAL:doi-later", "999", "https://doi.org/10.1234/shared", "Later DOI", 2024, "J", "A"),
+                ("LOCAL:pmid-first", "123", None, "PMID first", None, None, None),
+                ("LOCAL:pmid-later", " 123 ", "10.1234/other", "Later PMID", 2024, "J", "A"),
+                ("LOCAL:distinct", "456", "10.1234/distinct", "Shared title", None, None, None),
+            ],
+        )
+    before_export = database_path.read_bytes()
+    library = EvidenceLibrary(database_path, read_only=True)
+    identifiers = [
+        "LOCAL:doi-first",
+        "LOCAL:pmid-first",
+        "LOCAL:distinct",
+        "LOCAL:doi-later",
+        "LOCAL:pmid-later",
+        "LOCAL:doi-first",
+    ]
+
+    rendered = library.export_ris(identifiers)
+    reversed_selection = library.export_ris(["LOCAL:doi-later", "LOCAL:doi-first"])
+
+    assert len(library.select_records(identifiers)) == 5
+    assert len(library.compare_records(identifiers).records) == 5
+    assert [line for line in rendered.splitlines() if line.startswith("ID  - ")] == [
+        "ID  - LOCAL:doi-first",
+        "ID  - LOCAL:pmid-first",
+        "ID  - LOCAL:distinct",
+    ]
+    assert "Later" not in rendered
+    assert "PY  -" not in rendered
+    assert "JO  -" not in rendered
+    assert "AB  -" not in rendered
+    assert "AN  - 999" not in rendered
+    assert "ID  - LOCAL:doi-later" in reversed_selection
+    assert "ID  - LOCAL:doi-first" not in reversed_selection
+    assert "PY  - 2024" in reversed_selection
+    assert database_path.read_bytes() == before_export
+
+
 def test_pubmed_export_ris_cli_exports_multiple_unique_records_with_missing_fields(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ):
@@ -178,6 +295,9 @@ def test_pubmed_export_ris_cli_exports_multiple_unique_records_with_missing_fiel
     assert exit_code == 0
     assert "已导出所选文献 RIS" in capsys.readouterr().out
     assert len(entries) == 2
-    assert entries[0] == "TY  - JOUR\nID  - PMID:202\nAN  - 202\nTI  - Sparse study\nER  -"
-    assert entries[1].startswith("TY  - JOUR\nID  - PMID:101\nAN  - 101\nTI  - Complete study\n")
+    assert entries[0] == (
+        "TY  - GEN\nID  - PMID:202\nAN  - 202\nTI  - Sparse study\n"
+        "UR  - https://pubmed.ncbi.nlm.nih.gov/202/\nER  -"
+    )
+    assert entries[1].startswith("TY  - GEN\nID  - PMID:101\nAN  - 101\nTI  - Complete study\n")
     assert entries[1].endswith("ER  -")

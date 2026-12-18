@@ -456,6 +456,60 @@ def _publication_identifiers(publication: Publication) -> list[tuple[str, str]]:
     return identifiers
 
 
+def _decoded_authors(value: str | None) -> list[str]:
+    try:
+        authors = json.loads(value or "[]")
+    except (json.JSONDecodeError, TypeError):
+        return []
+    if not isinstance(authors, list):
+        return []
+    return [author for author in authors if isinstance(author, str)]
+
+
+def _validate_publication_filters(
+    year_from: int | None, year_to: int | None, reading_status: str | None
+) -> None:
+    if year_from is not None and year_to is not None and year_from > year_to:
+        raise ValueError("发表年份下限不能大于上限")
+    if reading_status is not None and reading_status not in READING_STATUSES:
+        raise ValueError(f"阅读状态必须为：{'、'.join(READING_STATUSES)}")
+
+
+def _matches_publication_filters(
+    publication: Publication,
+    *,
+    normalized_query: str,
+    year_from: int | None,
+    year_to: int | None,
+    reading_status: str | None,
+) -> bool:
+    if reading_status is not None and publication.reading_status != reading_status:
+        return False
+    if year_from is not None and (
+        not isinstance(publication.year, int) or publication.year < year_from
+    ):
+        return False
+    if year_to is not None and (
+        not isinstance(publication.year, int) or publication.year > year_to
+    ):
+        return False
+    if not normalized_query:
+        return True
+    searchable = " ".join(
+        (
+            publication.record_id,
+            publication.title,
+            " ".join(publication.authors),
+            str(publication.year or ""),
+            publication.journal or "",
+            publication.pmid or "",
+            publication.doi or "",
+            publication.abstract or "",
+        )
+    )
+    return normalized_query in searchable.casefold()
+
+
 def _row_identifiers(row: sqlite3.Row) -> list[tuple[str, str]]:
     identifiers: list[tuple[str, str]] = []
     pmid = _normalized_pmid(row["pmid"])
@@ -467,13 +521,15 @@ def _row_identifiers(row: sqlite3.Row) -> list[tuple[str, str]]:
 
     record_id = row["record_id"]
     if record_id.startswith("PMID:"):
-        record_pmid = _normalized_pmid(record_id.removeprefix("PMID:"))
-        if record_pmid:
-            identifiers.append(("PMID", record_pmid))
+        if not pmid:
+            record_pmid = _normalized_pmid(record_id.removeprefix("PMID:"))
+            if record_pmid:
+                identifiers.append(("PMID", record_pmid))
     elif record_id.startswith("DOI:"):
-        record_doi = _normalized_doi(record_id.removeprefix("DOI:"))
-        if record_doi:
-            identifiers.append(("DOI", record_doi))
+        if not doi:
+            record_doi = _normalized_doi(record_id.removeprefix("DOI:"))
+            if record_doi:
+                identifiers.append(("DOI", record_doi))
     return list(dict.fromkeys(identifiers))
 
 
@@ -798,7 +854,7 @@ class EvidenceLibrary:
             title=row["title"],
             pmid=row["pmid"],
             doi=row["doi"],
-            authors=json.loads(row["authors"]),
+            authors=_decoded_authors(row["authors"]),
             year=row["year"],
             journal=row["journal"],
             abstract=row["abstract"],
@@ -814,7 +870,15 @@ class EvidenceLibrary:
         *,
         skip_existing: bool = False,
         source_name: str | None = None,
+        keep_duplicates: bool = False,
     ) -> ImportSummary:
+        """Import records, optionally preserving every input as a separate publication.
+
+        Preserved duplicates retain their PMID and DOI; colliding record IDs receive
+        unique LOCAL IDs. This mode cannot be combined with skip_existing.
+        """
+        if skip_existing and keep_duplicates:
+            raise ValueError("保留重复记录不能与跳过已有记录同时启用")
         inserted = 0
         updated = 0
         unchanged = 0
@@ -872,24 +936,28 @@ class EvidenceLibrary:
                     batch_by_record_id.setdefault(publication.record_id, duplicate_row)
                     continue
 
-                matches = connection.execute(
-                    """
-                    SELECT * FROM publications
-                    WHERE record_id = ?
-                       OR (? IS NOT NULL AND pmid = ?)
-                       OR (? IS NOT NULL AND doi_normalized = ?)
-                    ORDER BY CASE WHEN pmid = ? THEN 0 WHEN doi_normalized = ? THEN 1 ELSE 2 END
-                    """,
-                    (
-                        publication.record_id,
-                        publication.pmid,
-                        publication.pmid,
-                        normalized_doi,
-                        normalized_doi,
-                        publication.pmid,
-                        normalized_doi,
-                    ),
-                ).fetchall()
+                matches = (
+                    []
+                    if keep_duplicates
+                    else connection.execute(
+                        """
+                        SELECT * FROM publications
+                        WHERE record_id = ?
+                           OR (? IS NOT NULL AND pmid = ?)
+                           OR (? IS NOT NULL AND doi_normalized = ?)
+                        ORDER BY CASE WHEN pmid = ? THEN 0 WHEN doi_normalized = ? THEN 1 ELSE 2 END
+                        """,
+                        (
+                            publication.record_id,
+                            publication.pmid,
+                            publication.pmid,
+                            normalized_doi,
+                            normalized_doi,
+                            publication.pmid,
+                            normalized_doi,
+                        ),
+                    ).fetchall()
+                )
                 if not matches:
                     record_id = publication.record_id or _record_id(
                         publication.pmid,
@@ -898,6 +966,23 @@ class EvidenceLibrary:
                         publication.authors,
                         publication.year,
                     )
+                    if keep_duplicates and connection.execute(
+                        "SELECT 1 FROM publications WHERE record_id = ?", (record_id,)
+                    ).fetchone():
+                        local_record_id = _record_id(
+                            None,
+                            None,
+                            publication.title,
+                            publication.authors,
+                            publication.year,
+                        )
+                        record_id = local_record_id
+                        suffix = 2
+                        while connection.execute(
+                            "SELECT 1 FROM publications WHERE record_id = ?", (record_id,)
+                        ).fetchone():
+                            record_id = f"{local_record_id}:{suffix}"
+                            suffix += 1
                     connection.execute(
                         """
                         INSERT INTO publications
@@ -1053,20 +1138,48 @@ class EvidenceLibrary:
             ).fetchall()
             return [self._from_row(connection, row) for row in rows]
 
-    def audit_duplicates(self) -> DuplicateAuditSummary:
-        """Find records linked by matching DOI or PMID identifiers without modifying the library."""
+    def audit_duplicates(
+        self,
+        *,
+        query: str | None = None,
+        year_from: int | None = None,
+        year_to: int | None = None,
+        reading_status: str | None = None,
+    ) -> DuplicateAuditSummary:
+        """Find duplicate DOI or PMID identifiers within the filtered library scope."""
+        _validate_publication_filters(year_from, year_to, reading_status)
         if not self.path.exists():
             return DuplicateAuditSummary(0, ())
 
+        normalized_query = query.strip().casefold() if query else ""
         with self._connect() as connection:
             columns = {
                 row["name"] for row in connection.execute("PRAGMA table_info(publications)")
             }
-            doi_column = (
-                "doi_normalized" if "doi_normalized" in columns else "NULL AS doi_normalized"
+            selected_columns = (
+                "record_id",
+                "title",
+                "pmid",
+                "doi",
+                "doi_normalized",
+                "year",
+                "authors",
+                "journal",
+                "abstract",
+                "reading_status",
             )
+            column_expressions = []
+            for column in selected_columns:
+                if column in columns:
+                    column_expressions.append(column)
+                elif column == "reading_status":
+                    column_expressions.append("'待读' AS reading_status")
+                elif column == "authors":
+                    column_expressions.append("'[]' AS authors")
+                else:
+                    column_expressions.append(f"NULL AS {column}")
             rows = connection.execute(
-                f"SELECT record_id, title, pmid, doi, {doi_column}, year "
+                f"SELECT {', '.join(column_expressions)} "
                 "FROM publications ORDER BY record_id"
             ).fetchall()
             table_exists = connection.execute(
@@ -1082,6 +1195,28 @@ class EvidenceLibrary:
                 if table_exists
                 else ()
             )
+
+        rows = [
+            row
+            for row in rows
+            if _matches_publication_filters(
+                Publication(
+                    record_id=row["record_id"],
+                    title=row["title"],
+                    authors=_decoded_authors(row["authors"]),
+                    year=row["year"],
+                    journal=row["journal"],
+                    pmid=row["pmid"],
+                    doi=row["doi"],
+                    abstract=row["abstract"],
+                    reading_status=row["reading_status"],
+                ),
+                normalized_query=normalized_query,
+                year_from=year_from,
+                year_to=year_to,
+                reading_status=reading_status,
+            )
+        ]
 
         sources_by_record: dict[str, list[str]] = {}
         for source_row in source_rows:
@@ -1386,38 +1521,21 @@ class EvidenceLibrary:
         publication_year_order: str | None = None,
     ) -> list[Publication]:
         """Filter locally saved publications by text, year, and reading status."""
-        if year_from is not None and year_to is not None and year_from > year_to:
-            raise ValueError("发表年份下限不能大于上限")
-        if reading_status is not None and reading_status not in READING_STATUSES:
-            raise ValueError(f"阅读状态必须为：{'、'.join(READING_STATUSES)}")
+        _validate_publication_filters(year_from, year_to, reading_status)
         if publication_year_order not in (None, "asc", "desc"):
             raise ValueError("发表年份排序必须为 asc 或 desc")
         normalized_query = query.strip().casefold() if query else ""
-        records = self.list_records()
-        filtered: list[Publication] = []
-        for publication in records:
-            if reading_status is not None and publication.reading_status != reading_status:
-                continue
-            if year_from is not None and (publication.year is None or publication.year < year_from):
-                continue
-            if year_to is not None and (publication.year is None or publication.year > year_to):
-                continue
-            if normalized_query:
-                searchable = " ".join(
-                    (
-                        publication.record_id,
-                        publication.title,
-                        " ".join(publication.authors),
-                        str(publication.year or ""),
-                        publication.journal or "",
-                        publication.pmid or "",
-                        publication.doi or "",
-                        publication.abstract or "",
-                    )
-                )
-                if normalized_query not in searchable.casefold():
-                    continue
-            filtered.append(publication)
+        filtered = [
+            publication
+            for publication in self.list_records()
+            if _matches_publication_filters(
+                publication,
+                normalized_query=normalized_query,
+                year_from=year_from,
+                year_to=year_to,
+                reading_status=reading_status,
+            )
+        ]
         if publication_year_order is not None:
             year_direction = 1 if publication_year_order == "asc" else -1
 

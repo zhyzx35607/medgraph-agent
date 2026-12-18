@@ -31,11 +31,14 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 
 ## 快速开始：安装与启动
 
-需要 Python 3.10 或更高版本。以下命令适用于 macOS/Linux，将虚拟环境放在临时目录，安装项目并启动本地工作台：
+需要 Python 3.10 或更高版本。以下命令适用于 macOS/Linux，将虚拟环境及安装、字节码缓存放在 `TMPDIR` 指定的临时目录（未设置时使用 `/tmp`），安装项目并启动本地工作台：
 
 ```bash
 git clone https://github.com/zhyzx35607/medgraph-agent.git
 cd medgraph-agent
+export XDG_CACHE_HOME="${TMPDIR:-/tmp}/medgraph-agent-cache"
+export PIP_CACHE_DIR="$XDG_CACHE_HOME/pip"
+export PYTHONPYCACHEPREFIX="$XDG_CACHE_HOME/python"
 python3 -m venv "${TMPDIR:-/tmp}/venvs/medgraph-agent"
 source "${TMPDIR:-/tmp}/venvs/medgraph-agent/bin/activate"
 python -m pip install -e .
@@ -196,9 +199,11 @@ python scripts/smoke_selected_evidence_ris.py
 medgraph pubmed import-nbib ~/Downloads/pubmed-results.nbib
 ```
 
-导入时以标准化 DOI 识别可合并的重复记录：相同 DOI 可跨 PMID 合并；不会仅因标题、作者或年份相似而把 DOI 不同的作品当作 DOI 重复项。缺少 DOI 时先按 PMID 识别；PMID 也缺失时，才使用标题、作者和年份生成的 `LOCAL:...` 文献 ID 做本地查重。同一文献重复出现在文件中或被再次导入时，不会重复建档。
+默认导入会跳过与库中或同批次已有记录具有相同标准化 DOI 或相同 PMID 的重复项；相同 DOI 可跨 PMID 匹配，不会仅因标题、作者或年份相似而认定 DOI 重复。缺少 DOI 和 PMID 时，才使用标题、作者和年份生成的 `LOCAL:...` 文献 ID 做本地查重。因此默认情况下，同一文献重复出现在文件中或被再次导入时，不会重复建档。
 
-导入结果会报告新增数量和跳过的重复记录数量，并逐条列出重复项的源文件行号、匹配到的 PMID/DOI/本地标识及本地记录 ID。缺少标题的记录会跳过，并通过导入提示指出记录序号和源文件行号；这类记录不计入重复跳过数。无效 PMID 会单独提示；只要标题有效，该记录仍会导入，并按 DOI 或 `LOCAL:...` 标识。默认清单保存在 `~/.local/share/medgraph-agent/evidence.sqlite3`。如需使用其他数据库，可在 `pubmed` 后、操作名称前传入 `--store`，并在后续命令中继续使用同一路径：
+需要保留各来源的原始书目记录供人工审计时，可显式添加 `import-nbib --keep-duplicates`。该选项将重复项分别入库并保留各自的来源，必要时分配不同的本地文献 ID，不覆盖原记录；不加该选项时仍默认跳过重复项。Python API 对应参数为 `import_records(..., keep_duplicates=True)`，默认值为 `False`，不能与 `skip_existing=True` 同时启用。
+
+默认跳过模式的导入结果会报告新增数量和跳过的重复记录数量，并逐条列出重复项的源文件行号、匹配到的 PMID/DOI/本地标识及本地记录 ID；使用 `--keep-duplicates` 时则会报告保留的记录数，不生成跳过项明细。缺少标题的记录会跳过，并通过导入提示指出记录序号和源文件行号；这类记录不计入重复跳过数。无效 PMID 会单独提示；只要标题有效，该记录仍会导入，并按 DOI 或 `LOCAL:...` 标识。默认清单保存在 `~/.local/share/medgraph-agent/evidence.sqlite3`。如需使用其他数据库，可在 `pubmed` 后、操作名称前传入 `--store`，并在后续命令中继续使用同一路径：
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 import-nbib ~/Downloads/pubmed-results.nbib
@@ -251,33 +256,47 @@ PMID:23456789,完整示例题名,,完整
 
 全库没有缺失项时，终端显示“所有 N 条文献引用信息完整”；空库则显示“文献库为空”，导出的 CSV 仅包含表头，不会与“全部完整”混淆。
 
-`duplicate-audit` 仅按 DOI 或 PMID 识别重复记录，不根据标题、作者或年份推断重复。DOI URL（如 `https://doi.org/10.1234/Example.1`）会规范化为 DOI 本体，并统一大小写，因此与 `10.1234/example.1` 视为相同标识。PMID 会去除首尾空白，仅接受数字，并按规范化后的 PMID 完全相同匹配；DOI 与 PMID 属于不同标识类型，不会互相比较。记录有相同 DOI 或相同 PMID 时会按对应标识归组；同组记录中另一个已提供标识不一致时，会提示标识冲突，供人工核查。缺少有效 DOI 和 PMID 的记录不参与判重；标题仅供查看，缺失标题不影响有效标识匹配，相同标题也不会单独构成重复。终端报告每组的匹配依据和匹配值，并列出组内记录的文献 ID、题名、DOI 与 PMID；冲突提示仅供核对，不会自动修正标识或合并文献。
+`duplicate-audit` 只依据相同 DOI 或相同 PMID 识别重复记录，不根据标题、作者或年份相似度分组。DOI URL（如 `https://doi.org/10.1234/Example.1`）会规范化为 DOI 本体并统一大小写，因此与 `10.1234/example.1` 匹配。PMID 去除首尾空白后仅接受数字，但按标识字符串匹配，不转换为数值；例如 `00123456` 与 `123456` 不同。DOI 与 PMID 分别比较，缺少有效 DOI 和 PMID 的记录不参与判重，相同或相似标题本身不会构成重复；已有有效标识时，缺失标题不影响匹配。
 
-空库会提示“文献库为空”；清单有记录但没有重复组时会显示无重复提示。可将审计结果导出为 CSV。`duplicate-audit` 不接受 `--query`、`--year-from` 或 `--year-to` 筛选参数，审计始终覆盖全库；可先用 `list` 按关键词和年份查看所关注的记录，但该筛选不会限制后续审计范围。审计以只读方式打开文献库，不联网、不修改或删除记录；冲突提示也只供人工核对。读取旧库时不执行迁移，也不改变数据库结构。指定的文献库文件不存在时按空库处理，不创建数据库文件或其父目录。
+通过标识相连的记录只形成一个完整分组，不会重复出现在多个重叠组中。例如 A、B 共享 DOI，B、C 共享 PMID 时，A、B、C 属于同组。同组存在不同 DOI 或不同 PMID 时会报告标识冲突，需人工核对原始来源，不能仅凭相似标题确认合并。报告列出每组的匹配依据与匹配值，以及各记录的文献 ID、题名、DOI、PMID 和已保存的来源信息；未保存来源时明确显示“未记录来源”。
+
+可使用 `--query`、`--year-from`、`--year-to` 和 `--reading-status` 组合筛选审计范围。筛选先于分组执行：只有同时满足条件的记录才参与判重，不会为了补齐某个重复组而带入未命中记录。阅读状态可选“待读”“阅读中”“已读”，新导入记录默认“待读”。省略筛选条件时审计全库。
+
+例如，先将两次青光眼检索下载的 NBIB 文件保留重复项导入同一个库，再审计其中的待读文献并导出 CSV。请将两个输入文件名替换为实际下载的文件；如需独立审计本次导入，应使用尚不存在或为空的数据库：
 
 ```bash
-medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
-  --query "随机对照试验" --year-from 2020 --year-to 2024
-medgraph pubmed --store /tmp/my-evidence.sqlite3 duplicate-audit
-medgraph pubmed --store /tmp/my-evidence.sqlite3 duplicate-audit \
-  --export-csv /tmp/duplicate-audit.csv
+audit_db="${TMPDIR:-/tmp}/pubmed-source-audit.sqlite3"
+medgraph pubmed --store "$audit_db" import-nbib \
+  ~/Downloads/glaucoma-search-a.nbib --keep-duplicates
+medgraph pubmed --store "$audit_db" import-nbib \
+  ~/Downloads/glaucoma-search-b.nbib --keep-duplicates
+medgraph pubmed --store "$audit_db" duplicate-audit \
+  --query "glaucoma" --year-from 2020 --year-to 2026 \
+  --reading-status 待读 \
+  --export-csv "${TMPDIR:-/tmp}/duplicate-audit.csv"
 ```
 
-核对审计结果后，可将确认属于同一篇文献的记录合并到一条保留记录中。候选记录按上述 DOI/PMID 标识匹配；若有冲突提示，请先核查原始出处与组内标识，不要仅凭相同标题合并。以下 ID 仅为格式示例，执行时请替换成审计结果中的实际 ID，并在两个命令中使用同一个数据库路径：
+审计以只读方式打开本地文献库，不联网、不删除、合并、覆盖或修改记录，也不自动修正标识；导出只写入指定 CSV。读取旧库时不执行迁移，也不改变数据库结构。指定的库不存在时按空库处理，不创建数据库文件或父目录。空库会提示“文献库为空”；筛选范围内没有重复组时会显示无重复提示。可运行以下冒烟脚本检查重复文献审计：
 
 ```bash
-medgraph pubmed --store /tmp/my-evidence.sqlite3 duplicate-audit
-medgraph pubmed --store /tmp/my-evidence.sqlite3 duplicate-merge \
+python scripts/smoke_duplicate_references.py
+```
+
+核对审计结果后，可另行使用 `duplicate-merge`，将确认属于同一篇文献的记录合并到一条保留记录中；只读审计不会自动执行此操作。候选记录按上述 DOI/PMID 标识匹配；若有冲突提示，请先核查原始出处与组内标识，不要仅凭相同标题合并。以下 ID 仅为格式示例，执行时请替换成审计结果中的实际 ID，并在两个命令中使用同一个数据库路径：
+
+```bash
+medgraph pubmed --store "${TMPDIR:-/tmp}/pubmed-source-audit.sqlite3" duplicate-audit
+medgraph pubmed --store "${TMPDIR:-/tmp}/pubmed-source-audit.sqlite3" duplicate-merge \
   --keep PMID:12345678 --remove PMID:23456789
 ```
 
-合并命令会先显示待合并记录并要求确认；脚本等非交互场景可加 `--yes` 明确确认执行。可重复指定 `--remove`，将多条记录合并到同一条 `--keep` 记录。合并会补齐并整合所选记录已有的书目元数据，不会合并未指定的其他记录。可运行以下冒烟命令验证重复文献审计与合并流程：
+合并命令会先显示待合并记录并要求确认；脚本等非交互场景可加 `--yes` 明确确认执行。可重复指定 `--remove`，将多条记录合并到同一条 `--keep` 记录。合并会补齐并整合所选记录已有的书目元数据，移除被合并记录，不会合并未指定的其他记录。可运行以下冒烟命令验证重复文献审计与合并流程：
 
 ```bash
 python scripts/smoke_reference_duplicates.py
 ```
 
-`--year-from` 和 `--year-to` 分别设置发表年份下限与上限，边界均包含在内；只传一个参数时，另一侧不设限。只要指定任一年份边界，缺失或无法解析发表年份的记录就会被筛除。若需按发表年份排序，可用 `--sort-by-publication-year` 指定 `desc`（从新到旧）或 `asc`（从旧到新）；排序只在本地进行，缺失或无法解析的年份始终排在最后。排序不会改动书目展示字段或引文元数据，筛选、排序和查看本地清单无需调用外部服务。
+`list` 和 `duplicate-audit` 的 `--year-from`、`--year-to` 分别设置发表年份下限与上限，边界均包含在内；只传一个参数时，另一侧不设限。只要指定任一年份边界，缺失或无法解析发表年份的记录就会被筛除。`list` 若需按发表年份排序，可用 `--sort-by-publication-year` 指定 `desc`（从新到旧）或 `asc`（从旧到新）；排序只在本地进行，缺失或无法解析的年份始终排在最后。排序不会改动书目展示字段或引文元数据，筛选、排序和查看本地清单无需调用外部服务。
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list --year-from 2020 --year-to 2024 --sort-by-publication-year desc

@@ -262,6 +262,11 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_actions = pubmed_p.add_subparsers(dest="pubmed_action", required=True)
     pubmed_import = pubmed_actions.add_parser("import-nbib", help="预览并导入 NBIB 文件中的文献")
     pubmed_import.add_argument("input", type=Path, help="PubMed 导出的 .nbib 文件")
+    pubmed_import.add_argument(
+        "--keep-duplicates",
+        action="store_true",
+        help="保留重复书目记录供人工审计，默认仍跳过",
+    )
     pubmed_list = pubmed_actions.add_parser("list", help="查看或筛选本地书目证据清单")
     pubmed_list.add_argument("--query", metavar="关键词", help="按题名、作者、年份、标识、期刊或摘要筛选")
     pubmed_list.add_argument("--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）")
@@ -391,7 +396,22 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_duplicate_audit = pubmed_actions.add_parser(
         "duplicate-audit",
         help="审计本地文献库中的重复记录",
-        description="仅按 DOI 或 PMID 标识检查本地书目记录，并显示来源与标识冲突；此操作只读。",
+        description="仅按 DOI 或 PMID 标识检查筛选范围内的书目记录，不按标题判重；显示来源与标识冲突，此操作只读且不合并或删除。",
+    )
+    pubmed_duplicate_audit.add_argument(
+        "--query", metavar="关键词", help="按题名、作者、年份、标识、期刊或摘要筛选"
+    )
+    pubmed_duplicate_audit.add_argument(
+        "--year-from", type=_publication_year, metavar="年份", help="发表年份下限（含该年）"
+    )
+    pubmed_duplicate_audit.add_argument(
+        "--year-to", type=_publication_year, metavar="年份", help="发表年份上限（含该年）"
+    )
+    pubmed_duplicate_audit.add_argument(
+        "--reading-status",
+        choices=("待读", "阅读中", "已读"),
+        metavar="状态",
+        help="按阅读状态筛选",
     )
     pubmed_duplicate_audit.add_argument(
         "--export-csv",
@@ -904,10 +924,17 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 summary = library.import_records(
                     publications,
-                    skip_existing=True,
+                    skip_existing=not args.keep_duplicates,
                     source_name=args.input.name,
+                    keep_duplicates=args.keep_duplicates,
                 )
-                print(f"导入完成：新增 {summary.inserted} 条，跳过 {summary.skipped} 条重复记录。")
+                if args.keep_duplicates:
+                    print(
+                        f"导入完成：新增 {summary.inserted} 条，"
+                        "已保留重复书目记录供人工审计；未自动合并记录。"
+                    )
+                else:
+                    print(f"导入完成：新增 {summary.inserted} 条，跳过 {summary.skipped} 条重复记录。")
                 print(
                     f"兼容统计：补充 {summary.updated} 条，"
                     f"未变更 {summary.unchanged + summary.skipped} 条。"
@@ -1170,17 +1197,33 @@ def main(argv: list[str] | None = None) -> int:
             elif args.pubmed_action == "duplicate-audit":
                 from medgraph_agent.pubmed_nbib import render_duplicate_audit_csv
 
-                summary = library.audit_duplicates()
+                if args.query is not None and not args.query.strip():
+                    raise ValueError("筛选关键词不能为空")
+                has_filters = any(
+                    value is not None
+                    for value in (args.query, args.year_from, args.year_to, args.reading_status)
+                )
+                summary = library.audit_duplicates(
+                    query=args.query,
+                    year_from=args.year_from,
+                    year_to=args.year_to,
+                    reading_status=args.reading_status,
+                )
                 if not summary.total_records:
-                    print("本地文献库为空，暂无可审计记录。")
+                    if has_filters:
+                        print("没有符合条件的本地文献，暂无可审计记录。")
+                    else:
+                        print("本地文献库为空，暂无可审计记录。")
                 elif not summary.groups:
-                    print(f"本地文献库包含 {summary.total_records} 条文献，未发现重复记录。")
+                    scope_label = "筛选范围内" if has_filters else "本地文献库"
+                    print(f"{scope_label}包含 {summary.total_records} 条文献，未发现重复记录。")
                 else:
                     grouped_record_count = sum(
                         len(group.publications) for group in summary.groups
                     )
+                    scope_label = "筛选范围内的" if has_filters else ""
                     print(
-                        f"重复审计结果：发现 {len(summary.groups)} 组重复项，"
+                        f"{scope_label}重复审计结果：发现 {len(summary.groups)} 组重复项，"
                         f"重复组中包含 {grouped_record_count} 条文献记录。"
                     )
                     for group_number, group in enumerate(summary.groups, start=1):

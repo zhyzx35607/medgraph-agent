@@ -23,7 +23,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **可解释推理**：从表型抽取到知识图谱评分、信息增益追问、证据检索和 EMR 质控，每一步都保留来源与结构化结果。
 - **循证摘要导出**支持按年份和研究类型筛选内置离线指南检索结果，并整理为带 `evidence_id`、`guideline_id`、来源、年份、研究类型、证据级别和 `grade` 的 Markdown 摘要；未命中或缺少来源时会明确标记状态，不补写引用或结论。
 - **循证 RIS 导出**：可按年份和研究类型筛选内置证据卡，并将人工选定的证据 ID 导出为 RIS，保留卡片中提供的书目信息，不补造缺失字段。
-- **PubMed 文献管理与书目导出**：导入本地 NBIB 文件，在 SQLite 清单中筛选、查看和比较文献；可将筛选结果导出为 Markdown 参考文献列表或 BibTeX，或按文献 ID 选定记录导出为 RIS。导出仅包含本地已保存的书目信息，缺失字段不会补造。
+- **PubMed 文献管理与书目导出**：导入本地 NBIB 文件，在 SQLite 清单中筛选、查看和比较文献；可将筛选结果导出为 Markdown 参考文献列表、BibTeX 或 RIS，也可按文献 ID 选定记录导出为 RIS 并导入 Zotero。导出仅包含本地已保存的书目信息，缺失字段不会补造。
 - **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **PubMed 重复文献审计**：按 DOI 优先、规范化标题兜底，检查本地清单中的重复记录；终端显示匹配依据和文献标识，也可导出 CSV。审计只读取清单，不会修改或删除记录。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
@@ -363,32 +363,56 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
 
 #### 导出 RIS 并导入 Zotero
 
-在 PubMed 选定文献后，先确认当前选择或搜索结果范围仅包含要导出的文献，再点击 **Send to** → **Citation Manager** → **Create file**，并将下载的 NBIB 文件保存为 `~/Downloads/pubmed-results.nbib`。先按前文安装项目并激活虚拟环境；在该环境中确认 `medgraph` 命令可用后，运行以下命令。请为 `--store` 使用一个尚不存在或为空的 SQLite 文件路径；示例会导入 NBIB 并将该库中的文献导出到 RIS。若复用已有数据库，导出会包含其中已有的记录（除非添加筛选条件）。
+以下流程处理本地 PubMed 文献，与前文内置离线指南证据卡的 `evidence-ris` 命令不同。在 PubMed 选定文献后，先确认当前选择或搜索结果范围仅包含需要的文献，再点击 **Send to** → **Citation Manager** → **Create file**，并将下载的 NBIB 文件保存为 `~/Downloads/pubmed-results.nbib`。
+
+先按前文安装项目并激活虚拟环境，确认 `medgraph` 命令可用，再导入 NBIB 并查看本地清单。以下命令始终使用同一个 `--store`；如只想处理这次下载的文献，请使用一个尚不存在或为空的 SQLite 文件路径。若另存到其他位置，请相应调整输入、数据库和输出路径。
 
 ```bash
 medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" import-nbib "$HOME/Downloads/pubmed-results.nbib"
-medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" list \
-  --export-ris "$HOME/Downloads/pubmed-results.ris"
+medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" list
 ```
 
-在 Zotero 桌面应用中选择 **File** → **Import…** → **A file**，然后选取 `~/Downloads/pubmed-results.ris`。此流程导入书目元数据，不会下载或附加全文 PDF。若只需导出其中一部分，可在 `list` 命令中添加 `--query`、`--year-from` 或 `--year-to`；导出结果与这些筛选条件一致。运行前请确认 NBIB 文件已按示例路径保存；若另存到别处，请在两条命令中相应调整路径。
-
-`list` 可直接将当前关键词和年份筛选结果导出为 RIS；导出与清单使用相同的筛选条件。若要从 `compare` 结果导出所选文献，则使用独立的 `export-ris` 命令，并重复指定 `--select`。文献 ID 常见格式为 `PMID:...`、`DOI:...`；无 PMID 或 DOI 时使用 `LOCAL:...`。`export-ris` 不直接执行查询或年份筛选，按 `--select` 的首次出现顺序导出，并忽略重复 ID。以下示例沿用前面的自定义数据库路径；`PMID:12345678` 和 `PMID:23456789` 是格式示例，执行前请替换为 `list` 或 `compare` 输出中的实际 ID：
+`list` 每行开头显示的是稳定的本地文献 ID，常见格式为 `PMID:...`、`DOI:...`；无 PMID 或 DOI 时使用 `LOCAL:...`。选择文献时应复制这个 ID，而不是自行填写结果顺序号。可先用 `detail` 核对书目信息，再重复指定 `--select`，将多篇文献写入同一个 RIS 文件。下面的 `PMID:12345678` 和 `PMID:23456789` 仅是格式示例，运行前必须替换成刚才 `list` 或 `compare` 输出中的实际 ID：
 
 ```bash
-medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
-  --query "随机对照试验" --year-from 2020 --year-to 2024 \
-  --export-ris /tmp/filtered.ris
-
-medgraph pubmed --store /tmp/my-evidence.sqlite3 detail PMID:12345678
-medgraph pubmed --store /tmp/my-evidence.sqlite3 note PMID:12345678 --text "待核对研究设计与结局数据"
-medgraph pubmed --store /tmp/my-evidence.sqlite3 export-ris \
+medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" detail PMID:12345678
+medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" export-ris \
   --select PMID:12345678 \
   --select PMID:23456789 \
-  --output /tmp/pubmed-selected.ris
+  --output "$HOME/Downloads/pubmed-selected.ris"
 ```
 
-筛选结果为空时，`list --export-ris` 仍会创建空 RIS 文件并提示没有匹配记录；而 `export-ris` 的 `--output` 是必需参数，父目录不存在时会自动创建，传入本地不存在的 ID 会报错且不会生成文件。RIS 仅写入本地已有的文献 ID、PMID、作者、题名、期刊、年份、DOI 和摘要；缺失或占位字段会省略，不会联网补全或造值。
+`export-ris` 必须同时提供至少一个 `--select` 和输出路径 `--output`，不直接接受关键词或年份筛选。按 `--select` 的首次出现顺序处理，重复指定同一 ID 不会重复导出；不存在的 ID 会给出中文错误，不会写入输出文件。
+
+如果需要导出整个本地库或当前筛选结果，可直接使用 `list --export-ris`。`--query`、`--year-from` 和 `--year-to` 可组合使用，RIS 与同次命令显示的清单采用相同筛选条件；年份上下限均包含当年。以下两条命令是不同的导出方式，按需选择其一：
+
+```bash
+medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" list \
+  --export-ris "$HOME/Downloads/pubmed-results.ris"
+
+medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" list \
+  --query "随机对照试验" --year-from 2020 --year-to 2024 \
+  --export-ris "$HOME/Downloads/pubmed-filtered.ris"
+```
+
+不带筛选条件的 `list --export-ris` 会处理该数据库中的全部文献，包括以往导入的记录。两种 RIS 导出都会报告实际写入的条数和输出路径；条数以导出阶段去重后的 RIS 条目为准，不应直接按原 NBIB 的记录数、清单行数或 `--select` 出现次数推算。除重复选择同一本地 ID 外，RIS 导出仅按 DOI 或 PMID 识别重复项，不按题名去重；题名相同但 DOI/PMID 不同的文献仍会保留。导出始终保持输入首次出现的顺序：选定导出依 `--select` 顺序，筛选导出依清单顺序。同标识重复项仅保留首次记录的已有字段，不从后续重复记录合并或补齐字段。此处的导出去重不会修改或删除数据库记录，与前文 NBIB 导入时的合并规则及重复文献审计不是同一操作。
+
+筛选结果为空或数据库没有文献时，`list --export-ris` 会给出中文空结果提示，创建空 RIS 文件并报告导出 0 条；这不代表生成了占位文献。输出父目录不存在时会自动创建。RIS 仅写入本地已有的文献 ID、PMID、作者、题名、期刊、年份、DOI 和摘要；缺失或占位字段会省略，不会联网补全或造值。本地记录未保存可靠的文献类型，因此统一使用通用 RIS 类型 `TY  - GEN`，不推测文章、报告等类型。来源链接优先由可用 PMID 生成 PubMed 链接，没有可用 PMID 时才由 DOI 生成 DOI 链接；两者均缺失时不写入来源链接。
+
+在 Zotero 桌面应用中选择 **文件** → **导入…** → **文件**（英文界面为 **File** → **Import…** → **A file**），选取实际生成的 `.ris` 文件，例如 `~/Downloads/pubmed-selected.ris`，再按向导完成导入。此流程仅导入书目元数据，不会下载或附加全文 PDF；空结果文件没有可供导入的文献。
+
+开发环境可运行离线合成冒烟脚本，使用临时 NBIB 数据与本地数据库检查真实 CLI 的导入、选择、筛选及 RIS 导出流程，不需要联网检索 PubMed 或启动 Zotero：
+
+```bash
+python3 -m pip install -e ".[dev]"
+python3 scripts/smoke_literature_ris_export.py
+```
+
+还可运行已有的参考文献 RIS 回归脚本，使用已安装的 `medgraph` 命令重放中文 NBIB 导入、关键词与年份筛选、RIS 解析及只读检查。该脚本依赖开发额外项中的独立 RIS 解析器 `rispy`：
+
+```bash
+python3 scripts/smoke_reference_ris_export.py
+```
 
 `detail` 会逐项显示完整书目信息和多行摘要，保留结构化段落及段落间空行，并提供可用于核对原始出处的 PMID / DOI 链接。若记录缺少摘要、PMID 或 DOI，会如实标为未提供，不联网补全；请根据本地记录中的稳定文献 ID 查询详情。旧版证据库会自动补充摘要字段；若旧记录尚未保存摘要，可重新导入原 NBIB 文件补齐，已有摘要和人工备注不会被覆盖。阅读清单和详情不会修改文献内容、去重结果或人工备注。
 

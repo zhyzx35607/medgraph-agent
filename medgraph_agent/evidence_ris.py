@@ -3,8 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from urllib.parse import quote
 
 from medgraph_agent.evidence_brief import EvidenceBriefItem, build_evidence_brief
+from medgraph_agent.pubmed_nbib import (
+    Publication,
+    _normalized_doi,
+    _normalized_pmid,
+    _publication_identifiers,
+)
 
 _MISSING_VALUES = {"", "none", "null", "unknown", "n/a", "na", "未提供", "未知"}
 
@@ -57,10 +64,40 @@ def _render_item(item: EvidenceBriefItem) -> str:
     return "\n".join(lines)
 
 
-def render_publications_ris(publications: Iterable[object]) -> str:
-    """Render locally imported publication records with the same RIS conventions."""
-    rendered = []
+def unique_publications_for_ris(publications: Iterable[Publication]) -> list[Publication]:
+    """Keep the first selected record per local ID, normalized PMID, or DOI.
+
+    Titles never establish identity, and duplicate metadata is not merged into
+    the first record.
+    """
+    selected: list[Publication] = []
+    seen: set[tuple[str, str]] = set()
     for publication in publications:
+        identifiers = _publication_identifiers(publication)
+        record_id = publication.record_id.strip()
+        if record_id:
+            identifiers.append(("ID", record_id))
+        duplicate = any(identifier in seen for identifier in identifiers)
+        seen.update(identifiers)
+        if not duplicate:
+            selected.append(publication)
+    return selected
+
+
+def _publication_url(publication: Publication) -> str:
+    pmid = _normalized_pmid(publication.pmid)
+    if pmid:
+        return f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+    doi = _normalized_doi(publication.doi)
+    if doi:
+        return f"https://doi.org/{quote(doi, safe='/')}"
+    return ""
+
+
+def render_publications_ris(publications: Iterable[Publication]) -> str:
+    """Render unique local publications without inferring missing metadata or type."""
+    rendered = []
+    for publication in unique_publications_for_ris(publications):
         fields = [("ID", publication.record_id), ("AN", publication.pmid)]
         fields.extend(("AU", author) for author in publication.authors)
         fields.extend(
@@ -70,9 +107,10 @@ def render_publications_ris(publications: Iterable[object]) -> str:
                 ("PY", publication.year),
                 ("DO", publication.doi),
                 ("AB", publication.abstract),
+                ("UR", _publication_url(publication)),
             ]
         )
-        lines = ["TY  - JOUR"]
+        lines = ["TY  - GEN"]
         lines.extend(f"{tag}  - {text}" for tag, value in fields if (text := _ris_text(value)))
         lines.append("ER  -")
         rendered.append("\n".join(lines))

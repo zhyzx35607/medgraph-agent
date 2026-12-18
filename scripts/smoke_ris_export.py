@@ -79,7 +79,7 @@ def _parse_ris(text: str) -> list[dict[str, list[str]]]:
         if tag == "ER":
             _require(record is not None, f"RIS 第 {line_number} 行有多余 ER")
             _require(not value.strip(), f"RIS 第 {line_number} 行 ER 带值")
-            _require(record.get("TY") == ["JOUR"], "RIS 记录类型不是 JOUR")
+            _require(record.get("TY") == ["GEN"], "RIS 记录类型不是 GEN")
             records.append(record)
             record = None
             continue

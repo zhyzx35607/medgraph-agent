@@ -139,15 +139,17 @@ class DuplicateAuditPublication:
     pmid: str | None
     doi: str | None
     year: int | None
+    sources: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class DuplicateAuditGroup:
-    """Records sharing one DOI or a normalized title without a DOI."""
+    """Records connected by one or more shared DOI or PMID identifiers."""
 
     match_type: str
     identifier: str
     publications: tuple[DuplicateAuditPublication, ...]
+    conflicts: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -209,18 +211,22 @@ def render_duplicate_audit_csv(groups: Iterable[DuplicateAuditGroup]) -> str:
     """Render duplicate groups as UTF-8 CSV, with one row for each publication."""
     output = StringIO(newline="")
     csv_writer = writer(output, lineterminator="\n")
-    csv_writer.writerow(("匹配依据", "匹配值", "文献 ID", "题名", "PMID", "DOI", "年份"))
+    csv_writer.writerow(
+        ("匹配依据", "匹配值", "标识冲突", "文献 ID", "题名", "PMID", "DOI", "年份", "来源")
+    )
     for group in groups:
         for publication in group.publications:
             csv_writer.writerow(
                 (
                     group.match_type,
                     group.identifier,
+                    "；".join(group.conflicts),
                     publication.record_id,
                     publication.title,
                     publication.pmid or "",
                     publication.doi or "",
                     publication.year if publication.year is not None else "",
+                    "；".join(publication.sources) or "未记录来源",
                 )
             )
     return output.getvalue()
@@ -1048,12 +1054,9 @@ class EvidenceLibrary:
             return [self._from_row(connection, row) for row in rows]
 
     def audit_duplicates(self) -> DuplicateAuditSummary:
-        """Find duplicate DOI records, then title duplicates among records without a DOI."""
+        """Find records linked by matching DOI or PMID identifiers without modifying the library."""
         if not self.path.exists():
             return DuplicateAuditSummary(0, ())
-
-        doi_groups: dict[str, list[DuplicateAuditPublication]] = {}
-        title_groups: dict[str, list[DuplicateAuditPublication]] = {}
 
         with self._connect() as connection:
             columns = {
@@ -1066,35 +1069,108 @@ class EvidenceLibrary:
                 f"SELECT record_id, title, pmid, doi, {doi_column}, year "
                 "FROM publications ORDER BY record_id"
             ).fetchall()
-
-        for row in rows:
-            audit_publication = DuplicateAuditPublication(
-                record_id=row["record_id"],
-                title=row["title"],
-                pmid=row["pmid"],
-                doi=_display_doi(row),
-                year=row["year"],
+            table_exists = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'publication_sources'"
+            ).fetchone()
+            source_rows = (
+                connection.execute(
+                    """
+                    SELECT canonical_record_id, source_name, source_line, record_id
+                    FROM publication_sources ORDER BY source_id
+                    """
+                ).fetchall()
+                if table_exists
+                else ()
             )
-            doi = _row_doi(row)
-            if doi:
-                doi_groups.setdefault(doi, []).append(audit_publication)
+
+        sources_by_record: dict[str, list[str]] = {}
+        for source_row in source_rows:
+            source_name = source_row["source_name"]
+            details = []
+            if source_row["source_line"]:
+                details.append(f"第 {source_row['source_line']} 行")
+            if source_row["record_id"]:
+                details.append(f"源记录 ID：{source_row['record_id']}")
+            source = source_name
+            if details:
+                source = f"{source}（{'；'.join(details)}）" if source else "；".join(details)
+            if source:
+                sources_by_record.setdefault(source_row["canonical_record_id"], []).append(source)
+
+        parents = list(range(len(rows)))
+
+        def find(index: int) -> int:
+            while parents[index] != index:
+                parents[index] = parents[parents[index]]
+                index = parents[index]
+            return index
+
+        def union(left: int, right: int) -> None:
+            left_root = find(left)
+            right_root = find(right)
+            if left_root != right_root:
+                parents[right_root] = left_root
+
+        identifier_rows: dict[tuple[str, str], list[int]] = {}
+        identifiers_by_index: list[tuple[tuple[str, str], ...]] = []
+        for index, row in enumerate(rows):
+            identifiers = tuple(_row_identifiers(row))
+            identifiers_by_index.append(identifiers)
+            for identifier in identifiers:
+                identifier_rows.setdefault(identifier, []).append(index)
+
+        for matching_rows in identifier_rows.values():
+            for index in matching_rows[1:]:
+                union(matching_rows[0], index)
+
+        components: dict[int, list[int]] = {}
+        for index in range(len(rows)):
+            components.setdefault(find(index), []).append(index)
+
+        groups: list[DuplicateAuditGroup] = []
+        for indices in components.values():
+            duplicated_identifiers = [
+                (kind, value)
+                for (kind, value), matching_rows in identifier_rows.items()
+                if len(matching_rows) > 1 and matching_rows[0] in indices
+            ]
+            if not duplicated_identifiers:
                 continue
-
-            title = _normalized_title(row["title"])
-            if title:
-                title_groups.setdefault(title, []).append(audit_publication)
-
-        groups = [
-            DuplicateAuditGroup("DOI", identifier, tuple(publications))
-            for identifier, publications in doi_groups.items()
-            if len(publications) > 1
-        ]
-        groups.extend(
-            DuplicateAuditGroup("标题", identifier, tuple(publications))
-            for identifier, publications in title_groups.items()
-            if len(publications) > 1
-        )
-        groups.sort(key=lambda group: (0 if group.match_type == "DOI" else 1, group.identifier))
+            duplicated_identifiers.sort(key=lambda item: (0 if item[0] == "DOI" else 1, item[1]))
+            match_types = tuple(dict.fromkeys(kind for kind, _ in duplicated_identifiers))
+            match_type = "、".join(match_types)
+            identifier = (
+                duplicated_identifiers[0][1]
+                if len(duplicated_identifiers) == 1
+                else "；".join(f"{kind}：{value}" for kind, value in duplicated_identifiers)
+            )
+            identifiers = {
+                identifier
+                for index in indices
+                for identifier in identifiers_by_index[index]
+            }
+            normalized_dois = sorted(value for kind, value in identifiers if kind == "DOI")
+            normalized_pmids = sorted(value for kind, value in identifiers if kind == "PMID")
+            conflicts = []
+            if len(normalized_dois) > 1:
+                conflicts.append(f"DOI 不一致：{'、'.join(normalized_dois)}")
+            if len(normalized_pmids) > 1:
+                conflicts.append(f"PMID 不一致：{'、'.join(normalized_pmids)}")
+            publications = tuple(
+                DuplicateAuditPublication(
+                    record_id=rows[index]["record_id"],
+                    title=rows[index]["title"],
+                    pmid=rows[index]["pmid"],
+                    doi=_display_doi(rows[index]),
+                    year=rows[index]["year"],
+                    sources=tuple(sources_by_record.get(rows[index]["record_id"], ())),
+                )
+                for index in indices
+            )
+            groups.append(
+                DuplicateAuditGroup(match_type, identifier, publications, tuple(conflicts))
+            )
+        groups.sort(key=lambda group: (group.match_type, group.identifier))
         return DuplicateAuditSummary(len(rows), tuple(groups))
 
     def merge_duplicates(

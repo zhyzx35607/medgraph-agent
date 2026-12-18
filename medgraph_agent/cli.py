@@ -391,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_duplicate_audit = pubmed_actions.add_parser(
         "duplicate-audit",
         help="审计本地文献库中的重复记录",
-        description="按 DOI 和规范化标题检查本地书目记录；此操作只读。",
+        description="仅按 DOI 或 PMID 标识检查本地书目记录，并显示来源与标识冲突；此操作只读。",
     )
     pubmed_duplicate_audit.add_argument(
         "--export-csv",
@@ -1184,17 +1184,21 @@ def main(argv: list[str] | None = None) -> int:
                         f"重复组中包含 {grouped_record_count} 条文献记录。"
                     )
                     for group_number, group in enumerate(summary.groups, start=1):
-                        match_label = "规范化标题" if group.match_type == "标题" else group.match_type
                         print(
-                            f"第 {group_number} 组 | 匹配依据：{match_label}"
+                            f"第 {group_number} 组 | 匹配依据：{group.match_type}"
                             f" | 匹配值：{group.identifier}"
                         )
+                        for conflict in group.conflicts:
+                            print(f"  标识冲突：{conflict}（请人工核对；未修改记录）")
                         for publication in group.publications:
                             print(
                                 f"  {publication.record_id} | {publication.title}"
                                 f" | DOI：{publication.doi or '未提供'}"
                                 f" | PMID：{publication.pmid or '未提供'}"
                             )
+                            sources = publication.sources or ("未记录来源",)
+                            for source in sources:
+                                print(f"    来源：{source}")
                 if args.export_csv:
                     database_path = library.path.resolve()
                     for protected_path in (

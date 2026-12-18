@@ -821,8 +821,22 @@ class EvidenceLibrary:
             existing_by_record_id: dict[str, sqlite3.Row] = {}
             batch_by_identifier: dict[tuple[str, str], sqlite3.Row] = {}
             batch_by_record_id: dict[str, sqlite3.Row] = {}
-            if skip_existing:
-                for row in connection.execute("SELECT * FROM publications").fetchall():
+            records_by_normalized_title: dict[str, sqlite3.Row] = {}
+
+            def remember_title_record(row: sqlite3.Row) -> None:
+                normalized_title = _normalized_title(row["title"])
+                if not normalized_title:
+                    return
+                current = records_by_normalized_title.get(normalized_title)
+                if _row_identifiers(row):
+                    if current is not None and current["record_id"] == row["record_id"]:
+                        del records_by_normalized_title[normalized_title]
+                elif current is None or current["record_id"] == row["record_id"]:
+                    records_by_normalized_title[normalized_title] = row
+
+            for row in connection.execute("SELECT * FROM publications").fetchall():
+                remember_title_record(row)
+                if skip_existing:
                     for identity in _row_identifiers(row):
                         existing_by_identifier.setdefault(identity, row)
                     if row["record_id"].startswith("LOCAL:"):
@@ -831,6 +845,7 @@ class EvidenceLibrary:
             for publication in publications:
                 normalized_doi = _normalized_doi(publication.doi)
                 identities = _publication_identifiers(publication)
+                normalized_title = _normalized_title(publication.title)
                 duplicate_row = None
                 duplicate_identifier = None
                 if skip_existing:
@@ -847,6 +862,10 @@ class EvidenceLibrary:
                             duplicate_row = batch_by_record_id.get(publication.record_id)
                         if duplicate_row is not None:
                             duplicate_identifier = publication.record_id
+                    if duplicate_row is None and not identities and normalized_title:
+                        duplicate_row = records_by_normalized_title.get(normalized_title)
+                        if duplicate_row is not None:
+                            duplicate_identifier = publication.record_id
 
                 if duplicate_row is not None:
                     skipped += 1
@@ -860,6 +879,7 @@ class EvidenceLibrary:
                     self._save_source(
                         connection, publication, normalized_source_name, duplicate_row["record_id"]
                     )
+                    remember_title_record(duplicate_row)
                     imported.append(self._from_row(connection, duplicate_row))
                     for identity in identities:
                         batch_by_identifier.setdefault(identity, duplicate_row)
@@ -884,6 +904,10 @@ class EvidenceLibrary:
                         normalized_doi,
                     ),
                 ).fetchall()
+                if not matches and not identities and normalized_title:
+                    title_match = records_by_normalized_title.get(normalized_title)
+                    if title_match is not None and not _row_identifiers(title_match):
+                        matches = [title_match]
                 if not matches:
                     record_id = publication.record_id or _record_id(
                         publication.pmid,
@@ -1032,6 +1056,7 @@ class EvidenceLibrary:
                         else:
                             unchanged += 1
                 self._save_source(connection, publication, normalized_source_name, row["record_id"])
+                remember_title_record(row)
                 imported.append(self._from_row(connection, row))
                 if skip_existing:
                     for identity in identities:

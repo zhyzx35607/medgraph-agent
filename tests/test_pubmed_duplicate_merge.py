@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from medgraph_agent.pubmed_nbib import EvidenceLibrary
+from medgraph_agent.pubmed_nbib import EvidenceLibrary, Publication
 
 
 def _seed_records(
@@ -71,6 +71,140 @@ def test_merge_duplicates_fills_missing_metadata_and_preserves_notes_and_reading
     assert merged.reading_status == "已读"
     with pytest.raises(ValueError, match="找不到文献 ID：LOCAL:102"):
         library.get_record("LOCAL:102")
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (
+            Publication(title="Original title", pmid="12345", record_id="LOCAL:first"),
+            Publication(title="Changed title", pmid="12345", record_id="LOCAL:second"),
+        ),
+        (
+            Publication(
+                title="Original title",
+                doi="https://doi.org/10.1234/Example.1",
+                record_id="LOCAL:first",
+            ),
+            Publication(
+                title="Changed title",
+                doi="10.1234/example.1",
+                record_id="LOCAL:second",
+            ),
+        ),
+    ],
+    ids=["same-pmid", "normalized-doi"],
+)
+def test_import_records_matches_stable_identifiers_before_titles(
+    tmp_path: Path, first: Publication, second: Publication
+):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+
+    library.import_records([first])
+    library.import_records([second])
+
+    records = library.list_records()
+    assert len(records) == 1
+    assert records[0].record_id == "LOCAL:first"
+    assert records[0].title == "Original title"
+
+
+def test_import_records_matches_normalized_titles_without_stable_identifiers_and_keeps_sources(
+    tmp_path: Path,
+):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    first = Publication(
+        title="Ａ  STUDY—OF: COVID-19",
+        authors=["First Author"],
+        year=2020,
+        journal="First Journal",
+        abstract="First abstract",
+        source_line=3,
+        record_id="LOCAL:first",
+    )
+    second = Publication(
+        title="a study of covid 19",
+        authors=["Second Author"],
+        year=2021,
+        journal="Second Journal",
+        abstract="Second abstract",
+        source_line=12,
+        record_id="LOCAL:second",
+    )
+
+    library.import_records([first], source_name="first-export.nbib")
+    library.import_records([second], source_name="second-export.nbib")
+
+    records = library.list_records()
+    assert len(records) == 1
+    assert records[0].record_id == "LOCAL:first"
+    assert [
+        (
+            source.source_name,
+            source.source_line,
+            source.record_id,
+            source.title,
+            source.authors,
+            source.year,
+            source.journal,
+            source.abstract,
+            source.pmid,
+            source.doi,
+        )
+        for source in records[0].sources
+    ] == [
+        (
+            "first-export.nbib",
+            3,
+            "LOCAL:first",
+            "Ａ  STUDY—OF: COVID-19",
+            ["First Author"],
+            2020,
+            "First Journal",
+            "First abstract",
+            None,
+            None,
+        ),
+        (
+            "second-export.nbib",
+            12,
+            "LOCAL:second",
+            "a study of covid 19",
+            ["Second Author"],
+            2021,
+            "Second Journal",
+            "Second abstract",
+            None,
+            None,
+        ),
+    ]
+
+
+def test_import_records_does_not_merge_identical_titles_with_distinct_stable_identifiers(
+    tmp_path: Path,
+):
+    library = EvidenceLibrary(tmp_path / "evidence.sqlite3")
+    first = Publication(
+        title="Same study title",
+        pmid="101",
+        doi="10.1234/first",
+        record_id="PMID:101",
+    )
+    second = Publication(
+        title="Same study title",
+        pmid="202",
+        doi="10.1234/second",
+        record_id="PMID:202",
+    )
+
+    library.import_records([first, second])
+
+    records = library.list_records()
+    assert len(records) == 2
+    assert {(record.pmid, record.doi) for record in records} == {
+        ("101", "10.1234/first"),
+        ("202", "10.1234/second"),
+    }
 
 
 @pytest.mark.parametrize(

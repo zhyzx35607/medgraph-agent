@@ -23,7 +23,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **可解释推理**：从表型抽取到知识图谱评分、信息增益追问、证据检索和 EMR 质控，每一步都保留来源与结构化结果。
 - **循证摘要导出**支持按年份和研究类型筛选内置离线指南检索结果，并整理为带 `evidence_id`、`guideline_id`、来源、年份、研究类型、证据级别和 `grade` 的 Markdown 摘要；未命中或缺少来源时会明确标记状态，不补写引用或结论。
 - **循证 RIS 导出**：可按年份和研究类型筛选内置证据卡，并将人工选定的证据 ID 导出为 RIS，保留卡片中提供的书目信息，不补造缺失字段。
-- **PubMed 文献管理与书目导出**：导入本地 NBIB 文件，在 SQLite 清单中筛选、查看和比较文献；可将筛选结果导出为 Markdown 参考文献列表、BibTeX 或 RIS，也可按文献 ID 选定记录导出为 RIS 并导入 Zotero。导出仅包含本地已保存的书目信息，缺失字段不会补造。
+- **PubMed 文献管理与书目导出**：可将多份本地 NBIB 文件连续导入同一 SQLite 清单，查看归并后的文献列表并按记录核对各导入来源；也可筛选、比较文献，并将筛选结果导出为 Markdown 参考文献列表、BibTeX 或 RIS，或按文献 ID 选定记录导出为 RIS 并导入 Zotero。导出仅包含本地已保存的书目信息，缺失字段不会补造。
 - **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **PubMed 重复文献审计**：按 DOI 优先、规范化标题兜底，检查本地清单中的重复记录；终端显示匹配依据和文献标识，也可导出 CSV。审计只读取清单，不会修改或删除记录。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
@@ -44,10 +44,11 @@ medgraph serve
 
 服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
 
-文献整理功能也通过同一安装提供的 `medgraph` 命令运行。导入 PubMed 下载的 NBIB 文件并检查本地清单：
+文献整理功能也通过同一安装提供的 `medgraph` 命令运行。每次命令导入一个 PubMed NBIB 文件；有多个检索结果时，可连续导入并查看同一默认数据库中的文献清单：
 
 ```bash
-medgraph pubmed import-nbib ~/Downloads/pubmed-results.nbib
+medgraph pubmed import-nbib ~/Downloads/pubmed-results-a.nbib
+medgraph pubmed import-nbib ~/Downloads/pubmed-results-b.nbib
 medgraph pubmed list
 ```
 
@@ -188,7 +189,7 @@ python scripts/smoke_selected_evidence_ris.py
 
 ### PubMed NBIB 导入与本地证据清单
 
-在 PubMed 完成检索后，勾选需要的记录，点击 **Send to**，选择 **Citation Manager**，确认导出所选记录或检索结果，再点击 **Create file**。浏览器下载的 `.nbib` 文件可直接导入；PubMed 也支持从单篇文献的 **Cite** 窗口下载 NBIB。Medgraph 只整理本地文件中的书目信息，不会联网检索或生成诊断、治疗建议。
+在 PubMed 完成检索后，勾选需要的记录，点击 **Send to**，选择 **Citation Manager**，确认导出所选记录或检索结果，再点击 **Create file**。浏览器下载的 `.nbib` 文件可直接导入；PubMed 也支持从单篇文献的 **Cite** 窗口下载 NBIB。每次 `import-nbib` 命令接收一个文件；要汇总多次检索或多个来源，可将文件依次导入同一个本地数据库。Medgraph 只整理本地文件中的书目信息，不会联网检索或生成诊断、治疗建议。
 
 有可导入记录时，命令会先显示书目预览，再立即写入清单，不会等待交互确认：
 
@@ -196,7 +197,7 @@ python scripts/smoke_selected_evidence_ris.py
 medgraph pubmed import-nbib ~/Downloads/pubmed-results.nbib
 ```
 
-导入时以标准化 DOI 识别可合并的重复记录：相同 DOI 可跨 PMID 合并；不会仅因标题、作者或年份相似而把 DOI 不同的作品当作 DOI 重复项。缺少 DOI 时先按 PMID 识别；PMID 也缺失时，才使用标题、作者和年份生成的 `LOCAL:...` 文献 ID 做本地查重。同一文献重复出现在文件中或被再次导入时，不会重复建档。
+导入时优先依据规范化的 PMID、DOI 等稳定标识识别已存在的文献。若输入记录的稳定标识命中不同的本地记录，会报告标识冲突而不自动归并；含稳定标识的记录也不会仅因题名而自动匹配。只有输入记录和本地候选都没有稳定标识，且题名仅对应唯一候选时，才按题名查重。同一文献重复出现在文件中或被再次导入时，不会重复建档。
 
 导入结果会报告新增数量和跳过的重复记录数量，并逐条列出重复项的源文件行号、匹配到的 PMID/DOI/本地标识及本地记录 ID。缺少标题的记录会跳过，并通过导入提示指出记录序号和源文件行号；这类记录不计入重复跳过数。无效 PMID 会单独提示；只要标题有效，该记录仍会导入，并按 DOI 或 `LOCAL:...` 标识。默认清单保存在 `~/.local/share/medgraph-agent/evidence.sqlite3`。如需使用其他数据库，可在 `pubmed` 后、操作名称前传入 `--store`，并在后续命令中继续使用同一路径：
 
@@ -204,6 +205,17 @@ medgraph pubmed import-nbib ~/Downloads/pubmed-results.nbib
 medgraph pubmed --store /tmp/my-evidence.sqlite3 import-nbib ~/Downloads/pubmed-results.nbib
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list
 ```
+
+一次命令只导入一个 NBIB 文件。若有多个检索结果文件，重复运行导入命令并始终指定同一个 `--store`，即可将来源汇总到同一清单；`list` 展示的是本地文献记录，而不是每个来源各占一行。取得清单中的文献 ID 后，可用 `detail` 查看该记录及其来源快照：来源文件名、源文件行号、原始记录 ID，以及该来源记录的题名、作者、年份、期刊、PMID 和 DOI。快照不是 NBIB 原始文本全文，也不代表对外部书目的核验。
+
+```bash
+medgraph pubmed --store /tmp/my-evidence.sqlite3 import-nbib ~/Downloads/pubmed-search-a.nbib
+medgraph pubmed --store /tmp/my-evidence.sqlite3 import-nbib ~/Downloads/pubmed-search-b.nbib
+medgraph pubmed --store /tmp/my-evidence.sqlite3 list
+medgraph pubmed --store /tmp/my-evidence.sqlite3 detail PMID:12345678
+```
+
+示例中的 `PMID:12345678` 仅为格式示例；请将其替换为 `list` 输出中的实际文献 ID。使用默认数据库时，也可省略每条命令中的 `--store`，前提是这些命令都使用同一默认路径。
 
 也可通过环境变量 `MEDGRAPH_PUBMED_DB` 设置清单路径：
 

@@ -361,7 +361,19 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list \
   --export-references-markdown /tmp/references.md
 ```
 
-可在 `list` 命令中直接将当前关键词和年份筛选结果导出为 RIS；导出与清单使用相同的筛选条件。若要从 `compare` 结果导出所选文献，则使用独立的 `export-ris` 命令，并重复指定 `--select`。文献 ID 常见格式为 `PMID:...`、`DOI:...`；无 PMID 或 DOI 时使用 `LOCAL:...`。`export-ris` 不直接执行查询或年份筛选，按 `--select` 的首次出现顺序导出，并忽略重复 ID。以下示例沿用前面的自定义数据库路径；`PMID:12345678` 和 `PMID:23456789` 是格式示例，执行前请替换为 `list` 或 `compare` 输出中的实际 ID：
+#### 导出 RIS 并导入 Zotero
+
+在 PubMed 选定文献后，先确认当前选择或搜索结果范围仅包含要导出的文献，再点击 **Send to** → **Citation Manager** → **Create file**，并将下载的 NBIB 文件保存为 `~/Downloads/pubmed-results.nbib`。先按前文安装项目并激活虚拟环境；在该环境中确认 `medgraph` 命令可用后，运行以下命令。请为 `--store` 使用一个尚不存在或为空的 SQLite 文件路径；示例会导入 NBIB 并将该库中的文献导出到 RIS。若复用已有数据库，导出会包含其中已有的记录（除非添加筛选条件）。
+
+```bash
+medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" import-nbib "$HOME/Downloads/pubmed-results.nbib"
+medgraph pubmed --store "$HOME/Downloads/pubmed-zotero.sqlite3" list \
+  --export-ris "$HOME/Downloads/pubmed-results.ris"
+```
+
+在 Zotero 桌面应用中选择 **File** → **Import…** → **A file**，然后选取 `~/Downloads/pubmed-results.ris`。此流程导入书目元数据，不会下载或附加全文 PDF。若只需导出其中一部分，可在 `list` 命令中添加 `--query`、`--year-from` 或 `--year-to`；导出结果与这些筛选条件一致。运行前请确认 NBIB 文件已按示例路径保存；若另存到别处，请在两条命令中相应调整路径。
+
+`list` 可直接将当前关键词和年份筛选结果导出为 RIS；导出与清单使用相同的筛选条件。若要从 `compare` 结果导出所选文献，则使用独立的 `export-ris` 命令，并重复指定 `--select`。文献 ID 常见格式为 `PMID:...`、`DOI:...`；无 PMID 或 DOI 时使用 `LOCAL:...`。`export-ris` 不直接执行查询或年份筛选，按 `--select` 的首次出现顺序导出，并忽略重复 ID。以下示例沿用前面的自定义数据库路径；`PMID:12345678` 和 `PMID:23456789` 是格式示例，执行前请替换为 `list` 或 `compare` 输出中的实际 ID：
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list \

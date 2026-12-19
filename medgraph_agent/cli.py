@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sqlite3
 import sys
@@ -115,6 +116,50 @@ def _paths_are_same_file(first_path: Path, second_path: Path) -> bool:
     if first_path.resolve() == second_path.resolve():
         return True
     return first_path.exists() and second_path.exists() and first_path.samefile(second_path)
+
+
+def _screening_included_record_ids(input_path: Path) -> list[str]:
+    required_columns = ("文献 ID", "是否纳入")
+    decisions_by_id: dict[str, str] = {}
+    included_ids: list[str] = []
+
+    try:
+        with input_path.open("r", encoding="utf-8-sig", newline="") as input_file:
+            reader = csv.DictReader(input_file)
+            if reader.fieldnames is None:
+                raise ValueError("文献筛选工作表为空或缺少表头")
+            if len(reader.fieldnames) != len(set(reader.fieldnames)):
+                raise ValueError("文献筛选工作表包含重复列名")
+            missing_columns = [column for column in required_columns if column not in reader.fieldnames]
+            if missing_columns:
+                raise ValueError(f"文献筛选工作表缺少必需列：{'、'.join(missing_columns)}")
+
+            for row_number, row in enumerate(reader, start=2):
+                if row.get(None):
+                    raise ValueError(f"文献筛选工作表第 {row_number} 行包含多余列")
+                if not any((value or "").strip() for value in row.values()):
+                    continue
+
+                record_id = (row.get("文献 ID") or "").strip()
+                decision = (row.get("是否纳入") or "").strip()
+                if not record_id:
+                    raise ValueError(f"文献筛选工作表第 {row_number} 行缺少文献 ID")
+                if decision not in ("", "是", "否"):
+                    raise ValueError(
+                        f"文献筛选工作表第 {row_number} 行“是否纳入”必须填写“是”或“否”"
+                    )
+
+                if decision:
+                    previous_decision = decisions_by_id.get(record_id)
+                    if previous_decision is not None and previous_decision != decision:
+                        raise ValueError(f"文献 ID {record_id} 在工作表中有冲突的纳入决定")
+                    decisions_by_id[record_id] = decision
+                if decision == "是" and record_id not in included_ids:
+                    included_ids.append(record_id)
+    except csv.Error as exc:
+        raise ValueError(f"无法解析文献筛选工作表 CSV：{exc}") from exc
+
+    return included_ids
 
 
 def _family_age(value: str) -> int | None:
@@ -416,6 +461,15 @@ def main(argv: list[str] | None = None) -> int:
         help="要导出的文献 ID（可重复指定；重复 ID 仅导出一次）",
     )
     pubmed_export.add_argument("--output", type=Path, required=True, metavar="路径", help="RIS 输出文件路径")
+    pubmed_screening_bibtex = pubmed_actions.add_parser(
+        "export-screening-bibtex",
+        help="按初筛工作表中的纳入决定导出 BibTeX",
+        description="根据工作表“文献 ID”和“是否纳入”列，从本地文献库导出标记为“是”的书目。",
+    )
+    pubmed_screening_bibtex.add_argument("input", type=Path, metavar="CSV", help="已填写的文献筛选工作表")
+    pubmed_screening_bibtex.add_argument(
+        "--output", type=Path, required=True, metavar="路径", help="BibTeX 输出文件路径"
+    )
     pubmed_completeness = pubmed_actions.add_parser(
         "completeness-report",
         help="查看本地文献引用信息完整度报告",
@@ -1209,6 +1263,26 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"已导出所选文献 RIS：{args.output}（共 {exported_count} 条）")
                 else:
                     print(f"所选文献没有可导出记录；已生成 RIS 空结果文件：{args.output}（共 0 条）")
+            elif args.pubmed_action == "export-screening-bibtex":
+                if _paths_are_same_file(args.input, args.output):
+                    raise ValueError("文献筛选工作表与 BibTeX 输出路径不能相同")
+                selected_ids = _screening_included_record_ids(args.input)
+                publications = library.select_records(selected_ids) if selected_ids else []
+                if publications:
+                    from medgraph_agent.bibtex import render_publications_bibtex
+
+                    rendered, missing_by_record = render_publications_bibtex(publications)
+                else:
+                    rendered = "% 文献筛选工作表中没有标记为“是”的文献。\n"
+                    missing_by_record = []
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(rendered, encoding="utf-8")
+                if publications:
+                    print(f"已按文献筛选工作表导出 BibTeX：{args.output}（共 {len(publications)} 条）")
+                else:
+                    print(f"没有标记为“是”的文献；已生成 BibTeX 空结果文件：{args.output}")
+                for record_id, missing_fields in missing_by_record:
+                    print(f"导出提示：文献 {record_id} 缺少{'、'.join(missing_fields)}")
             elif args.pubmed_action == "completeness-report":
                 from medgraph_agent.pubmed_nbib import render_citation_completeness_csv
 

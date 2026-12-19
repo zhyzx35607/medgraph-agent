@@ -242,7 +242,7 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试�
 
 #### 导出研究初筛 CSV 工作表
 
-使用 `list --export-screening-csv` 导出待人工初筛的文献。以下示例将下载的 NBIB 文件导入本地清单，再导出包含关键词 `randomized`、发表年份为 2020–2024 年（含首尾两年）的记录。若已导入，只需用原来的 `--store` 路径运行 `list` 命令。
+使用 `list --export-screening-csv` 导出待人工初筛的文献。此命令只筛选已导入本地 SQLite 清单的记录，不会在线发起 PubMed 检索；请先在 PubMed 等数据库完成检索并下载 NBIB 文件。以下示例将 NBIB 文件导入本地清单，再导出包含关键词 `randomized`、发表年份为 2020–2024 年（含首尾两年）的记录；`--query` 可匹配题名、作者、年份、标识、期刊或摘要。若已导入，只需用原来的 `--store` 路径运行 `list` 命令。
 
 ```bash
 TMPDIR="${TMPDIR:-/tmp}"
@@ -252,7 +252,7 @@ medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
   --export-screening-csv "$TMPDIR/screening.csv"
 ```
 
-工作表沿用 `list` 的筛选和排序，按导入时的去重结果每条本地文献占一行。同一记录来自多次检索时，“检索来源”列保留各次导入的来源信息。文件采用带 BOM 的 UTF-8 编码；没有匹配记录时只写入以下表头：
+工作表沿用 `list` 的筛选和排序，按导入时的去重结果每条本地文献占一行。同一记录来自多次检索时，“检索来源”列保留各次导入的文件名、源行号和记录 ID。文件采用带 BOM 的 UTF-8 编码；没有匹配记录时只写入以下表头：
 
 ```csv
 文献 ID,题名,作者,年份,期刊,PMID,DOI,摘要,检索来源,是否纳入,排除理由

@@ -77,6 +77,8 @@ printf '筛选工作表：%s\n' "$WORK_DIR/screening.csv"
 python3 scripts/smoke_installed_screening_export.py
 ```
 
+这项检查与历史 PR #100（提交 `d118ca8`）不同：PR #100 只调整了文档并让旧的 `smoke_literature_screening_export.py` 通过 `PYTHONPATH` 指向仓库源码；旧脚本仍依赖仓库环境中已有的 `medgraph`，没有验证新环境安装或仓库外调用。本分支的检查在既有 `push`/`pull_request` 到 `main` 触发条件下运行，保留 Python 3.10、3.11、3.12 矩阵、Ruff、`validate-kg`、完整 pytest、性能门禁、benchmark、CLI demo、既有 Python/Shell/浏览器冒烟和 `compose-smoke`；仅将文献筛选入口换成上述脚本，并在临时虚拟环境中安装项目、从仓库外调用正式 `medgraph`，实际读取 CSV 核对题名、来源、中文和多行字段，同时确认输入 NBIB 字节未改变。既有测试断言和必需检查均未删除。
+
 要改用公开检索结果，请从 PubMed 等数据库下载 NBIB 文件，并参见[导出研究初筛 CSV 工作表](#导出研究初筛-csv-工作表)。文献命令复用安装好的 `medgraph`，无需启动 `medgraph serve`。有多份检索结果时，可连续导入并查看同一文献清单：
 
 ```bash

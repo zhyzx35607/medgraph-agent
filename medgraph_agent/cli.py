@@ -111,6 +111,12 @@ def _validate_pubmed_csv_export_path(output_path: Path, store_path: Path) -> Non
             raise ValueError("CSV 导出路径不能与文献库或其附属文件路径相同")
 
 
+def _paths_are_same_file(first_path: Path, second_path: Path) -> bool:
+    if first_path.resolve() == second_path.resolve():
+        return True
+    return first_path.exists() and second_path.exists() and first_path.samefile(second_path)
+
+
 def _family_age(value: str) -> int | None:
     if value.casefold() == "unknown":
         return None
@@ -974,6 +980,12 @@ def main(argv: list[str] | None = None) -> int:
                     if args.export_evidence_matrix is None:
                         raise ValueError("--research-question 仅可与 --export-evidence-matrix 连用")
                     research_question = research_question.strip()
+                if (
+                    args.export_csv
+                    and args.export_screening_csv
+                    and _paths_are_same_file(args.export_csv, args.export_screening_csv)
+                ):
+                    raise ValueError("普通 CSV 与文献筛选工作表 CSV 导出路径不能相同")
                 if args.export_screening_csv:
                     _validate_pubmed_csv_export_path(args.export_screening_csv, library.path)
                 publications = library.filter_records(

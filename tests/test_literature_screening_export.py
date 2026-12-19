@@ -184,6 +184,38 @@ def test_pubmed_list_exports_all_saved_records_without_changing_library(tmp_path
     assert library.list_records() == records_before
 
 
+@pytest.mark.parametrize("path_alias", ["same", "hardlink"])
+def test_pubmed_list_rejects_csv_exports_to_same_path(tmp_path: Path, capsys, path_alias: str):
+    database_path = tmp_path / "evidence.sqlite3"
+    _create_library(database_path)
+    screening_path = tmp_path / "screening.csv"
+    regular_csv_path = screening_path
+    screening_path.write_text("keep existing file", encoding="utf-8")
+    if path_alias == "hardlink":
+        regular_csv_path = tmp_path / "regular.csv"
+        regular_csv_path.hardlink_to(screening_path)
+    before = screening_path.read_bytes()
+
+    exit_code = cli.main(
+        [
+            "pubmed",
+            "--store",
+            str(database_path),
+            "list",
+            "--export-csv",
+            str(regular_csv_path),
+            "--export-screening-csv",
+            str(screening_path),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert "导出路径不能相同" in captured.err
+    assert screening_path.read_bytes() == before
+    assert "已导出" not in captured.out
+
+
 @pytest.mark.parametrize("empty_library", [True, False], ids=["empty-library", "no-filter-matches"])
 def test_pubmed_list_exports_header_only_screening_csv_for_empty_results(
     tmp_path: Path, capsys, empty_library: bool

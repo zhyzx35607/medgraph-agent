@@ -228,11 +228,25 @@ def render_duplicate_audit_csv(groups: Iterable[DuplicateAuditGroup]) -> str:
 
 def render_publications_csv(publications: Iterable[Publication]) -> str:
     """Render bibliographic records and their import provenance as UTF-8 CSV."""
+    return _render_publications_csv(publications, source_column="来源记录")
+
+
+def render_literature_screening_csv(publications: Iterable[Publication]) -> str:
+    """Render one row per local record with blank fields for manual screening."""
+    return _render_publications_csv(
+        publications, source_column="检索来源", blank_columns=("是否纳入", "排除理由")
+    )
+
+
+def _render_publications_csv(
+    publications: Iterable[Publication], *, source_column: str, blank_columns: tuple[str, ...] = ()
+) -> str:
     output = StringIO(newline="")
     csv_writer = writer(output, lineterminator="\n")
     csv_writer.writerow(
-        ("文献 ID", "题名", "作者", "年份", "期刊", "PMID", "DOI", "摘要", "来源记录")
+        ("文献 ID", "题名", "作者", "年份", "期刊", "PMID", "DOI", "摘要", source_column, *blank_columns)
     )
+    blank_cells = ("",) * len(blank_columns)
     for publication in publications:
         authors = "；".join(
             author.strip() for author in publication.authors if author.strip()
@@ -268,6 +282,7 @@ def render_publications_csv(publications: Iterable[Publication]) -> str:
                 publication.doi or "",
                 publication.abstract or "",
                 "；".join(source_references),
+                *blank_cells,
             )
         )
     return output.getvalue()

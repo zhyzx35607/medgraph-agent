@@ -24,6 +24,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **循证摘要导出**支持按年份和研究类型筛选内置离线指南检索结果，并整理为带 `evidence_id`、`guideline_id`、来源、年份、研究类型、证据级别和 `grade` 的 Markdown 摘要；未命中或缺少来源时会明确标记状态，不补写引用或结论。
 - **循证 RIS 导出**：可按年份和研究类型筛选内置证据卡，并将人工选定的证据 ID 导出为 RIS，保留卡片中提供的书目信息，不补造缺失字段。
 - **PubMed 文献管理与书目导出**：可将多份本地 NBIB 文件连续导入同一 SQLite 清单，查看归并后的文献列表并按记录核对各导入来源；也可筛选、比较文献，并将筛选结果导出为 Markdown 参考文献列表、BibTeX 或 RIS，或按文献 ID 选定记录导出为 RIS 并导入 Zotero。导出仅包含本地已保存的书目信息，缺失字段不会补造。
+- **研究初筛工作表**：将本地 PubMed 筛选结果导出为中文 CSV，按文献逐行核对题名、摘要和检索来源，手动填写“是否纳入”和“排除理由”。
 - **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **PubMed 重复文献审计**：按 DOI 优先、规范化标题兜底，检查本地清单中的重复记录；终端显示匹配依据和文献标识，也可导出 CSV。审计只读取清单，不会修改或删除记录。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
@@ -44,7 +45,15 @@ medgraph serve
 
 服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
 
-文献整理功能也通过同一安装提供的 `medgraph` 命令运行。每次命令导入一个 PubMed NBIB 文件；有多个检索结果时，可连续导入并查看同一默认数据库中的文献清单：
+### 一键体验文献初筛
+
+只使用文献命令时，完成上面的 `python -m pip install -e .` 即可，无需启动 `medgraph serve`。在仓库根目录运行以下冒烟脚本，即可用合成数据在临时目录中验证 NBIB 导入、筛选和工作表导出，无需准备自己的文献：
+
+```bash
+python scripts/smoke_literature_screening_export.py
+```
+
+要用自己的检索结果生成工作表，请参见[导出研究初筛 CSV 工作表](#导出研究初筛-csv-工作表)。每次命令导入一个 PubMed NBIB 文件；有多个检索结果时，可连续导入并查看同一默认数据库中的文献清单：
 
 ```bash
 medgraph pubmed import-nbib ~/Downloads/pubmed-results-a.nbib
@@ -231,7 +240,29 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试�
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试验" --year-from 2020 --year-to 2024 --export-markdown /tmp/evidence-checklist.md
 ```
 
-也可将当前筛选命中的本地文献清单导出为 UTF-8 CSV，供表格工具整理。CSV 按记录实际提供的信息包含文献 ID、题名、作者、年份、期刊、PMID、DOI、摘要和来源记录；来源记录保留可用的导入文件及行号，不会联网补全缺失字段。
+#### 导出研究初筛 CSV 工作表
+
+使用 `list --export-screening-csv` 导出待人工初筛的文献。以下示例将下载的 NBIB 文件导入本地清单，再导出包含关键词 `randomized`、发表年份为 2020–2024 年（含首尾两年）的记录。若已导入，只需用原来的 `--store` 路径运行 `list` 命令。
+
+```bash
+TMPDIR="${TMPDIR:-/tmp}"
+medgraph pubmed --store "$TMPDIR/review.sqlite3" import-nbib "$HOME/Downloads/pubmed-results.nbib"
+medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
+  --query "randomized" --year-from 2020 --year-to 2024 \
+  --export-screening-csv "$TMPDIR/screening.csv"
+```
+
+工作表沿用 `list` 的筛选和排序，按导入时的去重结果每条本地文献占一行。同一记录来自多次检索时，“检索来源”列保留各次导入的来源信息。文件采用带 BOM 的 UTF-8 编码；没有匹配记录时只写入以下表头：
+
+```csv
+文献 ID,题名,作者,年份,期刊,PMID,DOI,摘要,检索来源,是否纳入,排除理由
+```
+
+用表格软件打开 `screening.csv`，对照题名和摘要，在留空的“是否纳入”列填写“是”或“否”，排除时再填写“排除理由”。系统不会自动判断是否纳入，填写结果也不会回写本地文献库。请将已填写的工作表另存到其他路径，以免再次导出时覆盖。
+
+#### 导出普通 CSV 与核对书目
+
+若只需书目清单，仍可用 `list --export-csv` 导出普通 UTF-8 CSV，不含人工初筛列。CSV 按记录实际提供的信息包含文献 ID、题名、作者、年份、期刊、PMID、DOI、摘要和来源记录；来源记录保留可用的导入文件及行号，不会联网补全缺失字段。
 
 ```bash
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list \

@@ -102,7 +102,9 @@ def _run_cli(store: Path, *arguments: str) -> str:
         f"CLI 命令失败：{shlex.join(command)}\n"
         f"{result.stderr.strip() or result.stdout.strip() or '无诊断信息'}",
     )
-    print(f"成功：{arguments[0]}")
+    print(f"$ {shlex.join(command)}")
+    if result.stdout.strip():
+        print(result.stdout.strip())
     return result.stdout
 
 
@@ -287,6 +289,15 @@ def _check_bibtex(text: str, expected: dict[str, str]) -> None:
     _require(complete.get("doi") == COMPLETE_DOI, "BibTeX 完整记录 DOI 字段错误")
     _require(complete.get("journal") == "Journal of Synthetic Medicine", "BibTeX 完整记录期刊字段错误")
 
+    if OLDER_ID in expected:
+        older = by_pmid[OLDER_ID.removeprefix("PMID:")]
+        _require(older.get("author") == "Casey Example", "BibTeX 较早记录作者字段错误")
+        _require(older.get("year") == "2021", "BibTeX 较早记录年份字段错误")
+        _require(
+            older.get("doi") == "10.5555/bibliography-smoke.2021",
+            "BibTeX 较早记录 DOI 字段错误",
+        )
+
     if "27182818" in by_pmid:
         sparse = by_pmid["27182818"]
         _require(sparse.get("journal") == "Journal of Synthetic Medicine", "BibTeX 稀疏记录期刊字段未保留")
@@ -368,8 +379,49 @@ def _check_reviewed_ris(text: str, expected: dict[str, str]) -> None:
     _require(len(records) == 2, f"已筛选 RIS 应包含两条记录，实际为 {len(records)} 条")
     for record, (record_id, title) in zip(records, expected.items(), strict=True):
         _require(record.get("TI") == [title], f"已筛选 RIS 题名错误：{record_id}")
+    complete = records[0]
+    _require(complete.get("AU") == ["Alex Example", "Blair Sample"], "已筛选 RIS 完整记录作者字段错误")
+    _require(complete.get("PY") == ["2024"], "已筛选 RIS 完整记录年份字段错误")
+    _require(complete.get("DO") == [COMPLETE_DOI], "已筛选 RIS 完整记录 DOI 字段错误")
+    older = records[1]
+    _require(older.get("AU") == ["Casey Example"], "已筛选 RIS 较早记录作者字段错误")
+    _require(older.get("PY") == ["2021"], "已筛选 RIS 较早记录年份字段错误")
+    _require(
+        older.get("DO") == ["10.5555/bibliography-smoke.2021"],
+        "已筛选 RIS 较早记录 DOI 字段错误",
+    )
     _require(SPARSE_ID not in record_ids, "已排除的稀疏文献仍出现在 RIS 导出中")
     _require(DISTRACTOR_ID not in record_ids, "查询范围外的文献出现在 RIS 导出中")
+
+
+def _report_screening_rows(rows: list[dict[str, str]], path: Path) -> None:
+    print(f"输入筛选记录：{path}")
+    for row in rows:
+        print(
+            "  "
+            f"{row['文献 ID']} | 是否纳入={row['是否纳入'] or '空白'} | "
+            f"题名={row['题名']} | 作者={row['作者']} | 年份={row['年份']} | DOI={row['DOI']}"
+        )
+
+
+def _report_reviewed_exports(bibtex_path: Path, ris_path: Path) -> None:
+    bibtex_records = _parse_bibtex(_read_export(bibtex_path, "已筛选 BibTeX"))
+    print(f"解析结果：{bibtex_path}")
+    for entry in bibtex_records:
+        print(
+            "  "
+            f"PMID:{entry['pmid']} | 题名={entry['title']} | 作者={entry['author']} | "
+            f"年份={entry['year']} | DOI={entry['doi']}"
+        )
+
+    ris_records = _parse_ris(_read_export(ris_path, "已筛选 RIS"))
+    print(f"解析结果：{ris_path}")
+    for record in ris_records:
+        print(
+            "  "
+            f"{record['ID'][0]} | 题名={record['TI'][0]} | "
+            f"作者={'、'.join(record['AU'])} | 年份={record['PY'][0]} | DOI={record['DO'][0]}"
+        )
 
 
 def main() -> int:
@@ -463,6 +515,7 @@ def main() -> int:
                 selected_ids == [COMPLETE_ID, OLDER_ID],
                 f"筛选 CSV 的纳入决定不符：{selected_ids!r}",
             )
+            _report_screening_rows(reviewed_rows, reviewed_screening_path)
             _run_cli(
                 store,
                 "export-screening",
@@ -496,6 +549,7 @@ def main() -> int:
                 all(not row["是否纳入"] and not row["排除理由"] for row in _read_screening_csv(screening_path)),
                 "处理已填写副本时不应修改原始筛选工作表",
             )
+            _report_reviewed_exports(reviewed_bibtex_path, reviewed_ris_path)
             print(
                 f"核对：{reviewed_bibtex_path.name} 与 {reviewed_ris_path.name} — "
                 "人工决策驱动的 BibTeX/RIS 选择、顺序和书目字段"

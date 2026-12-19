@@ -14,8 +14,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from medgraph_agent.pubmed_nbib import EvidenceLibrary
-
 KEEP_ID = "PMID:73000001"
 REMOVE_ID = "PMID:73000002"
 UNRELATED_ID = "PMID:73000003"
@@ -70,6 +68,8 @@ def _require(condition: bool, message: str) -> None:
 
 
 def _seed_store(store: Path) -> None:
+    from medgraph_agent.pubmed_nbib import EvidenceLibrary
+
     EvidenceLibrary(store)
     with sqlite3.connect(store) as connection:
         for record in RECORDS:

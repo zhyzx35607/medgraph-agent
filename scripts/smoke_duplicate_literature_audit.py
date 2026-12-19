@@ -16,8 +16,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from medgraph_agent.pubmed_nbib import EvidenceLibrary
-
 DOI = "10.5555/smoke.doi.2026"
 NORMALIZED_TITLE = "a title for normalized fallback 临床"
 TITLE_A = "Ａ Title—for Normalized Fallback：临床"
@@ -100,6 +98,8 @@ def _require(condition: bool, message: str) -> None:
 
 def _seed_store(store: Path, records: tuple[dict[str, object], ...]) -> None:
     """Insert a fixture directly so duplicate rows survive normal import deduplication."""
+    from medgraph_agent.pubmed_nbib import EvidenceLibrary
+
     EvidenceLibrary(store)
     with sqlite3.connect(store) as connection:
         for source_line, record in enumerate(records, start=1):

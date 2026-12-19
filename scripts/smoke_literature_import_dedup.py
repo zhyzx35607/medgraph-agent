@@ -13,8 +13,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from medgraph_agent.pubmed_nbib import EvidenceLibrary
-
 PMID = "12349876"
 PMID_ID = f"PMID:{PMID}"
 DOI = "10.5555/literature-dedup.2026"
@@ -117,6 +115,8 @@ def _reported_duplicate_count(output: str) -> int:
 
 
 def _validate_library(store: Path) -> None:
+    from medgraph_agent.pubmed_nbib import EvidenceLibrary
+
     records = EvidenceLibrary(store).list_records()
     _require(len(records) == 2, f"证据库应只有两条唯一记录，实际为 {len(records)} 条")
 
@@ -165,6 +165,8 @@ def main() -> int:
                 "重复导入时 CLI 未报告缺标题记录被排除",
             )
             repeated_duplicate_ids = _reported_duplicate_ids(repeated_import)
+            from medgraph_agent.pubmed_nbib import EvidenceLibrary
+
             local_id = next(
                 record.record_id
                 for record in EvidenceLibrary(store).list_records()

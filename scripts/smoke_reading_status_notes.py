@@ -12,8 +12,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from medgraph_agent.pubmed_nbib import READING_STATUSES, EvidenceLibrary
-
 READING_ID = "PMID:31415927"
 UNREAD_ID = "PMID:27182819"
 MISSING_ID = "PMID:16180339"
@@ -85,6 +83,8 @@ def _run_cli(
 
 def main() -> int:
     try:
+        from medgraph_agent.pubmed_nbib import READING_STATUSES, EvidenceLibrary
+
         _require(
             READING_STATUSES == ("待读", "阅读中", "已读"),
             f"阅读状态契约不符：{READING_STATUSES!r}",

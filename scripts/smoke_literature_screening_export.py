@@ -57,6 +57,10 @@ def _require(condition: bool, message: str) -> None:
 def _run_cli(store: Path, *arguments: str) -> str:
     command = ["medgraph", "pubmed", "--store", str(store), *arguments]
     environment = os.environ.copy()
+    python_paths = [str(ROOT), str(ROOT / "src")]
+    if environment.get("PYTHONPATH"):
+        python_paths.append(environment["PYTHONPATH"])
+    environment["PYTHONPATH"] = os.pathsep.join(python_paths)
     environment["MEDGRAPH_PUBMED_DB"] = str(store)
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     print(f"\n$ {shlex.join(command)}", flush=True)

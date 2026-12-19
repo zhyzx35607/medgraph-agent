@@ -284,7 +284,15 @@ medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
 
 用表格软件打开 `screening.csv`，对照题名和摘要，在留空的“是否纳入”列填写“是”或“否”，排除时再填写“排除理由”。系统不会自动判断是否纳入，填写结果也不会回写本地文献库。请将已填写的工作表另存到其他路径，以免再次导出时覆盖。
 
-命令失败时，先确认 Python 版本、输入 NBIB 路径、文献库和输出目录的读写权限及磁盘空间，再重新执行失败的命令。若导入已成功而导出失败，只需用同一 `--store` 路径重试 `list --export-screening-csv`；若要保留已填写的表格，请改用新的 CSV 输出文件名。网络安装中断时，可在虚拟环境中重试 `python -m pip install --no-cache-dir .`。导入和导出只处理本地文件，不需要 API 密钥；请勿把患者资料或凭据作为筛选样例。
+命令失败时，先确认 Python 版本、输入 NBIB 路径、文献库和输出目录的读写权限及磁盘空间，再重新执行失败的命令。若导入已成功而导出失败，请保留原命令中的 `--store`、`--query`、年份范围等筛选参数，只重试导出命令；例如沿用上面的示例：
+
+```bash
+medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
+  --query "randomized" --year-from 2020 --year-to 2024 \
+  --export-screening-csv "$TMPDIR/screening.csv"
+```
+
+若要保留已填写的表格，请改用新的 CSV 输出文件名。网络安装中断时，可在虚拟环境中重试 `python -m pip install --no-cache-dir .`。导入和导出只处理本地文件，不需要 API 密钥；请勿把患者资料或凭据作为筛选样例。
 
 #### 导出普通 CSV 与核对书目
 

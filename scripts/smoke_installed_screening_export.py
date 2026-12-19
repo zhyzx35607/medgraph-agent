@@ -27,6 +27,8 @@ CSV_HEADER = [
 ]
 PMID = "98000301"
 RECORD_ID = f"PMID:{PMID}"
+SECOND_PMID = "98000302"
+SECOND_RECORD_ID = f"PMID:{SECOND_PMID}"
 TITLE = '合成文献筛选研究："双引号", 逗号和中文'
 AUTHOR = 'Chen, "Wei"'
 JOURNAL = '合成期刊, "CSV 验证"'
@@ -34,6 +36,11 @@ DOI = "10.5555/literature-screening.smoke"
 ABSTRACT_FIRST_LINE = '合成摘要第一行, 包含 "双引号"。'
 ABSTRACT_SECOND_LINE = "合成摘要第二行：保留换行和中文。"
 ABSTRACT = f"{ABSTRACT_FIRST_LINE}\n{ABSTRACT_SECOND_LINE}"
+SECOND_TITLE = "合成文献筛选研究：第二篇中文记录"
+SECOND_AUTHOR = "王明"
+SECOND_JOURNAL = "中文筛选验证期刊"
+SECOND_DOI = "10.5555/literature-screening.second"
+SECOND_ABSTRACT = "另一篇用于检查行数、中文字段和本地筛选结果的合成摘要。"
 PRIMARY_NBIB = f"""PMID- {PMID}
 TI  - {TITLE}
 AU  - {AUTHOR}
@@ -46,6 +53,14 @@ AB  - {ABSTRACT_FIRST_LINE}
 """
 SECONDARY_NBIB = f"""PMID- {PMID}
 TI  - 第二个检索来源中的同 PMID 合成文献
+"""
+DISTINCT_NBIB = f"""PMID- {SECOND_PMID}
+TI  - {SECOND_TITLE}
+AU  - {SECOND_AUTHOR}
+DP  - 2023
+JT  - {SECOND_JOURNAL}
+AID - {SECOND_DOI} [doi]
+AB  - {SECOND_ABSTRACT}
 """
 
 
@@ -111,27 +126,64 @@ def _read_csv(path: Path) -> tuple[str, list[dict[str, str]]]:
     return text, list(reader)
 
 
-def _validate_export(path: Path, primary_input: Path, secondary_input: Path) -> None:
+def _validate_export(
+    path: Path, primary_input: Path, secondary_input: Path, distinct_input: Path
+) -> None:
     text, rows = _read_csv(path)
-    _require(len(rows) == 1, f"重复 PMID 应合并为一行，实际结果：{rows!r}")
-    expected = {
-        "文献 ID": RECORD_ID,
-        "题名": TITLE,
-        "作者": f"{AUTHOR}；林明",
-        "年份": "2024",
-        "期刊": JOURNAL,
-        "PMID": PMID,
-        "DOI": DOI,
-        "摘要": ABSTRACT,
-        "检索来源": (
-            f"{primary_input.name}（第 1 行；记录 ID：{RECORD_ID}）；"
-            f"{secondary_input.name}（第 1 行；记录 ID：{RECORD_ID}）"
-        ),
-        "是否纳入": "",
-        "排除理由": "",
+    _require(len(rows) == 2, f"两篇不同文献应导出两行，实际结果：{rows!r}")
+    expected_by_id = {
+        RECORD_ID: {
+            "文献 ID": RECORD_ID,
+            "题名": TITLE,
+            "作者": f"{AUTHOR}；林明",
+            "年份": "2024",
+            "期刊": JOURNAL,
+            "PMID": PMID,
+            "DOI": DOI,
+            "摘要": ABSTRACT,
+            "检索来源": (
+                f"{primary_input.name}（第 1 行；记录 ID：{RECORD_ID}）；"
+                f"{secondary_input.name}（第 1 行；记录 ID：{RECORD_ID}）"
+            ),
+            "是否纳入": "",
+            "排除理由": "",
+        },
+        SECOND_RECORD_ID: {
+            "文献 ID": SECOND_RECORD_ID,
+            "题名": SECOND_TITLE,
+            "作者": SECOND_AUTHOR,
+            "年份": "2023",
+            "期刊": SECOND_JOURNAL,
+            "PMID": SECOND_PMID,
+            "DOI": SECOND_DOI,
+            "摘要": SECOND_ABSTRACT,
+            "检索来源": f"{distinct_input.name}（第 1 行；记录 ID：{SECOND_RECORD_ID}）",
+            "是否纳入": "",
+            "排除理由": "",
+        },
     }
-    _require(rows[0] == expected, f"筛选工作表字段往返核对失败：{rows[0]!r}")
-    for field in (TITLE, expected["作者"], JOURNAL, ABSTRACT, expected["检索来源"]):
+    rows_by_id = {row["文献 ID"]: row for row in rows}
+    _require(set(rows_by_id) == set(expected_by_id), f"导出文献 ID 不正确：{rows_by_id!r}")
+    for record_id, expected in expected_by_id.items():
+        _require(
+            rows_by_id[record_id] == expected,
+            f"筛选工作表字段往返核对失败（{record_id}）：{rows_by_id[record_id]!r}",
+        )
+    escaped_fields = (
+        TITLE,
+        expected_by_id[RECORD_ID]["作者"],
+        JOURNAL,
+        ABSTRACT,
+        expected_by_id[RECORD_ID]["检索来源"],
+        SECOND_TITLE,
+        SECOND_AUTHOR,
+        SECOND_JOURNAL,
+        SECOND_ABSTRACT,
+        expected_by_id[SECOND_RECORD_ID]["检索来源"],
+    )
+    for field in escaped_fields:
+        if not any(character in field for character in ',"\r\n'):
+            continue
         escaped = '"' + field.replace('"', '""') + '"'
         _require(escaped in text, f"CSV 未正确引用或转义字段：{field!r}")
 
@@ -161,7 +213,26 @@ def _installed_cli(directory: Path, environment: dict[str, str]) -> Path:
     executable_directory = virtual_environment / ("Scripts" if os.name == "nt" else "bin")
     python = executable_directory / ("python.exe" if os.name == "nt" else "python")
     _run(
-        [str(python), "-m", "pip", "install", "--no-cache-dir", str(ROOT)],
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "wheel",
+            "--no-cache-dir",
+            "--no-deps",
+            "--wheel-dir",
+            str(directory / "dist"),
+            str(ROOT),
+        ],
+        cwd=directory,
+        environment=environment,
+        directory=directory,
+        timeout=600,
+    )
+    wheels = sorted((directory / "dist").glob("medgraph_agent-*.whl"))
+    _require(len(wheels) == 1, f"预期构建一个 medgraph-agent wheel，实际为：{wheels!r}")
+    _run(
+        [str(python), "-m", "pip", "install", "--no-cache-dir", str(wheels[0])],
         cwd=directory,
         environment=environment,
         directory=directory,
@@ -169,7 +240,7 @@ def _installed_cli(directory: Path, environment: dict[str, str]) -> Path:
     )
     cli = executable_directory / ("medgraph.exe" if os.name == "nt" else "medgraph")
     _require(cli.is_file(), "项目安装完成，但未生成 medgraph 正式命令")
-    print("核验通过：临时虚拟环境已从项目安装生成 medgraph 命令。", flush=True)
+    print("核验通过：临时虚拟环境已安装构建出的 wheel 并生成 medgraph 命令。", flush=True)
     return cli
 
 
@@ -195,11 +266,14 @@ def main() -> int:
             store = directory / "literature.sqlite3"
             primary_input = directory / 'screening-primary, "甲".nbib'
             secondary_input = directory / "screening-secondary-乙.nbib"
+            distinct_input = directory / "screening-distinct-丙.nbib"
             primary_input.write_text(PRIMARY_NBIB, encoding="utf-8")
             secondary_input.write_text(SECONDARY_NBIB, encoding="utf-8")
+            distinct_input.write_text(DISTINCT_NBIB, encoding="utf-8")
             original_inputs = {
                 primary_input: primary_input.read_bytes(),
                 secondary_input: secondary_input.read_bytes(),
+                distinct_input: distinct_input.read_bytes(),
             }
 
             imported = _run_cli(cli, store, directory, "import-nbib", str(primary_input))
@@ -208,11 +282,14 @@ def main() -> int:
             duplicated = _run_cli(cli, store, directory, "import-nbib", str(secondary_input))
             _require("新增 0 条，跳过 1 条重复记录" in duplicated, "重复 PMID 未能合并")
             print("核验通过：重复 PMID 合并，两个检索来源均保留。", flush=True)
+            distinct = _run_cli(cli, store, directory, "import-nbib", str(distinct_input))
+            _require("导入完成：新增 1 条" in distinct, "第二篇合成 NBIB 文献未能导入")
+            print("核验通过：不同 PMID 的第二篇中文文献已导入。", flush=True)
 
             csv_output = directory / "exports" / "screening.csv"
             _run_cli(cli, store, directory, "list", "--export-screening-csv", str(csv_output))
-            _validate_export(csv_output, primary_input, secondary_input)
-            print("核验通过：CSV 含中文题名、来源、双行摘要和人工填写空列。", flush=True)
+            _validate_export(csv_output, primary_input, secondary_input, distinct_input)
+            print("核验通过：两篇中文文献均导出，行数、字段、来源及人工填写空列正确。", flush=True)
             print(f"导出样例题名：{TITLE}", flush=True)
             print(f"导出样例来源：{CSV_HEADER[8]}已保留两份 NBIB 来源。", flush=True)
             print("导出样例摘要：合成摘要第一行；合成摘要第二行（换行保留）。", flush=True)

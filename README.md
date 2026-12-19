@@ -71,13 +71,13 @@ NBIB
 printf '筛选工作表：%s\n' "$WORK_DIR/screening.csv"
 ```
 
-安装成功后，也可以在仓库根目录运行隔离安装冒烟脚本；脚本自行建立临时环境、安装项目并验证真实 CLI 导出：
+安装成功后，也可以在仓库根目录运行隔离安装冒烟脚本；脚本先在临时目录构建 wheel，再在全新虚拟环境中安装该分发包，并从仓库目录之外调用正式 CLI 验证 CSV 导出：
 
 ```bash
 python3 scripts/smoke_installed_screening_export.py
 ```
 
-这项检查与历史 PR #100（提交 `d118ca8`）不同：PR #100 只调整了文档并让旧的 `smoke_literature_screening_export.py` 通过 `PYTHONPATH` 指向仓库源码；旧脚本仍依赖仓库环境中已有的 `medgraph`，没有验证新环境安装或仓库外调用。本分支的检查在既有 `push`/`pull_request` 到 `main` 触发条件下运行，保留 Python 3.10、3.11、3.12 矩阵、Ruff、`validate-kg`、完整 pytest、性能门禁、benchmark、CLI demo、既有 Python/Shell/浏览器冒烟和 `compose-smoke`；仅将文献筛选入口换成上述脚本，并在临时虚拟环境中安装项目、从仓库外调用正式 `medgraph`，实际读取 CSV 核对题名、来源、中文和多行字段，同时确认输入 NBIB 字节未改变。既有测试断言和必需检查均未删除。
+这项检查与历史 PR #100（提交 `d118ca8`）不同：PR #100 只调整了文档并让旧的 `smoke_literature_screening_export.py` 通过 `PYTHONPATH` 指向仓库源码；旧脚本仍依赖仓库环境中已有的 `medgraph`，没有验证分发包安装或仓库外调用。当前脚本在临时目录构建 wheel，在全新虚拟环境中安装该 wheel，并通过正式 `medgraph` 命令导入两篇中文合成文献、合并重复 PMID、导出两行筛选表；随后核对文献 ID、书目字段、检索来源、UTF-8 编码和 CSV 转义，并确认全部输入 NBIB 字节未改变。工作表的“是否纳入”和“排除理由”列按设计留空，供研究人员手动填写，不会自动判定。
 
 要改用公开检索结果，请从 PubMed 等数据库下载 NBIB 文件，并参见[导出研究初筛 CSV 工作表](#导出研究初筛-csv-工作表)。文献命令复用安装好的 `medgraph`，无需启动 `medgraph serve`。有多份检索结果时，可连续导入并查看同一文献清单：
 

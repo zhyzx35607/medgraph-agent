@@ -41,6 +41,10 @@ SECOND_AUTHOR = "王明"
 SECOND_JOURNAL = "中文筛选验证期刊"
 SECOND_DOI = "10.5555/literature-screening.second"
 SECOND_ABSTRACT = "另一篇用于检查行数、中文字段和本地筛选结果的合成摘要。"
+SCREENING_DECISIONS = {
+    RECORD_ID: ("是", ""),
+    SECOND_RECORD_ID: ("否", "研究对象与预设问题不符（合成示例）"),
+}
 PRIMARY_NBIB = f"""PMID- {PMID}
 TI  - {TITLE}
 AU  - {AUTHOR}
@@ -196,6 +200,39 @@ def _validate_empty_export(path: Path) -> None:
     )
 
 
+def _write_reviewed_copy(template_path: Path, reviewed_path: Path) -> None:
+    _, rows = _read_csv(template_path)
+    _require(len(rows) == len(SCREENING_DECISIONS), "待人工填写的工作表行数不正确")
+    _require(
+        {row["文献 ID"] for row in rows} == set(SCREENING_DECISIONS),
+        "待人工填写的工作表文献 ID 不正确",
+    )
+    for row in rows:
+        row["是否纳入"], row["排除理由"] = SCREENING_DECISIONS[row["文献 ID"]]
+
+    with reviewed_path.open("w", encoding="utf-8-sig", newline="") as output:
+        writer = csv.DictWriter(output, fieldnames=CSV_HEADER, lineterminator="\r\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _validate_reviewed_copy(template_path: Path, reviewed_path: Path) -> None:
+    _, template_rows = _read_csv(template_path)
+    _, reviewed_rows = _read_csv(reviewed_path)
+    _require(len(reviewed_rows) == 2, f"人工筛选副本行数不正确：{reviewed_rows!r}")
+    template_by_id = {row["文献 ID"]: row for row in template_rows}
+    reviewed_by_id = {row["文献 ID"]: row for row in reviewed_rows}
+    _require(set(reviewed_by_id) == set(SCREENING_DECISIONS), "人工筛选副本文献 ID 不正确")
+
+    for record_id, decision in SCREENING_DECISIONS.items():
+        expected = template_by_id[record_id].copy()
+        expected["是否纳入"], expected["排除理由"] = decision
+        _require(
+            reviewed_by_id[record_id] == expected,
+            f"人工筛选副本字段或结论不正确（{record_id}）：{reviewed_by_id[record_id]!r}",
+        )
+
+
 def _validate_inputs_unchanged(originals: dict[Path, bytes]) -> None:
     for input_path, original in originals.items():
         _require(input_path.read_bytes() == original, f"导入流程修改了输入文献：{input_path.name}")
@@ -290,9 +327,22 @@ def main() -> int:
             _run_cli(cli, store, directory, "list", "--export-screening-csv", str(csv_output))
             _validate_export(csv_output, primary_input, secondary_input, distinct_input)
             print("核验通过：两篇中文文献均导出，行数、字段、来源及人工填写空列正确。", flush=True)
-            print(f"导出样例题名：{TITLE}", flush=True)
-            print(f"导出样例来源：{CSV_HEADER[8]}已保留两份 NBIB 来源。", flush=True)
-            print("导出样例摘要：合成摘要第一行；合成摘要第二行（换行保留）。", flush=True)
+            reviewed_csv = directory / "exports" / "screening-reviewed.csv"
+            _write_reviewed_copy(csv_output, reviewed_csv)
+            _validate_reviewed_copy(csv_output, reviewed_csv)
+            print(
+                "脱敏筛选记录：人工填写副本 2 行；98000301=是，98000302=否；"
+                "排除理由为合成示例。正式 CLI 导出的原模板仍保留空结论。",
+                flush=True,
+            )
+            print(
+                "脱敏正式导出记录：2 行；"
+                f"{RECORD_ID}={TITLE}（{AUTHOR}；2024；{JOURNAL}；{DOI}；2 个来源）；"
+                f"{SECOND_RECORD_ID}={SECOND_TITLE}（{SECOND_AUTHOR}；2023；{SECOND_JOURNAL}；"
+                f"{SECOND_DOI}；1 个来源）；两行初筛结论与排除理由均为空。",
+                flush=True,
+            )
+            print("脱敏摘要核对：第一篇双行摘要及中文、引号、逗号均往返一致。", flush=True)
 
             filtered_csv = directory / "empty-filter.csv"
             _run_cli(
@@ -314,7 +364,7 @@ def main() -> int:
             _validate_empty_export(empty_csv)
             print("核验通过：空文献库也可导出仅含表头的工作表。", flush=True)
             _validate_inputs_unchanged(original_inputs)
-            print("核验通过：两份输入 NBIB 的字节内容均未改变。", flush=True)
+            print("核验通过：三份合成输入 NBIB 的字节内容均未改变。", flush=True)
     except (
         AssertionError,
         OSError,

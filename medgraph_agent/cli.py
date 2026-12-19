@@ -95,6 +95,28 @@ def _publication_year(value: str) -> int:
     return year
 
 
+def _validate_pubmed_csv_export_path(output_path: Path, store_path: Path) -> None:
+    database_path = store_path.resolve()
+    for protected_path in (
+        database_path,
+        Path(f"{database_path}-wal"),
+        Path(f"{database_path}-shm"),
+        Path(f"{database_path}-journal"),
+    ):
+        if output_path.resolve() == protected_path.resolve() or (
+            output_path.exists()
+            and protected_path.exists()
+            and output_path.samefile(protected_path)
+        ):
+            raise ValueError("CSV 导出路径不能与文献库或其附属文件路径相同")
+
+
+def _paths_are_same_file(first_path: Path, second_path: Path) -> bool:
+    if first_path.resolve() == second_path.resolve():
+        return True
+    return first_path.exists() and second_path.exists() and first_path.samefile(second_path)
+
+
 def _family_age(value: str) -> int | None:
     if value.casefold() == "unknown":
         return None
@@ -293,6 +315,12 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         metavar="路径",
         help="将筛选结果导出为研究证据表 Markdown",
+    )
+    pubmed_list.add_argument(
+        "--export-screening-csv",
+        type=Path,
+        metavar="路径",
+        help="将筛选结果导出为文献筛选工作表 CSV（是否纳入、排除理由留空供人工填写）",
     )
     pubmed_list.add_argument(
         "--export-evidence-matrix",
@@ -952,6 +980,14 @@ def main(argv: list[str] | None = None) -> int:
                     if args.export_evidence_matrix is None:
                         raise ValueError("--research-question 仅可与 --export-evidence-matrix 连用")
                     research_question = research_question.strip()
+                if (
+                    args.export_csv
+                    and args.export_screening_csv
+                    and _paths_are_same_file(args.export_csv, args.export_screening_csv)
+                ):
+                    raise ValueError("普通 CSV 与文献筛选工作表 CSV 导出路径不能相同")
+                if args.export_screening_csv:
+                    _validate_pubmed_csv_export_path(args.export_screening_csv, library.path)
                 publications = library.filter_records(
                     query=args.query,
                     year_from=args.year_from,
@@ -1037,20 +1073,32 @@ def main(argv: list[str] | None = None) -> int:
                         print(f"已导出本地文献 RIS：{args.export_ris}（共 {exported_count} 条）")
                     else:
                         print(f"没有匹配记录；已生成 RIS 空结果文件：{args.export_ris}（共 0 条）")
-                if args.export_csv:
-                    from medgraph_agent.pubmed_nbib import render_publications_csv
+                if args.export_csv or args.export_screening_csv:
+                    from medgraph_agent.pubmed_nbib import (
+                        render_literature_screening_csv,
+                        render_publications_csv,
+                    )
 
-                    rendered = render_publications_csv(publications)
-                    try:
-                        args.export_csv.parent.mkdir(parents=True, exist_ok=True)
-                        args.export_csv.write_text(rendered, encoding="utf-8-sig")
-                    except OSError:
-                        print("CSV 导出失败，请检查输出路径和写入权限。", file=sys.stderr)
-                        return 2
-                    if publications:
-                        print(f"已导出本地文献 CSV：{args.export_csv}")
-                    else:
-                        print(f"没有匹配记录；已生成仅含表头的 CSV 空结果文件：{args.export_csv}")
+                    for output_path, csv_renderer, is_screening_csv in (
+                        (args.export_csv, render_publications_csv, False),
+                        (args.export_screening_csv, render_literature_screening_csv, True),
+                    ):
+                        if output_path is None:
+                            continue
+                        rendered = csv_renderer(publications)
+                        try:
+                            output_path.parent.mkdir(parents=True, exist_ok=True)
+                            output_path.write_text(rendered, encoding="utf-8-sig")
+                        except OSError:
+                            prefix = "文献筛选工作表 " if is_screening_csv else ""
+                            print(f"{prefix}CSV 导出失败，请检查输出路径和写入权限。", file=sys.stderr)
+                            return 2
+                        if publications:
+                            description = "文献筛选工作表 CSV" if is_screening_csv else "本地文献 CSV"
+                            print(f"已导出{description}：{output_path}")
+                        else:
+                            description = "筛选工作表 CSV" if is_screening_csv else " CSV 空结果文件"
+                            print(f"没有匹配记录；已生成仅含表头的{description}：{output_path}")
             elif args.pubmed_action == "detail":
                 publication = library.get_record(args.identifier)
                 authors = ", ".join(publication.authors) or "未提供"
@@ -1212,19 +1260,7 @@ def main(argv: list[str] | None = None) -> int:
                                 f" | PMID：{publication.pmid or '未提供'}"
                             )
                 if args.export_csv:
-                    database_path = library.path.resolve()
-                    for protected_path in (
-                        database_path,
-                        Path(f"{database_path}-wal"),
-                        Path(f"{database_path}-shm"),
-                        Path(f"{database_path}-journal"),
-                    ):
-                        if args.export_csv.resolve() == protected_path.resolve() or (
-                            args.export_csv.exists()
-                            and protected_path.exists()
-                            and args.export_csv.samefile(protected_path)
-                        ):
-                            raise ValueError("CSV 导出路径不能与文献库或其附属文件路径相同")
+                    _validate_pubmed_csv_export_path(args.export_csv, library.path)
                     rendered = render_duplicate_audit_csv(summary.groups)
                     args.export_csv.parent.mkdir(parents=True, exist_ok=True)
                     args.export_csv.write_text(rendered, encoding="utf-8")

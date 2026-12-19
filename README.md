@@ -286,14 +286,16 @@ medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
 
 用表格软件打开 `screening.csv`，对照题名和摘要，在留空的“是否纳入”列填写“是”或“否”，排除时再填写“排除理由”。系统不会自动判断是否纳入，填写结果也不会回写本地文献库。请将已填写的工作表另存到其他路径，以免再次导出时覆盖。
 
-完成初筛后，可按工作表中标记为“是”的记录导出 BibTeX。导出通过“文献 ID”精确匹配当前本地清单，不使用题名、PMID、DOI 或检索来源列替代本地 ID：
+完成初筛后，可按工作表中标记为“是”的记录导出 BibTeX 或 RIS。导出通过“文献 ID”精确匹配当前本地清单，不使用题名、PMID、DOI 或检索来源列替代本地 ID：
 
 ```bash
-medgraph pubmed --store "$TMPDIR/review.sqlite3" export-screening-bibtex \
-  "$TMPDIR/screening-reviewed.csv" --output "$TMPDIR/included.bib"
+medgraph pubmed --store "$TMPDIR/review.sqlite3" export-screening \
+  "$TMPDIR/screening-reviewed.csv" --format bibtex --output "$TMPDIR/included.bib"
+medgraph pubmed --store "$TMPDIR/review.sqlite3" export-screening \
+  "$TMPDIR/screening-reviewed.csv" --format ris --output "$TMPDIR/included.ris"
 ```
 
-“否”和空白决定不会导出；“是否纳入”中的其他值、同一文献 ID 的冲突决定、工作表中缺少的文献 ID 或与本地清单不匹配的纳入记录都会报错，且不会写入 BibTeX 文件。重复的相同文献 ID 和相同决定只导出一次。若没有任何“是”记录，会创建明确标注空结果的 BibTeX 文件。请勿将输出路径设为工作表路径，以免覆盖人工筛选结果。
+“否”和空白决定不会导出；“是否纳入”中的其他值、同一文献 ID 的冲突决定、工作表中缺少的文献 ID 或与本地清单不匹配的纳入记录都会报错，且不会写入输出文件。重复的相同文献 ID 和相同决定只导出一次。若没有任何“是”记录，BibTeX 文件会包含空结果说明，RIS 文件则为空。旧命令 `export-screening-bibtex` 仍兼容，等同于使用 `export-screening --format bibtex`。请勿将输出路径设为工作表路径，以免覆盖人工筛选结果。
 
 命令失败时，先确认 Python 版本、输入 NBIB 路径、文献库和输出目录的读写权限及磁盘空间，再重新执行失败的命令。若导入已成功而导出失败，请保留原命令中的 `--store`、`--query`、年份范围等筛选参数，只重试导出命令；例如沿用上面的示例：
 

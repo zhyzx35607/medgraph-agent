@@ -384,6 +384,7 @@ def main() -> int:
             ris_path = directory / "query.ris"
             screening_path = directory / "screening.csv"
             reviewed_screening_path = directory / "reviewed-screening.csv"
+            reviewed_bibtex_path = directory / "reviewed-selected.bib"
             reviewed_ris_path = directory / "reviewed-selected.ris"
             input_path.write_text(NBIB, encoding="utf-8")
 
@@ -464,8 +465,26 @@ def main() -> int:
             )
             _run_cli(
                 store,
-                "export-ris",
-                *(argument for record_id in selected_ids for argument in ("--select", record_id)),
+                "export-screening",
+                str(reviewed_screening_path),
+                "--format",
+                "bibtex",
+                "--output",
+                str(reviewed_bibtex_path),
+            )
+            _check_bibtex(
+                _read_export(reviewed_bibtex_path, "已筛选 BibTeX"),
+                {
+                    COMPLETE_ID: COMPLETE_TITLE,
+                    OLDER_ID: OLDER_TITLE,
+                },
+            )
+            _run_cli(
+                store,
+                "export-screening",
+                str(reviewed_screening_path),
+                "--format",
+                "ris",
                 "--output",
                 str(reviewed_ris_path),
             )
@@ -477,7 +496,10 @@ def main() -> int:
                 all(not row["是否纳入"] and not row["排除理由"] for row in _read_screening_csv(screening_path)),
                 "处理已填写副本时不应修改原始筛选工作表",
             )
-            print(f"核对：{reviewed_screening_path.name} — 人工决策驱动的 RIS 选择与顺序")
+            print(
+                f"核对：{reviewed_bibtex_path.name} 与 {reviewed_ris_path.name} — "
+                "人工决策驱动的 BibTeX/RIS 选择、顺序和书目字段"
+            )
 
             year_checklist_path = directory / "year-checklist.md"
             year_references_path = directory / "year-references.md"

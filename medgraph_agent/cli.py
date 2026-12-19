@@ -461,6 +461,19 @@ def main(argv: list[str] | None = None) -> int:
         help="要导出的文献 ID（可重复指定；重复 ID 仅导出一次）",
     )
     pubmed_export.add_argument("--output", type=Path, required=True, metavar="路径", help="RIS 输出文件路径")
+    pubmed_screening_export = pubmed_actions.add_parser(
+        "export-screening",
+        help="按初筛工作表中的纳入决定导出 BibTeX 或 RIS",
+        description="根据工作表“文献 ID”和“是否纳入”列，从本地文献库导出标记为“是”的书目。",
+    )
+    pubmed_screening_export.add_argument("input", type=Path, metavar="CSV", help="已填写的文献筛选工作表")
+    pubmed_screening_export.add_argument(
+        "--format",
+        required=True,
+        choices=("bibtex", "ris"),
+        help="参考文献文件格式",
+    )
+    pubmed_screening_export.add_argument("--output", type=Path, required=True, metavar="路径", help="输出文件路径")
     pubmed_screening_bibtex = pubmed_actions.add_parser(
         "export-screening-bibtex",
         help="按初筛工作表中的纳入决定导出 BibTeX",
@@ -470,6 +483,7 @@ def main(argv: list[str] | None = None) -> int:
     pubmed_screening_bibtex.add_argument(
         "--output", type=Path, required=True, metavar="路径", help="BibTeX 输出文件路径"
     )
+    pubmed_screening_bibtex.set_defaults(format="bibtex")
     pubmed_completeness = pubmed_actions.add_parser(
         "completeness-report",
         help="查看本地文献引用信息完整度报告",
@@ -1263,24 +1277,41 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"已导出所选文献 RIS：{args.output}（共 {exported_count} 条）")
                 else:
                     print(f"所选文献没有可导出记录；已生成 RIS 空结果文件：{args.output}（共 0 条）")
-            elif args.pubmed_action == "export-screening-bibtex":
+            elif args.pubmed_action in ("export-screening", "export-screening-bibtex"):
                 if _paths_are_same_file(args.input, args.output):
-                    raise ValueError("文献筛选工作表与 BibTeX 输出路径不能相同")
+                    if args.pubmed_action == "export-screening-bibtex":
+                        raise ValueError("文献筛选工作表与 BibTeX 输出路径不能相同")
+                    raise ValueError("文献筛选工作表与参考文献输出路径不能相同")
                 selected_ids = _screening_included_record_ids(args.input)
                 publications = library.select_records(selected_ids) if selected_ids else []
+                output_format = args.format
                 if publications:
-                    from medgraph_agent.bibtex import render_publications_bibtex
+                    if output_format == "bibtex":
+                        from medgraph_agent.bibtex import render_publications_bibtex
 
-                    rendered, missing_by_record = render_publications_bibtex(publications)
+                        rendered, missing_by_record = render_publications_bibtex(publications)
+                    else:
+                        from medgraph_agent.evidence_ris import render_publications_ris
+
+                        rendered = render_publications_ris(publications)
+                        missing_by_record = []
                 else:
-                    rendered = "% 文献筛选工作表中没有标记为“是”的文献。\n"
+                    rendered = (
+                        "% 文献筛选工作表中没有标记为“是”的文献。\n" if output_format == "bibtex" else ""
+                    )
                     missing_by_record = []
                 args.output.parent.mkdir(parents=True, exist_ok=True)
-                args.output.write_text(rendered, encoding="utf-8")
-                if publications:
-                    print(f"已按文献筛选工作表导出 BibTeX：{args.output}（共 {len(publications)} 条）")
+                args.output.write_text(rendered + ("\n" if output_format == "ris" and rendered else ""), encoding="utf-8")
+                output_format_label = "BibTeX" if output_format == "bibtex" else "RIS"
+                if args.pubmed_action == "export-screening-bibtex":
+                    if publications:
+                        print(f"已按文献筛选工作表导出 BibTeX：{args.output}（共 {len(publications)} 条）")
+                    else:
+                        print(f"没有标记为“是”的文献；已生成 BibTeX 空结果文件：{args.output}")
+                elif publications:
+                    print(f"已按文献筛选工作表导出{output_format_label}：{args.output}（共 {len(publications)} 条）")
                 else:
-                    print(f"没有标记为“是”的文献；已生成 BibTeX 空结果文件：{args.output}")
+                    print(f"没有标记为“是”的文献；已生成{output_format_label}空结果文件：{args.output}")
                 for record_id, missing_fields in missing_by_record:
                     print(f"导出提示：文献 {record_id} 缺少{'、'.join(missing_fields)}")
             elif args.pubmed_action == "completeness-report":

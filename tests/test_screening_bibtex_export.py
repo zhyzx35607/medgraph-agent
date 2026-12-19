@@ -153,13 +153,20 @@ def test_export_screening_bibtex_fails_if_an_included_id_is_not_in_library(
     assert not output_path.exists()
 
 
-def test_export_screening_bibtex_writes_explicit_empty_result_when_none_are_included(
-    tmp_path: Path, capsys
+@pytest.mark.parametrize(
+    ("format_name", "suffix", "expected"),
+    [
+        ("bibtex", ".bib", "% 文献筛选工作表中没有标记为“是”的文献。\n"),
+        ("ris", ".ris", ""),
+    ],
+)
+def test_export_screening_writes_explicit_empty_result_when_none_are_included(
+    tmp_path: Path, capsys, format_name: str, suffix: str, expected: str
 ):
     database_path = tmp_path / "evidence.sqlite3"
     _create_library(database_path)
     input_path = tmp_path / "screening.csv"
-    output_path = tmp_path / "selected.bib"
+    output_path = tmp_path / f"selected{suffix}"
     _write_screening_csv(
         input_path,
         [
@@ -168,11 +175,34 @@ def test_export_screening_bibtex_writes_explicit_empty_result_when_none_are_incl
         ],
     )
 
-    exit_code = _export(database_path, input_path, output_path)
+    exit_code = _export(database_path, input_path, output_path, format_name)
 
     assert exit_code == 0
-    assert output_path.read_text(encoding="utf-8") == "% 文献筛选工作表中没有标记为“是”的文献。\n"
+    assert output_path.read_text(encoding="utf-8") == expected
     assert "没有标记为“是”" in capsys.readouterr().out
+
+
+def test_export_screening_bibtex_legacy_command_remains_supported(tmp_path: Path):
+    database_path = tmp_path / "evidence.sqlite3"
+    _create_library(database_path)
+    input_path = tmp_path / "screening.csv"
+    output_path = tmp_path / "selected.bib"
+    _write_screening_csv(input_path, [{"文献 ID": "PMID:100", "是否纳入": "是"}])
+
+    exit_code = cli.main(
+        [
+            "pubmed",
+            "--store",
+            str(database_path),
+            "export-screening-bibtex",
+            str(input_path),
+            "--output",
+            str(output_path),
+        ]
+    )
+
+    assert exit_code == 0
+    assert "title = {Included study}" in output_path.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(("format_name", "suffix"), [("bibtex", ".bib"), ("ris", ".ris")])

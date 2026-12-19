@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import csv
 import os
 import re
 import shlex
 import subprocess
 import sys
 import tempfile
+from io import StringIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +23,19 @@ SPARSE_ID = "PMID:27182818"
 OLDER_ID = "PMID:16180339"
 DISTRACTOR_ID = "PMID:14142135"
 COMPLETE_DOI = "10.5555/bibliography-smoke.2024"
+SCREENING_CSV_HEADER = (
+    "文献 ID",
+    "题名",
+    "作者",
+    "年份",
+    "期刊",
+    "PMID",
+    "DOI",
+    "摘要",
+    "检索来源",
+    "是否纳入",
+    "排除理由",
+)
 NBIB = f"""PMID- 31415926
 TI  - {COMPLETE_TITLE}
 AU  - Alex Example
@@ -87,7 +102,9 @@ def _run_cli(store: Path, *arguments: str) -> str:
         f"CLI 命令失败：{shlex.join(command)}\n"
         f"{result.stderr.strip() or result.stdout.strip() or '无诊断信息'}",
     )
-    print(f"成功：{arguments[0]}")
+    print(f"$ {shlex.join(command)}")
+    if result.stdout.strip():
+        print(result.stdout.strip())
     return result.stdout
 
 
@@ -154,6 +171,30 @@ def _parse_ris(text: str) -> list[dict[str, list[str]]]:
         _require(fields.get("ER") == [""], "RIS 记录缺少唯一结束标记")
         records.append(fields)
     return records
+
+
+def _read_screening_csv(path: Path) -> list[dict[str, str]]:
+    _require(path.is_file(), f"CLI 未生成文献筛选工作表：{path.name}")
+    raw = path.read_bytes()
+    _require(raw.startswith(b"\xef\xbb\xbf"), "文献筛选工作表缺少 UTF-8 BOM")
+    text = raw.decode("utf-8-sig", errors="strict")
+    _require("\ufffd" not in text, "文献筛选工作表包含 Unicode 替换字符")
+    reader = csv.DictReader(StringIO(text, newline=""), strict=True)
+    _require(reader.fieldnames == list(SCREENING_CSV_HEADER), f"文献筛选工作表列名不符：{reader.fieldnames!r}")
+    rows = list(reader)
+    _require(
+        all(set(row) == set(SCREENING_CSV_HEADER) and all(value is not None for value in row.values()) for row in rows),
+        "文献筛选工作表包含缺失或额外的 CSV 列",
+    )
+    return rows
+
+
+def _write_screening_csv(path: Path, rows: list[dict[str, str]]) -> None:
+    output = StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=SCREENING_CSV_HEADER, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    path.write_text("\ufeff" + output.getvalue(), encoding="utf-8")
 
 
 def _read_export(path: Path, description: str) -> str:
@@ -248,6 +289,15 @@ def _check_bibtex(text: str, expected: dict[str, str]) -> None:
     _require(complete.get("doi") == COMPLETE_DOI, "BibTeX 完整记录 DOI 字段错误")
     _require(complete.get("journal") == "Journal of Synthetic Medicine", "BibTeX 完整记录期刊字段错误")
 
+    if OLDER_ID in expected:
+        older = by_pmid[OLDER_ID.removeprefix("PMID:")]
+        _require(older.get("author") == "Casey Example", "BibTeX 较早记录作者字段错误")
+        _require(older.get("year") == "2021", "BibTeX 较早记录年份字段错误")
+        _require(
+            older.get("doi") == "10.5555/bibliography-smoke.2021",
+            "BibTeX 较早记录 DOI 字段错误",
+        )
+
     if "27182818" in by_pmid:
         sparse = by_pmid["27182818"]
         _require(sparse.get("journal") == "Journal of Synthetic Medicine", "BibTeX 稀疏记录期刊字段未保留")
@@ -322,6 +372,58 @@ def _check_ris(text: str, expected_ids: list[str]) -> None:
     )
 
 
+def _check_reviewed_ris(text: str, expected: dict[str, str]) -> None:
+    records = _parse_ris(text)
+    record_ids = [record.get("ID", [""])[0] for record in records]
+    _require(record_ids == list(expected), f"已筛选 RIS 文献 ID 或顺序错误：{record_ids!r}")
+    _require(len(records) == 2, f"已筛选 RIS 应包含两条记录，实际为 {len(records)} 条")
+    for record, (record_id, title) in zip(records, expected.items(), strict=True):
+        _require(record.get("TI") == [title], f"已筛选 RIS 题名错误：{record_id}")
+    complete = records[0]
+    _require(complete.get("AU") == ["Alex Example", "Blair Sample"], "已筛选 RIS 完整记录作者字段错误")
+    _require(complete.get("PY") == ["2024"], "已筛选 RIS 完整记录年份字段错误")
+    _require(complete.get("DO") == [COMPLETE_DOI], "已筛选 RIS 完整记录 DOI 字段错误")
+    older = records[1]
+    _require(older.get("AU") == ["Casey Example"], "已筛选 RIS 较早记录作者字段错误")
+    _require(older.get("PY") == ["2021"], "已筛选 RIS 较早记录年份字段错误")
+    _require(
+        older.get("DO") == ["10.5555/bibliography-smoke.2021"],
+        "已筛选 RIS 较早记录 DOI 字段错误",
+    )
+    _require(SPARSE_ID not in record_ids, "已排除的稀疏文献仍出现在 RIS 导出中")
+    _require(DISTRACTOR_ID not in record_ids, "查询范围外的文献出现在 RIS 导出中")
+
+
+def _report_screening_rows(rows: list[dict[str, str]], path: Path) -> None:
+    print(f"输入筛选记录：{path}")
+    for row in rows:
+        print(
+            "  "
+            f"{row['文献 ID']} | 是否纳入={row['是否纳入'] or '空白'} | "
+            f"题名={row['题名']} | 作者={row['作者']} | 年份={row['年份']} | DOI={row['DOI']}"
+        )
+
+
+def _report_reviewed_exports(bibtex_path: Path, ris_path: Path) -> None:
+    bibtex_records = _parse_bibtex(_read_export(bibtex_path, "已筛选 BibTeX"))
+    print(f"解析结果：{bibtex_path}")
+    for entry in bibtex_records:
+        print(
+            "  "
+            f"PMID:{entry['pmid']} | 题名={entry['title']} | 作者={entry['author']} | "
+            f"年份={entry['year']} | DOI={entry['doi']}"
+        )
+
+    ris_records = _parse_ris(_read_export(ris_path, "已筛选 RIS"))
+    print(f"解析结果：{ris_path}")
+    for record in ris_records:
+        print(
+            "  "
+            f"{record['ID'][0]} | 题名={record['TI'][0]} | "
+            f"作者={'、'.join(record['AU'])} | 年份={record['PY'][0]} | DOI={record['DO'][0]}"
+        )
+
+
 def main() -> int:
     try:
         with tempfile.TemporaryDirectory(prefix="medgraph-bibliography-smoke-") as temporary:
@@ -332,6 +434,10 @@ def main() -> int:
             references_path = directory / "query-references.md"
             bibtex_path = directory / "query.bib"
             ris_path = directory / "query.ris"
+            screening_path = directory / "screening.csv"
+            reviewed_screening_path = directory / "reviewed-screening.csv"
+            reviewed_bibtex_path = directory / "reviewed-selected.bib"
+            reviewed_ris_path = directory / "reviewed-selected.ris"
             input_path.write_text(NBIB, encoding="utf-8")
 
             imported = _run_cli(store, "import-nbib", str(input_path))
@@ -355,6 +461,8 @@ def main() -> int:
                 str(references_path),
                 "--export-bibtex",
                 str(bibtex_path),
+                "--export-screening-csv",
+                str(screening_path),
                 "--export-ris",
                 str(ris_path),
             )
@@ -371,6 +479,81 @@ def main() -> int:
             _check_bibtex(_read_export(bibtex_path, "BibTeX"), query_expected)
             _check_ris(_read_export(ris_path, "RIS"), list(query_records))
             print(f"核对：{ris_path.name} — 关键词筛选顺序及完整、稀疏 RIS 书目字段")
+
+            screening_rows = _read_screening_csv(screening_path)
+            screening_ids = [row["文献 ID"] for row in screening_rows]
+            _require(screening_ids == list(query_records), f"筛选 CSV 文献 ID 或顺序错误：{screening_ids!r}")
+            _require(
+                all(not row["是否纳入"] and not row["排除理由"] for row in screening_rows),
+                "原始筛选工作表应保留空白的人工决策列",
+            )
+            decisions = {
+                COMPLETE_ID: ("是", ""),
+                SPARSE_ID: ("否", "合成排除理由"),
+                OLDER_ID: ("是", ""),
+            }
+            reviewed_rows = []
+            for row in screening_rows:
+                reviewed_row = row.copy()
+                reviewed_row["是否纳入"], reviewed_row["排除理由"] = decisions[reviewed_row["文献 ID"]]
+                reviewed_rows.append(reviewed_row)
+            _write_screening_csv(reviewed_screening_path, reviewed_rows)
+            reviewed_rows = _read_screening_csv(reviewed_screening_path)
+            _require(
+                [row["文献 ID"] for row in reviewed_rows] == screening_ids,
+                "已填写筛选工作表未保留原始文献顺序",
+            )
+            _require(
+                all(
+                    all(row[field] == original[field] for field in SCREENING_CSV_HEADER if field not in ("是否纳入", "排除理由"))
+                    for row, original in zip(reviewed_rows, screening_rows, strict=True)
+                ),
+                "已填写筛选工作表意外修改了书目字段",
+            )
+            selected_ids = [row["文献 ID"] for row in reviewed_rows if row["是否纳入"] == "是"]
+            _require(
+                selected_ids == [COMPLETE_ID, OLDER_ID],
+                f"筛选 CSV 的纳入决定不符：{selected_ids!r}",
+            )
+            _report_screening_rows(reviewed_rows, reviewed_screening_path)
+            _run_cli(
+                store,
+                "export-screening",
+                str(reviewed_screening_path),
+                "--format",
+                "bibtex",
+                "--output",
+                str(reviewed_bibtex_path),
+            )
+            _check_bibtex(
+                _read_export(reviewed_bibtex_path, "已筛选 BibTeX"),
+                {
+                    COMPLETE_ID: COMPLETE_TITLE,
+                    OLDER_ID: OLDER_TITLE,
+                },
+            )
+            _run_cli(
+                store,
+                "export-screening",
+                str(reviewed_screening_path),
+                "--format",
+                "ris",
+                "--output",
+                str(reviewed_ris_path),
+            )
+            _check_reviewed_ris(_read_export(reviewed_ris_path, "已筛选 RIS"), {
+                COMPLETE_ID: COMPLETE_TITLE,
+                OLDER_ID: OLDER_TITLE,
+            })
+            _require(
+                all(not row["是否纳入"] and not row["排除理由"] for row in _read_screening_csv(screening_path)),
+                "处理已填写副本时不应修改原始筛选工作表",
+            )
+            _report_reviewed_exports(reviewed_bibtex_path, reviewed_ris_path)
+            print(
+                f"核对：{reviewed_bibtex_path.name} 与 {reviewed_ris_path.name} — "
+                "人工决策驱动的 BibTeX/RIS 选择、顺序和书目字段"
+            )
 
             year_checklist_path = directory / "year-checklist.md"
             year_references_path = directory / "year-references.md"
@@ -448,7 +631,7 @@ def main() -> int:
 
     print(
         "书目冒烟验证通过：真实 CLI 检索、年份与空结果筛选及核对清单/"
-        "参考文献 Markdown/BibTeX/RIS 导出。"
+        "参考文献 Markdown/BibTeX/RIS 导出，并按已填写筛选 CSV 选择 RIS 记录。"
     )
     return 0
 

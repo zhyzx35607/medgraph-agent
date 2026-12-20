@@ -13,8 +13,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from medgraph_agent.pubmed_nbib import EvidenceLibrary
-
 DOI = "10.5555/smoke.dedup.2026"
 DOI_ID = f"DOI:{DOI}"
 PMID = "11223344"
@@ -116,6 +114,8 @@ def _validate_import(output: str) -> None:
 
 
 def _validate_library(store: Path) -> str:
+    from medgraph_agent.pubmed_nbib import EvidenceLibrary
+
     records = EvidenceLibrary(store).list_records()
     _require(len(records) == 3, f"应保存 3 条唯一记录，实际为 {len(records)} 条")
 
@@ -177,6 +177,8 @@ def main() -> int:
             _require(PMID_TITLE in pmid_detail, "PMID-only detail 缺少文献标题")
             _require(f"文献 ID：{PMID_ID}" in pmid_detail, "缺 DOI 记录未通过 PMID ID 查询")
             _require("DOI：未提供" in pmid_detail, "PMID-only 记录不应显示 DOI")
+
+            from medgraph_agent.pubmed_nbib import EvidenceLibrary
 
             local_record = next(
                 record

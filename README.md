@@ -45,6 +45,22 @@ medgraph serve
 
 服务默认绑定 `127.0.0.1:8000`。启动后在浏览器打开 <http://127.0.0.1:8000/>，选择虚构患者（例如林岚）进入患者详情。开发和测试所需的 pytest、Ruff 可通过 `python -m pip install -e ".[dev]"` 安装。症状日记默认保存在本机 SQLite 文件 `~/.local/share/medgraph-agent/symptom-diary.sqlite3`；如需更改位置，可在启动前设置 `MEDGRAPH_SYMPTOM_DIARY_DB` 环境变量。
 
+### 安装方式与正式命令入口
+
+- `python -m pip install -e .` 是可编辑安装：适合修改源码后在当前仓库中启动工作台或使用 CLI，但它不等同于对 wheel 分发包的验证。
+- `python -m pip install -e ".[dev]"` 在可编辑安装的基础上加入 pytest、Ruff 和 RIS 解析器，适合本地开发与测试。
+- 要验证分发包安装，请在仓库根目录运行 `python3 scripts/smoke_installed_screening_export.py`。脚本会在临时目录构建 wheel、创建全新虚拟环境并从仓库目录之外调用安装后的 CLI；这与通过 `PYTHONPATH` 指向源码不同。
+
+项目安装后的正式 CLI 入口是 `medgraph`。验证安装或重试文献流程时，应使用当前虚拟环境中的 `medgraph`，必要时直接使用其绝对路径（例如 `"$VENV/bin/medgraph"`）；不要用 `PYTHONPATH` 指向仓库源码，也不要用源码模块命令代替已安装入口。文献导入和研究初筛导出的最小正式流程如下，完整筛选、人工复核及 BibTeX/RIS 规则见[导出研究初筛 CSV 工作表](#导出研究初筛-csv-工作表)：
+
+```bash
+TMPDIR="${TMPDIR:-/tmp}"
+medgraph pubmed --store "$TMPDIR/review.sqlite3" import-nbib "$HOME/Downloads/pubmed-results.nbib"
+medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
+  --query "randomized" --year-from 2020 --year-to 2024 \
+  --export-screening-csv "$TMPDIR/screening.csv"
+```
+
 ### 一键体验文献初筛
 
 以下完整示例适用于 Python 3.10 及以上版本的 macOS/Linux。在已克隆的仓库根目录复制运行；命令会在 `$TMPDIR` 创建全新虚拟环境，安装项目，以合成 NBIB 文献经由已安装的 `medgraph` 命令导出 CSV。无需患者资料、凭据、网络检索或自己的文献；生成的工作目录会保留，便于打开工作表：
@@ -71,13 +87,34 @@ NBIB
 printf '筛选工作表：%s\n' "$WORK_DIR/screening.csv"
 ```
 
-安装成功后，也可以在仓库根目录运行隔离安装冒烟脚本；脚本自行建立临时环境、安装项目并验证真实 CLI 导出：
+安装成功后，也可以在仓库根目录运行隔离安装冒烟脚本；脚本先在临时目录构建 wheel，再在全新虚拟环境中安装该分发包，并从仓库目录之外调用正式 CLI 验证 CSV 导出：
 
 ```bash
 python3 scripts/smoke_installed_screening_export.py
 ```
 
-这项检查与历史 PR #100（提交 `d118ca8`）不同：PR #100 只调整了文档并让旧的 `smoke_literature_screening_export.py` 通过 `PYTHONPATH` 指向仓库源码；旧脚本仍依赖仓库环境中已有的 `medgraph`，没有验证新环境安装或仓库外调用。本分支的检查在既有 `push`/`pull_request` 到 `main` 触发条件下运行，保留 Python 3.10、3.11、3.12 矩阵、Ruff、`validate-kg`、完整 pytest、性能门禁、benchmark、CLI demo、既有 Python/Shell/浏览器冒烟和 `compose-smoke`；仅将文献筛选入口换成上述脚本，并在临时虚拟环境中安装项目、从仓库外调用正式 `medgraph`，实际读取 CSV 核对题名、来源、中文和多行字段，同时确认输入 NBIB 字节未改变。既有测试断言和必需检查均未删除。
+这项检查与历史 PR #100（提交 `d118ca8`）不同：PR #100 只调整了文档并让旧的 `smoke_literature_screening_export.py` 通过 `PYTHONPATH` 指向仓库源码；旧脚本仍依赖仓库环境中已有的 `medgraph`，没有验证分发包安装或仓库外调用。当前脚本在临时目录构建 wheel，在全新虚拟环境中安装该 wheel，并通过正式 `medgraph` 命令导入两篇中文合成文献、合并重复 PMID、导出两行筛选表；随后核对文献 ID、书目字段、检索来源、UTF-8 编码和 CSV 转义，并确认全部输入 NBIB 字节未改变。正式导出的模板中“是否纳入”和“排除理由”仍按设计留空；脚本另写入独立的脱敏复核副本，模拟一篇“是”、一篇“否”及合成排除理由，并验证其他字段原样保留，不会把人工结论误说成 CLI 自动判定。
+
+CI 的顺序执行先运行 `smoke_installed_screening_export.py`，之后再运行 `smoke_bibliography_export.py`；两者使用各自隔离的临时数据，不共享工作表或数据库。修复前的检查直接从源码目录安装，且只验证合并后的单行导出；修复后的检查构建并安装 wheel，验证两条不同文献、空筛选结果和人工复核副本。所有测试版本及现有测试断言保持不变。
+
+2026-12-19 的本地脱敏复现记录：修复前在父提交 `0516bec` 上运行旧脚本，源码目录安装成功并通过重复 PMID 合并检查，但只输出一条记录，未验证不同文献的行数、正式 wheel 安装或不同筛选结论；修复后运行当前脚本，构建 wheel 并在新虚拟环境安装，正式 CLI 导出 2 行中文记录，核对题名、作者、年份、期刊、PMID、DOI、摘要及 2/1 个检索来源，模板结论和理由留空，另一个脱敏复核副本分别为“是”和“否”，并核对其余字段未变；三份合成 NBIB 输入字节保持不变。筛选 CSV 冒烟在工作流中先于参考文献 BibTeX 冒烟执行，后者只使用独立临时库和输出。
+
+原始 GitHub Actions 失败运行日志无法从此环境取得，因此原失败运行中的首个业务异常仍未确认，也不以任何接口响应代替运行日志。2026-12-19 检查时 `gh auth status` 显示未登录，`gh run list` 退出码为 4；未认证 REST 请求返回 HTTP 403（API 速率限制），这只是日志查询失败响应，不是 CI 运行日志或业务异常。修复前后本地脱敏复现日志分别保存在 `/tmp/medgraph-screening-before.log` 和 `/tmp/medgraph-screening-after.log`，不能据此推断原始 CI 失败原因。
+
+### 安装与导出故障恢复
+
+遇到 `medgraph: command not found`、导入后导出失败或怀疑调用了错误的源码副本时，建议从全新虚拟环境开始，并清除会改变模块搜索路径的环境变量：
+
+```bash
+unset PYTHONPATH PYTHONHOME
+VENV="${TMPDIR:-/tmp}/venvs/medgraph-agent-recovery"
+rm -rf "$VENV"
+python3 -m venv "$VENV"
+"$VENV/bin/python" -m pip install --no-cache-dir .
+"$VENV/bin/medgraph" --help
+```
+
+确认命令可用后，继续使用同一个 `--store` 和原来的 `--query`、年份范围等筛选条件重试；导入已经成功时不必重新导入 NBIB。若工作表已由人工填写，请把重试结果写到新的 CSV 路径，避免覆盖人工结论。若需要判断 CI 失败原因，应以实际工作流日志为依据；日志不可得时，HTTP 403 或 API 速率限制响应只能说明日志查询失败，不能当作业务失败原因。
 
 要改用公开检索结果，请从 PubMed 等数据库下载 NBIB 文件，并参见[导出研究初筛 CSV 工作表](#导出研究初筛-csv-工作表)。文献命令复用安装好的 `medgraph`，无需启动 `medgraph serve`。有多份检索结果时，可连续导入并查看同一文献清单：
 

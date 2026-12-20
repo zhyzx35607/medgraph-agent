@@ -687,7 +687,7 @@ python scripts/smoke_pico_evidence.py
 
 ### 快速验证与实体查询
 
-在仓库根目录运行一键冒烟脚本。脚本在临时目录安装并验证 CLI，退出时清理临时虚拟环境；HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。
+在仓库根目录运行已有的一键冒烟脚本。脚本在临时目录安装并验证 CLI，退出时清理临时虚拟环境；HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。Markdown 导出另有独立的安装后 CLI 冒烟验证 `python scripts/smoke_entity_evidence_export.py`；相关关系回归测试可运行 `python -m pytest tests/test_evidence_graph_relationships.py`。
 
 ```bash
 bash scripts/smoke_evidence_graph.sh
@@ -701,6 +701,17 @@ medgraph evidence-graph --entity HP:0200026 --depth 2 --format mermaid
 ```
 
 `medgraph evidence-graph` 与 `evidence-graph` 共用参数。`--entity` 接受实体 ID、标签或已有别名。`--depth` 支持 `1` 和 `2`，默认值为 `1`，表示从匹配实体沿入边或出边展开的最短关系距离，导出仍保留每条关系的原方向。未指定实体时，JSONL 输入导出全图。未指定输入文件但提供实体时查询内置目录，完全未提供输入文件和实体时从标准输入读取 JSONL。
+
+整理单个实体的一跳资料时，可直接导出 Markdown：
+
+```bash
+entity_evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/medgraph-entity-evidence.XXXXXX")"
+medgraph evidence-graph --entity DIS:OPH_001 --depth 1 \
+  --format markdown --output "$entity_evidence_dir/entity-evidence.md"
+printf '%s\n' "$entity_evidence_dir/entity-evidence.md"
+```
+
+同名查询可能命中多个实体；先查看结果中的“匹配实体”及 ID，再用所选 ID 重新执行上述命令，即只导出该实体的一跳关系。没有匹配实体与实体存在但没有关系会分别说明，不会联网补充关系或自动增加展开层数。
 
 ### JSONL 输入格式
 
@@ -731,6 +742,9 @@ evidence-graph --input examples/evidence-graph/records.jsonl \
   --entity "补水提醒计划" --depth 2 \
   --format json --output "$evidence_graph_output_dir/evidence-graph.json"
 evidence-graph --input examples/evidence-graph/records.jsonl \
+  --entity "补水提醒计划" --depth 1 \
+  --format markdown --output "$evidence_graph_output_dir/evidence-graph.md"
+evidence-graph --input examples/evidence-graph/records.jsonl \
   --entity "补水提醒计划" --depth 2 \
   --format mermaid --output "$evidence_graph_output_dir/evidence-graph.mmd"
 printf '%s\n' "$evidence_graph_output_dir"
@@ -742,16 +756,18 @@ printf '%s\n' "$evidence_graph_output_dir"
 | --- | --- |
 | `evidence-graph.html` | 在浏览器直接打开，离线查看交互图谱，数据、样式和脚本均包含在单个文件中 |
 | `evidence-graph.json` | 结构化查询结果，含节点、关系、来源、诊断信息和查询状态 |
+| `evidence-graph.md` | 可在 Markdown 查看器中阅读的报告，列出匹配实体、节点层数、关系方向、极性、置信度，以及每条关系的来源 ID/版本、解析状态、定位、原文摘录和字符范围；来源元数据存在时也会列出 |
 | `evidence-graph.mmd` | Mermaid 图谱源码，可用于支持 Mermaid 的文档或编辑器 |
 
-打开 HTML 后，点击节点查看实体详情和相连关系，选择关系查看原始方向、支持/反驳/不确定标记及置信度。来源详情保留来源 ID、版本、定位地址、原文摘录和字符范围，便于对照来源文件逐条核查。样例中的相对来源路径以仓库根目录为起点。JSON 的 `status` 为 `ok`、`no_match` 或 `no_relationships`，分别表示找到关系、未匹配实体或实体没有可展开的关系。
+打开 HTML 后，点击节点查看实体详情和相连关系，选择关系查看原始方向、支持/反驳/不确定标记及置信度。HTML 和 Markdown 均保留来源 ID、版本、定位、原文摘录和字符范围，便于对照来源逐条核查。Markdown 对未解析出处显示“未匹配到来源记录”或“同一来源标识对应多个版本，无法确定”；缺少版本时显示“版本未确定”，缺少定位或原文片段时明确标注“未收录”，不会补造出处信息。来源匹配状态只说明是否匹配到图谱中的来源记录，不代表链接可访问、本地文件存在或内容已通过真实性核验。样例中的相对来源路径以仓库根目录为起点。JSON 的 `status` 为 `ok`、`no_match` 或 `no_relationships`，分别表示找到关系、未匹配实体或实体没有可展开的关系。
 
 ### 使用限制
 
 - 图谱只整理输入记录中已有的关系，支持与反驳记录会同时保留，需结合原文核对含义和适用范围。
 - 实体标签会做 Unicode、大小写和空白规范化。已有别名来自输入数据或内置目录，其他医学同义词需通过显式实体标识对齐。
 - 层数表示图上的关系距离。输入中的关联和置信度保留原始标注，内置图谱的置信度表示目录关联权重或显式目录、规则成员关系。医学判断需由专业人员结合实际情况完成。
-- 内置医学目录及指南随仓库发布，使用时需核对数据版本、原始来源与发布日期，真实指南资料的更新需手动维护。
+- 内置图谱只覆盖随仓库发布的表型词表、疾病与表型关联、推荐检查、指南关联、专科目录中的相应记录，以及部分药物相互作用和疾病禁忌规则；它不是完整医学知识库，不涵盖全部疾病、药物、专科或指南，也不会自动联网检索论文或更新资料。其他论文或指南关系需先整理成 JSONL 再导入。
+- 内置图谱中每条关系的证据文本是仓库目录记录或安全规则的规范化 JSON 快照，并不等同于原始论文或指南全文。记录可能只保存原始出处名称、年份或链接等部分元数据；未收录的链接、章节、页码和原文不会由导出器推测补齐。使用时需核对目录版本、实际原始来源和发布日期，真实指南资料的更新需手动维护。
 
 样例来源和记录说明见[证据图谱示例](examples/evidence-graph/README.md)。
 

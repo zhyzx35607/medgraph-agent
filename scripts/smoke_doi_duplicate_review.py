@@ -259,9 +259,27 @@ def _review(executable: Path, directory: Path) -> None:
     _log(directory, f"[人工审阅 CSV] {review_csv}\n[人工筛选副本] {reviewed}")
 
 
+def _resolve_cli(argument: str | None) -> Path | None:
+    if argument:
+        candidate = Path(argument).expanduser()
+        if candidate.is_file():
+            return candidate.resolve()
+        resolved = shutil.which(argument)
+        return Path(resolved).resolve() if resolved else None
+
+    environment_cli = Path(sys.executable).parent / "medgraph"
+    if environment_cli.is_file() and os.access(environment_cli, os.X_OK):
+        return environment_cli
+    resolved = shutil.which("medgraph")
+    return Path(resolved).resolve() if resolved else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cli", help="已安装的 medgraph 命令路径；默认从 PATH 查找")
+    parser.add_argument(
+        "--cli",
+        help="已安装的 medgraph 命令路径；默认优先使用当前 Python 环境，再从 PATH 查找",
+    )
     arguments = parser.parse_args()
     temp_root = Path(os.environ.get("TMPDIR") or tempfile.gettempdir()).resolve()
     temp_root.mkdir(parents=True, exist_ok=True)
@@ -270,9 +288,13 @@ def main() -> int:
     _log(directory, f"[保留的工作目录] {directory}")
     _log(directory, "[隔离环境] 清除 PYTHONPATH/PYTHONHOME；所有 CLI 均在仓库外的工作目录运行。")
     try:
-        executable = shutil.which(arguments.cli or "medgraph")
-        _require(executable is not None, "找不到已安装的 medgraph；请先安装项目或传入 --cli PATH")
-        _review(Path(executable).absolute(), directory)
+        executable = _resolve_cli(arguments.cli)
+        _require(
+            executable is not None,
+            "找不到已安装的 medgraph；请先在当前 Python 环境安装项目或传入 --cli PATH",
+        )
+        _log(directory, f"[正式 CLI] {executable}")
+        _review(executable, directory)
     except (AssertionError, OSError, subprocess.SubprocessError, UnicodeError) as error:
         _log(directory, f"\nFAIL：{type(error).__name__}: {error}")
         _log(directory, f"[完整日志及保留的验证材料] {directory}")

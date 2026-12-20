@@ -349,11 +349,60 @@ python scripts/smoke_doi_duplicate_review.py --cli "$(command -v medgraph)"
 
 #### 文献去重冒烟与审阅清单恢复
 
-若文献去重冒烟失败，先在仓库根目录使用 CI 安装的同一虚拟环境运行原冒烟脚本；它会检查 DOI/PMID/无标识文献合并、首条主记录字段和所有来源快照，并通过正式 CLI 检查 `list` 与 `detail`：
+若文献去重冒烟失败，先在仓库根目录使用 CI 安装的同一虚拟环境运行原冒烟脚本；它通过 `python -m medgraph_agent.cli` 加载仓库源码，检查 DOI/PMID/无标识文献合并、首条主记录字段和所有来源快照，并检查 `list` 与 `detail`：
 
 ```bash
 python scripts/smoke_literature_deduplication.py
 ```
+
+这条脚本冒烟验证的是仓库源码工作树，不验证安装后的 `medgraph` 入口。需要同时复验已安装命令和审阅 CSV 时，可先运行 `python scripts/smoke_doi_duplicate_review.py --cli "$(command -v medgraph)"`；该脚本会在临时目录生成合成 NBIB，不依赖外部文献文件。
+
+不使用外部 NBIB 文件时，可用以下命令复现一次 DOI 合并和缺失 DOI 单列。两份输入只包含合成书目，运行结束后工作目录会保留审阅 CSV：
+
+```bash
+export TMPDIR="${TMPDIR:-/tmp}"
+WORK_DIR="$(mktemp -d "$TMPDIR/medgraph-dedup-review-smoke.XXXXXX")"
+STORE="$WORK_DIR/review.sqlite3"
+cat > "$WORK_DIR/source-a.nbib" <<'NBIB'
+PMID- 99100101
+TI  - 合成重复文献
+AU  - 示例, 作者甲
+DP  - 2024
+JT  - 合成期刊
+AID - 10.5555/README.DEDUP [doi]
+AB  - 仅供文档复验。
+
+PMID- 99100102
+TI  - 合成缺少 DOI 文献 A
+AU  - 示例, 作者乙
+DP  - 2023
+JT  - 合成期刊
+AB  - 仅供文档复验。
+NBIB
+cat > "$WORK_DIR/source-b.nbib" <<'NBIB'
+PMID- 99100103
+TI  - 合成重复文献（另一来源）
+AU  - 示例, 作者丙
+DP  - 2025
+JT  - 合成期刊
+DO  - https://doi.org/10.5555/readme.dedup
+AB  - 仅供文档复验。
+
+PMID- 99100104
+TI  - 合成缺少 DOI 文献 B
+AU  - 示例, 作者丁
+DP  - 2022
+JT  - 合成期刊
+AB  - 仅供文档复验。
+NBIB
+medgraph pubmed --store "$STORE" import-nbib "$WORK_DIR/source-a.nbib"
+medgraph pubmed --store "$STORE" import-nbib "$WORK_DIR/source-b.nbib"
+medgraph pubmed --store "$STORE" doi-duplicate-review \
+  --export-csv "$WORK_DIR/doi-duplicate-review.csv"
+printf '审阅清单：%s\n' "$WORK_DIR/doi-duplicate-review.csv"
+```
+
+CSV 中应能看到规范化 DOI `10.5555/readme.dedup` 的重复候选，以及两条“缺少有效 DOI”记录。这个复验只读审阅结果，不会自动合并或删除文献。
 
 需要复验人工审阅清单时，将两份本地 NBIB 结果导入同一个临时文献库，再导出来源级 DOI 候选 CSV。两份文件可以来自不同检索，也可以是同一公开记录的重复导入；重复候选仅供人工核对，不代表多条独立文献或已确认重复：
 

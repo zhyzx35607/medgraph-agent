@@ -8,6 +8,7 @@ import math
 import re
 from collections import defaultdict
 from typing import Literal
+from urllib.parse import quote, urlsplit
 
 from pydantic import Field
 
@@ -209,6 +210,137 @@ def _as_relationship_graph(graph: EvidenceGraph | RelationshipGraph) -> Relation
 def render_json(graph: EvidenceGraph | RelationshipGraph) -> str:
     """Keep the ingestion JSON format for an unqueried EvidenceGraph."""
     return graph.stable_json()
+
+
+def _markdown_code(value: str) -> str:
+    value = value.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    longest_run = max((len(match.group()) for match in re.finditer(r"`+", value)), default=0)
+    fence = "`" * max(1, longest_run + 1)
+    padding = " " if value.startswith(("`", " ")) or value.endswith(("`", " ")) else ""
+    return f"{fence}{padding}{value}{padding}{fence}"
+
+
+def _markdown_fence(value: str) -> str:
+    longest_run = max((len(match.group()) for match in re.finditer(r"`+", value)), default=0)
+    return "`" * max(3, longest_run + 1)
+
+
+def _markdown_cell(value: str) -> str:
+    value = " ".join(value.split())
+    escaped: list[str] = []
+    markdown_characters = "\\`*_{}[]()#+-.!|"
+    html_entities = {"&": "&amp;", "<": "&lt;", ">": "&gt;"}
+    for character in value:
+        if character in markdown_characters:
+            escaped.append("\\" + character)
+        else:
+            escaped.append(html_entities.get(character, character))
+    return "".join(escaped)
+
+
+def _markdown_locator(locator: str) -> str:
+    try:
+        parsed = urlsplit(locator)
+    except ValueError:
+        parsed = None
+    if parsed is not None and parsed.scheme.lower() in {"http", "https"} and parsed.netloc:
+        url = quote(locator, safe=":/?#[]@!$&'*+,;=%-._~")
+        return f"[HTTP(S) 来源](<{url}>)"
+    return _markdown_code(locator) if locator else "未收录"
+
+
+def render_markdown(graph: EvidenceGraph | RelationshipGraph) -> str:
+    """Render a portable Markdown report with each claim's resolved evidence."""
+    view = _as_relationship_graph(graph)
+    nodes = {node.id: node for node in view.nodes}
+    status = {
+        "ok": "已找到关系" if view.edges else "已找到实体但没有关系",
+        "no_match": "未找到匹配实体",
+        "no_relationships": "已找到实体但没有关系",
+    }[view.status]
+    lines = [
+        "# 实体证据报告",
+        "",
+        f"> {view.disclaimer} 本报告仅整理当前数据集已记录内容，不自动联网补充。",
+        "",
+        f"- 查询：{_markdown_code(view.query) if view.query is not None else '完整图谱'}",
+        f"- 状态：{status}",
+    ]
+    if view.depth is not None:
+        lines.append(f"- 展开层数：{view.depth}")
+
+    lines.extend(("", "## 匹配实体", ""))
+    if view.matched_entity_ids:
+        for entity_id in view.matched_entity_ids:
+            node = nodes.get(entity_id)
+            label = node.label if node else entity_id
+            lines.append(f"- {_markdown_code(entity_id)} — {_markdown_code(label)}")
+    else:
+        lines.append("- 无")
+
+    lines.extend(("", "## 实体", "", "| ID | 名称 | 类型 | 层数 | 匹配中心 |", "| --- | --- | --- | ---: | :---: |"))
+    if view.nodes:
+        for node in view.nodes:
+            lines.append(
+                f"| {_markdown_cell(node.id)} | {_markdown_cell(node.label)} | {_markdown_cell(node.kind)} "
+                f"| {node.depth} | {'是' if node.is_center else '否'} |"
+            )
+    else:
+        lines.append("| — | 无实体 | — | — | — |")
+
+    lines.extend(("", "## 关系与证据", ""))
+    if not view.edges:
+        lines.append("当前范围内没有关系。")
+    for edge in view.edges:
+        subject = nodes.get(edge.subject_id)
+        obj = nodes.get(edge.object_id)
+        subject_label = subject.label if subject else edge.subject_id
+        object_label = obj.label if obj else edge.object_id
+        lines.extend((
+            (
+                f"### {_markdown_code(edge.id)}：{_markdown_code(subject_label)} "
+                f"({_markdown_code(edge.subject_id)}) → {_markdown_code(edge.predicate)} → "
+                f"{_markdown_code(object_label)} ({_markdown_code(edge.object_id)})"
+            ),
+            "",
+            f"- 极性：{edge.polarity}",
+            f"- 置信度：{edge.confidence:g}",
+            "",
+        ))
+        for index, reference in enumerate(edge.provenance, start=1):
+            version = reference.source_version or "版本未确定"
+            resolution = {
+                "resolved": "已匹配来源",
+                "missing": "未匹配到来源记录",
+                "ambiguous": "同一来源标识对应多个版本，无法确定",
+            }[reference.resolution]
+            lines.extend((
+                f"#### 证据 {index}",
+                "",
+                f"- 来源：{_markdown_code(reference.source_id)} @ {_markdown_code(version)}",
+                f"- 来源状态：{resolution}",
+                f"- 定位：{_markdown_locator(reference.locator)}",
+                f"- 字符范围：[{reference.start}, {reference.end})",
+            ))
+            if reference.metadata:
+                lines.append("- 来源元数据：")
+                for key, value in sorted(reference.metadata.items()):
+                    lines.append(f"  - {_markdown_code(key)}：{_markdown_code(value)}")
+            if reference.text:
+                quote_fence = _markdown_fence(reference.text)
+                lines.extend(("", "原文片段：", "", quote_fence + "text", reference.text, quote_fence, ""))
+            else:
+                lines.extend(("", "原文片段：未收录。", ""))
+
+    if view.diagnostics:
+        lines.extend(("", "## 导入诊断", ""))
+        for diagnostic in view.diagnostics:
+            record = f"，记录 {diagnostic.record_index}" if diagnostic.record_index is not None else ""
+            lines.append(
+                f"- {diagnostic.severity} · {_markdown_code(diagnostic.code)}{record}："
+                f"{_markdown_code(diagnostic.message)}"
+            )
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def _mermaid_text(value: str) -> str:

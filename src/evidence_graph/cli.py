@@ -54,7 +54,10 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--entity", help="按实体 ID、名称或别名展开关系；省略输入文件时查询内置医学图谱")
     parser.add_argument("--depth", type=int, choices=(1, 2), default=1, help="关系展开层数（默认：1）")
-    parser.add_argument("--format", choices=("json", "html", "mermaid"), default="json", help="导出格式（默认：json）")
+    parser.add_argument(
+        "--format", choices=("json", "html", "markdown", "mermaid"), default="json",
+        help="导出格式；markdown 为含关系方向、出处和原文片段的可读资料（默认：json）",
+    )
     parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
     parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
     parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
@@ -67,6 +70,7 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         expand_relationships,
         render_html,
         render_json,
+        render_markdown,
         render_mermaid,
     )
 
@@ -97,7 +101,12 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         elif status == "no_relationships":
             print(f"实体“{args.entity}”在 {args.depth} 层范围内没有关系。", file=sys.stderr)
 
-        render = {"json": render_json, "html": render_html, "mermaid": render_mermaid}[args.format]
+        render = {
+            "json": render_json,
+            "html": render_html,
+            "markdown": render_markdown,
+            "mermaid": render_mermaid,
+        }[args.format]
         content = render(result)
         if args.output is not None:
             args.output.write_text(content, encoding="utf-8")
@@ -112,7 +121,7 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
 def main(argv: list[str] | None = None) -> int:
     parser = _ChineseArgumentParser(
         prog="evidence-graph",
-        description="导入临床证据 JSONL，按实体展开 1–2 层关系并导出带来源的证据图。",
+        description="查询内置实体或导入证据 JSONL，展开关系并导出带出处的图谱或 Markdown 资料。",
     )
     add_arguments(parser)
     args = parser.parse_args(argv)

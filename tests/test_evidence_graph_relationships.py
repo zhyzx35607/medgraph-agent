@@ -13,11 +13,12 @@ from pathlib import Path
 import pytest
 
 from evidence_graph.ingest import ingest_records
-from evidence_graph.models import Entity, EvidenceGraph
+from evidence_graph.models import Claim, Entity, EvidenceGraph, EvidenceSource, ProvenanceSpan
 from evidence_graph.relationships import (
     expand_relationships,
     render_html,
     render_json,
+    render_markdown,
     render_mermaid,
 )
 
@@ -185,6 +186,100 @@ def test_json_export_resolves_each_source_version_locator_and_exact_quote(graph,
     assert render_json(view) == render_json(expand_relationships(graph, "药物甲", 2))
 
 
+def test_markdown_export_includes_entity_ids_claim_direction_and_full_provenance(graph, evidence_records):
+    view = expand_relationships(graph, "药物甲", 2)
+    exported = render_markdown(view)
+
+    assert "# 实体证据报告" in exported
+    assert view.matched_entity_ids[0] in exported
+    assert "## 实体" in exported
+    assert "药物甲" in exported
+    assert "supports" in exported
+    assert "0.75" in exported
+    for record in evidence_records[:2]:
+        assert record["source_id"] in exported
+        assert record["source_version"] in exported
+        assert record["locator"] in exported
+        assert record["text"][record["start"]:record["end"]] in exported
+        assert f'[{record["start"]}, {record["end"]})' in exported
+    assert "合成研究 paper-a" in exported
+
+
+def test_markdown_export_keeps_duplicate_label_centres_distinct_by_id():
+    quote = "同名实体分别关联不同目标。"
+    provenance = (ProvenanceSpan(source_id="source", source_version="v1", start=0, end=len(quote), text=quote),)
+    graph = EvidenceGraph(
+        entities=(
+            Entity(id="center-a", kind="concept", label="同名实体", normalized_label="同名实体"),
+            Entity(id="center-b", kind="concept", label="同名实体", normalized_label="同名实体"),
+            Entity(id="target-a", kind="concept", label="目标甲", normalized_label="目标甲"),
+            Entity(id="target-b", kind="concept", label="目标乙", normalized_label="目标乙"),
+        ),
+        claims=(
+            Claim(id="claim-a", subject_id="center-a", predicate="关联", object_id="target-a",
+                  polarity="supports", confidence=0.8, provenance=provenance),
+            Claim(id="claim-b", subject_id="center-b", predicate="关联", object_id="target-b",
+                  polarity="supports", confidence=0.8, provenance=provenance),
+        ),
+    )
+
+    view = expand_relationships(graph, "同名实体")
+    exported = render_markdown(view)
+
+    assert view.matched_entity_ids == ("center-a", "center-b")
+    assert "`center-a` — `同名实体`" in exported
+    assert "`center-b` — `同名实体`" in exported
+    assert "`center-a`)" in exported
+    assert "`center-b`)" in exported
+
+
+def test_markdown_export_links_http_sources_and_labels_unresolved_or_missing_evidence():
+    graph = EvidenceGraph(
+        sources=(EvidenceSource(id="paper", version="v1", locator="https://example.org/paper?id=1&query=a b"),),
+        entities=(
+            Entity(id="center", kind="concept", label="查询实体", normalized_label="查询实体"),
+            Entity(id="linked", kind="concept", label="关联实体", normalized_label="关联实体"),
+            Entity(id="other", kind="concept", label="另一实体", normalized_label="另一实体"),
+        ),
+        claims=(
+            Claim(
+                id="claim-with-source", subject_id="center", predicate="关联", object_id="linked",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="paper", source_version="v1", start=0, end=4, text="已收录片段",
+                ),),
+            ),
+            Claim(
+                id="claim-without-source", subject_id="center", predicate="关联", object_id="other",
+                polarity="uncertain", confidence=0.4,
+                provenance=(ProvenanceSpan(
+                    source_id="unlisted", source_version="v9", start=0, end=1, text="",
+                ),),
+            ),
+        ),
+    )
+
+    exported = render_markdown(expand_relationships(graph, "center"))
+
+    assert "状态：已找到关系" in exported
+    assert "[HTTP(S) 来源](<https://example.org/paper?id=1&query=a%20b>)" in exported
+    assert "原文片段：" in exported
+    assert "已收录片段" in exported
+    assert "未匹配到来源记录" in exported
+    assert "定位：未收录" in exported
+    assert "原文片段：未收录。" in exported
+
+
+def test_markdown_export_preserves_local_locator_whitespace(graph):
+    locator = "documents/source  v1\tcopy.md#results"
+    source = graph.sources[0].model_copy(update={"locator": locator})
+    graph = graph.model_copy(update={"sources": (source, *graph.sources[1:])})
+
+    exported = render_markdown(graph)
+
+    assert f"- 定位：`{locator}`" in exported
+
+
 def test_legacy_provenance_resolves_unique_source_and_retains_version_ambiguity(graph):
     legacy_data = graph.model_dump()
     for claim in legacy_data["claims"]:
@@ -233,6 +328,7 @@ def test_no_match_and_isolated_entity_have_distinct_empty_states(graph):
     assert not missing.matched_entity_ids
     assert not missing.nodes
     assert not missing.edges
+    assert "状态：未找到匹配实体" in render_markdown(missing)
 
     isolated = EvidenceGraph(entities=(Entity(
         id="isolated", kind="concept", label="孤立实体", normalized_label="孤立实体",
@@ -241,6 +337,9 @@ def test_no_match_and_isolated_entity_have_distinct_empty_states(graph):
     assert result.status == "no_relationships"
     assert [node.id for node in result.nodes] == ["isolated"]
     assert not result.edges
+    assert "状态：已找到实体但没有关系" in render_markdown(result)
+    assert "状态：已找到实体但没有关系" in render_markdown(isolated)
+    assert "当前范围内没有关系。" in render_markdown(result)
 
 
 @pytest.mark.parametrize("depth", [0, 3])
@@ -282,6 +381,11 @@ def test_cli_file_query_writes_json_and_mermaid_with_matching_direction(tmp_path
     assert result.returncode == 0, result.stderr
     assert mermaid.read_text(encoding="utf-8").strip() == render_mermaid(expected).strip()
     assert "-->" in mermaid.read_text(encoding="utf-8")
+
+    markdown = tmp_path / "关系图.md"
+    result = _run_cli(source, "--entity", "药物甲", "--depth", "2", "--format", "markdown", "--output", markdown)
+    assert result.returncode == 0, result.stderr
+    assert markdown.read_text(encoding="utf-8") == render_markdown(expected)
 
 
 def test_cli_html_export_embeds_matching_graph_click_handlers_and_source_details(tmp_path, evidence_records):

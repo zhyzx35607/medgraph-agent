@@ -1,0 +1,35 @@
+[
+  {
+    "id": "bced98fda451483994b3c062778f7779",
+    "patient_id": "demo-linlan",
+    "visit_date": "2026-12-12",
+    "topic": "复诊准备",
+    "created_at": "2026-12-20T02:20:10.131385+00:00",
+    "questions": [
+      {
+        "id": "bf0b8461ebdf4cbaa3ca57fee8f06750",
+        "text": "修改后的乙主题问题",
+        "topic": "乙主题",
+        "answer": "",
+        "important": false,
+        "communicated": true,
+        "carried": true,
+        "resolved": false,
+        "source": null,
+        "order": 0
+      },
+      {
+        "id": "806ce86cf8774cc791225eadf56f4809",
+        "text": "甲主题问题",
+        "topic": "甲主题",
+        "answer": "",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 1
+      }
+    ]
+  }
+]

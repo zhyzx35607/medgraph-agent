@@ -1,0 +1,6 @@
+date,treatment,outcome,source_quote,source_reference
+2023-12,Aspirin was started,,Aspirin was started.,sample-treatment-note.txt · Initial visit — December 2023 · line 7
+2024-01-02,started physical therapy,,"on 2024-01-02, started physical therapy.",sample-treatment-note.txt · Treatment history · line 5
+2024-02-16,stopped aspirin,,"On 2024-02-16, stopped aspirin",sample-treatment-note.txt · Treatment history · line 5
+2024-03-10,,"Pain improved to ""mild, intermittent | grade 1""","Pain improved to ""mild, intermittent | grade 1"".",sample-treatment-note.txt · Follow-up — 2024-03-10 · line 2
+Unknown,received physical therapy,,Date unknown: received physical therapy.,sample-treatment-note.txt · Follow-up — 2024-03-10 · line 3

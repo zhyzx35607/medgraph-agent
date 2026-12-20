@@ -1,0 +1,106 @@
+{
+  "title": "就诊摘要",
+  "start_date": "2024-10-10",
+  "end_date": "2024-10-13",
+  "sections": [
+    {
+      "id": "reason_for_visit",
+      "title": "就诊原因",
+      "facts": [
+        {
+          "text": "sudden severe right eye pain, blurred vision, and rainbow halos.",
+          "kind": "记录中的就诊原因",
+          "citation": {
+            "record_id": "emergency-note-2024-10-11",
+            "source": "2024-10-11-emergency-note.json",
+            "date": "2024-10-11",
+            "quote": "Reason for visit: sudden severe right eye pain, blurred vision, and rainbow halos.",
+            "href": "#source-emergency-note-2024-10-11-7cb874e1"
+          }
+        }
+      ],
+      "user_notes": "复核持续视物模糊。"
+    },
+    {
+      "id": "timeline_highlights",
+      "title": "就诊时间线",
+      "facts": [
+        {
+          "text": "On 2024-10-11, the clinician documented acute angle-closure glaucoma and started eye-pressure-lowering treatment.",
+          "kind": "记录摘录",
+          "citation": {
+            "record_id": "emergency-note-2024-10-11",
+            "source": "2024-10-11-emergency-note.json",
+            "date": "2024-10-11",
+            "quote": "On 2024-10-11, the clinician documented acute angle-closure glaucoma and started eye-pressure-lowering treatment.",
+            "href": "#source-emergency-note-2024-10-11-7cb874e1"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "current_medications",
+      "title": "用药记录",
+      "facts": [],
+      "user_notes": ""
+    },
+    {
+      "id": "recent_results",
+      "title": "检查结果",
+      "facts": [],
+      "user_notes": ""
+    },
+    {
+      "id": "allergies",
+      "title": "过敏信息",
+      "facts": [
+        {
+          "text": "no known drug allergies documented.",
+          "kind": "记录中的过敏信息",
+          "citation": {
+            "record_id": "emergency-note-2024-10-11",
+            "source": "2024-10-11-emergency-note.json",
+            "date": "2024-10-11",
+            "quote": "Allergies: no known drug allergies documented.",
+            "href": "#source-emergency-note-2024-10-11-7cb874e1"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "relevant_history",
+      "title": "相关病史",
+      "facts": [
+        {
+          "text": "no prior glaucoma documented.",
+          "kind": "记录中的相关病史",
+          "citation": {
+            "record_id": "emergency-note-2024-10-11",
+            "source": "2024-10-11-emergency-note.json",
+            "date": "2024-10-11",
+            "quote": "Relevant history: no prior glaucoma documented.",
+            "href": "#source-emergency-note-2024-10-11-7cb874e1"
+          }
+        }
+      ],
+      "user_notes": ""
+    },
+    {
+      "id": "questions",
+      "title": "想咨询的问题",
+      "facts": [],
+      "user_notes": ""
+    }
+  ],
+  "sources": [
+    {
+      "id": "emergency-note-2024-10-11",
+      "anchor_id": "emergency-note-2024-10-11-7cb874e1",
+      "source": "2024-10-11-emergency-note.json",
+      "date": "2024-10-11",
+      "quote": "Reason for visit: sudden severe right eye pain, blurred vision, and rainbow halos.\nAllergies: no known drug allergies documented.\nRelevant history: no prior glaucoma documented.\nOn 2024-10-11, the clinician documented acute angle-closure glaucoma and started eye-pressure-lowering treatment."
+    }
+  ]
+}

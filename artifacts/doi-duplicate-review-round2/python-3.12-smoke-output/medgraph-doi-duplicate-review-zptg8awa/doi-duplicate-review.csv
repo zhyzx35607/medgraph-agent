@@ -1,0 +1,7 @@
+审阅状态,规范化 DOI,文献 ID,题名,PMID,原始 DOI,年份,来源文件,来源行号,来源记录 ID
+重复候选,10.5555/doi-review.smoke,PMID:98100401,"合成 DOI 人工复核：""相同题名"", 不同来源",98100401,10.5555/doi-review.smoke,2020,"doi-primary, ""甲"".nbib",1,PMID:98100401
+重复候选,10.5555/doi-review.smoke,PMID:98100401,"合成来源乙：""DOI URL"", 中文题名",98100403,https://doi.org/10.5555/DOI-Review.Smoke,2022,"doi-variants, ""乙"".nbib",1,PMID:98100403
+重复候选,10.5555/doi-review.smoke,PMID:98100401,合成来源丙：大小写和末尾句点,98100404,10.5555/DoI-Review.Smoke.,2023,"doi-variants, ""乙"".nbib",9,PMID:98100404
+重复候选,10.5555/doi-review.smoke,PMID:98100401,合成来源丁：URL 和末尾分号,98100405,https://doi.org/10.5555/doi-review.smoke;,2024,"doi-variants, ""乙"".nbib",17,PMID:98100405
+缺少有效 DOI,,PMID:98100406,"合成 DOI 人工复核：""相同题名"", 不同来源",98100406,,2025,"doi-variants, ""乙"".nbib",25,PMID:98100406
+缺少有效 DOI,,PMID:98100407,"合成 DOI 人工复核：""相同题名"", 不同来源",98100407,,2026,"doi-variants, ""乙"".nbib",32,PMID:98100407

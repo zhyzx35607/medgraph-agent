@@ -1,0 +1,35 @@
+[
+  {
+    "id": "e53b96c158bd4cf796ef903feea3c866",
+    "patient_id": "demo-linlan",
+    "visit_date": "2024-03-20",
+    "topic": "复诊准备",
+    "created_at": "2026-12-20T02:19:54.534029+00:00",
+    "questions": [
+      {
+        "id": "7328edbe4c7b45e882d3dc6ead952a7e",
+        "text": "已保存的待问问题",
+        "topic": "复诊准备",
+        "answer": "",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 0
+      },
+      {
+        "id": "9b35cac4c33c44c7ab961d012875def0",
+        "text": "未选择的待问问题",
+        "topic": "复诊准备",
+        "answer": "",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 1
+      }
+    ]
+  }
+]

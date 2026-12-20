@@ -1,0 +1,1 @@
+[{"id": "60601cea5ec147ef8a25c68758375cdd", "patient_id": "demo", "visit_date": "", "topic": "缺少日期的清单", "questions": [{"id": "fb467e4e9e324e0d93a745b690babfcc", "text": "日期不明的问题？", "topic": "缺少日期的清单", "answer": "", "important": false, "communicated": false, "carried": false, "resolved": false, "source": null, "order": 0}]}]

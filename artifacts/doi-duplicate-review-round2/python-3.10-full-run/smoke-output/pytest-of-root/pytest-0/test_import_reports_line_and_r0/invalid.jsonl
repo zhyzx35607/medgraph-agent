@@ -1,0 +1,2 @@
+{"version": 1, "type": "entity", "id": "p", "entity_type": "patient"}
+{"version": 1, "type": "assertion", "id": "a", "relation": {"id": "r", "subject": "p", "predicate": "x", "value": 1}, "valid_time": {"start": "2025-1-1", "end": null}, "transaction_time": {"start": "2025-01-01T00:00:00Z", "end": null}, "provenance": {"source_id": "s", "source_type": "ehr", "recorded_at": "2025-01-01T00:00:00Z"}}

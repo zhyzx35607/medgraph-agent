@@ -1,0 +1,48 @@
+[
+  {
+    "id": "027e691b2d6b484e96f29d379dc93e1a",
+    "title": "Glossary for Synthetic report",
+    "created_at": "2026-12-20T02:18:06+00:00",
+    "terms": [
+      {
+        "id": "hypertension",
+        "label": "Hypertension",
+        "status": "explained",
+        "explanation": "Blood pressure that stays higher than the healthy range over time.",
+        "source": "MedlinePlus, U.S. National Library of Medicine",
+        "source_url": "https://medlineplus.gov/highbloodpressure.html",
+        "retrieved_at": "2026-12-20",
+        "occurrence_ids": [
+          "occurrence-001"
+        ],
+        "term": "Hypertension",
+        "excerpts": [
+          {
+            "occurrence_id": "occurrence-001",
+            "excerpt": "Fictional report: hypertension was noted."
+          }
+        ]
+      },
+      {
+        "id": "abbreviation:MS",
+        "label": "MS",
+        "status": "ambiguous",
+        "explanation": "This abbreviation has more than one possible meaning. Its meaning cannot be determined from this report excerpt.",
+        "source": null,
+        "source_url": null,
+        "retrieved_at": null,
+        "occurrence_ids": [
+          "occurrence-003"
+        ],
+        "term": "MS",
+        "excerpts": [
+          {
+            "occurrence_id": "occurrence-003",
+            "excerpt": "MS appears without context."
+          }
+        ]
+      }
+    ],
+    "owner_id": "11111111111111111111111111111111"
+  }
+]

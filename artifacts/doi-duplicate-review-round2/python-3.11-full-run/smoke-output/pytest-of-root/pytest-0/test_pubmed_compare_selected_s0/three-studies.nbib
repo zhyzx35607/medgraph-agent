@@ -1,0 +1,20 @@
+PMID- 61001
+TI  - Randomized glaucoma study
+AB  - Study design: randomized controlled trial. We enrolled 120 adults with glaucoma.
+      Intervention: participants received Drug X daily. Drug X was compared with placebo.
+      Results: the primary outcome was blood pressure at 12 weeks.
+DP  - 2021
+JT  - Journal of Randomized Studies
+AID - 10.1234/randomized-glaucoma [doi]
+
+PMID- 61002
+TI  - Prospective glaucoma cohort
+AB  - Design: prospective cohort study. Adults with glaucoma were followed for one year.
+      Results: disease progression was lower among participants receiving Drug Y.
+DP  - 2022
+JT  - Journal of Cohort Studies
+AID - 10.1234/glaucoma-cohort [doi]
+
+PMID- 61003
+TI  - Glaucoma record without an abstract
+DP  - 2023

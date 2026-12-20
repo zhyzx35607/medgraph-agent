@@ -1,0 +1,210 @@
+{
+  "resources": [
+    {
+      "field_provenance": {
+        "code": {
+          "source_path": "/code",
+          "source_resource": "Condition/condition-1",
+          "source_timestamp": "2025-01-05T03:04:05Z"
+        },
+        "onset": {
+          "source_path": "/onsetDateTime",
+          "source_resource": "Condition/condition-1",
+          "source_timestamp": "2025-01-05T03:04:05Z"
+        },
+        "recorded_date": {
+          "source_path": "/recordedDate",
+          "source_resource": "Condition/condition-1",
+          "source_timestamp": "2025-01-05T03:04:05Z"
+        },
+        "subject": {
+          "source_path": "/subject",
+          "source_resource": "Condition/condition-1",
+          "source_timestamp": "2025-01-05T03:04:05Z"
+        }
+      },
+      "fields": {
+        "body_sites": [],
+        "category": [],
+        "clinical_status": null,
+        "code": {
+          "coding": [
+            {
+              "code": "44054006",
+              "display": null,
+              "system": "http://snomed.info/sct"
+            }
+          ],
+          "text": null
+        },
+        "encounter": null,
+        "onset": "2025-01-05T02:00:00+00:00",
+        "recorded_date": "2025-01-05",
+        "subject": {
+          "display": null,
+          "reference": "Patient/patient-1"
+        },
+        "verification_status": null
+      },
+      "source": {
+        "last_updated": "2025-01-05T03:04:05Z",
+        "resource_id": "condition-1",
+        "resource_type": "Condition",
+        "version_id": null
+      }
+    },
+    {
+      "field_provenance": {
+        "class_code": {
+          "source_path": "/class",
+          "source_resource": "Encounter/encounter-1",
+          "source_timestamp": "2025-01-04T03:04:05Z"
+        },
+        "period": {
+          "source_path": "/period",
+          "source_resource": "Encounter/encounter-1",
+          "source_timestamp": "2025-01-04T03:04:05Z"
+        },
+        "status": {
+          "source_path": "/status",
+          "source_resource": "Encounter/encounter-1",
+          "source_timestamp": "2025-01-04T03:04:05Z"
+        },
+        "subject": {
+          "source_path": "/subject",
+          "source_resource": "Encounter/encounter-1",
+          "source_timestamp": "2025-01-04T03:04:05Z"
+        }
+      },
+      "fields": {
+        "class_code": {
+          "code": "AMB",
+          "display": null,
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode"
+        },
+        "period": {
+          "end": "2025-01-04T03:30:00+00:00",
+          "start": "2025-01-04T03:00:00+00:00"
+        },
+        "reason_codes": [],
+        "status": "finished",
+        "subject": {
+          "display": null,
+          "reference": "Patient/patient-1"
+        },
+        "types": []
+      },
+      "source": {
+        "last_updated": "2025-01-04T03:04:05Z",
+        "resource_id": "encounter-1",
+        "resource_type": "Encounter",
+        "version_id": null
+      }
+    },
+    {
+      "field_provenance": {
+        "code": {
+          "source_path": "/code",
+          "source_resource": "Observation/observation-1",
+          "source_timestamp": "2025-01-06T03:04:05Z"
+        },
+        "effective": {
+          "source_path": "/effectiveDateTime",
+          "source_resource": "Observation/observation-1",
+          "source_timestamp": "2025-01-06T03:04:05Z"
+        },
+        "status": {
+          "source_path": "/status",
+          "source_resource": "Observation/observation-1",
+          "source_timestamp": "2025-01-06T03:04:05Z"
+        },
+        "subject": {
+          "source_path": "/subject",
+          "source_resource": "Observation/observation-1",
+          "source_timestamp": "2025-01-06T03:04:05Z"
+        },
+        "value_quantity": {
+          "source_path": "/valueQuantity",
+          "source_resource": "Observation/observation-1",
+          "source_timestamp": "2025-01-06T03:04:05Z"
+        }
+      },
+      "fields": {
+        "category": [],
+        "code": {
+          "coding": [],
+          "text": "Body weight"
+        },
+        "effective": "2025-01-06T02:00:00+00:00",
+        "encounter": null,
+        "interpretation": [],
+        "issued": null,
+        "status": "final",
+        "subject": {
+          "display": null,
+          "reference": "Patient/patient-1"
+        },
+        "value_boolean": null,
+        "value_codeable_concept": null,
+        "value_integer": null,
+        "value_quantity": {
+          "code": "kg",
+          "system": null,
+          "unit": "kg",
+          "value": 72.5
+        },
+        "value_string": null
+      },
+      "source": {
+        "last_updated": "2025-01-06T03:04:05Z",
+        "resource_id": "observation-1",
+        "resource_type": "Observation",
+        "version_id": null
+      }
+    },
+    {
+      "field_provenance": {
+        "birth_date": {
+          "source_path": "/birthDate",
+          "source_resource": "Patient/patient-1",
+          "source_timestamp": "2025-01-03T03:04:05Z"
+        },
+        "gender": {
+          "source_path": "/gender",
+          "source_resource": "Patient/patient-1",
+          "source_timestamp": "2025-01-03T03:04:05Z"
+        },
+        "names": {
+          "source_path": "/name",
+          "source_resource": "Patient/patient-1",
+          "source_timestamp": "2025-01-03T03:04:05Z"
+        }
+      },
+      "fields": {
+        "birth_date": "1980-03-04",
+        "deceased": null,
+        "deceased_at": null,
+        "gender": "female",
+        "identifiers": [],
+        "names": [
+          "Example Ada"
+        ],
+        "profile": {
+          "age": null,
+          "allergies": [],
+          "current_medications": [],
+          "past_history": [],
+          "pregnant": false,
+          "sex": "female"
+        }
+      },
+      "source": {
+        "last_updated": "2025-01-03T03:04:05Z",
+        "resource_id": "patient-1",
+        "resource_type": "Patient",
+        "version_id": "2"
+      }
+    }
+  ],
+  "schema_version": 1
+}

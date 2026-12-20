@@ -1,0 +1,17 @@
+TY  - GEN
+ID  - PMID:400
+AN  - 400
+TI  - Second included study
+UR  - https://pubmed.ncbi.nlm.nih.gov/400/
+ER  -
+
+TY  - GEN
+ID  - PMID:100
+AN  - 100
+AU  - Alice Example
+TI  - Included study
+JO  - Example Journal
+PY  - 2024
+DO  - 10.1234/included
+UR  - https://pubmed.ncbi.nlm.nih.gov/100/
+ER  -

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "relatives": [
+    {
+      "id": "b4e98523dcea4cdc86e9f579fdec75fa",
+      "relationship": "Sister",
+      "side": "maternal"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "938ccd656eb842719d80475e148f2167",
+      "relative_id": "b4e98523dcea4cdc86e9f579fdec75fa",
+      "condition": "migraine",
+      "age_at_diagnosis": 21,
+      "source_note": "https://example.org/visit-note"
+    }
+  ]
+}

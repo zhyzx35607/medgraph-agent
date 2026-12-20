@@ -1,0 +1,208 @@
+{
+  "schema_version": "1",
+  "disclaimer": "仅用于知识整理，不构成诊断或治疗建议。",
+  "query": "补水提醒计划",
+  "depth": 2,
+  "matched_entity_ids": [
+    "entity:58d07f7fb45f9f68d46f"
+  ],
+  "status": "ok",
+  "nodes": [
+    {
+      "id": "entity:58d07f7fb45f9f68d46f",
+      "kind": "concept",
+      "label": "补水提醒计划",
+      "normalized_label": "补水提醒计划",
+      "aliases": [],
+      "depth": 0,
+      "is_center": true
+    },
+    {
+      "id": "entity:995ea7f456a0fdf3f382",
+      "kind": "concept",
+      "label": "日常活动改善",
+      "normalized_label": "日常活动改善",
+      "aliases": [],
+      "depth": 2,
+      "is_center": false
+    },
+    {
+      "id": "entity:a6b26e22a2351837a67e",
+      "kind": "concept",
+      "label": "头痛天数减少",
+      "normalized_label": "头痛天数减少",
+      "aliases": [],
+      "depth": 1,
+      "is_center": false
+    },
+    {
+      "id": "entity:aadbf418d1347ccf613b",
+      "kind": "concept",
+      "label": "饮水更加规律",
+      "normalized_label": "饮水更加规律",
+      "aliases": [],
+      "depth": 1,
+      "is_center": false
+    },
+    {
+      "id": "entity:efc75468918e5c4f0b4b",
+      "kind": "concept",
+      "label": "反复轻度头痛",
+      "normalized_label": "反复轻度头痛",
+      "aliases": [],
+      "depth": 1,
+      "is_center": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "claim:5113820a9780cdd6a912",
+      "subject_id": "entity:58d07f7fb45f9f68d46f",
+      "predicate": "关联",
+      "object_id": "entity:a6b26e22a2351837a67e",
+      "polarity": "supports",
+      "confidence": 0.74,
+      "provenance": [
+        {
+          "source_id": "synthetic-hydration-pilot",
+          "source_version": "1",
+          "start": 0,
+          "end": 44,
+          "text": "在一项虚构试点中，反复轻度头痛的成年参与者使用补水提醒计划后，在四周内报告头痛天数减少。",
+          "locator": "examples/evidence-graph/hydration-pilot.md",
+          "metadata": {
+            "kind": "虚构试点研究"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:55c73520d39a1bb8b4da",
+      "subject_id": "entity:a6b26e22a2351837a67e",
+      "predicate": "关联",
+      "object_id": "entity:995ea7f456a0fdf3f382",
+      "polarity": "supports",
+      "confidence": 0.62,
+      "provenance": [
+        {
+          "source_id": "synthetic-hydration-pilot",
+          "source_version": "1",
+          "start": 0,
+          "end": 23,
+          "text": "报告头痛天数减少的参与者也描述了日常活动改善。",
+          "locator": "examples/evidence-graph/hydration-pilot.md",
+          "metadata": {
+            "kind": "虚构试点研究"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:57c8524a6962ebfa1ecb",
+      "subject_id": "entity:58d07f7fb45f9f68d46f",
+      "predicate": "关联",
+      "object_id": "entity:aadbf418d1347ccf613b",
+      "polarity": "supports",
+      "confidence": 0.58,
+      "provenance": [
+        {
+          "source_id": "synthetic-hydration-comparison",
+          "source_version": "1",
+          "start": 0,
+          "end": 26,
+          "text": "虚构对照记录显示，接收提醒的参与者报告饮水更加规律。",
+          "locator": "examples/evidence-graph/hydration-comparison.md",
+          "metadata": {
+            "kind": "虚构对照研究"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:737e8a4b0776a7947417",
+      "subject_id": "entity:58d07f7fb45f9f68d46f",
+      "predicate": "关联",
+      "object_id": "entity:a6b26e22a2351837a67e",
+      "polarity": "refutes",
+      "confidence": 0.66,
+      "provenance": [
+        {
+          "source_id": "synthetic-hydration-comparison",
+          "source_version": "1",
+          "start": 0,
+          "end": 31,
+          "text": "在另一项虚构对照中，补水提醒计划与四周内头痛天数减少没有关联。",
+          "locator": "examples/evidence-graph/hydration-comparison.md",
+          "metadata": {
+            "kind": "虚构对照研究"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:c03d1076d4f8f0ab59f7",
+      "subject_id": "entity:58d07f7fb45f9f68d46f",
+      "predicate": "描述为辅助措施用于",
+      "object_id": "entity:efc75468918e5c4f0b4b",
+      "polarity": "supports",
+      "confidence": 0.5,
+      "provenance": [
+        {
+          "source_id": "synthetic-practice-note",
+          "source_version": "1",
+          "start": 0,
+          "end": 30,
+          "text": "虚构实践材料把补水提醒计划描述为反复轻度头痛的可选辅助措施。",
+          "locator": "examples/evidence-graph/synthetic-practice-note.md",
+          "metadata": {
+            "kind": "虚构实践材料"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    }
+  ],
+  "sources": [
+    {
+      "id": "synthetic-hydration-comparison",
+      "version": "1",
+      "locator": "examples/evidence-graph/hydration-comparison.md",
+      "metadata": {
+        "kind": "虚构对照研究"
+      }
+    },
+    {
+      "id": "synthetic-hydration-pilot",
+      "version": "1",
+      "locator": "examples/evidence-graph/hydration-pilot.md",
+      "metadata": {
+        "kind": "虚构试点研究"
+      }
+    },
+    {
+      "id": "synthetic-practice-note",
+      "version": "1",
+      "locator": "examples/evidence-graph/synthetic-practice-note.md",
+      "metadata": {
+        "kind": "虚构实践材料"
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "conflicting_claims",
+      "severity": "warning",
+      "record_index": 3,
+      "message": "Contradictory polarity retained for entity:58d07f7fb45f9f68d46f 关联 entity:a6b26e22a2351837a67e"
+    }
+  ]
+}

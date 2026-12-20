@@ -1,0 +1,51 @@
+[
+  {
+    "id": "569f702145104f06bb6f2c4eb30f2210",
+    "patient_id": "demo",
+    "visit_date": "2026-12-12",
+    "topic": "首次就诊",
+    "created_at": "2026-12-20T02:19:55.022465+00:00",
+    "questions": [
+      {
+        "id": "07fbb8e88132483bba98d4f7d472c451",
+        "text": "需要继续咨询的问题？",
+        "topic": "首次就诊",
+        "answer": "医生答复",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 0,
+        "answer_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "id": "129c58e615a54e149cb22e74dbed5432",
+    "patient_id": "demo",
+    "visit_date": "2026-12-20",
+    "topic": "复诊",
+    "created_at": "2026-12-20T02:19:55.028859+00:00",
+    "questions": [
+      {
+        "id": "05c3dc226f914fd9af8ac2e987ed49ee",
+        "text": "需要继续咨询的问题？",
+        "topic": "首次就诊",
+        "answer": "",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "lineage_id": "07fbb8e88132483bba98d4f7d472c451",
+        "follow_up": {
+          "visit_date": "2026-12-12",
+          "answer": "医生答复",
+          "answer_date": "2026-12-12"
+        },
+        "order": 0
+      }
+    ]
+  }
+]

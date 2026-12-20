@@ -1,0 +1,49 @@
+[
+  {
+    "id": "c8923d0a2c714e598c9aba3964215223",
+    "patient_id": "demo",
+    "visit_date": "2026-12-12",
+    "topic": "复诊准备",
+    "created_at": "2026-12-20T02:39:15.521473+00:00",
+    "questions": [
+      {
+        "id": "3a286073864347b4a7ebc4f10349304a",
+        "text": "持续头痛时要如何处理？",
+        "topic": "复诊准备",
+        "answer": "医生答复：观察一周。",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 0,
+        "answer_date": "2026-12-12"
+      },
+      {
+        "id": "780257f9bc7a4cc992c89b82bbdd1c43",
+        "text": "复查前要注意什么？",
+        "topic": "复诊准备",
+        "answer": "",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 1
+      },
+      {
+        "id": "a6e268d58198481bbaad5e75b303b32c",
+        "text": "已解决的问题不应继续跟进？",
+        "topic": "复诊准备",
+        "answer": "已得到明确答复。",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": true,
+        "source": null,
+        "order": 2,
+        "answer_date": "2026-12-12"
+      }
+    ]
+  }
+]

@@ -1,0 +1,268 @@
+[启动命令] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python scripts/smoke_doi_duplicate_review.py
+[保留的工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+[隔离环境] 清除 PYTHONPATH/PYTHONHOME；所有 CLI 均在仓库外的工作目录运行。
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 import-nbib '/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/doi-primary, "甲".nbib'
+[标准输出]
+导入预览（仅书目信息）：
+1. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2020 | PMID：98100401 | DOI：10.5555/doi-review.smoke | 来源：doi-primary, "甲".nbib（第 1 行）
+2. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2021 | PMID：98100402 | DOI：10.5555/doi-review.distinct | 来源：doi-primary, "甲".nbib（第 9 行）
+导入完成：新增 2 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：doi-primary, "甲".nbib（第 1 行）→ 本地记录 PMID:98100401
+导入来源：doi-primary, "甲".nbib（第 9 行）→ 本地记录 PMID:98100402
+仅整理书目信息；不生成诊断或治疗建议。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 2 条文献，审阅 2 条来源记录（未保存来源时按本地文献记录审阅）。
+未发现 DOI 相同的重复候选。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/review-no-duplicates.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 2 条文献，审阅 2 条来源记录（未保存来源时按本地文献记录审阅）。
+未发现 DOI 相同的重复候选。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/review-no-duplicates.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 import-nbib '/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/doi-variants, "乙".nbib'
+[标准输出]
+导入预览（仅书目信息）：
+1. 合成来源乙："DOI URL", 中文题名 | 作者：张明 | 年份：2022 | PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke | 来源：doi-variants, "乙".nbib（第 1 行）
+2. 合成来源丙：大小写和末尾句点 | 作者：张明 | 年份：2023 | PMID：98100404 | DOI：10.5555/DoI-Review.Smoke. | 来源：doi-variants, "乙".nbib（第 9 行）
+3. 合成来源丁：URL 和末尾分号 | 作者：张明 | 年份：2024 | PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke; | 来源：doi-variants, "乙".nbib（第 17 行）
+4. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2025 | PMID：98100406 | DOI：未提供 | 来源：doi-variants, "乙".nbib（第 25 行）
+5. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2026 | PMID：98100407 | DOI：未提供 | 来源：doi-variants, "乙".nbib（第 32 行）
+导入完成：新增 2 条，跳过 3 条重复记录。
+兼容统计：补充 0 条，未变更 3 条。
+导入来源：doi-variants, "乙".nbib（第 1 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 9 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 17 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 25 行）→ 本地记录 PMID:98100406
+导入来源：doi-variants, "乙".nbib（第 32 行）→ 本地记录 PMID:98100407
+重复文献 ID：DOI:10.5555/doi-review.smoke
+重复文献标识：doi-variants, "乙".nbib（第 1 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+重复文献标识：doi-variants, "乙".nbib（第 9 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+重复文献标识：doi-variants, "乙".nbib（第 17 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+仅整理书目信息；不生成诊断或治疗建议。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 list --export-screening-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/screening-template.csv
+[标准输出]
+PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2026 | PMID：98100407 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2025 | PMID：98100406 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:98100402 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2021 | PMID：98100402 | DOI：10.5555/doi-review.distinct | 阅读状态：待读 | 来源记录：1 条
+PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2020 | PMID：98100401 | DOI：10.5555/doi-review.smoke | 阅读状态：待读 | 来源记录：4 条
+已导出文献筛选工作表 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/screening-template.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 note PMID:98100401 --text '人工备注：保留中文、"引号", 逗号与
+第二行。'
+[标准输出]
+已保存人工备注：PMID:98100401
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 reading-status PMID:98100401 --status '已读'
+[标准输出]
+已更新阅读状态：PMID:98100401 | 阅读状态：已读
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 detail PMID:98100401
+[标准输出]
+文献 ID：PMID:98100401
+标题：合成 DOI 人工复核："相同题名", 不同来源
+作者：张明
+年份：2020
+阅读状态：已读
+期刊：合成期刊, "复核"
+PMID：98100401
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/98100401/
+DOI：10.5555/doi-review.smoke
+DOI 链接：https://doi.org/10.5555/doi-review.smoke
+摘要：
+合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+人工备注：人工备注：保留中文、"引号", 逗号与
+第二行。
+来源记录（4 条）：
+- doi-primary, "甲".nbib（第 1 行） | 原始记录 ID：PMID:98100401
+  原始标题：合成 DOI 人工复核："相同题名", 不同来源
+  作者：张明 | 年份：2020 | 期刊：合成期刊, "复核"
+  PMID：98100401 | DOI：10.5555/doi-review.smoke
+- doi-variants, "乙".nbib（第 1 行） | 原始记录 ID：PMID:98100403
+  原始标题：合成来源乙："DOI URL", 中文题名
+  作者：张明 | 年份：2022 | 期刊：合成期刊, "复核"
+  PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke
+- doi-variants, "乙".nbib（第 9 行） | 原始记录 ID：PMID:98100404
+  原始标题：合成来源丙：大小写和末尾句点
+  作者：张明 | 年份：2023 | 期刊：合成期刊, "复核"
+  PMID：98100404 | DOI：10.5555/DoI-Review.Smoke.
+- doi-variants, "乙".nbib（第 17 行） | 原始记录 ID：PMID:98100405
+  原始标题：合成来源丁：URL 和末尾分号
+  作者：张明 | 年份：2024 | 期刊：合成期刊, "复核"
+  PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke;
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 4 条文献，审阅 7 条来源记录（未保存来源时按本地文献记录审阅）。
+DOI 重复候选审阅结果：发现 1 组候选，候选组中包含 4 条来源记录。
+第 1 组 | 规范化 DOI：10.5555/doi-review.smoke
+  文献 ID：PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：10.5555/doi-review.smoke | PMID：98100401 | 年份：2020
+    来源文件：doi-primary, "甲".nbib | 来源行号：1 | 来源记录 ID：PMID:98100401
+  文献 ID：PMID:98100401 | 合成来源乙："DOI URL", 中文题名 | 原始 DOI：https://doi.org/10.5555/DOI-Review.Smoke | PMID：98100403 | 年份：2022
+    来源文件：doi-variants, "乙".nbib | 来源行号：1 | 来源记录 ID：PMID:98100403
+  文献 ID：PMID:98100401 | 合成来源丙：大小写和末尾句点 | 原始 DOI：10.5555/DoI-Review.Smoke. | PMID：98100404 | 年份：2023
+    来源文件：doi-variants, "乙".nbib | 来源行号：9 | 来源记录 ID：PMID:98100404
+  文献 ID：PMID:98100401 | 合成来源丁：URL 和末尾分号 | 原始 DOI：https://doi.org/10.5555/doi-review.smoke; | PMID：98100405 | 年份：2024
+    来源文件：doi-variants, "乙".nbib | 来源行号：17 | 来源记录 ID：PMID:98100405
+未参与判断（缺少有效 DOI）：2 条来源记录。
+  文献 ID：PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100406 | 年份：2025
+    来源文件：doi-variants, "乙".nbib | 来源行号：25 | 来源记录 ID：PMID:98100406
+  文献 ID：PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100407 | 年份：2026
+    来源文件：doi-variants, "乙".nbib | 来源行号：32 | 来源记录 ID：PMID:98100407
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/doi-duplicate-review.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 4 条文献，审阅 7 条来源记录（未保存来源时按本地文献记录审阅）。
+DOI 重复候选审阅结果：发现 1 组候选，候选组中包含 4 条来源记录。
+第 1 组 | 规范化 DOI：10.5555/doi-review.smoke
+  文献 ID：PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：10.5555/doi-review.smoke | PMID：98100401 | 年份：2020
+    来源文件：doi-primary, "甲".nbib | 来源行号：1 | 来源记录 ID：PMID:98100401
+  文献 ID：PMID:98100401 | 合成来源乙："DOI URL", 中文题名 | 原始 DOI：https://doi.org/10.5555/DOI-Review.Smoke | PMID：98100403 | 年份：2022
+    来源文件：doi-variants, "乙".nbib | 来源行号：1 | 来源记录 ID：PMID:98100403
+  文献 ID：PMID:98100401 | 合成来源丙：大小写和末尾句点 | 原始 DOI：10.5555/DoI-Review.Smoke. | PMID：98100404 | 年份：2023
+    来源文件：doi-variants, "乙".nbib | 来源行号：9 | 来源记录 ID：PMID:98100404
+  文献 ID：PMID:98100401 | 合成来源丁：URL 和末尾分号 | 原始 DOI：https://doi.org/10.5555/doi-review.smoke; | PMID：98100405 | 年份：2024
+    来源文件：doi-variants, "乙".nbib | 来源行号：17 | 来源记录 ID：PMID:98100405
+未参与判断（缺少有效 DOI）：2 条来源记录。
+  文献 ID：PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100406 | 年份：2025
+    来源文件：doi-variants, "乙".nbib | 来源行号：25 | 来源记录 ID：PMID:98100406
+  文献 ID：PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100407 | 年份：2026
+    来源文件：doi-variants, "乙".nbib | 来源行号：32 | 来源记录 ID：PMID:98100407
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/doi-duplicate-review.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/literature.sqlite3 detail PMID:98100401
+[标准输出]
+文献 ID：PMID:98100401
+标题：合成 DOI 人工复核："相同题名", 不同来源
+作者：张明
+年份：2020
+阅读状态：已读
+期刊：合成期刊, "复核"
+PMID：98100401
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/98100401/
+DOI：10.5555/doi-review.smoke
+DOI 链接：https://doi.org/10.5555/doi-review.smoke
+摘要：
+合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+人工备注：人工备注：保留中文、"引号", 逗号与
+第二行。
+来源记录（4 条）：
+- doi-primary, "甲".nbib（第 1 行） | 原始记录 ID：PMID:98100401
+  原始标题：合成 DOI 人工复核："相同题名", 不同来源
+  作者：张明 | 年份：2020 | 期刊：合成期刊, "复核"
+  PMID：98100401 | DOI：10.5555/doi-review.smoke
+- doi-variants, "乙".nbib（第 1 行） | 原始记录 ID：PMID:98100403
+  原始标题：合成来源乙："DOI URL", 中文题名
+  作者：张明 | 年份：2022 | 期刊：合成期刊, "复核"
+  PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke
+- doi-variants, "乙".nbib（第 9 行） | 原始记录 ID：PMID:98100404
+  原始标题：合成来源丙：大小写和末尾句点
+  作者：张明 | 年份：2023 | 期刊：合成期刊, "复核"
+  PMID：98100404 | DOI：10.5555/DoI-Review.Smoke.
+- doi-variants, "乙".nbib（第 17 行） | 原始记录 ID：PMID:98100405
+  原始标题：合成来源丁：URL 和末尾分号
+  作者：张明 | 年份：2024 | 期刊：合成期刊, "复核"
+  PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke;
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/not-created.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库为空，暂无可审阅记录。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/not-created.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/review-missing-library.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库为空，暂无可审阅记录。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/review-missing-library.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+核验通过：四条 DOI 来源候选、两条独立缺 DOI、同题名不同 DOI 均符合预期。
+核验通过：NBIB、SQLite、原筛选表、人工筛选结论、个人备注和阅读状态均未改变。
+[人工审阅 CSV] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/doi-duplicate-review.csv
+[人工筛选副本] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/screening-reviewed.csv
+
+PASS：DOI 重复候选只读审阅冒烟通过。
+[完整日志] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-smoke-output/medgraph-doi-duplicate-review-7w6ae0xf/smoke.log

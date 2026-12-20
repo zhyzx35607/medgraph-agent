@@ -1,0 +1,16 @@
+PMID- 98100401
+TI  - 合成 DOI 人工复核："相同题名", 不同来源
+AU  - 张明
+DP  - 2020
+JT  - 合成期刊, "复核"
+AID - 10.5555/doi-review.smoke [doi]
+AB  - 合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+
+PMID- 98100402
+TI  - 合成 DOI 人工复核："相同题名", 不同来源
+AU  - 张明
+DP  - 2021
+JT  - 合成期刊, "复核"
+AID - 10.5555/doi-review.distinct [doi]
+AB  - 合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+

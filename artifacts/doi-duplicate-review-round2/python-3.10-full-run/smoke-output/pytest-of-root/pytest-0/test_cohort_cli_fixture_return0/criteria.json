@@ -1,0 +1,1 @@
+{"as_of": "2025-02-10", "known_at": "2025-02-11T00:00:00Z", "lookback_days": 30, "criteria": [{"criterion_id": "dx", "kind": "diagnosis", "code": "D1"}]}

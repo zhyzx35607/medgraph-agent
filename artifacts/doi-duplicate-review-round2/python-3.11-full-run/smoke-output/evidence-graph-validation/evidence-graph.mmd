@@ -1,0 +1,24 @@
+flowchart LR
+    %% 仅用于知识整理，不构成诊断或治疗建议。
+    entity_1["补水提醒计划<br/>entity:58d07f7fb45f9f68d46f"]
+    entity_2["日常活动改善<br/>entity:995ea7f456a0fdf3f382"]
+    entity_3["头痛天数减少<br/>entity:a6b26e22a2351837a67e"]
+    entity_4["饮水更加规律<br/>entity:aadbf418d1347ccf613b"]
+    entity_5["反复轻度头痛<br/>entity:efc75468918e5c4f0b4b"]
+    claim_1{"关联 · supports · 0.74<br/>synthetic-hydration-pilot @1 · examples/evidence-graph/hydration-pilot.md · [0, 44)<br/>在一项虚构试点中，反复轻度头痛的成年参与者使用补水提醒计划后，在四周内报告头痛天数减少。"}
+    entity_1 --> claim_1
+    claim_1 --> entity_3
+    claim_2{"关联 · supports · 0.62<br/>synthetic-hydration-pilot @1 · examples/evidence-graph/hydration-pilot.md · [0, 23)<br/>报告头痛天数减少的参与者也描述了日常活动改善。"}
+    entity_3 --> claim_2
+    claim_2 --> entity_2
+    claim_3{"关联 · supports · 0.58<br/>synthetic-hydration-comparison @1 · examples/evidence-graph/hydration-comparison.md · [0, 26)<br/>虚构对照记录显示，接收提醒的参与者报告饮水更加规律。"}
+    entity_1 --> claim_3
+    claim_3 --> entity_4
+    claim_4{"关联 · refutes · 0.66<br/>synthetic-hydration-comparison @1 · examples/evidence-graph/hydration-comparison.md · [0, 31)<br/>在另一项虚构对照中，补水提醒计划与四周内头痛天数减少没有关联。"}
+    entity_1 --> claim_4
+    claim_4 --> entity_3
+    claim_5{"描述为辅助措施用于 · supports · 0.5<br/>synthetic-practice-note @1 · examples/evidence-graph/synthetic-practice-note.md · [0, 30)<br/>虚构实践材料把补水提醒计划描述为反复轻度头痛的可选辅助措施。"}
+    entity_1 --> claim_5
+    claim_5 --> entity_5
+    classDef center fill:#e1f1ee,stroke:#12695c,stroke-width:3px
+    class entity_1 center

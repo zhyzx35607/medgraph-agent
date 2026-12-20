@@ -1,0 +1,97 @@
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list --help
+[exit 0]
+[stdout]
+用法： medgraph pubmed list [-h] [--query 关键词] [--year-from 年份] [--year-to 年份]
+                            [--sort-by-publication-year {asc,desc}]
+                            [--reading-status 状态] [--export-markdown 路径]
+                            [--export-references-markdown 路径]
+                            [--export-evidence-table 路径]
+                            [--export-screening-csv 路径]
+                            [--export-evidence-matrix 路径]
+                            [--research-question 问题] [--export-bibtex 路径]
+                            [--export-ris 路径] [--export-csv 路径]
+
+选项：
+  -h, --help            显示此帮助信息并退出
+  --query 关键词           按题名、作者、年份、标识、期刊或摘要筛选
+  --year-from 年份        发表年份下限（含该年）
+  --year-to 年份          发表年份上限（含该年）
+  --sort-by-publication-year {asc,desc}
+                        按发表年份排序（asc 为升序，desc 为降序）
+  --reading-status 状态   按阅读状态筛选
+  --export-markdown 路径  将筛选结果导出为 Markdown 核对清单
+  --export-references-markdown 路径
+                        将筛选结果导出为 Markdown 参考文献列表
+  --export-evidence-table 路径
+                        将筛选结果导出为研究证据表 Markdown
+  --export-screening-csv 路径
+                        将筛选结果导出为文献筛选工作表 CSV（是否纳入、排除理由留空供人工填写）
+  --export-evidence-matrix 路径
+                        将筛选结果按研究问题汇总并导出为文献证据矩阵 Markdown
+  --research-question 问题
+                        将筛选结果归入指定研究问题（至多指定一次）；仅可与 --export-evidence-matrix 连用
+  --export-bibtex 路径    将本地文献库或筛选结果导出为 BibTeX
+  --export-ris 路径       将筛选结果去重后导出为 Zotero 可导入的 RIS 文件
+  --export-csv 路径       将筛选结果导出为 CSV
+[stderr]
+<empty>
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 来源：synthetic.nbib（第 1 行）
+2. 青光眼治疗随访：合成记录乙 | 作者：周岚, Patel, Riya | 年份：2023 | PMID：93000002 | DOI：未提供 | 来源：synthetic.nbib（第 9 行）
+3. 白内障诊疗研究：合成记录丙 | 作者：王宁 | 年份：2022 | PMID：93000003 | DOI：10.5555/cataract-smoke.2022 | 来源：synthetic.nbib（第 16 行）
+导入完成：新增 3 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:93000001
+导入来源：synthetic.nbib（第 9 行）→ 本地记录 PMID:93000002
+导入来源：synthetic.nbib（第 16 行）→ 本地记录 PMID:93000003
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:93000001 | 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000002 | 青光眼治疗随访：合成记录乙 | 作者：周岚, Patel, Riya | 年份：2023 | PMID：93000002 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000003 | 白内障诊疗研究：合成记录丙 | 作者：王宁 | 年份：2022 | PMID：93000003 | DOI：10.5555/cataract-smoke.2022 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list --query '青光眼' --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/filtered.ris
+[exit 0]
+[stdout]
+PMID:93000001 | 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000002 | 青光眼治疗随访：合成记录乙 | 作者：周岚, Patel, Riya | 年份：2023 | PMID：93000002 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/filtered.ris（共 2 条）
+[stderr]
+<empty>
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list --query '青光眼' --year-from 2024 --year-to 2024 --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/year-filtered.ris
+[exit 0]
+[stdout]
+PMID:93000001 | 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/year-filtered.ris（共 1 条）
+[stderr]
+<empty>
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list --query '不存在的合成检索词' --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/empty.ris
+[exit 0]
+[stdout]
+没有符合条件的本地文献。
+没有匹配记录；已生成 RIS 空结果文件：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/empty.ris（共 0 条）
+[stderr]
+<empty>
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:93000001 | 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000002 | 青光眼治疗随访：合成记录乙 | 作者：周岚, Patel, Riya | 年份：2023 | PMID：93000002 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000003 | 白内障诊疗研究：合成记录丙 | 作者：王宁 | 年份：2022 | PMID：93000003 | DOI：10.5555/cataract-smoke.2022 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>

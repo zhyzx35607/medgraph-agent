@@ -1,0 +1,5 @@
+匹配依据,匹配值,文献 ID,题名,PMID,DOI,年份
+DOI,10.1234/shared,PMID:11,Shared DOI article one,11,10.1234/shared,2021
+DOI,10.1234/shared,PMID:12,Shared DOI article two,12,10.1234/shared,2022
+标题,shared title,PMID:21,Shared title,21,,
+标题,shared title,PMID:22,SHARED: title,22,,

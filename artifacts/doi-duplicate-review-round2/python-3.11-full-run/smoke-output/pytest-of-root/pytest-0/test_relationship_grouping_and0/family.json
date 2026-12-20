@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "relatives": [
+    {
+      "id": "b3189fc6d3e14eccae3500dde8431e48",
+      "relationship": "Aunt",
+      "side": "maternal"
+    },
+    {
+      "id": "a4415dc2d6aa4c4d88426eb516707dc7",
+      "relationship": "Aunt",
+      "side": "paternal"
+    },
+    {
+      "id": "0e95309ddcfd4c87a20f23d73e12c1f3",
+      "relationship": "Uncle",
+      "side": "maternal"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "28e02394aebc4048ad4544f1bcc82245",
+      "relative_id": "b3189fc6d3e14eccae3500dde8431e48",
+      "condition": "breast cancer",
+      "age_at_diagnosis": 48,
+      "source_note": null
+    },
+    {
+      "id": "17e6aef454154a31a47504464c736d1b",
+      "relative_id": "a4415dc2d6aa4c4d88426eb516707dc7",
+      "condition": "type 2 diabetes",
+      "age_at_diagnosis": 60,
+      "source_note": null
+    }
+  ]
+}

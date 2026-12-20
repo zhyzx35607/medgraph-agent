@@ -1,0 +1,38 @@
+PMID- 98100403
+TI  - 合成来源乙："DOI URL", 中文题名
+AU  - 张明
+DP  - 2022
+JT  - 合成期刊, "复核"
+AID - https://doi.org/10.5555/DOI-Review.Smoke [doi]
+AB  - 合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+
+PMID- 98100404
+TI  - 合成来源丙：大小写和末尾句点
+AU  - 张明
+DP  - 2023
+JT  - 合成期刊, "复核"
+AID - 10.5555/DoI-Review.Smoke. [doi]
+AB  - 合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+
+PMID- 98100405
+TI  - 合成来源丁：URL 和末尾分号
+AU  - 张明
+DP  - 2024
+JT  - 合成期刊, "复核"
+AID - https://doi.org/10.5555/doi-review.smoke; [doi]
+AB  - 合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+
+PMID- 98100406
+TI  - 合成 DOI 人工复核："相同题名", 不同来源
+AU  - 张明
+DP  - 2025
+JT  - 合成期刊, "复核"
+AB  - 合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+
+PMID- 98100407
+TI  - 合成 DOI 人工复核："相同题名", 不同来源
+AU  - 张明
+DP  - 2026
+JT  - 合成期刊, "复核"
+AB  - 合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+

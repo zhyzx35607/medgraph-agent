@@ -1,0 +1,76 @@
+[
+  {
+    "id": "9e03cb2ebb194559958127ec528990ac",
+    "patient_id": "demo-linlan",
+    "visit_date": "2026-12-12",
+    "topic": "上次复诊",
+    "created_at": "2026-12-20T02:20:01.619622+00:00",
+    "questions": [
+      {
+        "id": "c847d50be83344f9ad52aed7d7e72b41",
+        "text": "持续头痛时要如何处理？",
+        "topic": "上次复诊",
+        "answer": "医生答复：如果持续头痛，请提前联系门诊。",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 0,
+        "answer_date": "2026-12-12"
+      },
+      {
+        "id": "6ad6fc736fca493da49136b1d40bdd5d",
+        "text": "复查前要注意什么？",
+        "topic": "上次复诊",
+        "answer": "",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 1
+      },
+      {
+        "id": "839ce1b40ae44e0fb27af20218099f95",
+        "text": "已解决的问题不应继续跟进？",
+        "topic": "上次复诊",
+        "answer": "已解决答复，不应带入。",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": true,
+        "source": null,
+        "order": 2,
+        "answer_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "id": "4fd09a5e01374616b59c2e6654343ca4",
+    "patient_id": "demo-linlan",
+    "visit_date": "2026-12-20",
+    "topic": "本次复诊",
+    "created_at": "2026-12-20T02:20:02.425964+00:00",
+    "questions": [
+      {
+        "id": "21c194f6dd654f4ebc837d193ca8e1a7",
+        "text": "持续头痛时要如何处理？",
+        "topic": "上次复诊",
+        "answer": "",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "lineage_id": "c847d50be83344f9ad52aed7d7e72b41",
+        "follow_up": {
+          "visit_date": "2026-12-12",
+          "answer": "医生答复：如果持续头痛，请提前联系门诊。",
+          "answer_date": "2026-12-12"
+        },
+        "order": 0
+      }
+    ]
+  }
+]

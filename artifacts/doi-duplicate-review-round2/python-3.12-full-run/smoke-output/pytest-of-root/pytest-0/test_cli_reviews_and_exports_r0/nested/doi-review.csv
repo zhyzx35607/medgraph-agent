@@ -1,0 +1,4 @@
+审阅状态,规范化 DOI,文献 ID,题名,PMID,原始 DOI,年份,来源文件,来源行号,来源记录 ID
+重复候选,10.8123/case.shared,PMID:7001,"中文题名, with ""quotes""",7001,https://doi.org/10.8123/Case.Shared.;:,,"first, ""source"".nbib",1,PMID:7001
+重复候选,10.8123/case.shared,PMID:7001,Alternate source title,,10.8123/CASE.SHARED,,second.nbib,3,DOI:10.8123/case.shared
+缺少有效 DOI,,PMID:7001,A source without DOI,7001,,,missing.nbib,1,PMID:7001

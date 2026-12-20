@@ -1,0 +1,184 @@
+{
+  "schema_version": "1",
+  "disclaimer": "仅用于知识整理，不构成诊断或治疗建议。",
+  "query": "药物甲",
+  "depth": 2,
+  "matched_entity_ids": [
+    "entity:a6442a54f46b540bac45"
+  ],
+  "status": "ok",
+  "nodes": [
+    {
+      "id": "entity:000abf6dbe3b86938ef3",
+      "kind": "concept",
+      "label": "暴露丙",
+      "normalized_label": "暴露丙",
+      "aliases": [],
+      "depth": 1,
+      "is_center": false
+    },
+    {
+      "id": "entity:a6442a54f46b540bac45",
+      "kind": "concept",
+      "label": "药物甲",
+      "normalized_label": "药物甲",
+      "aliases": [],
+      "depth": 0,
+      "is_center": true
+    },
+    {
+      "id": "entity:bc724212e538a740d9c4",
+      "kind": "concept",
+      "label": "症状乙",
+      "normalized_label": "症状乙",
+      "aliases": [],
+      "depth": 1,
+      "is_center": false
+    },
+    {
+      "id": "entity:d8438514fa680456d0ea",
+      "kind": "concept",
+      "label": "结局丁",
+      "normalized_label": "结局丁",
+      "aliases": [],
+      "depth": 2,
+      "is_center": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "claim:4efe52951dc7dc1bf3ca",
+      "subject_id": "entity:000abf6dbe3b86938ef3",
+      "predicate": "关联",
+      "object_id": "entity:a6442a54f46b540bac45",
+      "polarity": "supports",
+      "confidence": 0.7,
+      "provenance": [
+        {
+          "source_id": "paper-b",
+          "source_version": "v1",
+          "start": 5,
+          "end": 16,
+          "text": "暴露丙与药物甲有关联。",
+          "locator": "documents/paper-b-v1.md#results",
+          "metadata": {
+            "title": "合成研究 paper-b v1"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:4f88f7d015f7d2a8b2c1",
+      "subject_id": "entity:a6442a54f46b540bac45",
+      "predicate": "关联",
+      "object_id": "entity:bc724212e538a740d9c4",
+      "polarity": "refutes",
+      "confidence": 0.9,
+      "provenance": [
+        {
+          "source_id": "paper-a",
+          "source_version": "v2",
+          "start": 5,
+          "end": 21,
+          "text": "药物甲与症状乙的关联未得到支持。",
+          "locator": "documents/paper-a-v2.md#results",
+          "metadata": {
+            "title": "合成研究 paper-a v2"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:94d0905121f4ba57936f",
+      "subject_id": "entity:a6442a54f46b540bac45",
+      "predicate": "关联",
+      "object_id": "entity:bc724212e538a740d9c4",
+      "polarity": "supports",
+      "confidence": 0.75,
+      "provenance": [
+        {
+          "source_id": "paper-a",
+          "source_version": "v1",
+          "start": 5,
+          "end": 20,
+          "text": "药物甲与症状乙的关联得到支持。",
+          "locator": "documents/paper-a-v1.md#results",
+          "metadata": {
+            "title": "合成研究 paper-a v1"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:d0ed13d604e1c32cb600",
+      "subject_id": "entity:bc724212e538a740d9c4",
+      "predicate": "关联",
+      "object_id": "entity:d8438514fa680456d0ea",
+      "polarity": "uncertain",
+      "confidence": 0.7,
+      "provenance": [
+        {
+          "source_id": "paper-c",
+          "source_version": "v1",
+          "start": 5,
+          "end": 20,
+          "text": "症状乙与结局丁的关联尚不确定。",
+          "locator": "documents/paper-c-v1.md#results",
+          "metadata": {
+            "title": "合成研究 paper-c v1"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    }
+  ],
+  "sources": [
+    {
+      "id": "paper-a",
+      "version": "v1",
+      "locator": "documents/paper-a-v1.md#results",
+      "metadata": {
+        "title": "合成研究 paper-a v1"
+      }
+    },
+    {
+      "id": "paper-a",
+      "version": "v2",
+      "locator": "documents/paper-a-v2.md#results",
+      "metadata": {
+        "title": "合成研究 paper-a v2"
+      }
+    },
+    {
+      "id": "paper-b",
+      "version": "v1",
+      "locator": "documents/paper-b-v1.md#results",
+      "metadata": {
+        "title": "合成研究 paper-b v1"
+      }
+    },
+    {
+      "id": "paper-c",
+      "version": "v1",
+      "locator": "documents/paper-c-v1.md#results",
+      "metadata": {
+        "title": "合成研究 paper-c v1"
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "conflicting_claims",
+      "severity": "warning",
+      "record_index": 1,
+      "message": "Contradictory polarity retained for entity:a6442a54f46b540bac45 关联 entity:bc724212e538a740d9c4"
+    }
+  ]
+}

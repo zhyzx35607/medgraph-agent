@@ -1,0 +1,20 @@
+flowchart LR
+    %% 仅用于知识整理，不构成诊断或治疗建议。
+    entity_1["暴露丙<br/>entity:000abf6dbe3b86938ef3"]
+    entity_2["药物甲<br/>entity:a6442a54f46b540bac45"]
+    entity_3["症状乙<br/>entity:bc724212e538a740d9c4"]
+    entity_4["结局丁<br/>entity:d8438514fa680456d0ea"]
+    claim_1{"关联 · supports · 0.7<br/>paper-b @v1 · documents/paper-b-v1.md#results · [5, 16)<br/>暴露丙与药物甲有关联。"}
+    entity_1 --> claim_1
+    claim_1 --> entity_2
+    claim_2{"关联 · refutes · 0.9<br/>paper-a @v2 · documents/paper-a-v2.md#results · [5, 21)<br/>药物甲与症状乙的关联未得到支持。"}
+    entity_2 --> claim_2
+    claim_2 --> entity_3
+    claim_3{"关联 · supports · 0.75<br/>paper-a @v1 · documents/paper-a-v1.md#results · [5, 20)<br/>药物甲与症状乙的关联得到支持。"}
+    entity_2 --> claim_3
+    claim_3 --> entity_3
+    claim_4{"关联 · uncertain · 0.7<br/>paper-c @v1 · documents/paper-c-v1.md#results · [5, 20)<br/>症状乙与结局丁的关联尚不确定。"}
+    entity_3 --> claim_4
+    claim_4 --> entity_4
+    classDef center fill:#e1f1ee,stroke:#12695c,stroke-width:3px
+    class entity_2 center

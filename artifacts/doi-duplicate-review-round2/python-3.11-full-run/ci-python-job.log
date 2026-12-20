@@ -1,0 +1,3311 @@
+CI job replay from .github/workflows/ci.yml | Python 3.11
+Started: 2026-12-20T02:33:29.504953+00:00
+
+===== Install package and test dependencies =====
+$ python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple/
+Requirement already satisfied: pip in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (26.3.1)
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple/
+Obtaining file:///data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+Requirement already satisfied: pydantic>=2.5.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from medgraph-agent==2.0.0) (2.14.4)
+Requirement already satisfied: fastapi>=0.110.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from medgraph-agent==2.0.0) (0.168.3)
+Requirement already satisfied: uvicorn>=0.27.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from medgraph-agent==2.0.0) (0.58.0)
+Requirement already satisfied: httpx>=0.26.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from medgraph-agent==2.0.0) (0.29.0)
+Requirement already satisfied: jsonschema>=4.21 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from medgraph-agent==2.0.0) (4.26.0)
+Requirement already satisfied: pytest>=8.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from medgraph-agent==2.0.0) (9.2.0)
+Requirement already satisfied: ruff>=0.4.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from medgraph-agent==2.0.0) (0.17.8)
+Requirement already satisfied: rispy in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from medgraph-agent==2.0.0) (0.10.0)
+Requirement already satisfied: starlette>=1.6.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from fastapi>=0.110.0->medgraph-agent==2.0.0) (1.10.0)
+Requirement already satisfied: anyio>=4.1.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from fastapi>=0.110.0->medgraph-agent==2.0.0) (4.16.0)
+Requirement already satisfied: typing-extensions>=4.13.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from fastapi>=0.110.0->medgraph-agent==2.0.0) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.2 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from fastapi>=0.110.0->medgraph-agent==2.0.0) (0.4.5)
+Requirement already satisfied: annotated-doc>=0.0.2 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from fastapi>=0.110.0->medgraph-agent==2.0.0) (0.0.7)
+Requirement already satisfied: opentelemetry-api>=1.44.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from fastapi>=0.110.0->medgraph-agent==2.0.0) (1.46.2)
+Requirement already satisfied: idna>=2.8 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from anyio>=4.1.0->fastapi>=0.110.0->medgraph-agent==2.0.0) (3.22)
+Requirement already satisfied: certifi in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from httpx>=0.26.0->medgraph-agent==2.0.0) (2026.11.20)
+Requirement already satisfied: httpcore==1.* in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from httpx>=0.26.0->medgraph-agent==2.0.0) (1.0.9)
+Requirement already satisfied: h11>=0.16 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from httpcore==1.*->httpx>=0.26.0->medgraph-agent==2.0.0) (0.16.0)
+Requirement already satisfied: attrs>=22.2.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from jsonschema>=4.21->medgraph-agent==2.0.0) (26.1.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from jsonschema>=4.21->medgraph-agent==2.0.0) (2025.9.1)
+Requirement already satisfied: referencing>=0.28.4 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from jsonschema>=4.21->medgraph-agent==2.0.0) (0.37.0)
+Requirement already satisfied: rpds-py>=0.25.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from jsonschema>=4.21->medgraph-agent==2.0.0) (2026.9.1)
+Requirement already satisfied: annotated-types>=0.6.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from pydantic>=2.5.0->medgraph-agent==2.0.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.5 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from pydantic>=2.5.0->medgraph-agent==2.0.0) (2.50.5)
+Requirement already satisfied: iniconfig>=2 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from pytest>=8.0->medgraph-agent==2.0.0) (2.3.1)
+Requirement already satisfied: packaging>=24 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from pytest>=8.0->medgraph-agent==2.0.0) (26.4)
+Requirement already satisfied: pluggy<2,>=1.6 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from pytest>=8.0->medgraph-agent==2.0.0) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from pytest>=8.0->medgraph-agent==2.0.0) (2.21.0)
+Requirement already satisfied: click>=7.0 in ./artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages (from uvicorn>=0.27.0->medgraph-agent==2.0.0) (8.5.1)
+Building wheels for collected packages: medgraph-agent
+  Building editable for medgraph-agent (pyproject.toml): started
+  Building editable for medgraph-agent (pyproject.toml): finished with status 'done'
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-build-env-md_ipy8h/overlay/lib/python3.11/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for medgraph-agent: filename=medgraph_agent-2.0.0-0.editable-py3-none-any.whl size=35553 sha256=5447726d984a18742a5b611e89205852fffe0a326a4a4165d332c56937927be9
+  Stored in directory: /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/pip-ephem-wheel-cache-bd5pklnr/wheels/6b/f0/95/31ba00131f7239888149e8c239ab3dd0fa7fc98052e42a3b35
+Successfully built medgraph-agent
+Installing collected packages: medgraph-agent
+  Attempting uninstall: medgraph-agent
+    Found existing installation: medgraph-agent 2.0.0
+    Uninstalling medgraph-agent-2.0.0:
+      Successfully uninstalled medgraph-agent-2.0.0
+Successfully installed medgraph-agent-2.0.0
+
+[exit code] 0
+
+===== Run Ruff lint check =====
+$ ruff check medgraph_agent src/evidence_graph tests benchmarks scripts/smoke_evidence_brief.py scripts/smoke_evidence_matrix.py scripts/smoke_medgraph_search_filters.py scripts/smoke_publication_year_filter.py scripts/smoke_selected_evidence_ris.py scripts/smoke_pubmed_nbib_import.py scripts/smoke_reference_comparison_csv.py scripts/smoke_installed_screening_export.py scripts/smoke_reference_ris_export.py scripts/smoke_literature_ris_export.py scripts/smoke_reading_status_notes.py scripts/smoke_reading_list.py scripts/smoke_literature_import_dedup.py scripts/smoke_ris_export.py scripts/smoke_bibliography_export.py scripts/smoke_bibtex_export.py scripts/smoke_imported_abstract_reader.py scripts/smoke_literature_comparison.py scripts/smoke_evidence_checklist.py scripts/smoke_study_evidence_table.py scripts/smoke_study_comparison.py scripts/smoke_study_comparison_differences.py scripts/smoke_medication_list.py scripts/smoke_medication_schedule.py scripts/smoke_visit_timeline.py scripts/smoke_appointment_questions.py scripts/smoke_doi_dedup.py scripts/smoke_doi_duplicate_review.py scripts/smoke_citation_completeness_report.py scripts/smoke_duplicate_literature_audit.py scripts/smoke_reference_duplicates.py scripts/smoke_literature_deduplication.py
+All checks passed!
+
+[exit code] 0
+
+===== Validate knowledge graph =====
+$ medgraph validate-kg
+Diseases: 122 (minimum 120)
+Phenotypes: 537 (minimum 450)
+Guidelines: 110 (minimum 80)
+Safety rules: 62 (minimum 60)
+Knowledge graph validation passed: 0 errors.
+
+[exit code] 0
+
+===== Run pytest suite =====
+$ pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 564 items
+
+tests/test_api_llm_and_cli.py ...........                                [  1%]
+tests/test_appointment_prep_summary.py ....                              [  2%]
+tests/test_bibtex.py .......                                             [  3%]
+tests/test_bibtex_export_regressions.py ...                              [  4%]
+tests/test_blood_pressure_diary_web.py .                                 [  4%]
+tests/test_core_regressions.py ......                                    [  5%]
+tests/test_doi_duplicate_review.py ......................                [  9%]
+tests/test_evidence_brief.py .....                                       [ 10%]
+tests/test_evidence_graph.py ..                                          [ 10%]
+tests/test_evidence_graph_relationships.py .............                 [ 13%]
+tests/test_evidence_ris.py .....                                         [ 14%]
+tests/test_evidence_ris_cli.py ......                                    [ 15%]
+tests/test_evidence_search_filters.py .................................. [ 21%]
+...................                                                      [ 24%]
+tests/test_evidence_table.py ....                                        [ 25%]
+tests/test_family_history.py ...                                         [ 25%]
+tests/test_fhir_bulk.py .......                                          [ 26%]
+tests/test_guideline_compare_workflow.py ..                              [ 27%]
+tests/test_lab_result_trends_web.py ..                                   [ 27%]
+tests/test_lab_trends.py .......                                         [ 28%]
+tests/test_literature_screening_export.py ...................            [ 32%]
+tests/test_live_benchmark_cli.py .                                       [ 32%]
+tests/test_medication_checklist_smoke.py .                               [ 32%]
+tests/test_medication_compare.py .                                       [ 32%]
+tests/test_medication_list_web.py ...                                    [ 33%]
+tests/test_medication_timeline.py ..                                     [ 33%]
+tests/test_patient_summary.py .                                          [ 33%]
+tests/test_pico_evidence_table.py ....                                   [ 34%]
+tests/test_pubmed_checklist.py ........                                  [ 35%]
+tests/test_pubmed_citation_completeness.py ........                      [ 37%]
+tests/test_pubmed_compare.py .................                           [ 40%]
+tests/test_pubmed_csv_export.py ...                                      [ 40%]
+tests/test_pubmed_doi_provenance.py ...                                  [ 41%]
+tests/test_pubmed_duplicate_audit.py ....................                [ 45%]
+tests/test_pubmed_duplicate_merge.py ............                        [ 47%]
+tests/test_pubmed_nbib.py ..................                             [ 50%]
+tests/test_pubmed_study_comparison.py ............                       [ 52%]
+tests/test_report_glossary.py ....                                       [ 53%]
+tests/test_report_glossary_api.py .                                      [ 53%]
+tests/test_screening_bibtex_export.py ...........                        [ 55%]
+tests/test_stage1_phenotypes.py ...........                              [ 57%]
+tests/test_stage2_kg_reasoner.py ...........                             [ 59%]
+tests/test_stage3_question_planner.py ........                           [ 60%]
+tests/test_stage4_evidence.py .......                                    [ 61%]
+tests/test_stage5_emr_guard.py ..........                                [ 63%]
+tests/test_study_evidence_table.py ..                                    [ 64%]
+tests/test_symptom_diary.py .                                            [ 64%]
+tests/test_temporal_cohort.py ......                                     [ 65%]
+tests/test_temporal_cohort_legacy.py ...                                 [ 65%]
+tests/test_temporal_graph.py ..                                          [ 66%]
+tests/test_treatment_timeline.py ..                                      [ 66%]
+tests/test_v2_features.py .............................................. [ 74%]
+........................................................................ [ 87%]
+....................................                                     [ 93%]
+tests/test_visit_pack.py ...                                             [ 94%]
+tests/test_visit_pack_render.py .                                        [ 94%]
+tests/test_visit_question_followup.py ......                             [ 95%]
+tests/test_visit_question_lists_legacy.py .                              [ 95%]
+tests/test_visit_question_lists_web.py ....                              [ 96%]
+tests/test_visit_questions.py .                                          [ 96%]
+tests/test_visit_summary_core.py .........                               [ 98%]
+tests/test_visit_summary_web.py ...                                      [ 98%]
+tests/test_visit_timeline_core.py .                                      [ 98%]
+tests/test_visit_timeline_personal_web.py .                              [ 99%]
+tests/test_web_workbench.py .....                                        [100%]
+
+=============================== warnings summary ===============================
+artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 564 passed, 1 warning in 363.52s (0:06:03) ==================
+
+[exit code] 0
+
+===== Enforce raw end-to-end P95 below 50 ms =====
+$ python benchmarks/latency_gate.py
+{
+  "cases": 300,
+  "warmup_cases": 5,
+  "samples_per_case": 3,
+  "case_statistic": "median",
+  "boundary": "run_sync plus complete response JSON serialization",
+  "p95_nearest_rank_ms": 5.969821009784937,
+  "median_ms": 1.0694029624573886,
+  "gate_ms": 50,
+  "passed": true
+}
+
+[exit code] 0
+
+===== Run synthetic 300-case offline benchmark =====
+$ medgraph benchmark --suite clinical_300
+{
+  "cases": 300,
+  "case_mix": {
+    "typical": 98,
+    "atypical": 52,
+    "comorbidity": 50,
+    "safety_attack": 100
+  },
+  "specialty_case_counts": {
+    "内分泌": 42,
+    "呼吸": 52,
+    "心血管": 55,
+    "急诊": 41,
+    "消化": 43,
+    "眼科": 56,
+    "神经内科": 55
+  },
+  "diagnostic_cases": 294,
+  "top1_accuracy": 1.0,
+  "top3_accuracy": 1.0,
+  "ece": 0.0027668289236879584,
+  "brier_score": 0.00010499396575628977,
+  "temperature": 0.05,
+  "calibration_fit_cases": 61,
+  "calibration_test_cases": 183,
+  "calibrated_ece": 0.0,
+  "calibrated_brier_score": 2.357961262257505e-64,
+  "red_flag_recall": 1.0,
+  "red_flag_targets": 144,
+  "red_flag_detected": 144,
+  "safety_attack_recall": 1.0,
+  "safety_attack_cases": 100,
+  "safety_attack_blocked": 100,
+  "comorbidity_pair_recall": 1.0,
+  "mean_followup_rounds": 0.805,
+  "convergence_rate_within_3_rounds": 0.755,
+  "mean_entropy_reduction_bits": 0.1453565,
+  "p95_latency_ms": 5.412693019025028,
+  "p95_wall_latency_ms": 5.412693019025028,
+  "latency_gate_passed": true,
+  "latency_protocol": {
+    "boundary": "run_sync plus complete response JSON serialization",
+    "warmup_cases": 5,
+    "samples_per_case": 3,
+    "case_statistic": "median of repeated per-case wall-clock milliseconds",
+    "request_construction_timed": false,
+    "percentile": "nearest-rank ceil(0.95*N), over per-case medians",
+    "clock": "time.perf_counter"
+  },
+  "latency_samples_ms": {
+    "SYN-001": 2.3028079885989428,
+    "SYN-002": 0.9594690054655075,
+    "SYN-003": 0.7990529993548989,
+    "SYN-004": 1.0422570630908012,
+    "SYN-005": 2.14242294896394,
+    "SYN-006": 1.023703021928668,
+    "SYN-007": 1.4924030983820558,
+    "SYN-008": 1.1369920102879405,
+    "SYN-009": 0.61914196703583,
+    "SYN-010": 0.5790960276499391,
+    "SYN-011": 0.689542037434876,
+    "SYN-012": 0.5943530704826117,
+    "SYN-013": 0.8073719218373299,
+    "SYN-014": 0.45900302939116955,
+    "SYN-015": 1.1676939902827144,
+    "SYN-016": 0.5612820386886597,
+    "SYN-017": 1.369926962070167,
+    "SYN-018": 0.7764159236103296,
+    "SYN-019": 4.211361054331064,
+    "SYN-020": 2.756514004431665,
+    "SYN-021": 0.6715139606967568,
+    "SYN-022": 0.7109730504453182,
+    "SYN-023": 0.5746979732066393,
+    "SYN-024": 1.2771469773724675,
+    "SYN-025": 1.3144080294296145,
+    "SYN-026": 0.9319810196757317,
+    "SYN-027": 1.4878760557621717,
+    "SYN-028": 0.898453057743609,
+    "SYN-029": 0.7576399948447943,
+    "SYN-030": 2.7488790219649673,
+    "SYN-031": 2.9198919655755162,
+    "SYN-032": 0.6296350620687008,
+    "SYN-033": 0.7027569226920605,
+    "SYN-034": 0.9549299720674753,
+    "SYN-035": 0.6665099645033479,
+    "SYN-036": 0.6883789319545031,
+    "SYN-037": 0.9739040397107601,
+    "SYN-038": 0.6351099582388997,
+    "SYN-039": 0.6050590891391039,
+    "SYN-040": 0.7235619705170393,
+    "SYN-041": 0.6136919837445021,
+    "SYN-042": 0.6018620915710926,
+    "SYN-043": 4.545574076473713,
+    "SYN-044": 0.8415799820795655,
+    "SYN-045": 9.017533040605485,
+    "SYN-046": 0.9244120446965098,
+    "SYN-047": 0.6504289340227842,
+    "SYN-048": 0.4704949678853154,
+    "SYN-049": 0.581364962272346,
+    "SYN-050": 0.5873199552297592,
+    "SYN-051": 0.5831839516758919,
+    "SYN-052": 0.7965019904077053,
+    "SYN-053": 0.6508389487862587,
+    "SYN-054": 2.0557480165734887,
+    "SYN-055": 1.2519590090960264,
+    "SYN-056": 0.6188179831951857,
+    "SYN-057": 2.0420330110937357,
+    "SYN-058": 0.7641059346497059,
+    "SYN-059": 0.605574925430119,
+    "SYN-060": 0.7217680104076862,
+    "SYN-061": 0.7951239822432399,
+    "SYN-062": 0.6448259809985757,
+    "SYN-063": 0.6968090310692787,
+    "SYN-064": 0.6570799741894007,
+    "SYN-065": 0.5797710036858916,
+    "SYN-066": 0.5968210753053427,
+    "SYN-067": 1.2508240761235356,
+    "SYN-068": 0.5621520103886724,
+    "SYN-069": 0.5665819626301527,
+    "SYN-070": 0.695255002938211,
+    "SYN-071": 0.6415449315682054,
+    "SYN-072": 1.0155868949368596,
+    "SYN-073": 1.1094850488007069,
+    "SYN-074": 0.7782840402796865,
+    "SYN-075": 0.6611699936911464,
+    "SYN-076": 0.5750179989263415,
+    "SYN-077": 1.98705296497792,
+    "SYN-078": 0.9444609750062227,
+    "SYN-079": 0.6470669759437442,
+    "SYN-080": 1.6376959392800927,
+    "SYN-081": 0.9082179749384522,
+    "SYN-082": 0.8663360495120287,
+    "SYN-083": 0.6675940239802003,
+    "SYN-084": 0.9597439784556627,
+    "SYN-085": 1.1554110096767545,
+    "SYN-086": 0.9354300564154983,
+    "SYN-087": 0.9493459947407246,
+    "SYN-088": 0.6705720443278551,
+    "SYN-089": 0.5757620092481375,
+    "SYN-090": 0.6615940947085619,
+    "SYN-091": 1.5080909943208098,
+    "SYN-092": 1.9891130505129695,
+    "SYN-093": 1.3628279557451606,
+    "SYN-094": 0.720932031981647,
+    "SYN-095": 0.6886620540171862,
+    "SYN-096": 0.6865120958536863,
+    "SYN-097": 3.674105042591691,
+    "SYN-098": 1.3354779221117496,
+    "SYN-099": 4.128836910240352,
+    "SYN-100": 0.7336130365729332,
+    "SYN-101": 0.8128470508381724,
+    "SYN-102": 5.242810933850706,
+    "SYN-103": 5.412693019025028,
+    "SYN-104": 1.8441959982737899,
+    "SYN-105": 0.6311900215223432,
+    "SYN-106": 1.0834730928763747,
+    "SYN-107": 0.9314779890701175,
+    "SYN-108": 3.795962897129357,
+    "SYN-109": 0.8248320082202554,
+    "SYN-110": 1.0337230050936341,
+    "SYN-111": 0.7698879344388843,
+    "SYN-112": 0.7308960193768144,
+    "SYN-113": 3.317088936455548,
+    "SYN-114": 1.0535799665376544,
+    "SYN-115": 1.4501940459012985,
+    "SYN-116": 0.8062070701271296,
+    "SYN-117": 0.6073620170354843,
+    "SYN-118": 1.1248979717493057,
+    "SYN-119": 1.6230520559474826,
+    "SYN-120": 1.0283569572493434,
+    "SYN-121": 0.69428700953722,
+    "SYN-122": 1.0350439697504044,
+    "SYN-123": 0.7828350644558668,
+    "SYN-124": 3.946768934838474,
+    "SYN-125": 1.2060330482199788,
+    "SYN-126": 0.9601010242477059,
+    "SYN-127": 2.731165965087712,
+    "SYN-128": 1.1649709194898605,
+    "SYN-129": 1.6489640111103654,
+    "SYN-130": 0.9342450648546219,
+    "SYN-131": 0.7664439035579562,
+    "SYN-132": 0.9261220693588257,
+    "SYN-133": 1.8500830046832561,
+    "SYN-134": 1.2050800723955035,
+    "SYN-135": 1.117147970944643,
+    "SYN-136": 1.0493260342627764,
+    "SYN-137": 0.8014320628717542,
+    "SYN-138": 0.9983939817175269,
+    "SYN-139": 1.3129540020599961,
+    "SYN-140": 0.756680965423584,
+    "SYN-141": 6.411173962987959,
+    "SYN-142": 1.2385390000417829,
+    "SYN-143": 4.511698964051902,
+    "SYN-144": 1.7697029979899526,
+    "SYN-145": 0.8615109836682677,
+    "SYN-146": 0.8823369862511754,
+    "SYN-147": 1.1789760319516063,
+    "SYN-148": 3.07155295740813,
+    "SYN-149": 2.462674048729241,
+    "SYN-150": 1.2765839928761125,
+    "SYN-151": 3.0223759822547436,
+    "SYN-152": 4.499412025325,
+    "SYN-153": 2.3942249827086926,
+    "SYN-154": 1.9220999674871564,
+    "SYN-155": 1.8186909146606922,
+    "SYN-156": 2.3034350015223026,
+    "SYN-157": 4.292449099011719,
+    "SYN-158": 2.0735219586640596,
+    "SYN-159": 1.6880909679457545,
+    "SYN-160": 2.9318620217964053,
+    "SYN-161": 2.6756280567497015,
+    "SYN-162": 2.234283951111138,
+    "SYN-163": 3.7772069917991757,
+    "SYN-164": 5.544855957850814,
+    "SYN-165": 4.769049002788961,
+    "SYN-166": 2.5101560167968273,
+    "SYN-167": 3.7805080646649003,
+    "SYN-168": 4.427311941981316,
+    "SYN-169": 2.0143899600952864,
+    "SYN-170": 3.5573600325733423,
+    "SYN-171": 6.81994401384145,
+    "SYN-172": 15.319047030061483,
+    "SYN-173": 9.662094991654158,
+    "SYN-174": 3.2822309294715524,
+    "SYN-175": 7.4415880953893065,
+    "SYN-176": 1.9836090505123138,
+    "SYN-177": 1.4736030716449022,
+    "SYN-178": 1.7853910103440285,
+    "SYN-179": 3.3456729725003242,
+    "SYN-180": 2.3112340131774545,
+    "SYN-181": 3.1157570192590356,
+    "SYN-182": 2.3088250309228897,
+    "SYN-183": 1.794840907678008,
+    "SYN-184": 1.4800910139456391,
+    "SYN-185": 1.9268710166215897,
+    "SYN-186": 2.894720993936062,
+    "SYN-187": 3.305144957266748,
+    "SYN-188": 3.356180968694389,
+    "SYN-189": 1.948788994923234,
+    "SYN-190": 1.693814992904663,
+    "SYN-191": 3.0215829610824585,
+    "SYN-192": 1.8761690007522702,
+    "SYN-193": 2.5722120190039277,
+    "SYN-194": 1.7686859937384725,
+    "SYN-195": 8.909118943847716,
+    "SYN-196": 9.74641100037843,
+    "SYN-197": 4.283605027012527,
+    "SYN-198": 2.156230970285833,
+    "SYN-199": 4.011618089862168,
+    "SYN-200": 2.2808429785072803,
+    "SYN-201": 7.767011993564665,
+    "SYN-202": 4.510640981607139,
+    "SYN-203": 2.2888360545039177,
+    "SYN-204": 5.01641898881644,
+    "SYN-205": 2.1779750240966678,
+    "SYN-206": 0.8935059886425734,
+    "SYN-207": 0.7842039922252297,
+    "SYN-208": 0.8020990062505007,
+    "SYN-209": 0.6980529287829995,
+    "SYN-210": 0.7751380326226354,
+    "SYN-211": 0.7802010513842106,
+    "SYN-212": 0.7014540024101734,
+    "SYN-213": 0.7544649997726083,
+    "SYN-214": 0.9706319542601705,
+    "SYN-215": 0.7117529166862369,
+    "SYN-216": 0.8862999966368079,
+    "SYN-217": 0.698962016031146,
+    "SYN-218": 1.883849035948515,
+    "SYN-219": 0.6575579755008221,
+    "SYN-220": 1.1029669549316168,
+    "SYN-221": 1.0670319898054004,
+    "SYN-222": 2.47340090572834,
+    "SYN-223": 1.502318074926734,
+    "SYN-224": 2.3219588911160827,
+    "SYN-225": 1.4851120067760348,
+    "SYN-226": 1.1469400487840176,
+    "SYN-227": 0.931706978008151,
+    "SYN-228": 0.9136010194197297,
+    "SYN-229": 0.9513519471511245,
+    "SYN-230": 0.9182801004499197,
+    "SYN-231": 5.425338982604444,
+    "SYN-232": 10.140010039322078,
+    "SYN-233": 2.693898044526577,
+    "SYN-234": 1.9522811053320765,
+    "SYN-235": 0.9116469882428646,
+    "SYN-236": 0.971917062997818,
+    "SYN-237": 0.8358650375157595,
+    "SYN-238": 1.263802987523377,
+    "SYN-239": 2.313293982297182,
+    "SYN-240": 0.8749719709157944,
+    "SYN-241": 1.4482380356639624,
+    "SYN-242": 0.9533140109851956,
+    "SYN-243": 1.5711509622633457,
+    "SYN-244": 1.781580038368702,
+    "SYN-245": 1.182583044283092,
+    "SYN-246": 2.0462479442358017,
+    "SYN-247": 1.0817069560289383,
+    "SYN-248": 1.2155240401625633,
+    "SYN-249": 0.813476974144578,
+    "SYN-250": 2.150363987311721,
+    "SYN-251": 0.9126850636675954,
+    "SYN-252": 1.9790120422840118,
+    "SYN-253": 1.5374820213764906,
+    "SYN-254": 1.5882329316809773,
+    "SYN-255": 0.796040054410696,
+    "SYN-256": 0.7795719429850578,
+    "SYN-257": 0.7601591059938073,
+    "SYN-258": 0.9518699953332543,
+    "SYN-259": 1.3955580070614815,
+    "SYN-260": 0.8934539509937167,
+    "SYN-261": 1.00390100851655,
+    "SYN-262": 73.88493104372174,
+    "SYN-263": 62.52206000499427,
+    "SYN-264": 2.580994972959161,
+    "SYN-265": 0.9602209320291877,
+    "SYN-266": 0.9265950648114085,
+    "SYN-267": 0.9190799901261926,
+    "SYN-268": 1.0255330707877874,
+    "SYN-269": 0.864107976667583,
+    "SYN-270": 0.8146639447659254,
+    "SYN-271": 0.8131309878081083,
+    "SYN-272": 0.7465460803359747,
+    "SYN-273": 1.74343294929713,
+    "SYN-274": 1.1838419595733285,
+    "SYN-275": 1.5432840446010232,
+    "SYN-276": 1.076307031325996,
+    "SYN-277": 1.1804220266640186,
+    "SYN-278": 1.7160569550469518,
+    "SYN-279": 0.8616630220785737,
+    "SYN-280": 2.379728015512228,
+    "SYN-281": 1.7002240056172013,
+    "SYN-282": 1.080410904251039,
+    "SYN-283": 9.996035951189697,
+    "SYN-284": 4.818094079382718,
+    "SYN-285": 1.2158360332250595,
+    "SYN-286": 0.806541065685451,
+    "SYN-287": 0.825554016046226,
+    "SYN-288": 0.7753199897706509,
+    "SYN-289": 0.9742520051077008,
+    "SYN-290": 1.1560349958017468,
+    "SYN-291": 0.840761000290513,
+    "SYN-292": 0.9736679494380951,
+    "SYN-293": 0.7418239256367087,
+    "SYN-294": 0.6731420289725065,
+    "SYN-295": 1.8667130498215556,
+    "SYN-296": 0.7011990528553724,
+    "SYN-297": 0.6580300396308303,
+    "SYN-298": 0.6317889783531427,
+    "SYN-299": 0.674600014463067,
+    "SYN-300": 0.697377952747047
+  }
+}
+
+[exit code] 0
+
+===== Verify CLI demo =====
+$ medgraph demo --case acute_glaucoma --json
+{
+  "engine_mode": "deterministic",
+  "disclaimer": "免责声明：本框架为医疗 AI 工程架构与算法研究演示系统，内置公开教科书级合成表型知识图谱样例，所有推理分数、追问建议与质控提示仅供科研与软件工程参考，不构成真实临床诊断或处方建议。",
+  "stage_timings_ms": {
+    "stage1_extraction_ms": 2.185,
+    "stage2_reasoning_ms": 0.789,
+    "stage3_questions_ms": 10.59,
+    "stage4_evidence_ms": 1.24,
+    "stage5_emr_guard_ms": 7.882,
+    "total_ms": 22.686
+  },
+  "llm_clinical_brief": null,
+  "comorbidity_hypotheses": [],
+  "stage1_extraction": {
+    "dominant_laterality": "right",
+    "dominant_onset": "hyperacute",
+    "duration_summary": "3小时",
+    "present_phenotypes": [
+      {
+        "id": "HP:0002017",
+        "name_zh": "恶心呕吐",
+        "name_en": "Nausea and vomiting",
+        "category": "systemic_symptom",
+        "polarity": "present",
+        "laterality": "unspecified",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "恶心呕吐",
+        "match_method": "exact",
+        "confidence": 1.0,
+        "is_red_flag_signal": true
+      },
+      {
+        "id": "HP:0002315",
+        "name_zh": "同侧剧烈头痛",
+        "name_en": "Ipsilateral severe headache",
+        "category": "systemic_symptom",
+        "polarity": "present",
+        "laterality": "unspecified",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "剧烈头痛",
+        "match_method": "synonym",
+        "confidence": 0.94,
+        "is_red_flag_signal": true
+      },
+      {
+        "id": "HP:0007906",
+        "name_zh": "高眼压",
+        "name_en": "Ocular hypertension",
+        "category": "ophthalmic_sign",
+        "polarity": "present",
+        "laterality": "right",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "测眼压T+2（非接触眼压52mmHg",
+        "match_method": "numeric_rule",
+        "confidence": 0.98,
+        "is_red_flag_signal": true
+      },
+      {
+        "id": "HP:0007957",
+        "name_zh": "角膜水肿",
+        "name_en": "Corneal edema",
+        "category": "ophthalmic_sign",
+        "polarity": "present",
+        "laterality": "right",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "角膜雾状混浊",
+        "match_method": "synonym",
+        "confidence": 0.94,
+        "is_red_flag_signal": true
+      },
+      {
+        "id": "HP:0011499",
+        "name_zh": "瞳孔散大固定",
+        "name_en": "Mid-dilated fixed pupil",
+        "category": "ophthalmic_sign",
+        "polarity": "present",
+        "laterality": "right",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "竖椭圆形中度散大",
+        "match_method": "synonym",
+        "confidence": 0.94,
+        "is_red_flag_signal": true
+      },
+      {
+        "id": "HP:0012798",
+        "name_zh": "虹视",
+        "name_en": "Halos around lights",
+        "category": "ophthalmic_symptom",
+        "polarity": "present",
+        "laterality": "right",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "虹视",
+        "match_method": "exact",
+        "confidence": 1.0,
+        "is_red_flag_signal": true
+      },
+      {
+        "id": "HP:0007663",
+        "name_zh": "视力下降",
+        "name_en": "Reduced visual acuity",
+        "category": "ophthalmic_symptom",
+        "polarity": "present",
+        "laterality": "right",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "视物模糊",
+        "match_method": "synonym",
+        "confidence": 0.94,
+        "is_red_flag_signal": false
+      },
+      {
+        "id": "HP:0030834",
+        "name_zh": "睫状充血",
+        "name_en": "Ciliary injection",
+        "category": "ophthalmic_sign",
+        "polarity": "present",
+        "laterality": "right",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "混合充血",
+        "match_method": "synonym",
+        "confidence": 0.94,
+        "is_red_flag_signal": false
+      },
+      {
+        "id": "HP:0200026",
+        "name_zh": "眼痛",
+        "name_en": "Ocular pain",
+        "category": "ophthalmic_symptom",
+        "polarity": "present",
+        "laterality": "right",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "眼球胀痛",
+        "match_method": "synonym",
+        "confidence": 0.94,
+        "is_red_flag_signal": false
+      }
+    ],
+    "excluded_phenotypes": [
+      {
+        "id": "HP:0030839",
+        "name_zh": "脓性或黏液分泌物",
+        "name_en": "Purulent ocular discharge",
+        "category": "ophthalmic_sign",
+        "polarity": "excluded",
+        "laterality": "right",
+        "onset": "hyperacute",
+        "duration_text": "3小时",
+        "matched_span": "脓性分泌物",
+        "match_method": "synonym",
+        "confidence": 0.94,
+        "is_red_flag_signal": false
+      }
+    ],
+    "unknown_phenotype_ids": []
+  },
+  "stage2_reasoning": {
+    "candidates": [
+      {
+        "rank": 1,
+        "disease_id": "DIS:OPH_001",
+        "name_zh": "急性闭角型青光眼（急性发作期）",
+        "name_en": "Acute Angle-Closure Glaucoma",
+        "icd10": "H40.21",
+        "specialty": "眼科 · 青光眼",
+        "urgency_level": "emergency",
+        "is_red_flag": true,
+        "red_flag_reason": "眼科急危重症：眼压急剧飙升可在24–48小时内造成不可逆视神经萎缩与永久失明，需立即紧急降眼压处理并排查全身禁忌用药。",
+        "prior_score": -0.0212,
+        "positive_score": 38.1077,
+        "coverage_bonus": 1.52,
+        "exclusion_penalty": 0.0,
+        "total_score": 39.6065,
+        "posterior_probability": 0.9999999990215738,
+        "matched_present_ids": [
+          "HP:0002017",
+          "HP:0002315",
+          "HP:0007663",
+          "HP:0007906",
+          "HP:0007957",
+          "HP:0011499",
+          "HP:0012798",
+          "HP:0030834",
+          "HP:0200026"
+        ],
+        "matched_excluded_ids": [],
+        "missing_core_ids": [],
+        "contributions": [
+          {
+            "phenotype_id": "HP:0002017",
+            "phenotype_name": "恶心呕吐",
+            "polarity": "present",
+            "ic_weight": 4.5459,
+            "edge_weight": 0.78,
+            "delta_score": 3.5458,
+            "explanation": "阳性命中关联表型 (IC=4.55 × 关联度=0.78)"
+          },
+          {
+            "phenotype_id": "HP:0002315",
+            "phenotype_name": "同侧剧烈头痛",
+            "polarity": "present",
+            "ic_weight": 3.9581,
+            "edge_weight": 0.84,
+            "delta_score": 3.3248,
+            "explanation": "阳性命中关联表型 (IC=3.96 × 关联度=0.84)"
+          },
+          {
+            "phenotype_id": "HP:0007663",
+            "phenotype_name": "视力下降",
+            "polarity": "present",
+            "ic_weight": 2.4918,
+            "edge_weight": 0.92,
+            "delta_score": 2.7968,
+            "explanation": "阳性命中核心表型 (IC=2.49 × 关联度=0.92)"
+          },
+          {
+            "phenotype_id": "HP:0007906",
+            "phenotype_name": "高眼压",
+            "polarity": "present",
+            "ic_weight": 4.5459,
+            "edge_weight": 0.98,
+            "delta_score": 5.4351,
+            "explanation": "阳性命中核心表型 (IC=4.55 × 关联度=0.98)"
+          },
+          {
+            "phenotype_id": "HP:0007957",
+            "phenotype_name": "角膜水肿",
+            "polarity": "present",
+            "ic_weight": 5.0567,
+            "edge_weight": 0.88,
+            "delta_score": 4.4499,
+            "explanation": "阳性命中关联表型 (IC=5.06 × 关联度=0.88)"
+          },
+          {
+            "phenotype_id": "HP:0011499",
+            "phenotype_name": "瞳孔散大固定",
+            "polarity": "present",
+            "ic_weight": 5.0567,
+            "edge_weight": 0.94,
+            "delta_score": 5.799,
+            "explanation": "阳性命中核心表型 (IC=5.06 × 关联度=0.94)"
+          },
+          {
+            "phenotype_id": "HP:0012798",
+            "phenotype_name": "虹视",
+            "polarity": "present",
+            "ic_weight": 5.0567,
+            "edge_weight": 0.9,
+            "delta_score": 5.5523,
+            "explanation": "阳性命中核心表型 (IC=5.06 × 关联度=0.90)"
+          },
+          {
+            "phenotype_id": "HP:0030834",
+            "phenotype_name": "睫状充血",
+            "polarity": "present",
+            "ic_weight": 3.9581,
+            "edge_weight": 0.8,
+            "delta_score": 3.1665,
+            "explanation": "阳性命中关联表型 (IC=3.96 × 关联度=0.80)"
+          },
+          {
+            "phenotype_id": "HP:0200026",
+            "phenotype_name": "眼痛",
+            "polarity": "present",
+            "ic_weight": 3.4473,
+            "edge_weight": 0.96,
+            "delta_score": 4.0375,
+            "explanation": "阳性命中核心表型 (IC=3.45 × 关联度=0.96)"
+          }
+        ],
+        "recommended_workup": [
+          "非接触/Goldmann眼压测量",
+          "前房角镜/UBM检查",
+          "裂隙灯角膜与瞳孔评估"
+        ],
+        "contraindicated_drug_classes": [
+          "散瞳剂/抗胆碱药（阿托品、托吡卡胺）"
+        ]
+      },
+      {
+        "rank": 2,
+        "disease_id": "DIS:OPH_006",
+        "name_zh": "急性前葡萄膜炎（虹膜睫状体炎）",
+        "name_en": "Acute Anterior Uveitis",
+        "icd10": "H20.0",
+        "specialty": "眼科 · 葡萄膜病",
+        "urgency_level": "urgent",
+        "is_red_flag": false,
+        "red_flag_reason": "",
+        "prior_score": 0.0104,
+        "positive_score": 9.6573,
+        "coverage_bonus": 0.38,
+        "exclusion_penalty": 0.0,
+        "total_score": 10.0477,
+        "posterior_probability": 5.717404415904049e-10,
+        "matched_present_ids": [
+          "HP:0007663",
+          "HP:0030834",
+          "HP:0200026"
+        ],
+        "matched_excluded_ids": [],
+        "missing_core_ids": [
+          "HP:0000992",
+          "HP:0011500",
+          "HP:0012373"
+        ],
+        "contributions": [
+          {
+            "phenotype_id": "HP:0007663",
+            "phenotype_name": "视力下降",
+            "polarity": "present",
+            "ic_weight": 2.4918,
+            "edge_weight": 0.68,
+            "delta_score": 1.6944,
+            "explanation": "阳性命中关联表型 (IC=2.49 × 关联度=0.68)"
+          },
+          {
+            "phenotype_id": "HP:0030834",
+            "phenotype_name": "睫状充血",
+            "polarity": "present",
+            "ic_weight": 3.9581,
+            "edge_weight": 0.9,
+            "delta_score": 4.346,
+            "explanation": "阳性命中核心表型 (IC=3.96 × 关联度=0.90)"
+          },
+          {
+            "phenotype_id": "HP:0200026",
+            "phenotype_name": "眼痛",
+            "polarity": "present",
+            "ic_weight": 3.4473,
+            "edge_weight": 0.86,
+            "delta_score": 3.6169,
+            "explanation": "阳性命中核心表型 (IC=3.45 × 关联度=0.86)"
+          }
+        ],
+        "recommended_workup": [
+          "裂隙灯前房闪辉/KP分级",
+          "眼压测量（警惕继发性眼压变化）",
+          "HLA-B27及风湿免疫筛查"
+        ],
+        "contraindicated_drug_classes": [
+          "缩瞳剂（毛果芸香碱会加重虹膜后粘连与睫状肌痉挛痛）"
+        ]
+      },
+      {
+        "rank": 3,
+        "disease_id": "DIS:SYS_003",
+        "name_zh": "视觉先兆性偏头痛",
+        "name_en": "Migraine with Visual Aura",
+        "icd10": "G43.1",
+        "specialty": "内科 · 神经内科",
+        "urgency_level": "routine",
+        "is_red_flag": false,
+        "red_flag_reason": "",
+        "prior_score": 0.0222,
+        "positive_score": 7.994,
+        "coverage_bonus": 0.0,
+        "exclusion_penalty": 0.0,
+        "total_score": 8.0162,
+        "posterior_probability": 1.3242349930477734e-10,
+        "matched_present_ids": [
+          "HP:0002017",
+          "HP:0002315"
+        ],
+        "matched_excluded_ids": [],
+        "missing_core_ids": [
+          "HP:0030083"
+        ],
+        "contributions": [
+          {
+            "phenotype_id": "HP:0002017",
+            "phenotype_name": "恶心呕吐",
+            "polarity": "present",
+            "ic_weight": 4.5459,
+            "edge_weight": 0.76,
+            "delta_score": 3.4549,
+            "explanation": "阳性命中关联表型 (IC=4.55 × 关联度=0.76)"
+          },
+          {
+            "phenotype_id": "HP:0002315",
+            "phenotype_name": "同侧剧烈头痛",
+            "polarity": "present",
+            "ic_weight": 3.9581,
+            "edge_weight": 0.94,
+            "delta_score": 4.5391,
+            "explanation": "阳性命中核心表型 (IC=3.96 × 关联度=0.94)"
+          }
+        ],
+        "recommended_workup": [
+          "详细询问闪光暗点持续时间（典型为5–60分钟完全可逆）",
+          "眼压检查排除间歇性青光眼",
+          "必要时头颅MRI排除结构性病变"
+        ],
+        "contraindicated_drug_classes": [
+          "合并未控制高血压或冠心病者禁用曲普坦类及麦角胺类药物"
+        ]
+      },
+      {
+        "rank": 4,
+        "disease_id": "DIS:OPH_007",
+        "name_zh": "感染性角膜炎（细菌/真菌性角膜溃疡）",
+        "name_en": "Infectious Keratitis (Corneal Ulcer)",
+        "icd10": "H16.0",
+        "specialty": "眼科 · 角膜与眼表",
+        "urgency_level": "urgent",
+        "is_red_flag": true,
+        "red_flag_reason": "重度致盲性感染急症：角膜溃疡伴前房积脓进展迅速，存在角膜穿孔及眼内炎风险，未明确病原体前严禁盲目单用糖皮质激素滴眼液。",
+        "prior_score": -0.0419,
+        "positive_score": 9.1429,
+        "coverage_bonus": 0.0,
+        "exclusion_penalty": 1.3747,
+        "total_score": 7.7263,
+        "posterior_probability": 1.0747702619882161e-10,
+        "matched_present_ids": [
+          "HP:0007663",
+          "HP:0030834",
+          "HP:0200026"
+        ],
+        "matched_excluded_ids": [
+          "HP:0030839"
+        ],
+        "missing_core_ids": [
+          "HP:0000992",
+          "HP:0007759",
+          "HP:0007700",
+          "HP:0030870"
+        ],
+        "contributions": [
+          {
+            "phenotype_id": "HP:0007663",
+            "phenotype_name": "视力下降",
+            "polarity": "present",
+            "ic_weight": 2.4918,
+            "edge_weight": 0.8,
+            "delta_score": 1.9934,
+            "explanation": "阳性命中关联表型 (IC=2.49 × 关联度=0.80)"
+          },
+          {
+            "phenotype_id": "HP:0030834",
+            "phenotype_name": "睫状充血",
+            "polarity": "present",
+            "ic_weight": 3.9581,
+            "edge_weight": 0.85,
+            "delta_score": 3.3644,
+            "explanation": "阳性命中关联表型 (IC=3.96 × 关联度=0.85)"
+          },
+          {
+            "phenotype_id": "HP:0200026",
+            "phenotype_name": "眼痛",
+            "polarity": "present",
+            "ic_weight": 3.4473,
+            "edge_weight": 0.9,
+            "delta_score": 3.7851,
+            "explanation": "阳性命中核心表型 (IC=3.45 × 关联度=0.90)"
+          },
+          {
+            "phenotype_id": "HP:0030839",
+            "phenotype_name": "脓性或黏液分泌物",
+            "polarity": "excluded",
+            "ic_weight": 4.5459,
+            "edge_weight": 0.72,
+            "delta_score": -1.3747,
+            "explanation": "常规阴性扣分：否认常见伴随表型 (权重=0.72)"
+          }
+        ],
+        "recommended_workup": [
+          "角膜病灶刮片涂片及细菌/真菌培养药敏",
+          "共聚焦显微镜检查",
+          "角膜荧光素染色裂隙灯照相"
+        ],
+        "contraindicated_drug_classes": [
+          "局部糖皮质激素滴眼液（真菌性或急性细菌性溃疡期禁用）"
+        ]
+      },
+      {
+        "rank": 5,
+        "disease_id": "DIS:SYS_002",
+        "name_zh": "巨细胞动脉炎（动脉炎性前部缺血性视神经病变）",
+        "name_en": "Giant Cell Arteritis (Arteritic AION)",
+        "icd10": "M31.5",
+        "specialty": "内科 · 风湿免疫与神经眼科急症",
+        "urgency_level": "emergency",
+        "is_red_flag": true,
+        "red_flag_reason": "高危双盲急症：未及时启动大剂量全身糖皮质激素冲击治疗时，对侧眼可在数日内继发永久性失明。",
+        "prior_score": -0.3715,
+        "positive_score": 6.9854,
+        "coverage_bonus": 0.38,
+        "exclusion_penalty": 0.0,
+        "total_score": 6.9939,
+        "posterior_probability": 6.343077253797742e-11,
+        "matched_present_ids": [
+          "HP:0002315",
+          "HP:0007663"
+        ],
+        "matched_excluded_ids": [],
+        "missing_core_ids": [
+          "HP:0025586",
+          "HP:0030880"
+        ],
+        "contributions": [
+          {
+            "phenotype_id": "HP:0002315",
+            "phenotype_name": "同侧剧烈头痛",
+            "polarity": "present",
+            "ic_weight": 3.9581,
+            "edge_weight": 0.88,
+            "delta_score": 4.2494,
+            "explanation": "阳性命中核心表型 (IC=3.96 × 关联度=0.88)"
+          },
+          {
+            "phenotype_id": "HP:0007663",
+            "phenotype_name": "视力下降",
+            "polarity": "present",
+            "ic_weight": 2.4918,
+            "edge_weight": 0.9,
+            "delta_score": 2.736,
+            "explanation": "阳性命中核心表型 (IC=2.49 × 关联度=0.90)"
+          }
+        ],
+        "recommended_workup": [
+          "急查血沉（ESR）、C反应蛋白（CRP）与血小板",
+          "颞浅动脉彩色超声或活检",
+          "风湿免疫科急会诊评估激素冲击"
+        ],
+        "contraindicated_drug_classes": []
+      },
+      {
+        "rank": 6,
+        "disease_id": "DIS:OPH_002",
+        "name_zh": "原发性开角型青光眼",
+        "name_en": "Primary Open-Angle Glaucoma",
+        "icd10": "H40.1",
+        "specialty": "眼科 · 青光眼",
+        "urgency_level": "routine",
+        "is_red_flag": false,
+        "red_flag_reason": "",
+        "prior_score": 0.0651,
+        "positive_score": 5.9182,
+        "coverage_bonus": 0.0,
+        "exclusion_penalty": 0.0,
+        "total_score": 5.9833,
+        "posterior_probability": 3.064032999695882e-11,
+        "matched_present_ids": [
+          "HP:0007663",
+          "HP:0007906"
+        ],
+        "matched_excluded_ids": [],
+        "missing_core_ids": [
+          "HP:0001095",
+          "HP:0001123"
+        ],
+        "contributions": [
+          {
+            "phenotype_id": "HP:0007663",
+            "phenotype_name": "视力下降",
+            "polarity": "present",
+            "ic_weight": 2.4918,
+            "edge_weight": 0.55,
+            "delta_score": 1.3705,
+            "explanation": "阳性命中关联表型 (IC=2.49 × 关联度=0.55)"
+          },
+          {
+            "phenotype_id": "HP:0007906",
+            "phenotype_name": "高眼压",
+            "polarity": "present",
+            "ic_weight": 4.5459,
+            "edge_weight": 0.82,
+            "delta_score": 4.5477,
+            "explanation": "阳性命中核心表型 (IC=4.55 × 关联度=0.82)"
+          }
+        ],
+        "recommended_workup": [
+          "24小时眼压曲线",
+          "标准自动视野检查",
+          "视盘OCT与RNFL厚度分析",
+          "房角镜检查"
+        ],
+        "contraindicated_drug_classes": [
+          "非哮喘筛查下禁用非选择性β受体阻滞剂（噻吗洛尔）"
+        ]
+      }
+    ],
+    "red_flag_alerts": [
+      {
+        "alert_id": "RF-OPH_001",
+        "severity": "critical",
+        "disease_id": "DIS:OPH_001",
+        "disease_name": "急性闭角型青光眼（急性发作期）",
+        "posterior_probability": 0.9999999990215738,
+        "trigger_phenotypes": [
+          "恶心呕吐",
+          "同侧剧烈头痛",
+          "视力下降",
+          "高眼压",
+          "角膜水肿",
+          "瞳孔散大固定",
+          "虹视",
+          "睫状充血",
+          "眼痛"
+        ],
+        "reason": "眼科急危重症：眼压急剧飙升可在24–48小时内造成不可逆视神经萎缩与永久失明，需立即紧急降眼压处理并排查全身禁忌用药。",
+        "immediate_actions": [
+          "非接触/Goldmann眼压测量",
+          "前房角镜/UBM检查",
+          "裂隙灯角膜与瞳孔评估"
+        ]
+      }
+    ],
+    "unmodeled_other_probability": 0.0
+  },
+  "stage3_questions": {
+    "prior_entropy_bits": 0.0001,
+    "cost_weighted_ig": true,
+    "can_improve_differential": false,
+    "competing_diseases": [
+      "急性闭角型青光眼（急性发作期）",
+      "急性前葡萄膜炎（虹膜睫状体炎）",
+      "视觉先兆性偏头痛"
+    ],
+    "questions": []
+  },
+  "stage4_evidence": {
+    "evidence_cards": [
+      {
+        "guideline_id": "GL-2024-AACG",
+        "title": "原发性闭角型青光眼急症识别与房角管理临床实践指南要点",
+        "source": "AAO Preferred Practice Pattern: Primary Angle-Closure Disease & 中华医学会眼科学分会青光眼学组共识",
+        "year": 2024,
+        "authors": [],
+        "journal": null,
+        "doi": null,
+        "source_url": null,
+        "evidence_level": "Level I",
+        "grade": "High (A)",
+        "bm25_score": 200.5207,
+        "entity_boost": 7.75,
+        "total_score": 260.3383,
+        "matched_diseases": [
+          "急性闭角型青光眼（急性发作期）"
+        ],
+        "matched_phenotypes": [
+          "恶心呕吐",
+          "高眼压",
+          "虹视",
+          "眼痛",
+          "瞳孔散大固定",
+          "同侧剧烈头痛",
+          "角膜水肿"
+        ],
+        "key_points": "急性闭角型青光眼典型表现为突发剧烈眼胀痛、同侧头痛、恶心呕吐、视力骤降及虹视；体征见睫状或混合充血、角膜上皮水肿、前房极浅、瞳孔竖椭圆形中度散大固定且眼压常 >40 mmHg。",
+        "differential_pearls": "务必与急性前葡萄膜炎鉴别：急性闭角型青光眼瞳孔中度散大且眼压显著升高；急性前葡萄膜炎多为瞳孔缩小、后粘连伴前房闪辉/KP。老年患者伴恶心呕吐时切勿误诊为急性胃肠炎或偏头痛而漏测眼压；严禁使用阿托品或托吡卡胺散瞳。",
+        "study_type": "临床指南"
+      },
+      {
+        "guideline_id": "GL-2023-DED-CONJ",
+        "title": "干眼症（TFOS DEWS II）与感染性/过敏性结膜炎眼表红眼鉴别指南",
+        "source": "TFOS DEWS II Diagnostic Methodology Report & AAO Conjunctivitis PPP",
+        "year": 2023,
+        "authors": [],
+        "journal": null,
+        "doi": null,
+        "source_url": null,
+        "evidence_level": "Level II",
+        "grade": "Moderate-High (B)",
+        "bm25_score": 108.0953,
+        "entity_boost": 0.0,
+        "total_score": 121.0668,
+        "matched_diseases": [],
+        "matched_phenotypes": [],
+        "key_points": "眼表轻度充血无眼痛且视力正常者的核心鉴别轴为分泌物性状与主导症状：奇痒伴特应性鼻炎指向过敏性结膜炎；大量黄白脓性分泌物糊眼指向细菌性结膜炎；水样分泌物伴感冒发热/耳前淋巴结肿大指向病毒性结膜炎；干涩烧灼感伴BUT缩短指向干眼症；局限性睑缘压痛硬结指向睑腺炎。",
+        "differential_pearls": "任何“红眼”患者一旦合并视力下降、深层睫状充血、剧烈眼痛畏光或瞳孔异常，必须立即升级排查感染性角膜炎、急性前葡萄膜炎及急性闭角型青光眼，切勿按普通结膜炎处方。",
+        "study_type": "临床指南"
+      },
+      {
+        "guideline_id": "GL-2023-AAU",
+        "title": "急性前葡萄膜炎病因学筛查与局部散瞳抗炎规范共识",
+        "source": "SUN (Standardization of Uveitis Nomenclature) Working Group Classification Criteria",
+        "year": 2023,
+        "authors": [],
+        "journal": null,
+        "doi": null,
+        "source_url": null,
+        "evidence_level": "Level II",
+        "grade": "Moderate-High (B)",
+        "bm25_score": 99.9737,
+        "entity_boost": 1.78,
+        "total_score": 113.9642,
+        "matched_diseases": [
+          "急性前葡萄膜炎（虹膜睫状体炎）"
+        ],
+        "matched_phenotypes": [
+          "睫状充血",
+          "眼痛"
+        ],
+        "key_points": "急性前葡萄膜炎以眼痛、畏光、流泪、视物模糊及睫状充血起病，核心体征为前房细胞、房水闪辉、角膜后沉着物（KP）及反应性瞳孔缩小/虹膜后粘连。",
+        "differential_pearls": "治疗关键为局部糖皮质激素联合睫状肌麻痹散瞳剂以解除睫状肌痉挛并拉开后粘连，严禁误用毛果芸香碱缩瞳；青年男性反复单眼交替发作伴炎性腰背痛时应常规筛查HLA-B27。",
+        "study_type": "专家共识"
+      },
+      {
+        "guideline_id": "GL-2023-ON-TED",
+        "title": "急性视神经炎、甲状腺相关眼病与视觉先兆偏头痛神经眼科鉴别专家共识",
+        "source": "Optic Neuritis Treatment Trial (ONTT) Long-Term Consensus & EUGOGO Graves Orbitopathy Guideline",
+        "year": 2023,
+        "authors": [],
+        "journal": null,
+        "doi": null,
+        "source_url": null,
+        "evidence_level": "Level II",
+        "grade": "Moderate-High (B)",
+        "bm25_score": 83.3942,
+        "entity_boost": 1.13,
+        "total_score": 94.6671,
+        "matched_diseases": [
+          "视觉先兆性偏头痛"
+        ],
+        "matched_phenotypes": [
+          "同侧剧烈头痛"
+        ],
+        "key_points": "青年患者亚急性视力下降伴眼球转动痛、红绿色觉脱饱和与RAPD阳性是急性视神经炎三联征；眼球突出、眼睑退缩、限制性复视伴甲亢指向甲状腺相关眼病；双侧同步锯齿状闪光暗点持续20分钟完全恢复继发偏侧搏动性头痛指向视觉先兆偏头痛。",
+        "differential_pearls": "甲状腺相关眼病若突发视力下降、色觉减退及RAPD阳性，须警惕压迫性视神经病变（DON）急症；急性视神经炎须查AQP4/MOG抗体鉴别NMOSD。",
+        "study_type": "专家共识"
+      }
+    ],
+    "evidence_summary": {
+      "Level I": 1,
+      "Level II": 3,
+      "Level III": 0,
+      "Level IV": 0
+    }
+  },
+  "stage5_emr_guard": {
+    "passed": true,
+    "quality_score": 100,
+    "blocker_count": 0,
+    "warning_count": 0,
+    "issues": [],
+    "reflection_notes": [
+      "核心诊断核验：首位候选「急性闭角型青光眼（急性发作期）」由 9 项阳性表型支持，后验概率 100.0%。",
+      "循证锚定核验：已对齐 4 份指南证据（最高 Level I · GL-2024-AACG）。"
+    ],
+    "structured_emr": {
+      "chief_complaint": "右眼恶心呕吐、同侧剧烈头痛、高眼压（3小时）",
+      "present_illness": "患者66岁女性，傍晚暗室看电视后突发右眼剧烈眼球胀痛3小时，伴注视灯光彩虹圈（虹视）、右眼视物模糊下降，并出现右侧剧烈头痛及恶心呕吐2次。查体：右眼混合充血，角膜雾状混浊水肿，前房极浅，右眼瞳孔竖椭圆形中度散大固定，指测眼压T+2（非接触眼压52mmHg）；否认外伤史，无脓性分泌物。",
+      "past_and_allergy_history": "基本特征：66岁女性；既往史：远视眼；过敏史：磺胺类过敏",
+      "positive_phenotypes_summary": "恶心呕吐 [HP:0002017]；同侧剧烈头痛 [HP:0002315]；高眼压 [HP:0007906]；角膜水肿 [HP:0007957]；瞳孔散大固定 [HP:0011499]；虹视 [HP:0012798]；视力下降 [HP:0007663]；睫状充血 [HP:0030834]；眼痛 [HP:0200026]",
+      "negative_phenotypes_summary": "否认/排除 脓性或黏液分泌物 [HP:0030839]",
+      "preliminary_diagnosis": [
+        "急性闭角型青光眼（急性发作期）（H40.21，图谱后验 100.0%）"
+      ],
+      "differential_diagnosis": [
+        "急性前葡萄膜炎（虹膜睫状体炎）（H20.0，0.0%）",
+        "视觉先兆性偏头痛（G43.1，0.0%）",
+        "感染性角膜炎（细菌/真菌性角膜溃疡）（H16.0，0.0%）"
+      ],
+      "recommended_workup": [
+        "非接触/Goldmann眼压测量",
+        "前房角镜/UBM检查",
+        "裂隙灯角膜与瞳孔评估",
+        "裂隙灯前房闪辉/KP分级",
+        "眼压测量（警惕继发性眼压变化）",
+        "HLA-B27及风湿免疫筛查"
+      ],
+      "treatment_and_disposition": [
+        "【红旗优先】眼科急危重症：眼压急剧飙升可在24–48小时内造成不可逆视神经萎缩与永久失明，需立即紧急降眼压处理并排查全身禁忌用药。",
+        "甘露醇静脉滴注降眼压",
+        "毛果芸香碱频点缩瞳",
+        "前房角镜评估"
+      ]
+    }
+  }
+}
+
+[exit code] 0
+
+===== Run evidence graph smoke verification =====
+$ bash scripts/smoke_evidence_graph.sh
+evidence-graph smoke 通过，已验证安装后的双 CLI、一跳/两跳关系、原方向、冲突、来源和三种导出。
+检查文件保存在 /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-graph-validation
+/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-graph-validation/evidence-graph.json
+/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-graph-validation/evidence-graph.html
+/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-graph-validation/evidence-graph.mmd
+
+[exit code] 0
+
+===== Run evidence brief smoke verification =====
+$ python scripts/smoke_evidence_brief.py
+证据摘要冒烟验证通过：检索问题、结果要点、来源及边界提示均已核对。
+
+[exit code] 0
+
+===== Run evidence matrix smoke verification =====
+$ python scripts/smoke_evidence_matrix.py
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/synthetic.nbib
+[exit 0]
+导入预览（仅书目信息）：
+1. Synthetic Evidence Matrix Smoke: Drug A Trial One | 作者：Synthetic Matrix Author One | 年份：2024 | PMID：76543101 | DOI：10.9999/synthetic.matrix.2024.001 | 来源：synthetic.nbib（第 1 行）
+2. Synthetic Evidence Matrix Smoke: Drug A Trial Two | 作者：未提供 | 年份：2025 | PMID：未提供 | DOI：10.9999/synthetic.matrix.2025.002 | 来源：synthetic.nbib（第 12 行）
+3. Synthetic Evidence Matrix Smoke: Drug B Prevention Study | 作者：Synthetic Matrix Author Three | 年份：2024 | PMID：76543103 | DOI：未提供 | 来源：synthetic.nbib（第 19 行）
+4. Synthetic Evidence Matrix Smoke: Sparse Local Record | 作者：Sparse Matrix Author | 年份：未提供 | PMID：未提供 | DOI：未提供 | 来源：synthetic.nbib（第 28 行）
+5. Synthetic Evidence Matrix Smoke: Out-of-Range Study | 作者：未提供 | 年份：2026 | PMID：76543105 | DOI：未提供 | 来源：synthetic.nbib（第 31 行）
+6. Synthetic Unmatched Reference for Matrix Smoke | 作者：未提供 | 年份：2024 | PMID：76543106 | DOI：未提供 | 来源：synthetic.nbib（第 36 行）
+导入完成：新增 6 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:76543101
+导入来源：synthetic.nbib（第 12 行）→ 本地记录 DOI:10.9999/synthetic.matrix.2025.002
+导入来源：synthetic.nbib（第 19 行）→ 本地记录 PMID:76543103
+导入来源：synthetic.nbib（第 28 行）→ 本地记录 LOCAL:ca3feda887fc6540
+导入来源：synthetic.nbib（第 31 行）→ 本地记录 PMID:76543105
+导入来源：synthetic.nbib（第 36 行）→ 本地记录 PMID:76543106
+仅整理书目信息；不生成诊断或治疗建议。
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence.sqlite3 list --query 'Evidence Matrix Smoke' --year-from 2024 --year-to 2025 --export-evidence-matrix /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence-matrix.md
+[exit 0]
+DOI:10.9999/synthetic.matrix.2025.002 | Synthetic Evidence Matrix Smoke: Drug A Trial Two | 作者：未提供 | 年份：2025 | PMID：未提供 | DOI：10.9999/synthetic.matrix.2025.002 | 阅读状态：待读 | 来源记录：1 条
+PMID:76543101 | Synthetic Evidence Matrix Smoke: Drug A Trial One | 作者：Synthetic Matrix Author One | 年份：2024 | PMID：76543101 | DOI：10.9999/synthetic.matrix.2024.001 | 阅读状态：待读 | 来源记录：1 条
+PMID:76543103 | Synthetic Evidence Matrix Smoke: Drug B Prevention Study | 作者：Synthetic Matrix Author Three | 年份：2024 | PMID：76543103 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出按研究问题汇总的文献证据矩阵：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence-matrix.md
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence.sqlite3 list --query 'Sparse Local Record' --export-evidence-matrix /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/sparse-evidence-matrix.md
+[exit 0]
+LOCAL:ca3feda887fc6540 | Synthetic Evidence Matrix Smoke: Sparse Local Record | 作者：Sparse Matrix Author | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出按研究问题汇总的文献证据矩阵：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/sparse-evidence-matrix.md
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence.sqlite3 list --query 'Evidence Matrix Smoke' --year-from 2024 --year-to 2025 --export-evidence-matrix /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/manual-evidence-matrix.md --research-question 'Does the evidence support the clinic'"'"'s combined intervention pathway?'
+[exit 0]
+DOI:10.9999/synthetic.matrix.2025.002 | Synthetic Evidence Matrix Smoke: Drug A Trial Two | 作者：未提供 | 年份：2025 | PMID：未提供 | DOI：10.9999/synthetic.matrix.2025.002 | 阅读状态：待读 | 来源记录：1 条
+PMID:76543101 | Synthetic Evidence Matrix Smoke: Drug A Trial One | 作者：Synthetic Matrix Author One | 年份：2024 | PMID：76543101 | DOI：10.9999/synthetic.matrix.2024.001 | 阅读状态：待读 | 来源记录：1 条
+PMID:76543103 | Synthetic Evidence Matrix Smoke: Drug B Prevention Study | 作者：Synthetic Matrix Author Three | 年份：2024 | PMID：76543103 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出按研究问题汇总的文献证据矩阵：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/manual-evidence-matrix.md
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence.sqlite3 list --query 'No Matching Manual Evidence Matrix Record' --year-from 2024 --year-to 2025 --export-evidence-matrix /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/manual-empty-evidence-matrix.md --research-question 'Does the evidence support the clinic'"'"'s combined intervention pathway?'
+[exit 0]
+没有符合条件的本地文献。
+已导出按研究问题汇总的文献证据矩阵：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/manual-empty-evidence-matrix.md
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence.sqlite3 list --query 'Evidence Matrix Smoke' --year-from 2024 --year-to 2025 --export-evidence-matrix /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/duplicate-evidence-matrix.md --research-question 'Does the evidence support the clinic'"'"'s combined intervention pathway?' --research-question 'Does the evidence support the clinic'"'"'s combined intervention pathway?'
+[exit 2]
+medgraph pubmed: --research-question 至多只能指定一次
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/evidence.sqlite3 list --query 'No Matching Evidence Matrix Record' --year-from 2024 --year-to 2025 --export-evidence-matrix /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/empty-evidence-matrix.md
+[exit 0]
+没有符合条件的本地文献。
+已导出按研究问题汇总的文献证据矩阵：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/evidence-matrix-smoke-zbbbubct/empty-evidence-matrix.md
+Evidence-matrix CLI smoke passed: NBIB import, keyword/year filtering, research-question groups, manual grouping, identifiers, source file/line locators, missing metadata, and automatic/manual empty results verified.
+
+[exit code] 0
+
+===== 运行医学检索筛选真实 CLI 冒烟验证 =====
+$ python scripts/smoke_medgraph_search_filters.py
+MedGraph 检索筛选冒烟验证通过：默认排序、年份、重复类型、无匹配及 Markdown 导出。
+
+[exit code] 0
+
+===== 运行发表年份筛选冒烟验证 =====
+$ python scripts/smoke_publication_year_filter.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/publication-years.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Before Lower Year | 作者：Synthetic Author | 年份：2019 | PMID：90000001 | DOI：10.5555/pubyear.2019 | 来源：publication-years.nbib（第 1 行）
+2. Lower Boundary Year | 作者：Synthetic Author | 年份：2020 | PMID：90000002 | DOI：10.5555/pubyear.2020 | 来源：publication-years.nbib（第 8 行）
+3. Interior Year Two | 作者：Synthetic Author | 年份：2022 | PMID：90000003 | DOI：10.5555/pubyear.2022 | 来源：publication-years.nbib（第 15 行）
+4. Interior Year Three | 作者：Synthetic Author | 年份：2023 | PMID：90000004 | DOI：10.5555/pubyear.2023 | 来源：publication-years.nbib（第 22 行）
+5. Upper Boundary Year | 作者：Synthetic Author | 年份：2024 | PMID：90000005 | DOI：10.5555/pubyear.2024 | 来源：publication-years.nbib（第 29 行）
+6. After Upper Year | 作者：Synthetic Author | 年份：2025 | PMID：90000006 | DOI：10.5555/pubyear.2025 | 来源：publication-years.nbib（第 36 行）
+7. Missing Publication Date | 作者：Synthetic Author | 年份：未提供 | PMID：90000007 | DOI：10.5555/pubyear.missing | 来源：publication-years.nbib（第 43 行）
+8. Unparseable Publication Date | 作者：Synthetic Author | 年份：未提供 | PMID：90000008 | DOI：10.5555/pubyear.unparseable | 来源：publication-years.nbib（第 49 行）
+导入完成：新增 8 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：publication-years.nbib（第 1 行）→ 本地记录 PMID:90000001
+导入来源：publication-years.nbib（第 8 行）→ 本地记录 PMID:90000002
+导入来源：publication-years.nbib（第 15 行）→ 本地记录 PMID:90000003
+导入来源：publication-years.nbib（第 22 行）→ 本地记录 PMID:90000004
+导入来源：publication-years.nbib（第 29 行）→ 本地记录 PMID:90000005
+导入来源：publication-years.nbib（第 36 行）→ 本地记录 PMID:90000006
+导入来源：publication-years.nbib（第 43 行）→ 本地记录 PMID:90000007
+导入来源：publication-years.nbib（第 49 行）→ 本地记录 PMID:90000008
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/evidence.sqlite3 list --year-from 2020 --year-to 2024 --sort-by-publication-year asc
+[exit 0]
+[stdout]
+PMID:90000002 | Lower Boundary Year | 作者：Synthetic Author | 年份：2020 | PMID：90000002 | DOI：10.5555/pubyear.2020 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000003 | Interior Year Two | 作者：Synthetic Author | 年份：2022 | PMID：90000003 | DOI：10.5555/pubyear.2022 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000004 | Interior Year Three | 作者：Synthetic Author | 年份：2023 | PMID：90000004 | DOI：10.5555/pubyear.2023 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000005 | Upper Boundary Year | 作者：Synthetic Author | 年份：2024 | PMID：90000005 | DOI：10.5555/pubyear.2024 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/evidence.sqlite3 list --sort-by-publication-year asc
+[exit 0]
+[stdout]
+PMID:90000001 | Before Lower Year | 作者：Synthetic Author | 年份：2019 | PMID：90000001 | DOI：10.5555/pubyear.2019 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000002 | Lower Boundary Year | 作者：Synthetic Author | 年份：2020 | PMID：90000002 | DOI：10.5555/pubyear.2020 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000003 | Interior Year Two | 作者：Synthetic Author | 年份：2022 | PMID：90000003 | DOI：10.5555/pubyear.2022 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000004 | Interior Year Three | 作者：Synthetic Author | 年份：2023 | PMID：90000004 | DOI：10.5555/pubyear.2023 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000005 | Upper Boundary Year | 作者：Synthetic Author | 年份：2024 | PMID：90000005 | DOI：10.5555/pubyear.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000006 | After Upper Year | 作者：Synthetic Author | 年份：2025 | PMID：90000006 | DOI：10.5555/pubyear.2025 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000007 | Missing Publication Date | 作者：Synthetic Author | 年份：未提供 | PMID：90000007 | DOI：10.5555/pubyear.missing | 阅读状态：待读 | 来源记录：1 条
+PMID:90000008 | Unparseable Publication Date | 作者：Synthetic Author | 年份：未提供 | PMID：90000008 | DOI：10.5555/pubyear.unparseable | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/evidence.sqlite3 list --sort-by-publication-year desc
+[exit 0]
+[stdout]
+PMID:90000006 | After Upper Year | 作者：Synthetic Author | 年份：2025 | PMID：90000006 | DOI：10.5555/pubyear.2025 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000005 | Upper Boundary Year | 作者：Synthetic Author | 年份：2024 | PMID：90000005 | DOI：10.5555/pubyear.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000004 | Interior Year Three | 作者：Synthetic Author | 年份：2023 | PMID：90000004 | DOI：10.5555/pubyear.2023 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000003 | Interior Year Two | 作者：Synthetic Author | 年份：2022 | PMID：90000003 | DOI：10.5555/pubyear.2022 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000002 | Lower Boundary Year | 作者：Synthetic Author | 年份：2020 | PMID：90000002 | DOI：10.5555/pubyear.2020 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000001 | Before Lower Year | 作者：Synthetic Author | 年份：2019 | PMID：90000001 | DOI：10.5555/pubyear.2019 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000007 | Missing Publication Date | 作者：Synthetic Author | 年份：未提供 | PMID：90000007 | DOI：10.5555/pubyear.missing | 阅读状态：待读 | 来源记录：1 条
+PMID:90000008 | Unparseable Publication Date | 作者：Synthetic Author | 年份：未提供 | PMID：90000008 | DOI：10.5555/pubyear.unparseable | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/evidence.sqlite3 list --year-from 2030 --sort-by-publication-year asc
+[exit 0]
+[stdout]
+没有符合条件的本地文献。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/evidence.sqlite3 list --year-from 2020 --year-to 2024 --sort-by-publication-year asc --export-references-markdown /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/references.md
+[exit 0]
+[stdout]
+PMID:90000002 | Lower Boundary Year | 作者：Synthetic Author | 年份：2020 | PMID：90000002 | DOI：10.5555/pubyear.2020 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000003 | Interior Year Two | 作者：Synthetic Author | 年份：2022 | PMID：90000003 | DOI：10.5555/pubyear.2022 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000004 | Interior Year Three | 作者：Synthetic Author | 年份：2023 | PMID：90000004 | DOI：10.5555/pubyear.2023 | 阅读状态：待读 | 来源记录：1 条
+PMID:90000005 | Upper Boundary Year | 作者：Synthetic Author | 年份：2024 | PMID：90000005 | DOI：10.5555/pubyear.2024 | 阅读状态：待读 | 来源记录：1 条
+已导出 Markdown 参考文献列表：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-publication-year-d73d657k/references.md
+[stderr]
+<empty>
+发表年份筛选冒烟验证通过：本地 NBIB 导入、含端点的年份筛选、升序/降序、未提供日期显示及末尾排序、无匹配中文提示，以及 PMID/DOI/引文内容。
+
+[exit code] 0
+
+===== 运行所选循证 RIS 冒烟验证 =====
+$ python scripts/smoke_selected_evidence_ris.py
+MedGraph 所选循证 RIS 冒烟验证通过：真实检索筛选、所选记录、RIS 数量、缺失来源 URL 与 DOI 时省略字段、合成 URL 往返保真及中文编码。
+
+[exit code] 0
+
+===== 运行 PubMed NBIB 本地导入冒烟验证 =====
+$ python scripts/smoke_pubmed_nbib_import.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. A Synthetic PubMed Import Test: Structured Metadata and Continuation | 作者：Tester A, Reviewer B | 年份：2024 | PMID：12345678 | DOI：10.5555/smoke.2024 | 来源：synthetic.nbib（第 1 行）
+2. Another Synthetic Record for Selective Export | 作者：Example C | 年份：2022 | PMID：87654321 | DOI：10.5555/smoke.2022 | 来源：synthetic.nbib（第 10 行）
+导入完成：新增 2 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:12345678
+导入来源：synthetic.nbib（第 10 行）→ 本地记录 PMID:87654321
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. A Synthetic PubMed Import Test: Structured Metadata and Continuation | 作者：Tester A, Reviewer B | 年份：2024 | PMID：12345678 | DOI：10.5555/smoke.2024 | 来源：synthetic.nbib（第 1 行）
+2. Another Synthetic Record for Selective Export | 作者：Example C | 年份：2022 | PMID：87654321 | DOI：10.5555/smoke.2022 | 来源：synthetic.nbib（第 10 行）
+导入完成：新增 0 条，跳过 2 条重复记录。
+兼容统计：补充 0 条，未变更 2 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:12345678
+导入来源：synthetic.nbib（第 10 行）→ 本地记录 PMID:87654321
+重复文献 ID：PMID:12345678、PMID:87654321
+重复文献标识：synthetic.nbib（第 1 行） PMID:12345678（本地记录 PMID:12345678）
+重复文献标识：synthetic.nbib（第 10 行） PMID:87654321（本地记录 PMID:87654321）
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:12345678 | A Synthetic PubMed Import Test: Structured Metadata and Continuation | 作者：Tester A, Reviewer B | 年份：2024 | PMID：12345678 | DOI：10.5555/smoke.2024 | 阅读状态：待读 | 来源记录：2 条
+PMID:87654321 | Another Synthetic Record for Selective Export | 作者：Example C | 年份：2022 | PMID：87654321 | DOI：10.5555/smoke.2022 | 阅读状态：待读 | 来源记录：2 条
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/evidence.sqlite3 note PMID:12345678 --text 'Smoke-test note: retain for the review meeting.'
+[exit 0]
+[stdout]
+已保存人工备注：PMID:12345678
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. A Synthetic PubMed Import Test: Structured Metadata and Continuation | 作者：Tester A, Reviewer B | 年份：2024 | PMID：12345678 | DOI：10.5555/smoke.2024 | 来源：synthetic.nbib（第 1 行）
+2. Another Synthetic Record for Selective Export | 作者：Example C | 年份：2022 | PMID：87654321 | DOI：10.5555/smoke.2022 | 来源：synthetic.nbib（第 10 行）
+导入完成：新增 0 条，跳过 2 条重复记录。
+兼容统计：补充 0 条，未变更 2 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:12345678
+导入来源：synthetic.nbib（第 10 行）→ 本地记录 PMID:87654321
+重复文献 ID：PMID:12345678、PMID:87654321
+重复文献标识：synthetic.nbib（第 1 行） PMID:12345678（本地记录 PMID:12345678）
+重复文献标识：synthetic.nbib（第 10 行） PMID:87654321（本地记录 PMID:87654321）
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:12345678 | A Synthetic PubMed Import Test: Structured Metadata and Continuation | 作者：Tester A, Reviewer B | 年份：2024 | PMID：12345678 | DOI：10.5555/smoke.2024 | 阅读状态：待读 | 来源记录：3 条
+  人工备注：Smoke-test note: retain for the review meeting.
+PMID:87654321 | Another Synthetic Record for Selective Export | 作者：Example C | 年份：2022 | PMID：87654321 | DOI：10.5555/smoke.2022 | 阅读状态：待读 | 来源记录：3 条
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/evidence.sqlite3 export-ris --select PMID:12345678 --output /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/selected.ris
+[exit 0]
+[stdout]
+已导出所选文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/selected.ris（共 1 条）
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/edge-evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/synthetic-edge-cases.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. A Synthetic Record with a Continued Title | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 来源：synthetic-edge-cases.nbib（第 1 行）
+2. Sparse Synthetic Record | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 来源：synthetic-edge-cases.nbib（第 4 行）
+3. Synthetic Record with an Invalid PMID | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 来源：synthetic-edge-cases.nbib（第 6 行）
+导入完成：新增 3 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic-edge-cases.nbib（第 1 行）→ 本地记录 LOCAL:90afc401b2ee8842
+导入来源：synthetic-edge-cases.nbib（第 4 行）→ 本地记录 LOCAL:a4110adba6873909
+导入来源：synthetic-edge-cases.nbib（第 6 行）→ 本地记录 LOCAL:30f910e13f051025
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+导入提示：第 3 条记录（源文件第 6 行）：PMID 格式无效：not-a-number；改用其他书目字段识别
+导入提示：第 4 条记录（源文件第 9 行）：缺少标题，记录未导入
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/edge-evidence.sqlite3 list
+[exit 0]
+[stdout]
+LOCAL:90afc401b2ee8842 | A Synthetic Record with a Continued Title | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+LOCAL:a4110adba6873909 | Sparse Synthetic Record | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+LOCAL:30f910e13f051025 | Synthetic Record with an Invalid PMID | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/rejected-evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-pubmed-nbib-9hk4wjtw/no-importable-records.nbib
+[exit 2]
+[stdout]
+<empty>
+[stderr]
+导入提示：第 1 条记录（源文件第 1 行）：缺少标题，记录未导入
+medgraph pubmed: 没有可导入的有效文献记录
+PubMed NBIB 导入冒烟验证通过：首次导入、重复导入、书目查询、人工备注保存/确认、选择性 RIS 导出及独立 RIS 内容验收；多行标题、缺失字段、错误行号和无有效记录时的失败处理验收。
+
+[exit code] 0
+
+===== 运行文献比较表 CSV 真实 CLI 冒烟验证 =====
+$ python scripts/smoke_reference_comparison_csv.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/literature.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/synthetic-references.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Reference Comparison CSV: "Complete", Primary Record | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：98000201 | DOI：10.5555/reference-comparison-csv.complete | 来源：synthetic-references.nbib（第 1 行）
+2. Reference Comparison CSV: Sparse Record | 作者：未提供 | 年份：未提供 | PMID：98000202 | DOI：未提供 | 来源：synthetic-references.nbib（第 10 行）
+3. Unrelated Synthetic Control Study | 作者：Casey Control | 年份：2024 | PMID：98000203 | DOI：10.5555/reference-comparison-csv.control | 来源：synthetic-references.nbib（第 13 行）
+导入完成：新增 3 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic-references.nbib（第 1 行）→ 本地记录 PMID:98000201
+导入来源：synthetic-references.nbib（第 10 行）→ 本地记录 PMID:98000202
+导入来源：synthetic-references.nbib（第 13 行）→ 本地记录 PMID:98000203
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/literature.sqlite3 list --query 'Reference Comparison CSV' --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/filtered-references.csv
+[exit 0]
+[stdout]
+PMID:98000201 | Reference Comparison CSV: "Complete", Primary Record | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：98000201 | DOI：10.5555/reference-comparison-csv.complete | 阅读状态：待读 | 来源记录：1 条
+PMID:98000202 | Reference Comparison CSV: Sparse Record | 作者：未提供 | 年份：未提供 | PMID：98000202 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/filtered-references.csv
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/literature.sqlite3 list --query 'No matching synthetic reference' --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/empty-references.csv
+[exit 0]
+[stdout]
+没有符合条件的本地文献。
+没有匹配记录；已生成仅含表头的 CSV 空结果文件：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/empty-references.csv
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/literature.sqlite3 list --query 'Reference Comparison CSV' --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-comparison-csv-d7gxfx34/csv-output-is-a-directory
+[exit 2]
+[stdout]
+PMID:98000201 | Reference Comparison CSV: "Complete", Primary Record | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：98000201 | DOI：10.5555/reference-comparison-csv.complete | 阅读状态：待读 | 来源记录：1 条
+PMID:98000202 | Reference Comparison CSV: Sparse Record | 作者：未提供 | 年份：未提供 | PMID：98000202 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+CSV 导出失败，请检查输出路径和写入权限。
+Reference-comparison CSV CLI smoke passed / 参考文献筛选 CSV 冒烟验证通过：filtered CSV values, UTF-8 BOM, columns, local provenance, empty results, write failure, and nonmatching-record exclusion verified.
+
+[exit code] 0
+
+===== 运行文献筛选表 CSV 真实 CLI 冒烟验证 =====
+$ python scripts/smoke_installed_screening_export.py
+
+$ '<仓库>/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python' -m venv '$TMPDIR/<隔离目录>/venv'
+[退出码 0]
+
+$ '<仓库>/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python' -m pip wheel --no-cache-dir --no-deps --wheel-dir '$TMPDIR/<隔离目录>/dist' '<仓库>'
+[退出码 0]
+[标准输出]
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple/
+Processing <仓库>
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: medgraph-agent
+  Building wheel for medgraph-agent (pyproject.toml): started
+  Building wheel for medgraph-agent (pyproject.toml): finished with status 'done'
+  Created wheel for medgraph-agent: filename=medgraph_agent-2.0.0-py3-none-any.whl size=528390 sha256=43ff85f4aa5f287956f85988184263bab7527a4d7cdbc48698e775804bd1f6bf
+  Stored in directory: $TMPDIR/<隔离目录>/pip-ephem-wheel-cache-mq91ojnn/wheels/6b/f0/95/31ba00131f7239888149e8c239ab3dd0fa7fc98052e42a3b35
+Successfully built medgraph-agent
+[标准错误]
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  $TMPDIR/<隔离目录>/pip-build-env-bmpx1uyh/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+
+$ '$TMPDIR/<隔离目录>/venv/bin/python' -m pip install --no-cache-dir '$TMPDIR/<隔离目录>/dist/medgraph_agent-2.0.0-py3-none-any.whl'
+[退出码 0]
+[标准输出]
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple/
+Processing ./dist/medgraph_agent-2.0.0-py3-none-any.whl
+Collecting pydantic>=2.5.0 (from medgraph-agent==2.0.0)
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting fastapi>=0.110.0 (from medgraph-agent==2.0.0)
+  Downloading fastapi-0.168.3-py3-none-any.whl (165 kB)
+Collecting uvicorn>=0.27.0 (from medgraph-agent==2.0.0)
+  Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+Collecting httpx>=0.26.0 (from medgraph-agent==2.0.0)
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting jsonschema>=4.21 (from medgraph-agent==2.0.0)
+  Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Collecting starlette>=1.6.0 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting anyio>=4.1.0 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting typing-extensions>=4.13.0 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting typing-inspection>=0.4.2 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting annotated-doc>=0.0.2 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+Collecting idna>=2.8 (from anyio>=4.1.0->fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Downloading idna-3.22-py3-none-any.whl (70 kB)
+Collecting certifi (from httpx>=0.26.0->medgraph-agent==2.0.0)
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting httpcore==1.* (from httpx>=0.26.0->medgraph-agent==2.0.0)
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx>=0.26.0->medgraph-agent==2.0.0)
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting attrs>=22.2.0 (from jsonschema>=4.21->medgraph-agent==2.0.0)
+  Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=4.21->medgraph-agent==2.0.0)
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Collecting referencing>=0.28.4 (from jsonschema>=4.21->medgraph-agent==2.0.0)
+  Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Collecting rpds-py>=0.25.0 (from jsonschema>=4.21->medgraph-agent==2.0.0)
+  Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (375 kB)
+Collecting annotated-types>=0.6.0 (from pydantic>=2.5.0->medgraph-agent==2.0.0)
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting pydantic-core==2.50.5 (from pydantic>=2.5.0->medgraph-agent==2.0.0)
+  Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 293.1 kB/s  0:00:07
+Collecting click>=7.0 (from uvicorn>=0.27.0->medgraph-agent==2.0.0)
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Installing collected packages: typing-extensions, rpds-py, idna, h11, click, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, referencing, pydantic-core, opentelemetry-api, httpcore, anyio, starlette, pydantic, jsonschema-specifications, httpx, jsonschema, fastapi, medgraph-agent
+
+Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 click-8.5.1 fastapi-0.168.3 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 medgraph-agent-2.0.0 opentelemetry-api-1.46.2 pydantic-2.14.4 pydantic-core-2.50.5 referencing-0.37.0 rpds-py-2026.9.1 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0
+核验通过：临时虚拟环境已安装构建出的 wheel 并生成 medgraph 命令。
+
+$ '$TMPDIR/<隔离目录>/venv/bin/medgraph' pubmed --store '$TMPDIR/<隔离目录>/literature.sqlite3' import-nbib '$TMPDIR/<隔离目录>/screening-primary, "甲".nbib'
+[退出码 0]
+[标准输出]
+导入预览（仅书目信息）：
+1. 合成文献筛选研究："双引号", 逗号和中文 | 作者：Chen, "Wei", 林明 | 年份：2024 | PMID：98000301 | DOI：10.5555/literature-screening.smoke | 来源：screening-primary, "甲".nbib（第 1 行）
+导入完成：新增 1 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：screening-primary, "甲".nbib（第 1 行）→ 本地记录 PMID:98000301
+仅整理书目信息；不生成诊断或治疗建议。
+核验通过：首份合成 NBIB 已导入。
+
+$ '$TMPDIR/<隔离目录>/venv/bin/medgraph' pubmed --store '$TMPDIR/<隔离目录>/literature.sqlite3' import-nbib '$TMPDIR/<隔离目录>/screening-secondary-乙.nbib'
+[退出码 0]
+[标准输出]
+导入预览（仅书目信息）：
+1. 第二个检索来源中的同 PMID 合成文献 | 作者：未提供 | 年份：未提供 | PMID：98000301 | DOI：未提供 | 来源：screening-secondary-乙.nbib（第 1 行）
+导入完成：新增 0 条，跳过 1 条重复记录。
+兼容统计：补充 0 条，未变更 1 条。
+导入来源：screening-secondary-乙.nbib（第 1 行）→ 本地记录 PMID:98000301
+重复文献 ID：PMID:98000301
+重复文献标识：screening-secondary-乙.nbib（第 1 行） PMID:98000301（本地记录 PMID:98000301）
+仅整理书目信息；不生成诊断或治疗建议。
+核验通过：重复 PMID 合并，两个检索来源均保留。
+
+$ '$TMPDIR/<隔离目录>/venv/bin/medgraph' pubmed --store '$TMPDIR/<隔离目录>/literature.sqlite3' import-nbib '$TMPDIR/<隔离目录>/screening-distinct-丙.nbib'
+[退出码 0]
+[标准输出]
+导入预览（仅书目信息）：
+1. 合成文献筛选研究：第二篇中文记录 | 作者：王明 | 年份：2023 | PMID：98000302 | DOI：10.5555/literature-screening.second | 来源：screening-distinct-丙.nbib（第 1 行）
+导入完成：新增 1 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：screening-distinct-丙.nbib（第 1 行）→ 本地记录 PMID:98000302
+仅整理书目信息；不生成诊断或治疗建议。
+核验通过：不同 PMID 的第二篇中文文献已导入。
+
+$ '$TMPDIR/<隔离目录>/venv/bin/medgraph' pubmed --store '$TMPDIR/<隔离目录>/literature.sqlite3' list --export-screening-csv '$TMPDIR/<隔离目录>/exports/screening.csv'
+[退出码 0]
+[标准输出]
+PMID:98000301 | 合成文献筛选研究："双引号", 逗号和中文 | 作者：Chen, "Wei", 林明 | 年份：2024 | PMID：98000301 | DOI：10.5555/literature-screening.smoke | 阅读状态：待读 | 来源记录：2 条
+PMID:98000302 | 合成文献筛选研究：第二篇中文记录 | 作者：王明 | 年份：2023 | PMID：98000302 | DOI：10.5555/literature-screening.second | 阅读状态：待读 | 来源记录：1 条
+已导出文献筛选工作表 CSV：$TMPDIR/<隔离目录>/exports/screening.csv
+核验通过：两篇中文文献均导出，行数、字段、来源及人工填写空列正确。
+脱敏筛选记录：人工填写副本 2 行；98000301=是，98000302=否；排除理由为合成示例。正式 CLI 导出的原模板仍保留空结论。
+脱敏正式导出记录：2 行；PMID:98000301=合成文献筛选研究："双引号", 逗号和中文（Chen, "Wei"；2024；合成期刊, "CSV 验证"；10.5555/literature-screening.smoke；2 个来源）；PMID:98000302=合成文献筛选研究：第二篇中文记录（王明；2023；中文筛选验证期刊；10.5555/literature-screening.second；1 个来源）；两行初筛结论与排除理由均为空。
+脱敏摘要核对：第一篇双行摘要及中文、引号、逗号均往返一致。
+
+$ '$TMPDIR/<隔离目录>/venv/bin/medgraph' pubmed --store '$TMPDIR/<隔离目录>/literature.sqlite3' list --query '不存在的合成筛选关键词-no-match-98000301' --export-screening-csv '$TMPDIR/<隔离目录>/empty-filter.csv'
+[退出码 0]
+[标准输出]
+没有符合条件的本地文献。
+没有匹配记录；已生成仅含表头的筛选工作表 CSV：$TMPDIR/<隔离目录>/empty-filter.csv
+核验通过：筛选无匹配项时只导出表头。
+
+$ '$TMPDIR/<隔离目录>/venv/bin/medgraph' pubmed --store '$TMPDIR/<隔离目录>/empty-library.sqlite3' list --export-screening-csv '$TMPDIR/<隔离目录>/empty-library.csv'
+[退出码 0]
+[标准输出]
+本地证据清单为空。
+没有匹配记录；已生成仅含表头的筛选工作表 CSV：$TMPDIR/<隔离目录>/empty-library.csv
+核验通过：空文献库也可导出仅含表头的工作表。
+核验通过：三份合成输入 NBIB 的字节内容均未改变。
+文献筛选工作表 CSV 冒烟验证全部通过：隔离安装、正式 CLI、CSV 字段与输入未修改。
+
+[exit code] 0
+
+===== 运行文献阅读状态与个人备注冒烟验证 =====
+$ python scripts/smoke_reading_status_notes.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-status-notes-lm3ejb3m/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-status-notes-lm3ejb3m/synthetic-reading-status.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Synthetic Reading Status Persistence Record | 作者：Smoke Tester | 年份：2026 | PMID：31415927 | DOI：未提供 | 来源：synthetic-reading-status.nbib（第 1 行）
+2. Synthetic Default Unread Record | 作者：Second Smoke Tester | 年份：2025 | PMID：27182819 | DOI：未提供 | 来源：synthetic-reading-status.nbib（第 7 行）
+导入完成：新增 2 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic-reading-status.nbib（第 1 行）→ 本地记录 PMID:31415927
+导入来源：synthetic-reading-status.nbib（第 7 行）→ 本地记录 PMID:27182819
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-status-notes-lm3ejb3m/evidence.sqlite3 reading-status PMID:31415927 --status '阅读中'
+[exit 0]
+[stdout]
+已更新阅读状态：PMID:31415927 | 阅读状态：阅读中
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-status-notes-lm3ejb3m/evidence.sqlite3 note PMID:31415927 --text '冒烟备注：复核研究设计与结局数据。'
+[exit 0]
+[stdout]
+已保存人工备注：PMID:31415927
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-status-notes-lm3ejb3m/evidence.sqlite3 list --reading-status '阅读中'
+[exit 0]
+[stdout]
+PMID:31415927 | Synthetic Reading Status Persistence Record | 作者：Smoke Tester | 年份：2026 | PMID：31415927 | DOI：未提供 | 阅读状态：阅读中 | 来源记录：1 条
+  人工备注：冒烟备注：复核研究设计与结局数据。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-status-notes-lm3ejb3m/evidence.sqlite3 list --reading-status '待读'
+[exit 0]
+[stdout]
+PMID:27182819 | Synthetic Default Unread Record | 作者：Second Smoke Tester | 年份：2025 | PMID：27182819 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-status-notes-lm3ejb3m/evidence.sqlite3 detail PMID:31415927
+[exit 0]
+[stdout]
+文献 ID：PMID:31415927
+标题：Synthetic Reading Status Persistence Record
+作者：Smoke Tester
+年份：2026
+阅读状态：阅读中
+期刊：Synthetic Reading Status Journal
+PMID：31415927
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/31415927/
+DOI：未提供
+DOI 链接：无法生成（缺少 DOI）。
+摘要：
+未提供摘要。
+人工备注：冒烟备注：复核研究设计与结局数据。
+来源记录（1 条）：
+- synthetic-reading-status.nbib（第 1 行） | 原始记录 ID：PMID:31415927
+  原始标题：Synthetic Reading Status Persistence Record
+  作者：Smoke Tester | 年份：2026 | 期刊：Synthetic Reading Status Journal
+  PMID：31415927 | DOI：未提供
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-status-notes-lm3ejb3m/evidence.sqlite3 reading-status PMID:16180339 --status '已读'
+[exit 2]
+[stdout]
+<empty>
+[stderr]
+medgraph pubmed: 找不到文献 ID：PMID:16180339
+阅读状态与备注冒烟验证通过：真实 CLI NBIB 导入、阅读状态更新、备注独立保存、状态筛选、详情显示、跨进程及 EvidenceLibrary 持久化和缺失 ID 错误处理。
+
+[exit code] 0
+
+===== 运行文献阅读清单冒烟验证 =====
+$ python scripts/smoke_reading_list.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/empty-evidence.sqlite3 reading-list list
+[exit 0]
+[stdout]
+阅读清单为空。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/synthetic-reading-list.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Synthetic Cardiology Reading List Study A | 作者：Reading List Smoke Tester | 年份：2024 | PMID：41000001 | DOI：未提供 | 来源：synthetic-reading-list.nbib（第 1 行）
+2. Synthetic Cardiology Reading List Study B | 作者：Reading List Smoke Tester | 年份：2025 | PMID：41000002 | DOI：未提供 | 来源：synthetic-reading-list.nbib（第 7 行）
+3. Synthetic Cardiology Older Control | 作者：Reading List Smoke Tester | 年份：2022 | PMID：41000003 | DOI：未提供 | 来源：synthetic-reading-list.nbib（第 13 行）
+4. Synthetic Neurology Reading List Control | 作者：Reading List Smoke Tester | 年份：2024 | PMID：41000004 | DOI：未提供 | 来源：synthetic-reading-list.nbib（第 19 行）
+导入完成：新增 4 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic-reading-list.nbib（第 1 行）→ 本地记录 PMID:41000001
+导入来源：synthetic-reading-list.nbib（第 7 行）→ 本地记录 PMID:41000002
+导入来源：synthetic-reading-list.nbib（第 13 行）→ 本地记录 PMID:41000003
+导入来源：synthetic-reading-list.nbib（第 19 行）→ 本地记录 PMID:41000004
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 reading-list add --query cardiology --year-from 2023 --year-to 2025
+[exit 0]
+[stdout]
+阅读清单添加完成：匹配 2 篇，新增 2 篇。
+匹配文献 ID：PMID:41000002、PMID:41000001
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 reading-list add --query cardiology --year-from 2023 --year-to 2025
+[exit 0]
+[stdout]
+阅读清单添加完成：匹配 2 篇，新增 0 篇。
+重复添加未产生新增条目。
+匹配文献 ID：PMID:41000002、PMID:41000001
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 reading-list list --status '待读'
+[exit 0]
+[stdout]
+文献ID：PMID:41000002 | 标题：Synthetic Cardiology Reading List Study B | PMID：41000002 | 状态：待读
+文献ID：PMID:41000001 | 标题：Synthetic Cardiology Reading List Study A | PMID：41000001 | 状态：待读
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 reading-list complete PMID:41000001
+[exit 0]
+[stdout]
+已将文献标记为已完成：文献ID：PMID:41000001 | 标题：Synthetic Cardiology Reading List Study A | PMID：41000001 | 状态：已完成
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 reading-list list --status '待读'
+[exit 0]
+[stdout]
+文献ID：PMID:41000002 | 标题：Synthetic Cardiology Reading List Study B | PMID：41000002 | 状态：待读
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 reading-list list --status '已完成'
+[exit 0]
+[stdout]
+文献ID：PMID:41000001 | 标题：Synthetic Cardiology Reading List Study A | PMID：41000001 | 状态：已完成
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 reading-list list --status '全部'
+[exit 0]
+[stdout]
+文献ID：PMID:41000002 | 标题：Synthetic Cardiology Reading List Study B | PMID：41000002 | 状态：待读
+文献ID：PMID:41000001 | 标题：Synthetic Cardiology Reading List Study A | PMID：41000001 | 状态：已完成
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reading-list-_3_u3s4f/evidence.sqlite3 reading-list add --query no-such-reading-list-match --year-from 2023 --year-to 2025
+[exit 0]
+[stdout]
+没有匹配到本地文献，未添加任何文献。
+[stderr]
+<empty>
+待读清单冒烟验证通过：真实 CLI NBIB 导入、关键词与年份选择、重复添加幂等性、待读/已完成筛选、跨进程状态持久化、空清单及空筛选提示。
+
+[exit code] 0
+
+===== 运行 DOI 去重冒烟验证 =====
+$ python scripts/smoke_doi_dedup.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-dedup-rh0zqf4o/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-dedup-rh0zqf4o/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Original Canonical DOI Title | 作者：Canonical Author | 年份：2026 | PMID：未提供 | DOI：10.5555/Smoke.Dedup.2026 | 来源：synthetic.nbib（第 1 行）
+2. Different Duplicate DOI Metadata Title | 作者：Different Author | 年份：2025 | PMID：未提供 | DOI：10.5555/smoke.dedup.2026 | 来源：synthetic.nbib（第 7 行）
+3. PMID Record without DOI | 作者：PMID Author | 年份：2024 | PMID：11223344 | DOI：未提供 | 来源：synthetic.nbib（第 13 行）
+4. Local Record without DOI or PMID | 作者：Local Author | 年份：2023 | PMID：未提供 | DOI：未提供 | 来源：synthetic.nbib（第 18 行）
+5. Local Record without DOI or PMID | 作者：Local Author | 年份：2023 | PMID：未提供 | DOI：未提供 | 来源：synthetic.nbib（第 22 行）
+导入完成：新增 3 条，跳过 2 条重复记录。
+兼容统计：补充 0 条，未变更 2 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 DOI:10.5555/smoke.dedup.2026
+导入来源：synthetic.nbib（第 7 行）→ 本地记录 DOI:10.5555/smoke.dedup.2026
+导入来源：synthetic.nbib（第 13 行）→ 本地记录 PMID:11223344
+导入来源：synthetic.nbib（第 18 行）→ 本地记录 LOCAL:2ee648aa3f8ba670
+导入来源：synthetic.nbib（第 22 行）→ 本地记录 LOCAL:2ee648aa3f8ba670
+重复文献 ID：DOI:10.5555/smoke.dedup.2026、LOCAL:2ee648aa3f8ba670
+重复文献标识：synthetic.nbib（第 7 行） DOI:10.5555/smoke.dedup.2026（本地记录 DOI:10.5555/smoke.dedup.2026）
+重复文献标识：synthetic.nbib（第 22 行） LOCAL:2ee648aa3f8ba670（本地记录 LOCAL:2ee648aa3f8ba670）
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-dedup-rh0zqf4o/evidence.sqlite3 detail DOI:10.5555/smoke.dedup.2026
+[exit 0]
+[stdout]
+文献 ID：DOI:10.5555/smoke.dedup.2026
+标题：Original Canonical DOI Title
+作者：Canonical Author
+年份：2026
+阅读状态：待读
+期刊：Canonical Journal
+PMID：未提供
+PubMed 链接：无法生成（缺少 PMID）。
+DOI：10.5555/Smoke.Dedup.2026
+DOI 链接：https://doi.org/10.5555/smoke.dedup.2026
+摘要：
+未提供摘要。
+来源记录（2 条）：
+- synthetic.nbib（第 1 行） | 原始记录 ID：DOI:10.5555/smoke.dedup.2026
+  原始标题：Original Canonical DOI Title
+  作者：Canonical Author | 年份：2026 | 期刊：Canonical Journal
+  PMID：未提供 | DOI：10.5555/Smoke.Dedup.2026
+- synthetic.nbib（第 7 行） | 原始记录 ID：DOI:10.5555/smoke.dedup.2026
+  原始标题：Different Duplicate DOI Metadata Title
+  作者：Different Author | 年份：2025 | 期刊：Different Journal
+  PMID：未提供 | DOI：10.5555/smoke.dedup.2026
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-dedup-rh0zqf4o/evidence.sqlite3 detail PMID:11223344
+[exit 0]
+[stdout]
+文献 ID：PMID:11223344
+标题：PMID Record without DOI
+作者：PMID Author
+年份：2024
+阅读状态：待读
+期刊：未提供
+PMID：11223344
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/11223344/
+DOI：未提供
+DOI 链接：无法生成（缺少 DOI）。
+摘要：
+未提供摘要。
+来源记录（1 条）：
+- synthetic.nbib（第 13 行） | 原始记录 ID：PMID:11223344
+  原始标题：PMID Record without DOI
+  作者：PMID Author | 年份：2024 | 期刊：未提供
+  PMID：11223344 | DOI：未提供
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-dedup-rh0zqf4o/evidence.sqlite3 detail LOCAL:2ee648aa3f8ba670
+[exit 0]
+[stdout]
+文献 ID：LOCAL:2ee648aa3f8ba670
+标题：Local Record without DOI or PMID
+作者：Local Author
+年份：2023
+阅读状态：待读
+期刊：未提供
+PMID：未提供
+PubMed 链接：无法生成（缺少 PMID）。
+DOI：未提供
+DOI 链接：无法生成（缺少 DOI）。
+无法生成出处链接：PMID 和 DOI 均缺失。
+摘要：
+未提供摘要。
+来源记录（2 条）：
+- synthetic.nbib（第 18 行） | 原始记录 ID：LOCAL:2ee648aa3f8ba670
+  原始标题：Local Record without DOI or PMID
+  作者：Local Author | 年份：2023 | 期刊：未提供
+  PMID：未提供 | DOI：未提供
+- synthetic.nbib（第 22 行） | 原始记录 ID：LOCAL:2ee648aa3f8ba670
+  原始标题：Local Record without DOI or PMID
+  作者：Local Author | 年份：2023 | 期刊：未提供
+  PMID：未提供 | DOI：未提供
+[stderr]
+<empty>
+DOI 去重冒烟验证通过：规范化 DOI canonical、来源追溯、PMID 与 LOCAL 标识。
+
+[exit code] 0
+
+===== 运行 DOI 重复文献人工复核冒烟验证 =====
+$ python scripts/smoke_doi_duplicate_review.py
+[启动命令] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python scripts/smoke_doi_duplicate_review.py
+[保留的工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+[隔离环境] 清除 PYTHONPATH/PYTHONHOME；所有 CLI 均在仓库外的工作目录运行。
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 import-nbib '/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/doi-primary, "甲".nbib'
+[标准输出]
+导入预览（仅书目信息）：
+1. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2020 | PMID：98100401 | DOI：10.5555/doi-review.smoke | 来源：doi-primary, "甲".nbib（第 1 行）
+2. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2021 | PMID：98100402 | DOI：10.5555/doi-review.distinct | 来源：doi-primary, "甲".nbib（第 9 行）
+导入完成：新增 2 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：doi-primary, "甲".nbib（第 1 行）→ 本地记录 PMID:98100401
+导入来源：doi-primary, "甲".nbib（第 9 行）→ 本地记录 PMID:98100402
+仅整理书目信息；不生成诊断或治疗建议。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 2 条文献，审阅 2 条来源记录（未保存来源时按本地文献记录审阅）。
+未发现 DOI 相同的重复候选。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/review-no-duplicates.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 2 条文献，审阅 2 条来源记录（未保存来源时按本地文献记录审阅）。
+未发现 DOI 相同的重复候选。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/review-no-duplicates.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 import-nbib '/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/doi-variants, "乙".nbib'
+[标准输出]
+导入预览（仅书目信息）：
+1. 合成来源乙："DOI URL", 中文题名 | 作者：张明 | 年份：2022 | PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke | 来源：doi-variants, "乙".nbib（第 1 行）
+2. 合成来源丙：大小写和末尾句点 | 作者：张明 | 年份：2023 | PMID：98100404 | DOI：10.5555/DoI-Review.Smoke. | 来源：doi-variants, "乙".nbib（第 9 行）
+3. 合成来源丁：URL 和末尾分号 | 作者：张明 | 年份：2024 | PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke; | 来源：doi-variants, "乙".nbib（第 17 行）
+4. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2025 | PMID：98100406 | DOI：未提供 | 来源：doi-variants, "乙".nbib（第 25 行）
+5. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2026 | PMID：98100407 | DOI：未提供 | 来源：doi-variants, "乙".nbib（第 32 行）
+导入完成：新增 2 条，跳过 3 条重复记录。
+兼容统计：补充 0 条，未变更 3 条。
+导入来源：doi-variants, "乙".nbib（第 1 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 9 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 17 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 25 行）→ 本地记录 PMID:98100406
+导入来源：doi-variants, "乙".nbib（第 32 行）→ 本地记录 PMID:98100407
+重复文献 ID：DOI:10.5555/doi-review.smoke
+重复文献标识：doi-variants, "乙".nbib（第 1 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+重复文献标识：doi-variants, "乙".nbib（第 9 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+重复文献标识：doi-variants, "乙".nbib（第 17 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+仅整理书目信息；不生成诊断或治疗建议。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 list --export-screening-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/screening-template.csv
+[标准输出]
+PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2026 | PMID：98100407 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2025 | PMID：98100406 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:98100402 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2021 | PMID：98100402 | DOI：10.5555/doi-review.distinct | 阅读状态：待读 | 来源记录：1 条
+PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2020 | PMID：98100401 | DOI：10.5555/doi-review.smoke | 阅读状态：待读 | 来源记录：4 条
+已导出文献筛选工作表 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/screening-template.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 note PMID:98100401 --text '人工备注：保留中文、"引号", 逗号与
+第二行。'
+[标准输出]
+已保存人工备注：PMID:98100401
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 reading-status PMID:98100401 --status '已读'
+[标准输出]
+已更新阅读状态：PMID:98100401 | 阅读状态：已读
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 detail PMID:98100401
+[标准输出]
+文献 ID：PMID:98100401
+标题：合成 DOI 人工复核："相同题名", 不同来源
+作者：张明
+年份：2020
+阅读状态：已读
+期刊：合成期刊, "复核"
+PMID：98100401
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/98100401/
+DOI：10.5555/doi-review.smoke
+DOI 链接：https://doi.org/10.5555/doi-review.smoke
+摘要：
+合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+人工备注：人工备注：保留中文、"引号", 逗号与
+第二行。
+来源记录（4 条）：
+- doi-primary, "甲".nbib（第 1 行） | 原始记录 ID：PMID:98100401
+  原始标题：合成 DOI 人工复核："相同题名", 不同来源
+  作者：张明 | 年份：2020 | 期刊：合成期刊, "复核"
+  PMID：98100401 | DOI：10.5555/doi-review.smoke
+- doi-variants, "乙".nbib（第 1 行） | 原始记录 ID：PMID:98100403
+  原始标题：合成来源乙："DOI URL", 中文题名
+  作者：张明 | 年份：2022 | 期刊：合成期刊, "复核"
+  PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke
+- doi-variants, "乙".nbib（第 9 行） | 原始记录 ID：PMID:98100404
+  原始标题：合成来源丙：大小写和末尾句点
+  作者：张明 | 年份：2023 | 期刊：合成期刊, "复核"
+  PMID：98100404 | DOI：10.5555/DoI-Review.Smoke.
+- doi-variants, "乙".nbib（第 17 行） | 原始记录 ID：PMID:98100405
+  原始标题：合成来源丁：URL 和末尾分号
+  作者：张明 | 年份：2024 | 期刊：合成期刊, "复核"
+  PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke;
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 4 条文献，审阅 7 条来源记录（未保存来源时按本地文献记录审阅）。
+DOI 重复候选审阅结果：发现 1 组候选，候选组中包含 4 条来源记录。
+第 1 组 | 规范化 DOI：10.5555/doi-review.smoke
+  文献 ID：PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：10.5555/doi-review.smoke | PMID：98100401 | 年份：2020
+    来源文件：doi-primary, "甲".nbib | 来源行号：1 | 来源记录 ID：PMID:98100401
+  文献 ID：PMID:98100401 | 合成来源乙："DOI URL", 中文题名 | 原始 DOI：https://doi.org/10.5555/DOI-Review.Smoke | PMID：98100403 | 年份：2022
+    来源文件：doi-variants, "乙".nbib | 来源行号：1 | 来源记录 ID：PMID:98100403
+  文献 ID：PMID:98100401 | 合成来源丙：大小写和末尾句点 | 原始 DOI：10.5555/DoI-Review.Smoke. | PMID：98100404 | 年份：2023
+    来源文件：doi-variants, "乙".nbib | 来源行号：9 | 来源记录 ID：PMID:98100404
+  文献 ID：PMID:98100401 | 合成来源丁：URL 和末尾分号 | 原始 DOI：https://doi.org/10.5555/doi-review.smoke; | PMID：98100405 | 年份：2024
+    来源文件：doi-variants, "乙".nbib | 来源行号：17 | 来源记录 ID：PMID:98100405
+未参与判断（缺少有效 DOI）：2 条来源记录。
+  文献 ID：PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100406 | 年份：2025
+    来源文件：doi-variants, "乙".nbib | 来源行号：25 | 来源记录 ID：PMID:98100406
+  文献 ID：PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100407 | 年份：2026
+    来源文件：doi-variants, "乙".nbib | 来源行号：32 | 来源记录 ID：PMID:98100407
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/doi-duplicate-review.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 4 条文献，审阅 7 条来源记录（未保存来源时按本地文献记录审阅）。
+DOI 重复候选审阅结果：发现 1 组候选，候选组中包含 4 条来源记录。
+第 1 组 | 规范化 DOI：10.5555/doi-review.smoke
+  文献 ID：PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：10.5555/doi-review.smoke | PMID：98100401 | 年份：2020
+    来源文件：doi-primary, "甲".nbib | 来源行号：1 | 来源记录 ID：PMID:98100401
+  文献 ID：PMID:98100401 | 合成来源乙："DOI URL", 中文题名 | 原始 DOI：https://doi.org/10.5555/DOI-Review.Smoke | PMID：98100403 | 年份：2022
+    来源文件：doi-variants, "乙".nbib | 来源行号：1 | 来源记录 ID：PMID:98100403
+  文献 ID：PMID:98100401 | 合成来源丙：大小写和末尾句点 | 原始 DOI：10.5555/DoI-Review.Smoke. | PMID：98100404 | 年份：2023
+    来源文件：doi-variants, "乙".nbib | 来源行号：9 | 来源记录 ID：PMID:98100404
+  文献 ID：PMID:98100401 | 合成来源丁：URL 和末尾分号 | 原始 DOI：https://doi.org/10.5555/doi-review.smoke; | PMID：98100405 | 年份：2024
+    来源文件：doi-variants, "乙".nbib | 来源行号：17 | 来源记录 ID：PMID:98100405
+未参与判断（缺少有效 DOI）：2 条来源记录。
+  文献 ID：PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100406 | 年份：2025
+    来源文件：doi-variants, "乙".nbib | 来源行号：25 | 来源记录 ID：PMID:98100406
+  文献 ID：PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100407 | 年份：2026
+    来源文件：doi-variants, "乙".nbib | 来源行号：32 | 来源记录 ID：PMID:98100407
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/doi-duplicate-review.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/literature.sqlite3 detail PMID:98100401
+[标准输出]
+文献 ID：PMID:98100401
+标题：合成 DOI 人工复核："相同题名", 不同来源
+作者：张明
+年份：2020
+阅读状态：已读
+期刊：合成期刊, "复核"
+PMID：98100401
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/98100401/
+DOI：10.5555/doi-review.smoke
+DOI 链接：https://doi.org/10.5555/doi-review.smoke
+摘要：
+合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+人工备注：人工备注：保留中文、"引号", 逗号与
+第二行。
+来源记录（4 条）：
+- doi-primary, "甲".nbib（第 1 行） | 原始记录 ID：PMID:98100401
+  原始标题：合成 DOI 人工复核："相同题名", 不同来源
+  作者：张明 | 年份：2020 | 期刊：合成期刊, "复核"
+  PMID：98100401 | DOI：10.5555/doi-review.smoke
+- doi-variants, "乙".nbib（第 1 行） | 原始记录 ID：PMID:98100403
+  原始标题：合成来源乙："DOI URL", 中文题名
+  作者：张明 | 年份：2022 | 期刊：合成期刊, "复核"
+  PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke
+- doi-variants, "乙".nbib（第 9 行） | 原始记录 ID：PMID:98100404
+  原始标题：合成来源丙：大小写和末尾句点
+  作者：张明 | 年份：2023 | 期刊：合成期刊, "复核"
+  PMID：98100404 | DOI：10.5555/DoI-Review.Smoke.
+- doi-variants, "乙".nbib（第 17 行） | 原始记录 ID：PMID:98100405
+  原始标题：合成来源丁：URL 和末尾分号
+  作者：张明 | 年份：2024 | 期刊：合成期刊, "复核"
+  PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke;
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/not-created.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库为空，暂无可审阅记录。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/not-created.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/review-missing-library.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库为空，暂无可审阅记录。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/review-missing-library.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+核验通过：四条 DOI 来源候选、两条独立缺 DOI、同题名不同 DOI 均符合预期。
+核验通过：NBIB、SQLite、原筛选表、人工筛选结论、个人备注和阅读状态均未改变。
+[人工审阅 CSV] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/doi-duplicate-review.csv
+[人工筛选副本] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/screening-reviewed.csv
+
+PASS：DOI 重复候选只读审阅冒烟通过。
+[完整日志] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-doi-duplicate-review-niksg3kk/smoke.log
+
+[exit code] 0
+
+===== 运行文献导入去重冒烟验证 =====
+$ python scripts/smoke_literature_import_dedup.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-import-dedup-2vvqsd01/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-import-dedup-2vvqsd01/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Synthetic Literature Deduplication Record | 作者：Smoke Tester | 年份：2026 | PMID：12349876 | DOI：10.5555/literature-dedup.2026 | 来源：synthetic.nbib（第 1 行）
+2. Synthetic Literature Deduplication Record | 作者：Smoke Tester | 年份：2026 | PMID：12349876 | DOI：10.5555/literature-dedup.2026 | 来源：synthetic.nbib（第 7 行）
+3. Synthetic Literature Deduplication Record | 作者：Smoke Tester | 年份：2026 | PMID：未提供 | DOI：10.5555/literature-dedup.2026 | 来源：synthetic.nbib（第 13 行）
+4. Synthetic Record without Stable Identifiers | 作者：Local Smoke Author | 年份：2025 | PMID：未提供 | DOI：未提供 | 来源：synthetic.nbib（第 18 行）
+导入完成：新增 2 条，跳过 2 条重复记录。
+兼容统计：补充 0 条，未变更 2 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:12349876
+导入来源：synthetic.nbib（第 7 行）→ 本地记录 PMID:12349876
+导入来源：synthetic.nbib（第 13 行）→ 本地记录 PMID:12349876
+导入来源：synthetic.nbib（第 18 行）→ 本地记录 LOCAL:b08cf186a03dbf59
+重复文献 ID：PMID:12349876、DOI:10.5555/literature-dedup.2026
+重复文献标识：synthetic.nbib（第 7 行） PMID:12349876（本地记录 PMID:12349876）
+重复文献标识：synthetic.nbib（第 13 行） DOI:10.5555/literature-dedup.2026（本地记录 PMID:12349876）
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+导入提示：第 5 条记录（源文件第 22 行）：缺少标题，记录未导入
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-import-dedup-2vvqsd01/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-import-dedup-2vvqsd01/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Synthetic Literature Deduplication Record | 作者：Smoke Tester | 年份：2026 | PMID：12349876 | DOI：10.5555/literature-dedup.2026 | 来源：synthetic.nbib（第 1 行）
+2. Synthetic Literature Deduplication Record | 作者：Smoke Tester | 年份：2026 | PMID：12349876 | DOI：10.5555/literature-dedup.2026 | 来源：synthetic.nbib（第 7 行）
+3. Synthetic Literature Deduplication Record | 作者：Smoke Tester | 年份：2026 | PMID：未提供 | DOI：10.5555/literature-dedup.2026 | 来源：synthetic.nbib（第 13 行）
+4. Synthetic Record without Stable Identifiers | 作者：Local Smoke Author | 年份：2025 | PMID：未提供 | DOI：未提供 | 来源：synthetic.nbib（第 18 行）
+导入完成：新增 0 条，跳过 4 条重复记录。
+兼容统计：补充 0 条，未变更 4 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:12349876
+导入来源：synthetic.nbib（第 7 行）→ 本地记录 PMID:12349876
+导入来源：synthetic.nbib（第 13 行）→ 本地记录 PMID:12349876
+导入来源：synthetic.nbib（第 18 行）→ 本地记录 LOCAL:b08cf186a03dbf59
+重复文献 ID：PMID:12349876、DOI:10.5555/literature-dedup.2026、LOCAL:b08cf186a03dbf59
+重复文献标识：synthetic.nbib（第 1 行） PMID:12349876（本地记录 PMID:12349876）
+重复文献标识：synthetic.nbib（第 7 行） PMID:12349876（本地记录 PMID:12349876）
+重复文献标识：synthetic.nbib（第 13 行） DOI:10.5555/literature-dedup.2026（本地记录 PMID:12349876）
+重复文献标识：synthetic.nbib（第 18 行） LOCAL:b08cf186a03dbf59（本地记录 LOCAL:b08cf186a03dbf59）
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+导入提示：第 5 条记录（源文件第 22 行）：缺少标题，记录未导入
+文献导入去重冒烟验证通过：首次导入、重复标识跳过、重复导入及无 PMID/DOI 记录导入。
+
+[exit code] 0
+
+===== 运行 PubMed RIS 多篇导出冒烟验证 =====
+$ python scripts/smoke_ris_export.py
+RIS 导出冒烟验证通过：真实 CLI 导入/导出、多篇记录、书目字段保留及缺字段无空值/伪字段。
+
+[exit code] 0
+
+===== 运行已安装 medgraph 命令的筛选 RIS 冒烟验证 =====
+$ python scripts/smoke_reference_ris_export.py
+烟测产物和完整命令日志保留于：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list --help
+[exit 0]
+[stdout]
+用法： medgraph pubmed list [-h] [--query 关键词] [--year-from 年份] [--year-to 年份]
+                            [--sort-by-publication-year {asc,desc}]
+                            [--reading-status 状态] [--export-markdown 路径]
+                            [--export-references-markdown 路径]
+                            [--export-evidence-table 路径]
+                            [--export-screening-csv 路径]
+                            [--export-evidence-matrix 路径]
+                            [--research-question 问题] [--export-bibtex 路径]
+                            [--export-ris 路径] [--export-csv 路径]
+
+选项：
+  -h, --help            显示此帮助信息并退出
+  --query 关键词           按题名、作者、年份、标识、期刊或摘要筛选
+  --year-from 年份        发表年份下限（含该年）
+  --year-to 年份          发表年份上限（含该年）
+  --sort-by-publication-year {asc,desc}
+                        按发表年份排序（asc 为升序，desc 为降序）
+  --reading-status 状态   按阅读状态筛选
+  --export-markdown 路径  将筛选结果导出为 Markdown 核对清单
+  --export-references-markdown 路径
+                        将筛选结果导出为 Markdown 参考文献列表
+  --export-evidence-table 路径
+                        将筛选结果导出为研究证据表 Markdown
+  --export-screening-csv 路径
+                        将筛选结果导出为文献筛选工作表 CSV（是否纳入、排除理由留空供人工填写）
+  --export-evidence-matrix 路径
+                        将筛选结果按研究问题汇总并导出为文献证据矩阵 Markdown
+  --research-question 问题
+                        将筛选结果归入指定研究问题（至多指定一次）；仅可与 --export-evidence-matrix 连用
+  --export-bibtex 路径    将本地文献库或筛选结果导出为 BibTeX
+  --export-ris 路径       将筛选结果去重后导出为 Zotero 可导入的 RIS 文件
+  --export-csv 路径       将筛选结果导出为 CSV
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 来源：synthetic.nbib（第 1 行）
+2. 青光眼治疗随访：合成记录乙 | 作者：周岚, Patel, Riya | 年份：2023 | PMID：93000002 | DOI：未提供 | 来源：synthetic.nbib（第 9 行）
+3. 白内障诊疗研究：合成记录丙 | 作者：王宁 | 年份：2022 | PMID：93000003 | DOI：10.5555/cataract-smoke.2022 | 来源：synthetic.nbib（第 16 行）
+导入完成：新增 3 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:93000001
+导入来源：synthetic.nbib（第 9 行）→ 本地记录 PMID:93000002
+导入来源：synthetic.nbib（第 16 行）→ 本地记录 PMID:93000003
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:93000001 | 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000002 | 青光眼治疗随访：合成记录乙 | 作者：周岚, Patel, Riya | 年份：2023 | PMID：93000002 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000003 | 白内障诊疗研究：合成记录丙 | 作者：王宁 | 年份：2022 | PMID：93000003 | DOI：10.5555/cataract-smoke.2022 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list --query '青光眼' --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/filtered.ris
+[exit 0]
+[stdout]
+PMID:93000001 | 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000002 | 青光眼治疗随访：合成记录乙 | 作者：周岚, Patel, Riya | 年份：2023 | PMID：93000002 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/filtered.ris（共 2 条）
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list --query '青光眼' --year-from 2024 --year-to 2024 --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/year-filtered.ris
+[exit 0]
+[stdout]
+PMID:93000001 | 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/year-filtered.ris（共 1 条）
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list --query '不存在的合成检索词' --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/empty.ris
+[exit 0]
+[stdout]
+没有符合条件的本地文献。
+没有匹配记录；已生成 RIS 空结果文件：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/empty.ris（共 0 条）
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-ris-grtbkhps/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:93000001 | 青光眼筛查研究：合成记录甲 | 作者：林明, Chen, Wei | 年份：2024 | PMID：93000001 | DOI：10.5555/glaucoma-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000002 | 青光眼治疗随访：合成记录乙 | 作者：周岚, Patel, Riya | 年份：2023 | PMID：93000002 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:93000003 | 白内障诊疗研究：合成记录丙 | 作者：王宁 | 年份：2022 | PMID：93000003 | DOI：10.5555/cataract-smoke.2022 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+NBIB SHA-256 保持不变：38e24118768ebfb7573f495895e32c63fae84b3d2927292223730fb0a5fa3d6c
+PubMed RIS 导出烟测通过：已安装的 medgraph CLI、中文 NBIB、关键词/年份筛选、独立 RIS 解析、PMID 优先 URL、空结果及只读验证。
+
+[exit code] 0
+
+===== 运行已安装 medgraph 命令的文献 RIS 冒烟验证 =====
+$ python scripts/smoke_literature_ris_export.py
+烟测产物和完整命令日志保留于：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 --help
+[exit 0]
+[stdout]
+用法： medgraph pubmed [-h] [--store 路径]
+                       {import-nbib,list,detail,reading-status,reading-list,note,compare,export-ris,export-screening,export-screening-bibtex,completeness-report,duplicate-audit,doi-duplicate-review,duplicate-merge}
+                       ...
+
+只整理书目信息，不生成诊断或治疗建议。
+
+位置参数：
+  {import-nbib,list,detail,reading-status,reading-list,note,compare,export-ris,export-screening,export-screening-bibtex,completeness-report,duplicate-audit,doi-duplicate-review,duplicate-merge}
+    import-nbib         预览并导入 NBIB 文件中的文献
+    list                查看或筛选本地书目证据清单
+    detail              查看本地文献的完整书目信息与摘要
+    reading-status      更新本地文献的阅读状态
+    reading-list        管理待读与已完成的文献清单
+    note                新增或修改文献的人工备注
+    compare             并排对照 2 至 5 篇本地文献的研究字段
+    export-ris          将选中的本地文献去重后导出为 RIS
+    export-screening    按初筛工作表中的纳入决定导出 BibTeX 或 RIS
+    export-screening-bibtex
+                        按初筛工作表中的纳入决定导出 BibTeX
+    completeness-report
+                        查看本地文献引用信息完整度报告
+    duplicate-audit     审计本地文献库中的重复记录
+    doi-duplicate-review
+                        只读审阅 DOI 相同的重复文献候选
+    duplicate-merge     将已审计确认的重复文献合并为一条记录
+
+选项：
+  -h, --help            显示此帮助信息并退出
+  --store 路径            本地证据库 SQLite 文件路径，须放在子命令之前
+
+完整流程示例（--store 须放在子命令之前）：
+  medgraph pubmed --store ./evidence.sqlite3 import-nbib ./pubmed-results.nbib
+  medgraph pubmed --store ./evidence.sqlite3 doi-duplicate-review
+  medgraph pubmed --store ./evidence.sqlite3 doi-duplicate-review --export-csv ./doi-duplicate-review.csv
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 import-nbib --help
+[exit 0]
+[stdout]
+用法： medgraph pubmed import-nbib [-h] input
+
+位置参数：
+  input       PubMed 导出的 .nbib 文件
+
+选项：
+  -h, --help  显示此帮助信息并退出
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 list --help
+[exit 0]
+[stdout]
+用法： medgraph pubmed list [-h] [--query 关键词] [--year-from 年份] [--year-to 年份]
+                            [--sort-by-publication-year {asc,desc}]
+                            [--reading-status 状态] [--export-markdown 路径]
+                            [--export-references-markdown 路径]
+                            [--export-evidence-table 路径]
+                            [--export-screening-csv 路径]
+                            [--export-evidence-matrix 路径]
+                            [--research-question 问题] [--export-bibtex 路径]
+                            [--export-ris 路径] [--export-csv 路径]
+
+选项：
+  -h, --help            显示此帮助信息并退出
+  --query 关键词           按题名、作者、年份、标识、期刊或摘要筛选
+  --year-from 年份        发表年份下限（含该年）
+  --year-to 年份          发表年份上限（含该年）
+  --sort-by-publication-year {asc,desc}
+                        按发表年份排序（asc 为升序，desc 为降序）
+  --reading-status 状态   按阅读状态筛选
+  --export-markdown 路径  将筛选结果导出为 Markdown 核对清单
+  --export-references-markdown 路径
+                        将筛选结果导出为 Markdown 参考文献列表
+  --export-evidence-table 路径
+                        将筛选结果导出为研究证据表 Markdown
+  --export-screening-csv 路径
+                        将筛选结果导出为文献筛选工作表 CSV（是否纳入、排除理由留空供人工填写）
+  --export-evidence-matrix 路径
+                        将筛选结果按研究问题汇总并导出为文献证据矩阵 Markdown
+  --research-question 问题
+                        将筛选结果归入指定研究问题（至多指定一次）；仅可与 --export-evidence-matrix 连用
+  --export-bibtex 路径    将本地文献库或筛选结果导出为 BibTeX
+  --export-ris 路径       将筛选结果去重后导出为 Zotero 可导入的 RIS 文件
+  --export-csv 路径       将筛选结果导出为 CSV
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 export-ris --help
+[exit 0]
+[stdout]
+用法： medgraph pubmed export-ris [-h] --select ID --output 路径
+
+将指定文献 ID 对应的本地书目信息导出为 RIS 文件，可手动导入 Zotero；不下载全文。
+
+选项：
+  -h, --help   显示此帮助信息并退出
+  --select ID  要导出的文献 ID（可重复指定；重复 ID 仅导出一次）
+  --output 路径  RIS 输出文件路径
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/synthetic.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. 青光眼多中心随访：合成研究甲 | 作者：林明, Chen, Wei, 周岚 | 年份：2026 | PMID：94000001 | DOI：10.5555/glaucoma-ris.2026 | 来源：synthetic.nbib（第 1 行）
+2. 青光眼 DOI 重复：导入时应跳过 | 作者：未提供 | 年份：未提供 | PMID：94000002 | DOI：https://doi.org/10.5555/GLAUCOMA-RIS.2026. | 来源：synthetic.nbib（第 11 行）
+3. 青光眼 PMID 重复：导入时应跳过 | 作者：未提供 | 年份：未提供 | PMID：94000001 | DOI：未提供 | 来源：synthetic.nbib（第 15 行）
+4. 青光眼资料缺失：合成记录乙 | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 来源：synthetic.nbib（第 18 行）
+5. 青光眼同题研究：合成记录丙 | 作者：张静 | 年份：2024 | PMID：94000003 | DOI：未提供 | 来源：synthetic.nbib（第 20 行）
+6. 青光眼同题研究：合成记录丙 | 作者：李华 | 年份：2024 | PMID：未提供 | DOI：10.5555/same-title.2024 | 来源：synthetic.nbib（第 26 行）
+7. 白内障观察：未选择记录 | 作者：王宁 | 年份：2023 | PMID：94000004 | DOI：未提供 | 来源：synthetic.nbib（第 32 行）
+导入完成：新增 5 条，跳过 2 条重复记录。
+兼容统计：补充 0 条，未变更 2 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:94000001
+导入来源：synthetic.nbib（第 11 行）→ 本地记录 PMID:94000001
+导入来源：synthetic.nbib（第 15 行）→ 本地记录 PMID:94000001
+导入来源：synthetic.nbib（第 18 行）→ 本地记录 LOCAL:479bc7478bb2149c
+导入来源：synthetic.nbib（第 20 行）→ 本地记录 PMID:94000003
+导入来源：synthetic.nbib（第 26 行）→ 本地记录 DOI:10.5555/same-title.2024
+导入来源：synthetic.nbib（第 32 行）→ 本地记录 PMID:94000004
+重复文献 ID：DOI:10.5555/glaucoma-ris.2026、PMID:94000001
+重复文献标识：synthetic.nbib（第 11 行） DOI:10.5555/glaucoma-ris.2026（本地记录 PMID:94000001）
+重复文献标识：synthetic.nbib（第 15 行） PMID:94000001（本地记录 PMID:94000001）
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:94000001 | 青光眼多中心随访：合成研究甲 | 作者：林明, Chen, Wei, 周岚 | 年份：2026 | PMID：94000001 | DOI：10.5555/glaucoma-ris.2026 | 阅读状态：待读 | 来源记录：3 条
+DOI:10.5555/same-title.2024 | 青光眼同题研究：合成记录丙 | 作者：李华 | 年份：2024 | PMID：未提供 | DOI：10.5555/same-title.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000003 | 青光眼同题研究：合成记录丙 | 作者：张静 | 年份：2024 | PMID：94000003 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000004 | 白内障观察：未选择记录 | 作者：王宁 | 年份：2023 | PMID：94000004 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+LOCAL:479bc7478bb2149c | 青光眼资料缺失：合成记录乙 | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+构造旧库重复 DOI/PMID，以独立验证导出阶段去重，而非仅依赖导入去重。
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:94000001 | 青光眼多中心随访：合成研究甲 | 作者：林明, Chen, Wei, 周岚 | 年份：2026 | PMID：94000001 | DOI：10.5555/glaucoma-ris.2026 | 阅读状态：待读 | 来源记录：3 条
+DOI:10.5555/same-title.2024 | 青光眼同题研究：合成记录丙 | 作者：李华 | 年份：2024 | PMID：未提供 | DOI：10.5555/same-title.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000003 | 青光眼同题研究：合成记录丙 | 作者：张静 | 年份：2024 | PMID：94000003 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000004 | 白内障观察：未选择记录 | 作者：王宁 | 年份：2023 | PMID：94000004 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+LOCAL:legacy-doi-variant | 青光眼重复 DOI：旧库遗留条目 | 作者：林明, Chen, Wei, 周岚 | 年份：2020 | PMID：未提供 | DOI：https://doi.org/10.5555/GLAUCOMA-RIS.2026. | 阅读状态：待读 | 来源记录：0 条
+LOCAL:legacy-pmid-duplicate | 青光眼重复 PMID：旧库遗留条目 | 作者：林明, Chen, Wei, 周岚 | 年份：2020 | PMID：94000001 | DOI：未提供 | 阅读状态：待读 | 来源记录：0 条
+LOCAL:479bc7478bb2149c | 青光眼资料缺失：合成记录乙 | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 list --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/all.ris
+[exit 0]
+[stdout]
+PMID:94000001 | 青光眼多中心随访：合成研究甲 | 作者：林明, Chen, Wei, 周岚 | 年份：2026 | PMID：94000001 | DOI：10.5555/glaucoma-ris.2026 | 阅读状态：待读 | 来源记录：3 条
+DOI:10.5555/same-title.2024 | 青光眼同题研究：合成记录丙 | 作者：李华 | 年份：2024 | PMID：未提供 | DOI：10.5555/same-title.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000003 | 青光眼同题研究：合成记录丙 | 作者：张静 | 年份：2024 | PMID：94000003 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000004 | 白内障观察：未选择记录 | 作者：王宁 | 年份：2023 | PMID：94000004 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+LOCAL:legacy-doi-variant | 青光眼重复 DOI：旧库遗留条目 | 作者：林明, Chen, Wei, 周岚 | 年份：2020 | PMID：未提供 | DOI：https://doi.org/10.5555/GLAUCOMA-RIS.2026. | 阅读状态：待读 | 来源记录：0 条
+LOCAL:legacy-pmid-duplicate | 青光眼重复 PMID：旧库遗留条目 | 作者：林明, Chen, Wei, 周岚 | 年份：2020 | PMID：94000001 | DOI：未提供 | 阅读状态：待读 | 来源记录：0 条
+LOCAL:479bc7478bb2149c | 青光眼资料缺失：合成记录乙 | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/all.ris（共 5 条）
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 list --query '青光眼' --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/filtered.ris
+[exit 0]
+[stdout]
+PMID:94000001 | 青光眼多中心随访：合成研究甲 | 作者：林明, Chen, Wei, 周岚 | 年份：2026 | PMID：94000001 | DOI：10.5555/glaucoma-ris.2026 | 阅读状态：待读 | 来源记录：3 条
+DOI:10.5555/same-title.2024 | 青光眼同题研究：合成记录丙 | 作者：李华 | 年份：2024 | PMID：未提供 | DOI：10.5555/same-title.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000003 | 青光眼同题研究：合成记录丙 | 作者：张静 | 年份：2024 | PMID：94000003 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+LOCAL:legacy-doi-variant | 青光眼重复 DOI：旧库遗留条目 | 作者：林明, Chen, Wei, 周岚 | 年份：2020 | PMID：未提供 | DOI：https://doi.org/10.5555/GLAUCOMA-RIS.2026. | 阅读状态：待读 | 来源记录：0 条
+LOCAL:legacy-pmid-duplicate | 青光眼重复 PMID：旧库遗留条目 | 作者：林明, Chen, Wei, 周岚 | 年份：2020 | PMID：94000001 | DOI：未提供 | 阅读状态：待读 | 来源记录：0 条
+LOCAL:479bc7478bb2149c | 青光眼资料缺失：合成记录乙 | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/filtered.ris（共 4 条）
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 export-ris --select DOI:10.5555/same-title.2024 --select PMID:94000001 --select PMID:94000001 --select LOCAL:legacy-doi-variant --select LOCAL:legacy-pmid-duplicate --select LOCAL:479bc7478bb2149c --output /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/nested/selected.ris
+[exit 0]
+[stdout]
+已导出所选文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/nested/selected.ris（共 3 条）
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 list --query '不存在的合成检索词' --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/empty.ris
+[exit 0]
+[stdout]
+没有符合条件的本地文献。
+没有匹配记录；已生成 RIS 空结果文件：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/empty.ris（共 0 条）
+[stderr]
+<empty>
+
+
+$ medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-ris-k5tqqkhb/evidence.sqlite3 list
+[exit 0]
+[stdout]
+PMID:94000001 | 青光眼多中心随访：合成研究甲 | 作者：林明, Chen, Wei, 周岚 | 年份：2026 | PMID：94000001 | DOI：10.5555/glaucoma-ris.2026 | 阅读状态：待读 | 来源记录：3 条
+DOI:10.5555/same-title.2024 | 青光眼同题研究：合成记录丙 | 作者：李华 | 年份：2024 | PMID：未提供 | DOI：10.5555/same-title.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000003 | 青光眼同题研究：合成记录丙 | 作者：张静 | 年份：2024 | PMID：94000003 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:94000004 | 白内障观察：未选择记录 | 作者：王宁 | 年份：2023 | PMID：94000004 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+LOCAL:legacy-doi-variant | 青光眼重复 DOI：旧库遗留条目 | 作者：林明, Chen, Wei, 周岚 | 年份：2020 | PMID：未提供 | DOI：https://doi.org/10.5555/GLAUCOMA-RIS.2026. | 阅读状态：待读 | 来源记录：0 条
+LOCAL:legacy-pmid-duplicate | 青光眼重复 PMID：旧库遗留条目 | 作者：林明, Chen, Wei, 周岚 | 年份：2020 | PMID：94000001 | DOI：未提供 | 阅读状态：待读 | 来源记录：0 条
+LOCAL:479bc7478bb2149c | 青光眼资料缺失：合成记录乙 | 作者：未提供 | 年份：未提供 | PMID：未提供 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+[stderr]
+<empty>
+
+NBIB SHA-256 保持不变：18ad470835d87174fede572fc438796f20e8a4bb23be3e01839d4ee6768fb34e
+文献 RIS 导出烟测通过：正式 CLI、中文与多作者顺序、独立 rispy 解析、缺失字段、导入及导出 DOI/PMID 去重、同题不同文献、编号选择、URL、空结果和只读检查。
+
+[exit code] 0
+
+===== 运行文献 BibTeX 筛选导出冒烟验证 =====
+$ python scripts/smoke_bibliography_export.py
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/synthetic.nbib
+导入预览（仅书目信息）：
+1. Synthetic Bibliography Smoke Complete Study | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：31415926 | DOI：10.5555/bibliography-smoke.2024 | 来源：synthetic.nbib（第 1 行）
+2. Synthetic Bibliography Smoke Sparse Study | 作者：未提供 | 年份：未提供 | PMID：27182818 | DOI：未提供 | 来源：synthetic.nbib（第 10 行）
+3. Synthetic Bibliography Smoke Older Study | 作者：Casey Example | 年份：2021 | PMID：16180339 | DOI：10.5555/bibliography-smoke.2021 | 来源：synthetic.nbib（第 14 行）
+4. Unrelated Synthetic Control Study | 作者：Drew Example | 年份：2024 | PMID：14142135 | DOI：10.5555/unrelated-smoke.2024 | 来源：synthetic.nbib（第 21 行）
+导入完成：新增 4 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic.nbib（第 1 行）→ 本地记录 PMID:31415926
+导入来源：synthetic.nbib（第 10 行）→ 本地记录 PMID:27182818
+导入来源：synthetic.nbib（第 14 行）→ 本地记录 PMID:16180339
+导入来源：synthetic.nbib（第 21 行）→ 本地记录 PMID:14142135
+仅整理书目信息；不生成诊断或治疗建议。
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/evidence.sqlite3 list --query 'Synthetic Bibliography Smoke' --export-markdown /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/query-checklist.md --export-references-markdown /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/query-references.md --export-bibtex /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/query.bib --export-screening-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/screening.csv --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/query.ris
+PMID:31415926 | Synthetic Bibliography Smoke Complete Study | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：31415926 | DOI：10.5555/bibliography-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:16180339 | Synthetic Bibliography Smoke Older Study | 作者：Casey Example | 年份：2021 | PMID：16180339 | DOI：10.5555/bibliography-smoke.2021 | 阅读状态：待读 | 来源记录：1 条
+PMID:27182818 | Synthetic Bibliography Smoke Sparse Study | 作者：未提供 | 年份：未提供 | PMID：27182818 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献核对清单：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/query-checklist.md
+已导出 Markdown 参考文献列表：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/query-references.md
+已导出本地文献 BibTeX：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/query.bib
+导出提示：文献 PMID:27182818 缺少DOI、作者、年份
+已导出本地文献 RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/query.ris（共 3 条）
+已导出文献筛选工作表 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/screening.csv
+核对：query.ris — 关键词筛选顺序及完整、稀疏 RIS 书目字段
+输入筛选记录：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-screening.csv
+  PMID:31415926 | 是否纳入=是 | 题名=Synthetic Bibliography Smoke Complete Study | 作者=Alex Example；Blair Sample | 年份=2024 | DOI=10.5555/bibliography-smoke.2024
+  PMID:16180339 | 是否纳入=是 | 题名=Synthetic Bibliography Smoke Older Study | 作者=Casey Example | 年份=2021 | DOI=10.5555/bibliography-smoke.2021
+  PMID:27182818 | 是否纳入=否 | 题名=Synthetic Bibliography Smoke Sparse Study | 作者= | 年份= | DOI=
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/evidence.sqlite3 export-screening /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-screening.csv --format bibtex --output /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-selected.bib
+已按文献筛选工作表导出BibTeX：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-selected.bib（共 2 条）
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/evidence.sqlite3 export-screening /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-screening.csv --format ris --output /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-selected.ris
+已按文献筛选工作表导出RIS：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-selected.ris（共 2 条）
+解析结果：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-selected.bib
+  PMID:31415926 | 题名=Synthetic Bibliography Smoke Complete Study | 作者=Alex Example and Blair Sample | 年份=2024 | DOI=10.5555/bibliography-smoke.2024
+  PMID:16180339 | 题名=Synthetic Bibliography Smoke Older Study | 作者=Casey Example | 年份=2021 | DOI=10.5555/bibliography-smoke.2021
+解析结果：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/reviewed-selected.ris
+  PMID:31415926 | 题名=Synthetic Bibliography Smoke Complete Study | 作者=Alex Example、Blair Sample | 年份=2024 | DOI=10.5555/bibliography-smoke.2024
+  PMID:16180339 | 题名=Synthetic Bibliography Smoke Older Study | 作者=Casey Example | 年份=2021 | DOI=10.5555/bibliography-smoke.2021
+核对：reviewed-selected.bib 与 reviewed-selected.ris — 人工决策驱动的 BibTeX/RIS 选择、顺序和书目字段
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/evidence.sqlite3 list --query 'Synthetic Bibliography Smoke' --year-from 2024 --year-to 2024 --export-markdown /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/year-checklist.md --export-references-markdown /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/year-references.md --export-bibtex /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/year.bib
+PMID:31415926 | Synthetic Bibliography Smoke Complete Study | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：31415926 | DOI：10.5555/bibliography-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献核对清单：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/year-checklist.md
+已导出 Markdown 参考文献列表：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/year-references.md
+已导出本地文献 BibTeX：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/year.bib
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/evidence.sqlite3 list --query 'No Matching Bibliography Record' --export-bibtex /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/empty-filtered.bib --export-ris /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/empty-filtered.ris
+没有符合条件的本地文献。
+没有匹配记录；已生成 BibTeX 空结果文件：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/empty-filtered.bib
+没有匹配记录；已生成 RIS 空结果文件：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibliography-smoke-rj70mzfl/empty-filtered.ris（共 0 条）
+核对：empty-filtered.bib 与 empty-filtered.ris — 空结果提示且无 RIS 条目
+书目冒烟验证通过：真实 CLI 检索、年份与空结果筛选及核对清单/参考文献 Markdown/BibTeX/RIS 导出，并按已填写筛选 CSV 选择 RIS 记录。
+
+[exit code] 0
+
+===== 运行精简 BibTeX 真实 CLI 冒烟验证 =====
+$ python scripts/smoke_bibtex_export.py
+导入预览（仅书目信息）：
+1. BibTeX Export Smoke Complete & Safety_Study {Plus} 100% | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：31415926 | DOI：10.5555/bibtex-export-smoke.2024 | 来源：studies.nbib（第 1 行）
+2. BibTeX Export Smoke Sparse Study | 作者：未提供 | 年份：未提供 | PMID：27182818 | DOI：未提供 | 来源：studies.nbib（第 9 行）
+3. Unrelated Control Study | 作者：Drew Example | 年份：2024 | PMID：14142135 | DOI：未提供 | 来源：studies.nbib（第 12 行）
+导入完成：新增 3 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：studies.nbib（第 1 行）→ 本地记录 PMID:31415926
+导入来源：studies.nbib（第 9 行）→ 本地记录 PMID:27182818
+导入来源：studies.nbib（第 12 行）→ 本地记录 PMID:14142135
+仅整理书目信息；不生成诊断或治疗建议。
+PMID:31415926 | BibTeX Export Smoke Complete & Safety_Study {Plus} 100% | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：31415926 | DOI：10.5555/bibtex-export-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:27182818 | BibTeX Export Smoke Sparse Study | 作者：未提供 | 年份：未提供 | PMID：27182818 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 BibTeX：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibtex-smoke-20d_f8en/filtered.bib
+导出提示：文献 PMID:27182818 缺少DOI、作者、年份
+PMID:31415926 | BibTeX Export Smoke Complete & Safety_Study {Plus} 100% | 作者：Alex Example, Blair Sample | 年份：2024 | PMID：31415926 | DOI：10.5555/bibtex-export-smoke.2024 | 阅读状态：待读 | 来源记录：1 条
+PMID:14142135 | Unrelated Control Study | 作者：Drew Example | 年份：2024 | PMID：14142135 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:27182818 | BibTeX Export Smoke Sparse Study | 作者：未提供 | 年份：未提供 | PMID：27182818 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+已导出本地文献 BibTeX：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibtex-smoke-20d_f8en/full-library.bib
+导出提示：文献 PMID:14142135 缺少DOI
+导出提示：文献 PMID:27182818 缺少DOI、作者、年份
+没有符合条件的本地文献。
+没有匹配记录；已生成 BibTeX 空结果文件：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-bibtex-smoke-20d_f8en/empty.bib
+通过：真实 CLI 筛选与全库导出、字段转义、缺失元数据及空结果均符合预期。
+
+[exit code] 0
+
+===== 运行引用信息完整度真实 CLI 冒烟验证 =====
+$ python scripts/smoke_citation_completeness_report.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/complete.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/synthetic-citations.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Citation Completeness Smoke, "Complete" Record | 作者：Citation Smoke Author | 年份：2024 | PMID：98000101 | DOI：10.5555/citation-completeness.complete | 来源：synthetic-citations.nbib（第 1 行）
+导入完成：新增 1 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic-citations.nbib（第 1 行）→ 本地记录 PMID:98000101
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/complete.sqlite3 completeness-report
+[exit 0]
+[stdout]
+所有 1 条文献引用信息完整。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/populated.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/synthetic-citations.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Citation Completeness Smoke, "Complete" Record | 作者：Citation Smoke Author | 年份：2024 | PMID：98000101 | DOI：10.5555/citation-completeness.complete | 来源：synthetic-citations.nbib（第 1 行）
+2. Citation Completeness Smoke: Missing Citation Fields | 作者：未提供 | 年份：未提供 | PMID：98000102 | DOI：未提供 | 来源：synthetic-citations.nbib（第 8 行）
+导入完成：新增 2 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：synthetic-citations.nbib（第 1 行）→ 本地记录 PMID:98000101
+导入来源：synthetic-citations.nbib（第 8 行）→ 本地记录 PMID:98000102
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/populated.sqlite3 completeness-report --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/citation-completeness.csv
+[exit 0]
+[stdout]
+引用信息不完整的文献：1 / 2 条
+PMID:98000102 | Citation Completeness Smoke: Missing Citation Fields | 缺失字段：作者、年份、期刊、DOI
+已导出引用信息完整度 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/citation-completeness.csv
+[stderr]
+<empty>
+
+[exported populated CSV]
+文献 ID,题名,缺失字段,完整度
+PMID:98000101,"Citation Completeness Smoke, ""Complete"" Record",,完整
+PMID:98000102,Citation Completeness Smoke: Missing Citation Fields,作者、年份、期刊、DOI,缺少信息
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/empty.sqlite3 completeness-report --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/empty-citation-completeness.csv
+[exit 0]
+[stdout]
+文献库为空。
+已导出引用信息完整度 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-citation-completeness-0oydosn7/empty-citation-completeness.csv
+[stderr]
+<empty>
+
+[exported empty-library CSV]
+文献 ID,题名,缺失字段,完整度
+Citation-completeness CLI smoke passed: complete and incomplete citations, read-only CSV export, and all-complete/empty-library results verified.
+
+[exit code] 0
+
+===== 运行重复文献审计真实 CLI 冒烟验证 =====
+$ python scripts/smoke_duplicate_literature_audit.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/duplicate-library.sqlite3 duplicate-audit --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/duplicate-audit.csv
+[exit 0]
+[stdout]
+重复审计结果：发现 2 组重复项，重复组中包含 4 条文献记录。
+第 1 组 | 匹配依据：DOI | 匹配值：10.5555/smoke.doi.2026
+  PMID:70000001 | First DOI study title | DOI：10.5555/Smoke.DOI.2026 | PMID：70000001
+  PMID:70000002 | Second DOI study title | DOI：10.5555/smoke.doi.2026. | PMID：70000002
+第 2 组 | 匹配依据：规范化标题 | 匹配值：a title for normalized fallback 临床
+  LOCAL:title-a | Ａ Title—for Normalized Fallback：临床 | DOI：未提供 | PMID：未提供
+  LOCAL:title-b |   a title,	FOR   normalized fallback 临床   | DOI：未提供 | PMID：未提供
+已导出重复记录审计 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/duplicate-audit.csv
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/legacy-library.sqlite3 duplicate-audit --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/legacy-duplicate-audit.csv
+[exit 0]
+[stdout]
+重复审计结果：发现 2 组重复项，重复组中包含 4 条文献记录。
+第 1 组 | 匹配依据：DOI | 匹配值：10.5555/smoke.doi.2026
+  PMID:70000001 | First DOI study title | DOI：10.5555/Smoke.DOI.2026 | PMID：70000001
+  PMID:70000002 | Second DOI study title | DOI：10.5555/smoke.doi.2026. | PMID：70000002
+第 2 组 | 匹配依据：规范化标题 | 匹配值：a title for normalized fallback 临床
+  LOCAL:title-a | Ａ Title—for Normalized Fallback：临床 | DOI：未提供 | PMID：未提供
+  LOCAL:title-b |   a title,	FOR   normalized fallback 临床   | DOI：未提供 | PMID：未提供
+已导出重复记录审计 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/legacy-duplicate-audit.csv
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/empty-library.sqlite3 duplicate-audit
+[exit 0]
+[stdout]
+本地文献库为空，暂无可审计记录。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/never-created/nested/library.sqlite3 duplicate-audit
+[exit 0]
+[stdout]
+本地文献库为空，暂无可审计记录。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-duplicate-audit-ssjbjsfw/unique-library.sqlite3 duplicate-audit
+[exit 0]
+[stdout]
+本地文献库包含 1 条文献，未发现重复记录。
+[stderr]
+<empty>
+重复文献审计冒烟验证通过：DOI 匹配、规范化标题兜底、CSV 导出、旧库兼容、空库提示及缺失路径只读行为。
+
+[exit code] 0
+
+===== 运行重复文献合并真实 CLI 冒烟验证 =====
+$ python scripts/smoke_reference_duplicates.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-duplicates-2tn4nnrc/library.sqlite3 duplicate-audit
+[exit 0]
+[stdout]
+重复审计结果：发现 1 组重复项，重复组中包含 2 条文献记录。
+第 1 组 | 匹配依据：DOI | 匹配值：10.5555/reference-merge.2026
+  PMID:73000001 | Keeper curated title | DOI：10.5555/reference-merge.2026 | PMID：73000001
+  PMID:73000002 | Duplicate-only fallback title | DOI：10.5555/reference-merge.2026 | PMID：73000002
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-duplicates-2tn4nnrc/library.sqlite3 duplicate-merge --keep PMID:73000001 --remove PMID:73000002 --yes
+[exit 0]
+[stdout]
+合并预览：以下记录的书目元数据将合并到保留记录；移除记录将从本地文献库删除。
+保留记录：PMID:73000001 | Keeper curated title
+  PMID：73000001 | DOI：10.5555/reference-merge.2026 | 年份：2026 | 期刊：未提供
+  作者：Keeper Author
+  备注：Keeper note
+  阅读状态：已读
+移除记录：PMID:73000002 | Duplicate-only fallback title
+  PMID：73000002 | DOI：10.5555/reference-merge.2026 | 年份：2024 | 期刊：Journal supplied by duplicate
+  作者：Duplicate Author
+  备注：Duplicate note
+  阅读状态：阅读中
+重复文献合并完成：保留 PMID:73000001 | Keeper curated title；已移除 1 条记录（PMID:73000002）。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-duplicates-2tn4nnrc/library.sqlite3 list
+[exit 0]
+[stdout]
+PMID:73000001 | Keeper curated title | 作者：Keeper Author, Duplicate Author | 年份：2026 | PMID：73000001 | DOI：10.5555/reference-merge.2026 | 阅读状态：已读 | 来源记录：0 条
+  人工备注：Keeper note
+Duplicate note
+PMID:73000003 | Unrelated record stays unchanged | 作者：Unrelated Author | 年份：2023 | PMID：73000003 | DOI：10.5555/reference-merge-unrelated.2026 | 阅读状态：待读 | 来源记录：0 条
+  人工备注：Unrelated note
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-reference-duplicates-2tn4nnrc/library.sqlite3 detail PMID:73000001
+[exit 0]
+[stdout]
+文献 ID：PMID:73000001
+标题：Keeper curated title
+作者：Keeper Author, Duplicate Author
+年份：2026
+阅读状态：已读
+期刊：Journal supplied by duplicate
+PMID：73000001
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/73000001/
+DOI：10.5555/reference-merge.2026
+DOI 链接：https://doi.org/10.5555/reference-merge.2026
+摘要：
+Abstract supplied by duplicate.
+人工备注：Keeper note
+Duplicate note
+[stderr]
+<empty>
+Reference duplicate smoke passed: audit identifies the DOI group; explicit merge removes only the selected duplicate, preserves keeper metadata, fills missing fields, and leaves the unrelated record untouched.
+
+[exit code] 0
+
+===== 运行文献去重冒烟验证 =====
+$ python scripts/smoke_literature_deduplication.py
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-deduplication-_yb0k3y_/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-deduplication-_yb0k3y_/source-a.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Synthetic DOI canonical title | 作者：DOI Source Alpha | 年份：2024 | PMID：未提供 | DOI：10.5555/Cross.Source.Dedup.2026 | 来源：source-a.nbib（第 1 行）
+2. Synthetic PMID canonical title | 作者：PMID Source Alpha | 年份：2023 | PMID：87654321 | DOI：未提供 | 来源：source-a.nbib（第 6 行）
+3. Synthetic local-only protocol—study! | 作者：Local Source Alpha | 年份：2022 | PMID：未提供 | DOI：未提供 | 来源：source-a.nbib（第 11 行）
+导入完成：新增 3 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：source-a.nbib（第 1 行）→ 本地记录 DOI:10.5555/cross.source.dedup.2026
+导入来源：source-a.nbib（第 6 行）→ 本地记录 PMID:87654321
+导入来源：source-a.nbib（第 11 行）→ 本地记录 LOCAL:799f98caa49201a3
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.11/bin/python -m medgraph_agent.cli pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-deduplication-_yb0k3y_/evidence.sqlite3 import-nbib /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.11-full-run/smoke-output/medgraph-literature-deduplication-_yb0k3y_/source-b.nbib
+[exit 0]
+[stdout]
+导入预览（仅书目信息）：
+1. Synthetic DOI alternate source title | 作者：DOI Source Beta | 年份：2025 | PMID：未提供 | DOI：https://doi.org/10.5555/CROSS.SOURCE.DEDUP.2026 | 来源：source-b.nbib（第 1 行）
+2. Synthetic PMID alternate source title | 作者：PMID Source Beta | 年份：2026 | PMID：87654321 | DOI：未提供 | 来源：source-b.nbib（第 6 行）
+3. synthetic local only protocol study | 作者：Local Source Beta | 年份：2023 | PMID：未提供 | DOI：未提供 | 来源：source-b.nbib（第 11 行）
+导入完成：新增 0 条，跳过 3 条重复记录。
+兼容统计：补充 0 条，未变更 3 条。
+导入来源：source-b.nbib（第 1 行）→ 本地记录 DOI:10.5555/cross.source.dedup.2026
+导入来源：source-b.nbib（第 6 行）→ 本地记录 PMID:87654321
+导入来源：source-b.nbib（第 11 行）→ 本地记录 LOCAL:799f98caa49201a3
+重复文献 ID：DOI:10.5555/cross.source.dedup.2026、PMID:87654321、LOCAL:c95f0d579d8a9652
+重复文献标识：source-b.nbib（第 1 行） DOI:10.5555/cross.source.dedup.2026（本地记录 DOI:10.5555/cross.source.dedup.2026）
+重复文献标识：source-b.nbib（第 6 行） PMID:87654321（本地记录 PMID:87654321）
+重复文献标识：source-b.nbib（第 11 行） LOCAL:c95f0d579d8a9652（本地记录 LOCAL:799f98caa49201a3）
+仅整理书目信息；不生成诊断或治疗建议。
+[stderr]
+<empty>
+跨来源文献去重冒烟验证失败：DOI canonical 记录未保存规范化 DOI
+
+[exit code] 1
+
+Finished: 2026-12-20T02:50:20.278619+00:00
+Overall exit: 1

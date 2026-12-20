@@ -1,0 +1,17 @@
+TY  - GEN
+ID  - PMID:202
+AN  - 202
+TI  - Sparse study
+UR  - https://pubmed.ncbi.nlm.nih.gov/202/
+ER  -
+
+TY  - GEN
+ID  - PMID:101
+AN  - 101
+TI  - Complete study
+JO  - Journal A
+PY  - 2020
+DO  - 10.1234/first-study
+AB  - Study | abstract Second abstract line
+UR  - https://pubmed.ncbi.nlm.nih.gov/101/
+ER  -

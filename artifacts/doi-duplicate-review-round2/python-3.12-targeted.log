@@ -1,0 +1,554 @@
++ printf '\n===== Python %s targeted CI reproduction =====\n' 3.12
+
+===== Python 3.12 targeted CI reproduction =====
++ /root/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12 --version
+Python 3.12.16
++ /root/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12 -m venv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12
++ source /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/activate
+++ deactivate nondestructive
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
+++ '[' -n '' ']'
+++ unset VIRTUAL_ENV
+++ unset VIRTUAL_ENV_PROMPT
+++ '[' '!' nondestructive = nondestructive ']'
+++ case "$(uname)" in
++++ uname
+++ export VIRTUAL_ENV=/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12
+++ VIRTUAL_ENV=/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12
+++ _OLD_VIRTUAL_PATH=/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path:/root/.codex/tmp/arg0-linux/codex-arg0HqGvx0:/root/.cargo/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/snap/bin
+++ PATH=/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin:/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path:/root/.codex/tmp/arg0-linux/codex-arg0HqGvx0:/root/.cargo/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/snap/bin
+++ export PATH
+++ VIRTUAL_ENV_PROMPT='(venv-3.12) '
+++ export VIRTUAL_ENV_PROMPT
+++ '[' -n '' ']'
+++ '[' -z '' ']'
+++ _OLD_VIRTUAL_PS1=
+++ PS1='((venv-3.12) ) '
+++ export PS1
+++ hash -r
++ python --version
+Python 3.12.16
++ python -m pip install --upgrade pip
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple/
+Requirement already satisfied: pip in ./artifacts/doi-duplicate-review-round2/venv-3.12/lib/python3.12/site-packages (26.3)
+Collecting pip
+  Using cached pip-26.3.1-py3-none-any.whl (2.0 MB)
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 26.3
+    Uninstalling pip-26.3:
+      Successfully uninstalled pip-26.3
+Successfully installed pip-26.3.1
++ python -m pip install -e '.[dev]'
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple/
+Obtaining file:///data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+Collecting pydantic>=2.5.0 (from medgraph-agent==2.0.0)
+  Using cached pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting fastapi>=0.110.0 (from medgraph-agent==2.0.0)
+  Using cached fastapi-0.168.3-py3-none-any.whl (165 kB)
+Collecting uvicorn>=0.27.0 (from medgraph-agent==2.0.0)
+  Using cached uvicorn-0.58.0-py3-none-any.whl (89 kB)
+Collecting httpx>=0.26.0 (from medgraph-agent==2.0.0)
+  Using cached httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting jsonschema>=4.21 (from medgraph-agent==2.0.0)
+  Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Collecting pytest>=8.0 (from medgraph-agent==2.0.0)
+  Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Collecting ruff>=0.4.0 (from medgraph-agent==2.0.0)
+  Using cached ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.7 MB)
+Collecting rispy (from medgraph-agent==2.0.0)
+  Using cached rispy-0.10.0-py3-none-any.whl (15 kB)
+Collecting starlette>=1.6.0 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Using cached starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting anyio>=4.1.0 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting typing-extensions>=4.13.0 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting typing-inspection>=0.4.2 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting annotated-doc>=0.0.2 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Using cached opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+Collecting idna>=2.8 (from anyio>=4.1.0->fastapi>=0.110.0->medgraph-agent==2.0.0)
+  Using cached idna-3.22-py3-none-any.whl (70 kB)
+Collecting certifi (from httpx>=0.26.0->medgraph-agent==2.0.0)
+  Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting httpcore==1.* (from httpx>=0.26.0->medgraph-agent==2.0.0)
+  Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx>=0.26.0->medgraph-agent==2.0.0)
+  Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting attrs>=22.2.0 (from jsonschema>=4.21->medgraph-agent==2.0.0)
+  Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=4.21->medgraph-agent==2.0.0)
+  Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Collecting referencing>=0.28.4 (from jsonschema>=4.21->medgraph-agent==2.0.0)
+  Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+Collecting rpds-py>=0.25.0 (from jsonschema>=4.21->medgraph-agent==2.0.0)
+  Using cached rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+Collecting annotated-types>=0.6.0 (from pydantic>=2.5.0->medgraph-agent==2.0.0)
+  Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting pydantic-core==2.50.5 (from pydantic>=2.5.0->medgraph-agent==2.0.0)
+  Using cached pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+Collecting iniconfig>=2 (from pytest>=8.0->medgraph-agent==2.0.0)
+  Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Collecting packaging>=24 (from pytest>=8.0->medgraph-agent==2.0.0)
+  Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Collecting pluggy<2,>=1.6 (from pytest>=8.0->medgraph-agent==2.0.0)
+  Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Collecting pygments>=2.15 (from pytest>=8.0->medgraph-agent==2.0.0)
+  Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Collecting click>=7.0 (from uvicorn>=0.27.0->medgraph-agent==2.0.0)
+  Using cached click-8.5.1-py3-none-any.whl (126 kB)
+Building wheels for collected packages: medgraph-agent
+  Building editable for medgraph-agent (pyproject.toml): started
+  Building editable for medgraph-agent (pyproject.toml): finished with status 'done'
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: MIT License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-build-env-z3zgrtwi/overlay/lib/python3.12/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for medgraph-agent: filename=medgraph_agent-2.0.0-0.editable-py3-none-any.whl size=35553 sha256=dd206548abee3ff4255e9517e7ce5be18c1d613c201ca0eb8f8aefe6d1f72efc
+  Stored in directory: /data/factory-tmp/auto-20280219-medgraph-doi-duplicate-review/pip-ephem-wheel-cache-0mezacrf/wheels/2b/f4/ce/bfb179d893f867c2b9e0c25e3e9bcbc85ad4180f928e3ae1f7
+Successfully built medgraph-agent
+Installing collected packages: typing-extensions, ruff, rpds-py, rispy, pygments, pluggy, packaging, iniconfig, idna, h11, click, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, referencing, pytest, pydantic-core, opentelemetry-api, httpcore, anyio, starlette, pydantic, jsonschema-specifications, httpx, jsonschema, fastapi, medgraph-agent
+
+Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 click-8.5.1 fastapi-0.168.3 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 medgraph-agent-2.0.0 opentelemetry-api-1.46.2 packaging-26.4 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pytest-9.2.0 referencing-0.37.0 rispy-0.10.0 rpds-py-2026.9.1 ruff-0.17.8 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0
++ TMPDIR=/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output
++ python scripts/smoke_doi_duplicate_review.py
+[启动命令] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/python scripts/smoke_doi_duplicate_review.py
+[保留的工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+[隔离环境] 清除 PYTHONPATH/PYTHONHOME；所有 CLI 均在仓库外的工作目录运行。
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 import-nbib '/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/doi-primary, "甲".nbib'
+[标准输出]
+导入预览（仅书目信息）：
+1. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2020 | PMID：98100401 | DOI：10.5555/doi-review.smoke | 来源：doi-primary, "甲".nbib（第 1 行）
+2. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2021 | PMID：98100402 | DOI：10.5555/doi-review.distinct | 来源：doi-primary, "甲".nbib（第 9 行）
+导入完成：新增 2 条，跳过 0 条重复记录。
+兼容统计：补充 0 条，未变更 0 条。
+导入来源：doi-primary, "甲".nbib（第 1 行）→ 本地记录 PMID:98100401
+导入来源：doi-primary, "甲".nbib（第 9 行）→ 本地记录 PMID:98100402
+仅整理书目信息；不生成诊断或治疗建议。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 2 条文献，审阅 2 条来源记录（未保存来源时按本地文献记录审阅）。
+未发现 DOI 相同的重复候选。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/review-no-duplicates.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 2 条文献，审阅 2 条来源记录（未保存来源时按本地文献记录审阅）。
+未发现 DOI 相同的重复候选。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/review-no-duplicates.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 import-nbib '/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/doi-variants, "乙".nbib'
+[标准输出]
+导入预览（仅书目信息）：
+1. 合成来源乙："DOI URL", 中文题名 | 作者：张明 | 年份：2022 | PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke | 来源：doi-variants, "乙".nbib（第 1 行）
+2. 合成来源丙：大小写和末尾句点 | 作者：张明 | 年份：2023 | PMID：98100404 | DOI：10.5555/DoI-Review.Smoke. | 来源：doi-variants, "乙".nbib（第 9 行）
+3. 合成来源丁：URL 和末尾分号 | 作者：张明 | 年份：2024 | PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke; | 来源：doi-variants, "乙".nbib（第 17 行）
+4. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2025 | PMID：98100406 | DOI：未提供 | 来源：doi-variants, "乙".nbib（第 25 行）
+5. 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2026 | PMID：98100407 | DOI：未提供 | 来源：doi-variants, "乙".nbib（第 32 行）
+导入完成：新增 2 条，跳过 3 条重复记录。
+兼容统计：补充 0 条，未变更 3 条。
+导入来源：doi-variants, "乙".nbib（第 1 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 9 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 17 行）→ 本地记录 PMID:98100401
+导入来源：doi-variants, "乙".nbib（第 25 行）→ 本地记录 PMID:98100406
+导入来源：doi-variants, "乙".nbib（第 32 行）→ 本地记录 PMID:98100407
+重复文献 ID：DOI:10.5555/doi-review.smoke
+重复文献标识：doi-variants, "乙".nbib（第 1 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+重复文献标识：doi-variants, "乙".nbib（第 9 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+重复文献标识：doi-variants, "乙".nbib（第 17 行） DOI:10.5555/doi-review.smoke（本地记录 PMID:98100401）
+仅整理书目信息；不生成诊断或治疗建议。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 list --export-screening-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/screening-template.csv
+[标准输出]
+PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2026 | PMID：98100407 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2025 | PMID：98100406 | DOI：未提供 | 阅读状态：待读 | 来源记录：1 条
+PMID:98100402 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2021 | PMID：98100402 | DOI：10.5555/doi-review.distinct | 阅读状态：待读 | 来源记录：1 条
+PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 作者：张明 | 年份：2020 | PMID：98100401 | DOI：10.5555/doi-review.smoke | 阅读状态：待读 | 来源记录：4 条
+已导出文献筛选工作表 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/screening-template.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 note PMID:98100401 --text '人工备注：保留中文、"引号", 逗号与
+第二行。'
+[标准输出]
+已保存人工备注：PMID:98100401
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 reading-status PMID:98100401 --status '已读'
+[标准输出]
+已更新阅读状态：PMID:98100401 | 阅读状态：已读
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 detail PMID:98100401
+[标准输出]
+文献 ID：PMID:98100401
+标题：合成 DOI 人工复核："相同题名", 不同来源
+作者：张明
+年份：2020
+阅读状态：已读
+期刊：合成期刊, "复核"
+PMID：98100401
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/98100401/
+DOI：10.5555/doi-review.smoke
+DOI 链接：https://doi.org/10.5555/doi-review.smoke
+摘要：
+合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+人工备注：人工备注：保留中文、"引号", 逗号与
+第二行。
+来源记录（4 条）：
+- doi-primary, "甲".nbib（第 1 行） | 原始记录 ID：PMID:98100401
+  原始标题：合成 DOI 人工复核："相同题名", 不同来源
+  作者：张明 | 年份：2020 | 期刊：合成期刊, "复核"
+  PMID：98100401 | DOI：10.5555/doi-review.smoke
+- doi-variants, "乙".nbib（第 1 行） | 原始记录 ID：PMID:98100403
+  原始标题：合成来源乙："DOI URL", 中文题名
+  作者：张明 | 年份：2022 | 期刊：合成期刊, "复核"
+  PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke
+- doi-variants, "乙".nbib（第 9 行） | 原始记录 ID：PMID:98100404
+  原始标题：合成来源丙：大小写和末尾句点
+  作者：张明 | 年份：2023 | 期刊：合成期刊, "复核"
+  PMID：98100404 | DOI：10.5555/DoI-Review.Smoke.
+- doi-variants, "乙".nbib（第 17 行） | 原始记录 ID：PMID:98100405
+  原始标题：合成来源丁：URL 和末尾分号
+  作者：张明 | 年份：2024 | 期刊：合成期刊, "复核"
+  PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke;
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 4 条文献，审阅 7 条来源记录（未保存来源时按本地文献记录审阅）。
+DOI 重复候选审阅结果：发现 1 组候选，候选组中包含 4 条来源记录。
+第 1 组 | 规范化 DOI：10.5555/doi-review.smoke
+  文献 ID：PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：10.5555/doi-review.smoke | PMID：98100401 | 年份：2020
+    来源文件：doi-primary, "甲".nbib | 来源行号：1 | 来源记录 ID：PMID:98100401
+  文献 ID：PMID:98100401 | 合成来源乙："DOI URL", 中文题名 | 原始 DOI：https://doi.org/10.5555/DOI-Review.Smoke | PMID：98100403 | 年份：2022
+    来源文件：doi-variants, "乙".nbib | 来源行号：1 | 来源记录 ID：PMID:98100403
+  文献 ID：PMID:98100401 | 合成来源丙：大小写和末尾句点 | 原始 DOI：10.5555/DoI-Review.Smoke. | PMID：98100404 | 年份：2023
+    来源文件：doi-variants, "乙".nbib | 来源行号：9 | 来源记录 ID：PMID:98100404
+  文献 ID：PMID:98100401 | 合成来源丁：URL 和末尾分号 | 原始 DOI：https://doi.org/10.5555/doi-review.smoke; | PMID：98100405 | 年份：2024
+    来源文件：doi-variants, "乙".nbib | 来源行号：17 | 来源记录 ID：PMID:98100405
+未参与判断（缺少有效 DOI）：2 条来源记录。
+  文献 ID：PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100406 | 年份：2025
+    来源文件：doi-variants, "乙".nbib | 来源行号：25 | 来源记录 ID：PMID:98100406
+  文献 ID：PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100407 | 年份：2026
+    来源文件：doi-variants, "乙".nbib | 来源行号：32 | 来源记录 ID：PMID:98100407
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/doi-duplicate-review.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库包含 4 条文献，审阅 7 条来源记录（未保存来源时按本地文献记录审阅）。
+DOI 重复候选审阅结果：发现 1 组候选，候选组中包含 4 条来源记录。
+第 1 组 | 规范化 DOI：10.5555/doi-review.smoke
+  文献 ID：PMID:98100401 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：10.5555/doi-review.smoke | PMID：98100401 | 年份：2020
+    来源文件：doi-primary, "甲".nbib | 来源行号：1 | 来源记录 ID：PMID:98100401
+  文献 ID：PMID:98100401 | 合成来源乙："DOI URL", 中文题名 | 原始 DOI：https://doi.org/10.5555/DOI-Review.Smoke | PMID：98100403 | 年份：2022
+    来源文件：doi-variants, "乙".nbib | 来源行号：1 | 来源记录 ID：PMID:98100403
+  文献 ID：PMID:98100401 | 合成来源丙：大小写和末尾句点 | 原始 DOI：10.5555/DoI-Review.Smoke. | PMID：98100404 | 年份：2023
+    来源文件：doi-variants, "乙".nbib | 来源行号：9 | 来源记录 ID：PMID:98100404
+  文献 ID：PMID:98100401 | 合成来源丁：URL 和末尾分号 | 原始 DOI：https://doi.org/10.5555/doi-review.smoke; | PMID：98100405 | 年份：2024
+    来源文件：doi-variants, "乙".nbib | 来源行号：17 | 来源记录 ID：PMID:98100405
+未参与判断（缺少有效 DOI）：2 条来源记录。
+  文献 ID：PMID:98100406 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100406 | 年份：2025
+    来源文件：doi-variants, "乙".nbib | 来源行号：25 | 来源记录 ID：PMID:98100406
+  文献 ID：PMID:98100407 | 合成 DOI 人工复核："相同题名", 不同来源 | 原始 DOI：未提供 | PMID：98100407 | 年份：2026
+    来源文件：doi-variants, "乙".nbib | 来源行号：32 | 来源记录 ID：PMID:98100407
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/doi-duplicate-review.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/literature.sqlite3 detail PMID:98100401
+[标准输出]
+文献 ID：PMID:98100401
+标题：合成 DOI 人工复核："相同题名", 不同来源
+作者：张明
+年份：2020
+阅读状态：已读
+期刊：合成期刊, "复核"
+PMID：98100401
+PubMed 链接：https://pubmed.ncbi.nlm.nih.gov/98100401/
+DOI：10.5555/doi-review.smoke
+DOI 链接：https://doi.org/10.5555/doi-review.smoke
+摘要：
+合成摘要：仅供本地 CLI 冒烟，不涉及真实患者。
+人工备注：人工备注：保留中文、"引号", 逗号与
+第二行。
+来源记录（4 条）：
+- doi-primary, "甲".nbib（第 1 行） | 原始记录 ID：PMID:98100401
+  原始标题：合成 DOI 人工复核："相同题名", 不同来源
+  作者：张明 | 年份：2020 | 期刊：合成期刊, "复核"
+  PMID：98100401 | DOI：10.5555/doi-review.smoke
+- doi-variants, "乙".nbib（第 1 行） | 原始记录 ID：PMID:98100403
+  原始标题：合成来源乙："DOI URL", 中文题名
+  作者：张明 | 年份：2022 | 期刊：合成期刊, "复核"
+  PMID：98100403 | DOI：https://doi.org/10.5555/DOI-Review.Smoke
+- doi-variants, "乙".nbib（第 9 行） | 原始记录 ID：PMID:98100404
+  原始标题：合成来源丙：大小写和末尾句点
+  作者：张明 | 年份：2023 | 期刊：合成期刊, "复核"
+  PMID：98100404 | DOI：10.5555/DoI-Review.Smoke.
+- doi-variants, "乙".nbib（第 17 行） | 原始记录 ID：PMID:98100405
+  原始标题：合成来源丁：URL 和末尾分号
+  作者：张明 | 年份：2024 | 期刊：合成期刊, "复核"
+  PMID：98100405 | DOI：https://doi.org/10.5555/doi-review.smoke;
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/not-created.sqlite3 doi-duplicate-review
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库为空，暂无可审阅记录。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+
+[标准错误]
+<空>
+[退出码] 0
+
+[工作目录] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa
+$ /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/medgraph pubmed --store /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/not-created.sqlite3 doi-duplicate-review --export-csv /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/review-missing-library.csv
+[标准输出]
+DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。
+缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。
+本地文献库为空，暂无可审阅记录。
+未参与判断（缺少有效 DOI）：0 条来源记录。
+已导出 DOI 重复候选审阅 CSV：/data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/review-missing-library.csv
+
+[标准错误]
+<空>
+[退出码] 0
+
+核验通过：四条 DOI 来源候选、两条独立缺 DOI、同题名不同 DOI 均符合预期。
+核验通过：NBIB、SQLite、原筛选表、人工筛选结论、个人备注和阅读状态均未改变。
+[人工审阅 CSV] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/doi-duplicate-review.csv
+[人工筛选副本] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/screening-reviewed.csv
+
+PASS：DOI 重复候选只读审阅冒烟通过。
+[完整日志] /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/python-3.12-smoke-output/medgraph-doi-duplicate-review-zptg8awa/smoke.log
++ pytest -vv tests/test_doi_duplicate_review.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review/artifacts/doi-duplicate-review-round2/venv-3.12/bin/python
+cachedir: .pytest_cache
+rootdir: /data/factory-workspaces/auto-20280219-medgraph-doi-duplicate-review
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 22 items
+
+tests/test_doi_duplicate_review.py::test_nbib_preserves_original_doi_while_normalizing_identity[AID-10.8123/Case.Shared.;:] PASSED [  4%]
+tests/test_doi_duplicate_review.py::test_nbib_preserves_original_doi_while_normalizing_identity[LID-https://doi.org/10.8123/CASE.SHARED] PASSED [  9%]
+tests/test_doi_duplicate_review.py::test_nbib_preserves_original_doi_while_normalizing_identity[DO-DOI:10.8123/case.shared] PASSED [ 13%]
+tests/test_doi_duplicate_review.py::test_review_compares_original_sources_after_import_deduplicates_publications PASSED [ 18%]
+tests/test_doi_duplicate_review.py::test_missing_source_doi_is_not_inferred_from_canonical_or_source_identity[PMID:7001] PASSED [ 22%]
+tests/test_doi_duplicate_review.py::test_missing_source_doi_is_not_inferred_from_canonical_or_source_identity[DOI:10.8123/case.shared] PASSED [ 27%]
+tests/test_doi_duplicate_review.py::test_matching_titles_never_create_doi_candidates PASSED [ 31%]
+tests/test_doi_duplicate_review.py::test_doi_without_suffix_is_unreviewed_not_grouped[empty-suffix] PASSED [ 36%]
+tests/test_doi_duplicate_review.py::test_doi_without_suffix_is_unreviewed_not_grouped[ellipsis] PASSED [ 40%]
+tests/test_doi_duplicate_review.py::test_doi_without_suffix_is_unreviewed_not_grouped[punctuation] PASSED [ 45%]
+tests/test_doi_duplicate_review.py::test_valid_doi_imported_after_invalid_same_pmid_preserves_sources PASSED [ 50%]
+tests/test_doi_duplicate_review.py::test_cli_reviews_and_exports_real_nbib_sources_without_changing_user_state PASSED [ 54%]
+tests/test_doi_duplicate_review.py::test_detail_resolves_valid_doi_once_and_rejects_invalid_doi_link PASSED [ 59%]
+tests/test_doi_duplicate_review.py::test_cli_reviews_unique_doi_without_export_and_reports_no_candidates PASSED [ 63%]
+tests/test_doi_duplicate_review.py::test_review_of_legacy_database_does_not_migrate_or_invent_original_doi PASSED [ 68%]
+tests/test_doi_duplicate_review.py::test_empty_review_exports_only_header_without_creating_or_modifying_database[missing] PASSED [ 72%]
+tests/test_doi_duplicate_review.py::test_empty_review_exports_only_header_without_creating_or_modifying_database[empty] PASSED [ 77%]
+tests/test_doi_duplicate_review.py::test_review_rejects_csv_output_that_aliases_database[direct] PASSED [ 81%]
+tests/test_doi_duplicate_review.py::test_review_rejects_csv_output_that_aliases_database[hardlink] PASSED [ 86%]
+tests/test_doi_duplicate_review.py::test_review_rejects_csv_output_that_aliases_database[symlink] PASSED [ 90%]
+tests/test_doi_duplicate_review.py::test_help_documents_complete_import_review_and_export_workflow[pubmed] PASSED [ 95%]
+tests/test_doi_duplicate_review.py::test_help_documents_complete_import_review_and_export_workflow[review] PASSED [100%]
+
+============================== 22 passed in 3.50s ==============================

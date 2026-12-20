@@ -1,0 +1,29 @@
+{
+  "title": "Next visit",
+  "questions": [
+    {
+      "id": "Q001",
+      "text": "What should I ask about this A1c result?",
+      "priority": "high",
+      "source_reference": "selected-notes.txt:2",
+      "source_quote": "A1c 8.2% recorded on 2026-10-02.",
+      "origin": "user"
+    },
+    {
+      "id": "Q002",
+      "text": "Could we review what matters most before the next appointment?",
+      "priority": "normal",
+      "source_reference": "",
+      "source_quote": "",
+      "origin": "user"
+    },
+    {
+      "id": "Q003",
+      "text": "Should we review <script>alert('x')</script> together?",
+      "priority": "low",
+      "source_reference": "",
+      "source_quote": "",
+      "origin": "user"
+    }
+  ]
+}

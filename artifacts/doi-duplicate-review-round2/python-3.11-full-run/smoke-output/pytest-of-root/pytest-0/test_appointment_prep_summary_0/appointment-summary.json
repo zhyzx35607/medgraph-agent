@@ -1,0 +1,41 @@
+[
+  {
+    "id": "3154f63b180a4962a81fcdc1f84361c1",
+    "patient_id": "demo-linlan",
+    "visit_date": "2026-12-20",
+    "topic": "复诊准备",
+    "created_at": "2026-12-20T02:39:42.595540+00:00",
+    "questions": [
+      {
+        "id": "9187ca466ecf48b5b9154b2291735fa4",
+        "text": "已解决的问题？",
+        "topic": "复诊准备",
+        "answer": "本人记录的已解决答复。",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": true,
+        "source": {
+          "record_id": "fixture-HGB-003",
+          "label": "2025-05-25 · 血红蛋白",
+          "summary": "采样日期：2025-05-25\n血红蛋白：13.2 g/dL；本次报告参考范围：11.5–15.5 g/dL。\n来源报告：虚构检验报告 · 2025-05-25 · HGB-003",
+          "url": "http://testserver/api/lab-result-trends/sources/HGB-003?patient_id=demo-linlan"
+        },
+        "order": 0,
+        "answer_date": "2026-12-20"
+      },
+      {
+        "id": "cb946dd674f54c27a57f80e41a4cde90",
+        "text": "仍待确认的问题？",
+        "topic": "复诊准备",
+        "answer": "",
+        "important": false,
+        "communicated": false,
+        "carried": false,
+        "resolved": false,
+        "source": null,
+        "order": 1
+      }
+    ]
+  }
+]

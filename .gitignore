@@ -15,6 +15,7 @@ dist/
 venv/
 ENV/
 env/
+/artifacts/doi-duplicate-review-round2/venv-*/
 
 # Testing & linting caches
 .pytest_cache/

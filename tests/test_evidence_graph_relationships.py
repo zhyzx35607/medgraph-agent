@@ -15,7 +15,9 @@ import pytest
 from evidence_graph.ingest import ingest_records
 from evidence_graph.models import Claim, Entity, EvidenceGraph, EvidenceSource, ProvenanceSpan
 from evidence_graph.relationships import (
+    compare_entities,
     expand_relationships,
+    render_comparison_markdown,
     render_html,
     render_json,
     render_markdown,
@@ -340,6 +342,157 @@ def test_no_match_and_isolated_entity_have_distinct_empty_states(graph):
     assert "状态：已找到实体但没有关系" in render_markdown(result)
     assert "状态：已找到实体但没有关系" in render_markdown(isolated)
     assert "当前范围内没有关系。" in render_markdown(result)
+
+
+def test_comparison_intersects_neighbor_ids_preserves_claim_direction_and_resolves_sources():
+    graph = EvidenceGraph(
+        sources=(
+            EvidenceSource(id="left-paper", version="v1", locator="left.md"),
+            EvidenceSource(id="right-paper", version="v2", locator="right.md"),
+        ),
+        entities=(
+            Entity(id="left-a", kind="concept", label="左侧同名", normalized_label="左侧同名"),
+            Entity(id="left-b", kind="concept", label="左侧同名", normalized_label="左侧同名"),
+            Entity(id="right-a", kind="concept", label="右侧同名", normalized_label="右侧同名"),
+            Entity(id="right-b", kind="concept", label="右侧同名", normalized_label="右侧同名"),
+            Entity(id="shared", kind="concept", label="共同邻居", normalized_label="共同邻居"),
+            Entity(id="left-only", kind="concept", label="左侧独有", normalized_label="左侧独有"),
+            Entity(id="right-only", kind="concept", label="右侧独有", normalized_label="右侧独有"),
+        ),
+        claims=(
+            Claim(
+                id="left-a-claim", subject_id="shared", predicate="连接", object_id="left-a",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="left-paper", source_version="v1", start=0, end=7, text="左侧证据。",
+                ),),
+            ),
+            Claim(
+                id="left-b-claim", subject_id="left-b", predicate="关联", object_id="shared",
+                polarity="refutes", confidence=0.6,
+                provenance=(ProvenanceSpan(
+                    source_id="left-paper", source_version="v1", start=0, end=7, text="另一证据。",
+                ),),
+            ),
+            Claim(
+                id="left-only-claim", subject_id="left-a", predicate="关联", object_id="left-only",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="left-paper", source_version="v1", start=0, end=7, text="独有证据。",
+                ),),
+            ),
+            Claim(
+                id="right-a-claim", subject_id="right-a", predicate="连接", object_id="shared",
+                polarity="uncertain", confidence=0.5,
+                provenance=(ProvenanceSpan(
+                    source_id="right-paper", source_version="v2", start=0, end=7, text="右侧证据。",
+                ),),
+            ),
+            Claim(
+                id="right-b-claim", subject_id="shared", predicate="关联", object_id="right-b",
+                polarity="supports", confidence=0.9,
+                provenance=(ProvenanceSpan(
+                    source_id="right-paper", source_version="v2", start=0, end=7, text="右侧另一证据。",
+                ),),
+            ),
+            Claim(
+                id="right-only-claim", subject_id="right-a", predicate="关联", object_id="right-only",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="right-paper", source_version="v2", start=0, end=7, text="独有证据。",
+                ),),
+            ),
+        ),
+    )
+
+    result = compare_entities(graph, "左侧同名", "右侧同名")
+
+    assert result.status == "ok"
+    assert result.left_matched_entity_ids == ("left-a", "left-b")
+    assert result.right_matched_entity_ids == ("right-a", "right-b")
+    assert [group.entity.id for group in result.shared_neighbors] == ["shared"]
+    group = result.shared_neighbors[0]
+    assert [(edge.id, edge.subject_id, edge.object_id) for edge in group.left_claims] == [
+        ("left-a-claim", "shared", "left-a"),
+        ("left-b-claim", "left-b", "shared"),
+    ]
+    assert [(edge.id, edge.subject_id, edge.object_id) for edge in group.right_claims] == [
+        ("right-a-claim", "right-a", "shared"),
+        ("right-b-claim", "shared", "right-b"),
+    ]
+    assert {span.source_id for edge in group.left_claims for span in edge.provenance} == {"left-paper"}
+    assert {span.source_version for edge in group.left_claims for span in edge.provenance} == {"v1"}
+    assert {span.source_id for edge in group.right_claims for span in edge.provenance} == {"right-paper"}
+    assert {span.source_version for edge in group.right_claims for span in edge.provenance} == {"v2"}
+    markdown = render_comparison_markdown(result)
+    assert "#### 左侧证据" in markdown and "#### 右侧证据" in markdown
+    assert "共同邻居" in markdown
+    assert "左侧证据。" in markdown and "右侧证据。" in markdown
+    assert "仅用于知识整理" in markdown
+
+
+def test_comparison_excludes_matched_centres_and_reports_empty_states():
+    graph = EvidenceGraph(
+        entities=(
+            Entity(id="left", kind="concept", label="左", normalized_label="左"),
+            Entity(id="right", kind="concept", label="右", normalized_label="右"),
+        ),
+        claims=(Claim(
+            id="between-centres", subject_id="left", predicate="连接", object_id="right",
+            polarity="supports", confidence=0.7,
+            provenance=(ProvenanceSpan(source_id="missing", start=0, end=1, text="关系"),),
+        ),),
+    )
+
+    no_shared = compare_entities(graph, "left", "right")
+    no_match = compare_entities(graph, "left", "absent")
+
+    assert no_shared.status == "no_relationships"
+    assert no_shared.shared_neighbors == ()
+    assert "当前范围内没有共享邻居。" in render_comparison_markdown(no_shared)
+    assert no_match.status == "no_match"
+    assert no_match.shared_neighbors == ()
+    assert "至少一侧未找到匹配实体" in render_comparison_markdown(no_match)
+    assert "无法比较共享邻居" in render_comparison_markdown(no_match)
+
+
+def test_comparison_markdown_labels_one_sides_missing_source_and_excerpt():
+    graph = EvidenceGraph(
+        sources=(EvidenceSource(id="present", version="v1", locator="right.md"),),
+        entities=(
+            Entity(id="left", kind="concept", label="左", normalized_label="左"),
+            Entity(id="right", kind="concept", label="右", normalized_label="右"),
+            Entity(id="shared", kind="concept", label="共同实体", normalized_label="共同实体"),
+        ),
+        claims=(
+            Claim(
+                id="left-claim", subject_id="left", predicate="指向", object_id="shared",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="absent", source_version="v9", start=0, end=1, text="",
+                ),),
+            ),
+            Claim(
+                id="right-claim", subject_id="shared", predicate="指向", object_id="right",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="present", source_version="v1", start=0, end=4, text="右侧原文",
+                ),),
+            ),
+        ),
+    )
+
+    result = compare_entities(graph, "left", "right")
+    markdown = render_comparison_markdown(result)
+    left_block, right_block = markdown.split("#### 右侧证据", maxsplit=1)
+
+    assert result.status == "ok"
+    assert result.shared_neighbors[0].left_claims[0].provenance[0].resolution == "missing"
+    assert result.shared_neighbors[0].left_claims[0].provenance[0].text == ""
+    assert "未匹配到来源记录" in left_block
+    assert "原文片段：未收录。" in left_block
+    assert "已匹配来源" in right_block
+    assert "右侧原文" in right_block
 
 
 @pytest.mark.parametrize("depth", [0, 3])

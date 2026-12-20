@@ -249,6 +249,7 @@ def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     from evidence_graph.cli import add_arguments as add_evidence_graph_arguments
+    from evidence_graph.cli import add_comparison_arguments, run_comparison_command
     from evidence_graph.cli import run_command as run_evidence_graph_command
 
     if hasattr(sys.stdout, "reconfigure"):
@@ -264,6 +265,12 @@ def main(argv: list[str] | None = None) -> int:
 
     evidence_p = sub.add_parser("evidence-graph", help="查询内置医学实体或导入 JSONL，展开并导出带来源的关系图")
     add_evidence_graph_arguments(evidence_p)
+
+    compare_entities_p = sub.add_parser(
+        "compare-entities",
+        help="比较两个实体及其共享邻居和证据，输出 Markdown 报告",
+    )
+    add_comparison_arguments(compare_entities_p)
 
     serve_p = sub.add_parser("serve", help="启动 FastAPI 服务和 Web 推理工作台")
     serve_p.add_argument("--host", default="127.0.0.1", help="绑定地址（默认：127.0.0.1）")
@@ -646,6 +653,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "evidence-graph":
         return run_evidence_graph_command(args, evidence_p)
+    if args.command == "compare-entities":
+        return run_comparison_command(args, compare_entities_p)
 
     if args.command == "visit-questions":
         try:

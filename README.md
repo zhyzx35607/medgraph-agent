@@ -713,6 +713,21 @@ printf '%s\n' "$entity_evidence_dir/entity-evidence.md"
 
 同名查询可能命中多个实体；先查看结果中的“匹配实体”及 ID，再用所选 ID 重新执行上述命令，即只导出该实体的一跳关系。没有匹配实体与实体存在但没有关系会分别说明，不会联网补充关系或自动增加展开层数。
 
+比较两个实体时，可用 `compare-entities` 查看它们的一跳共享邻居及两侧各自的关系证据。此命令只接受图谱中已收录的两个明确实体 ID，不接受名称或别名；若名称对应多个实体，先用现有实体查询查看“匹配实体”及 ID，再由研究者选定两侧 ID，不会自动猜选。报告以 Markdown 输出到终端，也可用 `--output` 或 `-o` 写入文件。以下完整示例从仓库根目录创建临时虚拟环境、安装当前项目，再由安装后的正式 CLI 读取仓库内合成资料并输出对照报告。
+
+```bash
+set -eu
+export TMPDIR="${TMPDIR:-/tmp}"
+WORK_DIR="$(mktemp -d "$TMPDIR/medgraph-compare.XXXXXX")"
+python3 -m venv "$WORK_DIR/venv"
+"$WORK_DIR/venv/bin/python" -m pip install --no-cache-dir .
+"$WORK_DIR/venv/bin/medgraph" compare-entities \
+  entity:a6b26e22a2351837a67e entity:aadbf418d1347ccf613b \
+  --input examples/evidence-graph/records.jsonl
+```
+
+样例中的“头痛天数减少”和“饮水更加规律”都是合成记录里的结局，共同关联到“补水提醒计划”。每个共享邻居分别列出两侧的关系记录、极性与置信度，以及来源标识/版本、定位和原文片段（若有）。若任一侧没有匹配实体，报告会说明无法比较；若两侧均匹配但没有共享邻居，则报告当前范围内没有共享邻居。共享邻居只表示输入图谱中两侧均有关系连接到同一实体，不代表因果关系、临床相互作用或诊断结论；报告仅用于研究资料核对，整理当前数据集已有内容，不联网补充。
+
 ### JSONL 输入格式
 
 输入为 UTF-8 文本，每个非空行是一个完整 JSON 对象，代表一条带出处的关系。下面是一行最小示例。

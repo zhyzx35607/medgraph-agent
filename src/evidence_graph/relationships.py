@@ -56,6 +56,22 @@ class RelationshipGraph(StrictModel):
         return self.model_dump_json(indent=2)
 
 
+class SharedNeighborEvidence(StrictModel):
+    entity: Entity
+    left_claims: tuple[RelationshipEdge, ...] = ()
+    right_claims: tuple[RelationshipEdge, ...] = ()
+
+
+class EntityComparison(StrictModel):
+    disclaimer: str = USAGE_NOTICE
+    left_query: str
+    right_query: str
+    left_matched_entity_ids: tuple[str, ...] = ()
+    right_matched_entity_ids: tuple[str, ...] = ()
+    status: Literal["ok", "no_match", "no_relationships"] = "ok"
+    shared_neighbors: tuple[SharedNeighborEvidence, ...] = ()
+
+
 def _match_entities(graph: EvidenceGraph, query: str) -> tuple[str, ...]:
     by_id = tuple(sorted(entity.id for entity in graph.entities if entity.id == query.strip()))
     if by_id:
@@ -194,6 +210,79 @@ def expand_relationships(graph: EvidenceGraph, entity: str, depth: int = 1) -> R
     )
 
 
+def compare_entities(graph: EvidenceGraph, left_query: str, right_query: str) -> EntityComparison:
+    """Compare one-hop neighborhoods and retain evidence for shared neighbors."""
+    left_centres = _match_entities(graph, left_query)
+    right_centres = _match_entities(graph, right_query)
+    left_center_ids = set(left_centres)
+    right_center_ids = set(right_centres)
+    entity_by_id = {entity.id: entity for entity in graph.entities}
+    valid_entity_ids = set(entity_by_id)
+    valid_claims = tuple(
+        claim
+        for claim in graph.claims
+        if claim.subject_id in valid_entity_ids and claim.object_id in valid_entity_ids
+    )
+
+    def neighbors(centres: set[str]) -> set[str]:
+        return {
+            neighbor_id
+            for claim in valid_claims
+            for center_id, neighbor_id in (
+                (claim.subject_id, claim.object_id),
+                (claim.object_id, claim.subject_id),
+            )
+            if center_id in centres
+        }
+
+    shared_ids = neighbors(left_center_ids) & neighbors(right_center_ids)
+    shared_ids.difference_update(left_center_ids | right_center_ids)
+
+    sources_by_key = {(source.id, source.version): source for source in graph.sources}
+    sources_by_id: dict[str, list[EvidenceSource]] = defaultdict(list)
+    for source in graph.sources:
+        sources_by_id[source.id].append(source)
+
+    shared_neighbors = []
+    for neighbor_id in sorted(shared_ids):
+        left_claims = tuple(
+            _resolve_edge(claim, sources_by_key, sources_by_id)
+            for claim in sorted(valid_claims, key=lambda item: item.id)
+            if (claim.subject_id in left_center_ids and claim.object_id == neighbor_id)
+            or (claim.object_id in left_center_ids and claim.subject_id == neighbor_id)
+        )
+        right_claims = tuple(
+            _resolve_edge(claim, sources_by_key, sources_by_id)
+            for claim in sorted(valid_claims, key=lambda item: item.id)
+            if (claim.subject_id in right_center_ids and claim.object_id == neighbor_id)
+            or (claim.object_id in right_center_ids and claim.subject_id == neighbor_id)
+        )
+        shared_neighbors.append(
+            SharedNeighborEvidence(
+                entity=entity_by_id[neighbor_id],
+                left_claims=left_claims,
+                right_claims=right_claims,
+            )
+        )
+
+    status: Literal["ok", "no_match", "no_relationships"]
+    if not left_centres or not right_centres:
+        status = "no_match"
+    elif not shared_neighbors:
+        status = "no_relationships"
+    else:
+        status = "ok"
+    return EntityComparison(
+        disclaimer=graph.disclaimer,
+        left_query=left_query,
+        right_query=right_query,
+        left_matched_entity_ids=left_centres,
+        right_matched_entity_ids=right_centres,
+        status=status,
+        shared_neighbors=tuple(shared_neighbors),
+    )
+
+
 def _as_relationship_graph(graph: EvidenceGraph | RelationshipGraph) -> RelationshipGraph:
     if isinstance(graph, RelationshipGraph):
         return graph
@@ -247,6 +336,104 @@ def _markdown_locator(locator: str) -> str:
         url = quote(locator, safe=":/?#[]@!$&'*+,;=%-._~")
         return f"[HTTP(S) 来源](<{url}>)"
     return _markdown_code(locator) if locator else "未收录"
+
+
+def _append_comparison_claim(
+    lines: list[str],
+    edge: RelationshipEdge,
+    entity_by_id: dict[str, Entity],
+) -> None:
+    subject = entity_by_id.get(edge.subject_id)
+    obj = entity_by_id.get(edge.object_id)
+    subject_label = subject.label if subject else edge.subject_id
+    object_label = obj.label if obj else edge.object_id
+    lines.extend((
+        (
+            f"- {_markdown_code(subject_label)} ({_markdown_code(edge.subject_id)}) "
+            f"→ {_markdown_code(edge.predicate)} → "
+            f"{_markdown_code(object_label)} ({_markdown_code(edge.object_id)})"
+        ),
+        f"  - 极性：{edge.polarity}；置信度：{edge.confidence:g}",
+    ))
+    for index, reference in enumerate(edge.provenance, start=1):
+        version = reference.source_version or "版本未确定"
+        resolution = {
+            "resolved": "已匹配来源",
+            "missing": "未匹配到来源记录",
+            "ambiguous": "同一来源标识对应多个版本，无法确定",
+        }[reference.resolution]
+        lines.extend((
+            f"  - 证据 {index}：来源 {_markdown_code(reference.source_id)} @ {_markdown_code(version)}",
+            f"    - 来源状态：{resolution}",
+            f"    - 定位：{_markdown_locator(reference.locator)}",
+            f"    - 字符范围：[{reference.start}, {reference.end})",
+        ))
+        if reference.metadata:
+            lines.append("    - 来源元数据：")
+            for key, value in sorted(reference.metadata.items()):
+                lines.append(f"      - {_markdown_code(key)}：{_markdown_code(value)}")
+        if reference.text:
+            quote_fence = _markdown_fence(reference.text)
+            lines.extend((
+                "",
+                "    原文片段：",
+                "",
+                f"    {quote_fence}text",
+                *(f"    {line}" for line in reference.text.splitlines()),
+                f"    {quote_fence}",
+            ))
+        else:
+            lines.append("    - 原文片段：未收录。")
+
+
+def render_comparison_markdown(result: EntityComparison) -> str:
+    """Render shared-neighbor claims in separate left and right evidence blocks."""
+    entity_by_id = {group.entity.id: group.entity for group in result.shared_neighbors}
+    statuses = {
+        "ok": "已找到共享邻居",
+        "no_match": "至少一侧未找到匹配实体",
+        "no_relationships": "已找到实体但没有共享邻居",
+    }
+    lines = [
+        "# 共享邻居证据对照",
+        "",
+        f"> {result.disclaimer} 本报告仅整理当前数据集已记录内容，不自动联网补充。",
+        "",
+        f"- 左侧查询：{_markdown_code(result.left_query)}",
+        f"- 右侧查询：{_markdown_code(result.right_query)}",
+        f"- 状态：{statuses[result.status]}",
+        "",
+        "## 共享邻居",
+        "",
+    ]
+    if not result.shared_neighbors:
+        empty_message = (
+            "至少一侧未找到匹配实体，无法比较共享邻居。"
+            if result.status == "no_match"
+            else "当前范围内没有共享邻居。"
+        )
+        lines.append(empty_message)
+    for group in result.shared_neighbors:
+        entity = group.entity
+        lines.extend((
+            f"### {_markdown_code(entity.label)} ({_markdown_code(entity.id)})",
+            "",
+            "#### 左侧证据",
+            "",
+        ))
+        if group.left_claims:
+            for edge in group.left_claims:
+                _append_comparison_claim(lines, edge, entity_by_id)
+        else:
+            lines.append("无关系记录。")
+        lines.extend(("", "#### 右侧证据", ""))
+        if group.right_claims:
+            for edge in group.right_claims:
+                _append_comparison_claim(lines, edge, entity_by_id)
+        else:
+            lines.append("无关系记录。")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def render_markdown(graph: EvidenceGraph | RelationshipGraph) -> str:

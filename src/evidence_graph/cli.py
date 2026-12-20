@@ -64,6 +64,68 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
 
 
+def add_comparison_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add arguments for comparing two entities from a JSONL or built-in graph."""
+    parser.add_argument("left_id", metavar="左实体ID", help="左侧实体的明确 ID")
+    parser.add_argument("right_id", metavar="右实体ID", help="右侧实体的明确 ID")
+    parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--output", "-o", type=Path, help="将 Markdown 内容写入文件（默认输出到终端）")
+    parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
+    parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
+    parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
+
+
+def run_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Compare two entity queries and emit the comparison as Markdown."""
+    from evidence_graph.relationships import compare_entities, render_comparison_markdown
+
+    if args.input is not None and args.input_option is not None:
+        parser.error("输入路径只能通过位置参数或 --input 指定一次")
+    if min(args.max_records, args.max_record_bytes, args.max_text_chars) <= 0:
+        parser.error("所有限制值都必须为正数")
+    if not args.left_id.strip() or not args.right_id.strip():
+        parser.error("左右实体 ID 不能为空")
+
+    input_path = args.input_option if args.input_option is not None else args.input
+    limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
+    try:
+        if input_path is None:
+            from medgraph_agent.evidence_graph import build_builtin_graph
+
+            graph = build_builtin_graph()
+        elif input_path == "-":
+            graph = ingest_records(_read_jsonl(iter(sys.stdin)), limits)
+        else:
+            with open(input_path, encoding="utf-8") as stream:
+                graph = ingest_records(_read_jsonl(iter(stream)), limits)
+
+        entity_ids = {entity.id for entity in graph.entities}
+        missing_ids = [
+            entity_id
+            for entity_id in (args.left_id.strip(), args.right_id.strip())
+            if entity_id not in entity_ids
+        ]
+        if missing_ids:
+            missing = "、".join(f"“{entity_id}”" for entity_id in missing_ids)
+            raise ValueError(
+                f"比较参数必须是图谱中已收录的明确实体 ID；未找到：{missing}。"
+                "请先运行 `medgraph evidence-graph [--input JSONL] --entity '实体名称' "
+                "--format markdown` 查看“匹配实体”及 ID，再选定 ID 重试。"
+            )
+
+        result = compare_entities(graph, args.left_id.strip(), args.right_id.strip())
+        content = render_comparison_markdown(result)
+        if args.output is not None:
+            args.output.write_text(content, encoding="utf-8")
+        else:
+            print(content, end="" if content.endswith("\n") else "\n")
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f"evidence-graph: {error}", file=sys.stderr)
+        return 2
+    return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+
+
 def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Execute a parsed evidence graph command without changing stdout contracts."""
     from evidence_graph.relationships import (
@@ -119,6 +181,17 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
 
 
 def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] == "compare-entities":
+        parser = _ChineseArgumentParser(
+            prog="evidence-graph compare-entities",
+            description="比较两个实体及其共享邻居和证据，输出 Markdown 报告。",
+        )
+        add_comparison_arguments(parser)
+        args = parser.parse_args(argv[1:])
+        return run_comparison_command(args, parser)
+
     parser = _ChineseArgumentParser(
         prog="evidence-graph",
         description="查询内置实体或导入证据 JSONL，展开关系并导出带出处的图谱或 Markdown 资料。",

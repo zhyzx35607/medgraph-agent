@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 DOI = "10.5555/cross.source.dedup.2026"
 DOI_ID = f"DOI:{DOI}"
+DOI_SOURCE_ORIGINAL = "10.5555/Cross.Source.Dedup.2026"
 PMID = "87654321"
 PMID_ID = f"PMID:{PMID}"
 DOI_TITLE = "Synthetic DOI canonical title"
@@ -127,7 +128,10 @@ def _validate_records(store: Path):
     _require(PMID_ID in by_id, "相同 PMID 未合并为唯一 PMID 记录")
 
     doi_record = by_id[DOI_ID]
-    _require(doi_record.doi == DOI, "DOI canonical 记录未保存规范化 DOI")
+    _require(
+        doi_record.doi == DOI_SOURCE_ORIGINAL,
+        "DOI 主记录未保留首个来源中的原始 DOI",
+    )
     _require(doi_record.title == DOI_TITLE, "DOI 合并覆盖了首个来源标题")
 
     pmid_record = by_id[PMID_ID]

@@ -347,6 +347,29 @@ python scripts/smoke_doi_duplicate_review.py --cli "$(command -v medgraph)"
 
 脚本验证四条同 DOI 来源、两条独立无 DOI 来源及同题名不同 DOI 的边界，并核对输入 NBIB、数据库、人工筛选结论、备注和阅读状态保持不变。终端会打印保留的 `$TMPDIR/medgraph-doi-duplicate-review-*` 工作目录，其中含 `smoke.log`、审阅 CSV、筛选模板、人工复核副本、数据库和合成 NBIB，便于逐项核对。
 
+#### 文献去重冒烟与审阅清单恢复
+
+若文献去重冒烟失败，先在仓库根目录使用 CI 安装的同一虚拟环境运行原冒烟脚本；它会检查 DOI/PMID/无标识文献合并、首条主记录字段和所有来源快照，并通过正式 CLI 检查 `list` 与 `detail`：
+
+```bash
+python scripts/smoke_literature_deduplication.py
+```
+
+需要复验人工审阅清单时，将两份本地 NBIB 结果导入同一个临时文献库，再导出来源级 DOI 候选 CSV。两份文件可以来自不同检索，也可以是同一公开记录的重复导入；重复候选仅供人工核对，不代表多条独立文献或已确认重复：
+
+```bash
+export TMPDIR="${TMPDIR:-/tmp}"
+WORK_DIR="$(mktemp -d "$TMPDIR/medgraph-dedup-review.XXXXXX")"
+STORE="$WORK_DIR/review.sqlite3"
+medgraph pubmed --store "$STORE" import-nbib "$HOME/Downloads/pubmed-results-a.nbib"
+medgraph pubmed --store "$STORE" import-nbib "$HOME/Downloads/pubmed-results-b.nbib"
+medgraph pubmed --store "$STORE" doi-duplicate-review \
+  --export-csv "$WORK_DIR/doi-duplicate-review.csv"
+printf '审阅清单：%s\n' "$WORK_DIR/doi-duplicate-review.csv"
+```
+
+`import-nbib` 和 `doi-duplicate-review` 均应返回退出码 `0`。导入完成后可在终端复核候选，并检查 CSV 中的规范化 DOI、原始 DOI、来源文件和来源行号；重复候选不会自动修改文献库。CI 若在无认证环境无法取得原始 Actions 日志，应记录为证据阻塞；本地冒烟的异常只能说明本地复现结果，不能代替远端日志。
+
 #### 导出研究初筛 CSV 工作表
 
 使用 `list --export-screening-csv` 导出待人工初筛的文献。此命令只筛选已导入本地 SQLite 清单的记录，不会在线发起 PubMed 检索；请先在 PubMed 等数据库完成检索并下载 NBIB 文件。以下示例将 NBIB 文件导入本地清单，再导出包含关键词 `randomized`、发表年份为 2020–2024 年（含首尾两年）的记录；`--query` 可匹配题名、作者、年份、标识、期刊或摘要。请将示例路径替换为实际下载文件；已导入时可直接执行 `list` 命令。

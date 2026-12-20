@@ -27,6 +27,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **研究初筛工作表**：将本地 PubMed 筛选结果导出为中文 CSV，按文献逐行核对题名、摘要和检索来源，手动填写“是否纳入”和“排除理由”。
 - **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **PubMed 重复文献审计**：按 DOI 优先、规范化标题兜底，检查本地清单中的重复记录；终端显示匹配依据和文献标识，也可导出 CSV。审计只读取清单，不会修改或删除记录。
+- **DOI 重复候选审阅**：按导入来源快照中规范化后相同的 DOI 整理候选，终端和中文 CSV 同时保留原始 DOI、书目信息及来源；缺少有效 DOI 的记录单独列出，不按标题推断重复。此功能只读，不迁移文献库，也不自动合并或删除记录。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
@@ -56,6 +57,9 @@ medgraph serve
 ```bash
 TMPDIR="${TMPDIR:-/tmp}"
 medgraph pubmed --store "$TMPDIR/review.sqlite3" import-nbib "$HOME/Downloads/pubmed-results.nbib"
+medgraph pubmed --store "$TMPDIR/review.sqlite3" doi-duplicate-review
+medgraph pubmed --store "$TMPDIR/review.sqlite3" doi-duplicate-review \
+  --export-csv "$TMPDIR/doi-duplicate-review.csv"
 medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
   --query "randomized" --year-from 2020 --year-to 2024 \
   --export-screening-csv "$TMPDIR/screening.csv"
@@ -180,6 +184,7 @@ medgraph evidence-ris --help
 medgraph evidence-graph --help
 medgraph pubmed completeness-report --help
 medgraph pubmed duplicate-audit --help
+medgraph pubmed doi-duplicate-review --help
 ```
 
 运行内置演示、校验知识图谱，或整理本地治疗记录：
@@ -303,16 +308,61 @@ medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试�
 medgraph pubmed --store /tmp/my-evidence.sqlite3 list --query "随机对照试验" --year-from 2020 --year-to 2024 --export-markdown /tmp/evidence-checklist.md
 ```
 
+#### DOI 重复候选审阅与匹配规则
+
+导入一份或多份 NBIB 后，使用正式命令查看候选，也可另存为中文 CSV；`--store` 放在审阅子命令之前，并与导入时使用同一文献库：
+
+```bash
+medgraph pubmed --store "${TMPDIR:-/tmp}/my-evidence.sqlite3" doi-duplicate-review
+medgraph pubmed --store "${TMPDIR:-/tmp}/my-evidence.sqlite3" doi-duplicate-review \
+  --export-csv "${TMPDIR:-/tmp}/doi-duplicate-review.csv"
+```
+
+- **来源级审阅**：逐条检查导入来源快照；主记录没有来源快照时才使用该本地记录。即使导入已将多个来源归并为同一主记录，仍逐来源列出候选，因此同组多行可能有相同的“文献 ID”，不能将这些行当作不同主记录直接再次合并。候选按来源快照计数，同一文献或同一文件的重复导入也可能形成多条候选；候选仅供人工核查，不代表已确认重复，也不代表存在多条独立文献。命令不会自动删除来源或对来源去重。
+- **只按有效 DOI 匹配**：从来源自己的 DOI 字段提取有效 DOI，忽略大小写，并去除末尾的 `. , ; :` 后比较；规范化 DOI 相同且至少有两条来源记录时才列为一组候选。例如 `https://doi.org/10.5555/Example.` 与 `10.5555/example` 可匹配。题名只供人工核对，不作为 DOI 缺失时的匹配回退。
+- **保留原始信息**：“原始 DOI”保留来源字段中的 URL、大小写等文本；NBIB 的 `[doi]` 标记已在解析时去除，不代表 NBIB 原文全文。题名、PMID、年份、来源文件、来源行号和来源记录 ID 用于回溯核对，不会补造缺失字段。
+- **缺失单列**：来源缺少有效 DOI 时列为“缺少有效 DOI”，规范化 DOI 留空，不从主记录或来源记录 ID 推断或补填 DOI，也不加入重复组。唯一有效 DOI 的来源不出现在审阅 CSV 中。
+- **只读且需人工判断**：命令不创建或迁移数据库，不更改输入 NBIB、主记录、来源、备注、阅读状态或已填的初筛结论，也不会自动合并或删除文献。DOI 相同只是待复核候选，不等于自动纳入或排除结论。
+
+三个命令处理的对象和匹配目的不同：
+
+| 命令 | 对象与匹配规则 | 是否修改文献库 |
+| --- | --- | --- |
+| `import-nbib` | 导入并按稳定标识匹配；仅输入与本地候选均无稳定标识且标题唯一时，使用规范化标题回退；主记录保留首次字段，后续来源另存快照 | 是，保存主记录及来源 |
+| `doi-duplicate-review` | 审阅来源快照，仅按规范化后相同的有效 DOI 分组，缺失 DOI 单列 | 否 |
+| `duplicate-audit` | 审计本地主记录，按 DOI 优先，无有效 DOI 时使用规范化标题分组 | 否 |
+
+审阅 CSV 使用以下表头，“审阅状态”为“重复候选”或“缺少有效 DOI”。没有重复候选时提示“未发现 DOI 相同的重复候选。”，仍导出缺少有效 DOI 的行；两者都没有时只输出表头。空库会提示“本地文献库为空，暂无可审阅记录。”。
+
+```csv
+审阅状态,规范化 DOI,文献 ID,题名,PMID,原始 DOI,年份,来源文件,来源行号,来源记录 ID
+```
+
+在仓库根目录、已安装项目的虚拟环境中可运行离线合成冒烟；脚本通过已安装的 `medgraph` 在仓库外调用命令，不使用源码 `PYTHONPATH`：
+
+```bash
+export TMPDIR="${TMPDIR:-/tmp}"
+python scripts/smoke_doi_duplicate_review.py --cli "$(command -v medgraph)"
+```
+
+脚本验证四条同 DOI 来源、两条独立无 DOI 来源及同题名不同 DOI 的边界，并核对输入 NBIB、数据库、人工筛选结论、备注和阅读状态保持不变。终端会打印保留的 `$TMPDIR/medgraph-doi-duplicate-review-*` 工作目录，其中含 `smoke.log`、审阅 CSV、筛选模板、人工复核副本、数据库和合成 NBIB，便于逐项核对。
+
 #### 导出研究初筛 CSV 工作表
 
 使用 `list --export-screening-csv` 导出待人工初筛的文献。此命令只筛选已导入本地 SQLite 清单的记录，不会在线发起 PubMed 检索；请先在 PubMed 等数据库完成检索并下载 NBIB 文件。以下示例将 NBIB 文件导入本地清单，再导出包含关键词 `randomized`、发表年份为 2020–2024 年（含首尾两年）的记录；`--query` 可匹配题名、作者、年份、标识、期刊或摘要。请将示例路径替换为实际下载文件；已导入时可直接执行 `list` 命令。
 
 ```bash
-TMPDIR="${TMPDIR:-/tmp}"
-medgraph pubmed --store "$TMPDIR/review.sqlite3" import-nbib "$HOME/Downloads/pubmed-results.nbib"
-medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
+export TMPDIR="${TMPDIR:-/tmp}"
+WORK_DIR="$(mktemp -d "$TMPDIR/medgraph-doi-review.XXXXXX")"
+STORE="$WORK_DIR/review.sqlite3"
+medgraph pubmed --store "$STORE" import-nbib "$HOME/Downloads/pubmed-results.nbib"
+medgraph pubmed --store "$STORE" doi-duplicate-review
+medgraph pubmed --store "$STORE" doi-duplicate-review \
+  --export-csv "$WORK_DIR/doi-duplicate-review.csv"
+medgraph pubmed --store "$STORE" list \
   --query "randomized" --year-from 2020 --year-to 2024 \
-  --export-screening-csv "$TMPDIR/screening.csv"
+  --export-screening-csv "$WORK_DIR/screening.csv"
+printf '工作目录：%s\n' "$WORK_DIR"
 ```
 
 工作表沿用 `list` 的筛选和排序，按导入时的去重结果每条本地文献占一行。同一记录来自多次检索时，“检索来源”列保留各次导入的文件名、源行号和记录 ID。文件采用带 BOM 的 UTF-8 编码；没有匹配记录时只写入以下表头：
@@ -321,15 +371,15 @@ medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
 文献 ID,题名,作者,年份,期刊,PMID,DOI,摘要,检索来源,是否纳入,排除理由
 ```
 
-用表格软件打开 `screening.csv`，对照题名和摘要，在留空的“是否纳入”列填写“是”或“否”，排除时再填写“排除理由”。系统不会自动判断是否纳入，填写结果也不会回写本地文献库。请将已填写的工作表另存到其他路径，以免再次导出时覆盖。
+用表格软件打开 `screening.csv`，对照题名和摘要，在留空的“是否纳入”列填写“是”或“否”，排除时再填写“排除理由”。系统不会自动判断是否纳入，填写结果也不会回写本地文献库。请将已填写的工作表另存到其他路径，以免再次导出时覆盖；本示例另存为 `$WORK_DIR/screening-reviewed.csv`，不要覆盖模板。DOI 审阅 CSV 是来源级候选清单，不是该筛选工作表，也不替代人工纳入或排除决定。
 
 完成初筛后，可按工作表中标记为“是”的记录导出 BibTeX 或 RIS。导出通过“文献 ID”精确匹配当前本地清单，不使用题名、PMID、DOI 或检索来源列替代本地 ID：
 
 ```bash
-medgraph pubmed --store "$TMPDIR/review.sqlite3" export-screening \
-  "$TMPDIR/screening-reviewed.csv" --format bibtex --output "$TMPDIR/included.bib"
-medgraph pubmed --store "$TMPDIR/review.sqlite3" export-screening \
-  "$TMPDIR/screening-reviewed.csv" --format ris --output "$TMPDIR/included.ris"
+medgraph pubmed --store "$STORE" export-screening \
+  "$WORK_DIR/screening-reviewed.csv" --format bibtex --output "$WORK_DIR/included.bib"
+medgraph pubmed --store "$STORE" export-screening \
+  "$WORK_DIR/screening-reviewed.csv" --format ris --output "$WORK_DIR/included.ris"
 ```
 
 “否”和空白决定不会导出；“是否纳入”中的其他值、同一文献 ID 的冲突决定、工作表中缺少的文献 ID 或与本地清单不匹配的纳入记录都会报错，且不会写入输出文件。重复的相同文献 ID 和相同决定只导出一次。若没有任何“是”记录，BibTeX 文件会包含空结果说明，RIS 文件则为空。旧命令 `export-screening-bibtex` 仍兼容，等同于使用 `export-screening --format bibtex`。请勿将输出路径设为工作表路径，以免覆盖人工筛选结果。
@@ -337,9 +387,9 @@ medgraph pubmed --store "$TMPDIR/review.sqlite3" export-screening \
 命令失败时，先确认 Python 版本、输入 NBIB 路径、文献库和输出目录的读写权限及磁盘空间，再重新执行失败的命令。若导入已成功而导出失败，请保留原命令中的 `--store`、`--query`、年份范围等筛选参数，只重试导出命令；例如沿用上面的示例：
 
 ```bash
-medgraph pubmed --store "$TMPDIR/review.sqlite3" list \
+medgraph pubmed --store "$STORE" list \
   --query "randomized" --year-from 2020 --year-to 2024 \
-  --export-screening-csv "$TMPDIR/screening.csv"
+  --export-screening-csv "$WORK_DIR/screening.csv"
 ```
 
 若要保留已填写的表格，请改用新的 CSV 输出文件名。网络安装中断时，可在虚拟环境中重试 `python -m pip install --no-cache-dir .`。导入和导出只处理本地文件，不需要 API 密钥；请勿把患者资料或凭据作为筛选样例。

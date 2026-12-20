@@ -8,6 +8,7 @@ import json
 import sqlite3
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 import uvicorn
 from pydantic import ValidationError
@@ -320,12 +321,23 @@ def main(argv: list[str] | None = None) -> int:
         help="按研究类型筛选；可重复指定多个类型（类型之间为或，与年份条件为且）",
     )
 
+    pubmed_doi_review_workflow = (
+        "完整流程示例（--store 须放在子命令之前）：\n"
+        "  medgraph pubmed --store ./evidence.sqlite3 import-nbib ./pubmed-results.nbib\n"
+        "  medgraph pubmed --store ./evidence.sqlite3 doi-duplicate-review\n"
+        "  medgraph pubmed --store ./evidence.sqlite3 doi-duplicate-review "
+        "--export-csv ./doi-duplicate-review.csv"
+    )
     pubmed_p = sub.add_parser(
         "pubmed",
         help="导入本地 PubMed NBIB 文献并管理书目证据清单",
         description="只整理书目信息，不生成诊断或治疗建议。",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=pubmed_doi_review_workflow,
     )
-    pubmed_p.add_argument("--store", type=Path, help="本地证据库 SQLite 文件路径")
+    pubmed_p.add_argument(
+        "--store", type=Path, metavar="路径", help="本地证据库 SQLite 文件路径，须放在子命令之前"
+    )
     pubmed_actions = pubmed_p.add_subparsers(dest="pubmed_action", required=True)
     pubmed_import = pubmed_actions.add_parser("import-nbib", help="预览并导入 NBIB 文件中的文献")
     pubmed_import.add_argument("input", type=Path, help="PubMed 导出的 .nbib 文件")
@@ -505,6 +517,23 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         metavar="路径",
         help="将重复记录审计结果导出为 CSV",
+    )
+    pubmed_doi_duplicate_review = pubmed_actions.add_parser(
+        "doi-duplicate-review",
+        help="只读审阅 DOI 相同的重复文献候选",
+        description=(
+            "仅按来源记录规范化后相同的 DOI 整理重复候选，缺少有效 DOI 的来源记录"
+            "单独列为未参与判断；标题仅供人工核对，不用于确认重复。\n"
+            "此操作只读，不迁移文献库，不自动合并或删除记录。"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=pubmed_doi_review_workflow,
+    )
+    pubmed_doi_duplicate_review.add_argument(
+        "--export-csv",
+        type=Path,
+        metavar="路径",
+        help="将 DOI 重复候选、缺少有效 DOI 的记录及来源信息导出为 CSV",
     )
     pubmed_duplicate_merge = pubmed_actions.add_parser(
         "duplicate-merge",
@@ -909,7 +938,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "pubmed":
         try:
-            from medgraph_agent.pubmed_nbib import EvidenceLibrary, parse_nbib
+            from medgraph_agent.pubmed_nbib import EvidenceLibrary, _normalized_doi, parse_nbib
 
             if args.pubmed_action == "import-nbib":
                 publications, issues = parse_nbib(args.input.read_text(encoding="utf-8-sig"))
@@ -923,7 +952,8 @@ def main(argv: list[str] | None = None) -> int:
                     raise ValueError("没有可导入的有效文献记录")
 
             library = EvidenceLibrary(
-                args.store, read_only=args.pubmed_action == "duplicate-audit"
+                args.store,
+                read_only=args.pubmed_action in ("duplicate-audit", "doi-duplicate-review"),
             )
             if args.pubmed_action == "reading-list":
                 if args.reading_list_action == "add":
@@ -1173,6 +1203,7 @@ def main(argv: list[str] | None = None) -> int:
                 year = str(publication.year) if publication.year is not None else "未提供"
                 pmid = publication.pmid.strip() if publication.pmid else ""
                 doi = publication.doi.strip() if publication.doi else ""
+                normalized_doi = _normalized_doi(doi)
                 print(f"文献 ID：{publication.record_id}")
                 print(f"标题：{publication.title}")
                 print(f"作者：{authors}")
@@ -1185,8 +1216,10 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     print("PubMed 链接：无法生成（缺少 PMID）。")
                 print(f"DOI：{doi or '未提供'}")
-                if doi:
-                    print(f"DOI 链接：https://doi.org/{doi}")
+                if normalized_doi:
+                    print(f"DOI 链接：https://doi.org/{quote(normalized_doi, safe='/')}")
+                elif doi:
+                    print("DOI 链接：无法生成（DOI 无效）。")
                 else:
                     print("DOI 链接：无法生成（缺少 DOI）。")
                 if not pmid and not doi:
@@ -1336,6 +1369,64 @@ def main(argv: list[str] | None = None) -> int:
                     args.export_csv.parent.mkdir(parents=True, exist_ok=True)
                     args.export_csv.write_text(rendered, encoding="utf-8")
                     print(f"已导出引用信息完整度 CSV：{args.export_csv}")
+            elif args.pubmed_action == "doi-duplicate-review":
+                from medgraph_agent.pubmed_nbib import (
+                    DoiDuplicateReviewPublication,
+                    render_doi_duplicate_review_csv,
+                )
+
+                def print_review_publication(publication: DoiDuplicateReviewPublication) -> None:
+                    year = str(publication.year) if publication.year is not None else "未提供"
+                    source_line = (
+                        str(publication.source_line) if publication.source_line is not None else "未提供"
+                    )
+                    print(
+                        f"  文献 ID：{publication.record_id} | {publication.title}"
+                        f" | 原始 DOI：{publication.doi or '未提供'}"
+                        f" | PMID：{publication.pmid or '未提供'} | 年份：{year}"
+                    )
+                    print(
+                        f"    来源文件：{publication.source_name or '未保存'}"
+                        f" | 来源行号：{source_line}"
+                        f" | 来源记录 ID：{publication.source_record_id or '未保存'}"
+                    )
+
+                summary = library.review_doi_duplicates()
+                print(
+                    "DOI 重复候选审阅为只读操作，不迁移文献库，不自动合并或删除记录。\n"
+                    "缺少有效 DOI 的来源记录不参与重复判断；标题仅供人工核对，不用于确认重复。"
+                )
+                if summary.total_records:
+                    print(
+                        f"本地文献库包含 {summary.total_records} 条文献，"
+                        f"审阅 {summary.total_source_records} 条来源记录"
+                        "（未保存来源时按本地文献记录审阅）。"
+                    )
+                if not summary.total_records:
+                    print("本地文献库为空，暂无可审阅记录。")
+                elif not summary.groups:
+                    print("未发现 DOI 相同的重复候选。")
+                else:
+                    grouped_record_count = sum(
+                        len(group.publications) for group in summary.groups
+                    )
+                    print(
+                        f"DOI 重复候选审阅结果：发现 {len(summary.groups)} 组候选，"
+                        f"候选组中包含 {grouped_record_count} 条来源记录。"
+                    )
+                    for group_number, group in enumerate(summary.groups, start=1):
+                        print(f"第 {group_number} 组 | 规范化 DOI：{group.identifier}")
+                        for publication in group.publications:
+                            print_review_publication(publication)
+                print(f"未参与判断（缺少有效 DOI）：{len(summary.missing_doi)} 条来源记录。")
+                for publication in summary.missing_doi:
+                    print_review_publication(publication)
+                if args.export_csv:
+                    _validate_pubmed_csv_export_path(args.export_csv, library.path)
+                    rendered = render_doi_duplicate_review_csv(summary)
+                    args.export_csv.parent.mkdir(parents=True, exist_ok=True)
+                    args.export_csv.write_text(rendered, encoding="utf-8")
+                    print(f"已导出 DOI 重复候选审阅 CSV：{args.export_csv}")
             elif args.pubmed_action == "duplicate-audit":
                 from medgraph_agent.pubmed_nbib import render_duplicate_audit_csv
 

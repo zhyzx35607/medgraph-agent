@@ -158,6 +158,39 @@ class DuplicateAuditSummary:
     groups: tuple[DuplicateAuditGroup, ...]
 
 
+@dataclass(frozen=True)
+class DoiDuplicateReviewPublication:
+    """One import snapshot, or the saved publication if it has no snapshots."""
+
+    record_id: str
+    title: str
+    pmid: str | None
+    doi: str | None
+    doi_normalized: str | None
+    year: int | None
+    source_name: str | None
+    source_line: int | None
+    source_record_id: str | None
+
+
+@dataclass(frozen=True)
+class DoiDuplicateReviewGroup:
+    """Two or more reviewed occurrences sharing a normalized DOI."""
+
+    identifier: str
+    publications: tuple[DoiDuplicateReviewPublication, ...]
+
+
+@dataclass(frozen=True)
+class DoiDuplicateReviewSummary:
+    """Counts of saved publications and reviewed occurrences, with missing DOIs separate."""
+
+    total_records: int
+    total_source_records: int
+    groups: tuple[DoiDuplicateReviewGroup, ...]
+    missing_doi: tuple[DoiDuplicateReviewPublication, ...]
+
+
 _COMPARISON_FIELDS = ("title", "abstract", "year", "journal", "pmid", "doi")
 _CHECKLIST_FIELDS = (
     ("PMID", "pmid"),
@@ -223,6 +256,39 @@ def render_duplicate_audit_csv(groups: Iterable[DuplicateAuditGroup]) -> str:
                     publication.year if publication.year is not None else "",
                 )
             )
+    return output.getvalue()
+
+
+def render_doi_duplicate_review_csv(summary: DoiDuplicateReviewSummary) -> str:
+    """Export each DOI duplicate candidate and each ungrouped missing-DOI occurrence."""
+    output = StringIO(newline="")
+    csv_writer = writer(output, lineterminator="\n")
+    csv_writer.writerow(
+        ("审阅状态", "规范化 DOI", "文献 ID", "题名", "PMID", "原始 DOI", "年份",
+         "来源文件", "来源行号", "来源记录 ID")
+    )
+
+    def write_row(status: str, publication: DoiDuplicateReviewPublication) -> None:
+        csv_writer.writerow(
+            (
+                status,
+                publication.doi_normalized,
+                publication.record_id,
+                publication.title,
+                publication.pmid,
+                publication.doi,
+                publication.year,
+                publication.source_name,
+                publication.source_line or "",
+                publication.source_record_id,
+            )
+        )
+
+    for group in summary.groups:
+        for publication in group.publications:
+            write_row("重复候选", publication)
+    for publication in summary.missing_doi:
+        write_row("缺少有效 DOI", publication)
     return output.getvalue()
 
 
@@ -408,7 +474,10 @@ def _normalized_doi(value: str | None) -> str | None:
     match = _DOI.search(value)
     if not match:
         return None
-    return match.group(0).rstrip(".,;:").casefold()
+    normalized = match.group(0).rstrip(".,;:").casefold()
+    if not normalized.partition("/")[2]:
+        return None
+    return normalized
 
 
 def _row_doi(row: sqlite3.Row) -> str | None:
@@ -606,13 +675,23 @@ def parse_nbib(text: str) -> tuple[list[Publication], list[ImportIssue]]:
             )
 
         doi = None
+        invalid_doi = None
         for field_name in ("AID", "LID", "DO"):
             for candidate in values.get(field_name, []):
-                doi = _normalized_doi(candidate)
-                if doi:
+                if re.search(r"\s*\[pii\]$", candidate, flags=re.IGNORECASE):
+                    continue
+                original_doi = re.sub(r"\s*\[doi\]$", "", candidate, flags=re.IGNORECASE)
+                if _normalized_doi(candidate):
+                    doi = original_doi
                     break
+                if invalid_doi is None and (
+                    field_name == "DO"
+                    or re.search(r"\s*\[doi\]$", candidate, flags=re.IGNORECASE)
+                ):
+                    invalid_doi = original_doi or None
             if doi:
                 break
+        doi = doi or invalid_doi
 
         authors = [author for value in values.get("AU", []) if (author := _clean(value))]
         if not authors:
@@ -891,6 +970,18 @@ class EvidenceLibrary:
                             record_id=duplicate_row["record_id"],
                         )
                     )
+                    existing_doi = _normalized_doi(duplicate_row["doi_normalized"]) or _normalized_doi(
+                        duplicate_row["doi"]
+                    )
+                    if normalized_doi and not existing_doi:
+                        connection.execute(
+                            "UPDATE publications SET doi = ?, doi_normalized = ? WHERE record_id = ?",
+                            (publication.doi, normalized_doi, duplicate_row["record_id"]),
+                        )
+                        duplicate_row = connection.execute(
+                            "SELECT * FROM publications WHERE record_id = ?",
+                            (duplicate_row["record_id"],),
+                        ).fetchone()
                     self._save_source(
                         connection, publication, normalized_source_name, duplicate_row["record_id"]
                     )
@@ -979,9 +1070,17 @@ class EvidenceLibrary:
                             imported_normalized_doi = None
                     values_by_field = {
                         "pmid": [match["pmid"] for match in matched_rows] + [imported_pmid],
-                        "doi": [match["doi"] for match in matched_rows] + [imported_doi],
+                        "doi": [
+                            match["doi"]
+                            if _normalized_doi(match["doi"])
+                            else _normalized_doi(match["doi_normalized"])
+                            for match in matched_rows
+                        ]
+                        + [imported_doi],
                         "doi_normalized": [
-                            match["doi_normalized"] for match in matched_rows
+                            _normalized_doi(match["doi_normalized"])
+                            or _normalized_doi(match["doi"])
+                            for match in matched_rows
                         ]
                         + [imported_normalized_doi],
                         "title": [match["title"] for match in matched_rows]
@@ -1136,6 +1235,73 @@ class EvidenceLibrary:
         )
         groups.sort(key=lambda group: (0 if group.match_type == "DOI" else 1, group.identifier))
         return DuplicateAuditSummary(len(rows), tuple(groups))
+
+    def review_doi_duplicates(self) -> DoiDuplicateReviewSummary:
+        """Review source-level DOI matches without changing any saved information."""
+        if not self.path.exists():
+            return DoiDuplicateReviewSummary(0, 0, (), ())
+
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(publications)")
+            }
+            doi_column = (
+                "doi_normalized" if "doi_normalized" in columns else "NULL AS doi_normalized"
+            )
+            rows = connection.execute(
+                f"SELECT record_id, title, pmid, doi, {doi_column}, year "
+                "FROM publications ORDER BY record_id"
+            ).fetchall()
+            has_sources = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'publication_sources'"
+            ).fetchone()
+            source_rows = (
+                connection.execute(
+                    "SELECT canonical_record_id, source_name, source_line, record_id, "
+                    "title, pmid, doi, year FROM publication_sources "
+                    "ORDER BY canonical_record_id, source_id"
+                ).fetchall()
+                if has_sources
+                else ()
+            )
+
+        sources_by_record: dict[str, list[sqlite3.Row]] = {}
+        for source_row in source_rows:
+            sources_by_record.setdefault(source_row["canonical_record_id"], []).append(source_row)
+
+        doi_groups: dict[str, list[DoiDuplicateReviewPublication]] = {}
+        missing_doi: list[DoiDuplicateReviewPublication] = []
+        total_source_records = 0
+        for row in rows:
+            sources = sources_by_record.get(row["record_id"])
+            for occurrence in sources or (row,):
+                doi = _normalized_doi(occurrence["doi"]) if sources else _row_doi(row)
+                publication = DoiDuplicateReviewPublication(
+                    record_id=row["record_id"],
+                    title=occurrence["title"],
+                    pmid=occurrence["pmid"],
+                    doi=occurrence["doi"],
+                    doi_normalized=doi,
+                    year=occurrence["year"],
+                    source_name=occurrence["source_name"] if sources else None,
+                    source_line=occurrence["source_line"] if sources else None,
+                    source_record_id=occurrence["record_id"] if sources else None,
+                )
+                total_source_records += 1
+                if doi:
+                    doi_groups.setdefault(doi, []).append(publication)
+                else:
+                    missing_doi.append(publication)
+
+        groups = tuple(
+            DoiDuplicateReviewGroup(identifier, tuple(publications))
+            for identifier, publications in sorted(doi_groups.items())
+            if len(publications) > 1
+        )
+        return DoiDuplicateReviewSummary(
+            len(rows), total_source_records, groups, tuple(missing_doi)
+        )
 
     def merge_duplicates(
         self, keep_id: str, remove_ids: Iterable[str]

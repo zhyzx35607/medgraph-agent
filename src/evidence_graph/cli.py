@@ -89,6 +89,25 @@ def add_relation_source_comparison_arguments(parser: argparse.ArgumentParser) ->
     parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
 
 
+def add_concept_path_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add arguments for a cited, directed path between two concept queries."""
+    parser.add_argument("start_query", metavar="起点查询", help="起点实体的 ID、名称或别名")
+    parser.add_argument("end_query", metavar="终点查询", help="终点实体的 ID、名称或别名")
+    parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取；默认为内置医学图谱")
+    parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--max-hops", type=int, default=3, help="允许的最大有向关系跳数（默认：3）")
+    parser.add_argument(
+        "--format",
+        choices=("json", "markdown"),
+        default="json",
+        help="输出格式（默认：json）",
+    )
+    parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
+    parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
+    parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
+    parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
+
+
 def run_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Compare two entity queries and emit the comparison as Markdown."""
     from evidence_graph.relationships import compare_entities, render_comparison_markdown
@@ -191,6 +210,63 @@ def run_relation_source_comparison_command(args: argparse.Namespace, parser: arg
     return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
 
 
+def run_concept_path_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Find a directed, cited concept path and emit JSON or Markdown."""
+    from evidence_graph.concept_paths import (
+        find_concept_paths,
+        render_concept_path_json,
+        render_concept_path_markdown,
+    )
+
+    if args.input is not None and args.input_option is not None:
+        parser.error("输入路径只能通过位置参数或 --input 指定一次")
+    if min(args.max_records, args.max_record_bytes, args.max_text_chars) <= 0:
+        parser.error("所有限制值都必须为正数")
+    if args.max_hops <= 0:
+        parser.error("--max-hops 必须为正整数")
+    if not args.start_query.strip() or not args.end_query.strip():
+        parser.error("起点查询和终点查询均不能为空")
+
+    input_path = args.input_option if args.input_option is not None else args.input
+    limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
+    try:
+        if input_path is None:
+            from medgraph_agent.evidence_graph import build_builtin_graph
+
+            graph = build_builtin_graph()
+        elif input_path == "-":
+            graph = ingest_records(_read_jsonl(iter(sys.stdin)), limits)
+        else:
+            input_file = Path(input_path)
+            if args.output is not None and (
+                args.output.resolve() == input_file.resolve()
+                or (args.output.exists() and input_file.exists() and args.output.samefile(input_file))
+            ):
+                raise ValueError("输出路径不能与输入 JSONL 文件相同")
+            with input_file.open(encoding="utf-8") as stream:
+                graph = ingest_records(_read_jsonl(iter(stream)), limits)
+
+        result = find_concept_paths(
+            graph,
+            args.start_query,
+            args.end_query,
+            max_hops=args.max_hops,
+        )
+        if result.status != "ok":
+            print(result.message, file=sys.stderr)
+
+        render = render_concept_path_markdown if args.format == "markdown" else render_concept_path_json
+        content = render(result)
+        if args.output is not None:
+            args.output.write_text(content, encoding="utf-8")
+        else:
+            print(content, end="" if content.endswith("\n") else "\n")
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f"evidence-graph: {error}", file=sys.stderr)
+        return 2
+    return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+
+
 def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Execute a parsed evidence graph command without changing stdout contracts."""
     from evidence_graph.relationships import (
@@ -264,6 +340,14 @@ def main(argv: list[str] | None = None) -> int:
         add_comparison_arguments(parser)
         args = parser.parse_args(argv[1:])
         return run_comparison_command(args, parser)
+    if argv and argv[0] == "concept-path":
+        parser = _ChineseArgumentParser(
+            prog="evidence-graph concept-path",
+            description="查询两个概念之间的有向证据路径，并保留每一跳的出处。",
+        )
+        add_concept_path_arguments(parser)
+        args = parser.parse_args(argv[1:])
+        return run_concept_path_command(args, parser)
 
     parser = _ChineseArgumentParser(
         prog="evidence-graph",

@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -59,18 +61,18 @@ def verify(payload: dict[str, Any]) -> None:
 
 def main() -> int:
     repository = Path(__file__).resolve().parents[1]
+    executable = shutil.which("medgraph")
+    if executable is None:
+        print("未找到已安装的 medgraph 命令；请先运行 python -m pip install -e .", file=sys.stderr)
+        return 1
+
     temporary_parent = Path(os.environ.get("TMPDIR", "/tmp")).resolve()
     temporary_parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="medgraph-evidence-ci-recovery.", dir=temporary_parent) as directory:
         temporary = Path(directory)
         environment = os.environ.copy()
-        environment.pop("PYTHONHOME", None)
         environment["TMPDIR"] = str(temporary)
         environment["PYTHONPYCACHEPREFIX"] = str(temporary / "pycache")
-        source_paths = [str(repository), str(repository / "src")]
-        if environment.get("PYTHONPATH"):
-            source_paths.append(environment["PYTHONPATH"])
-        environment["PYTHONPATH"] = os.pathsep.join(source_paths)
 
         records = [
             {
@@ -114,9 +116,7 @@ def main() -> int:
         input_path.write_text("".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records), encoding="utf-8")
         before = hashlib.sha256(input_path.read_bytes()).hexdigest()
         command = [
-            sys.executable,
-            "-m",
-            "medgraph_agent.cli",
+            executable,
             "evidence-graph",
             "--input",
             str(input_path),
@@ -128,16 +128,18 @@ def main() -> int:
             "json",
         ]
         result = run(command, environment, repository)
+        print("命令：" + shlex.join(command))
+        print("CLI 标准输出：")
+        print(result.stdout, end="" if result.stdout.endswith("\n") else "\n")
+        print("CLI 标准错误：")
+        print(result.stderr, end="" if result.stderr.endswith("\n") else "\n")
         assert result.returncode == 0, f"正式 CLI 查询失败：\n{result.stdout}\n{result.stderr}"
         verify(json.loads(result.stdout))
         after = hashlib.sha256(input_path.read_bytes()).hexdigest()
         assert before == after, "CLI 查询修改了输入资料"
 
-        print("命令：" + " ".join(command))
         print(f"查询通过：3 条关系方向正确，两个来源各自保留原文，输入 SHA-256 未变化（{after}）。")
         print("预期对照：甲→乙/supports/来源甲；甲→乙/refutes/来源乙；乙→甲/supports/来源乙。")
-        print("实际 JSON 输出：")
-        print(result.stdout, end="")
     return 0
 
 

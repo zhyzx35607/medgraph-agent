@@ -694,7 +694,7 @@ bash scripts/smoke_evidence_graph.sh
 python scripts/smoke_medgraph_evidence_ci_recovery.py
 ```
 
-第二条命令使用当前 Python 解释器及预装依赖，通过 `python -m medgraph_agent.cli evidence-graph` 运行仓库源码中的 CLI，查询临时目录里的合成 JSONL；验证正向与反向关系、两个来源各自的原文证据，以及查询前后输入文件 SHA-256 不变。这是源码功能验证，不替代已安装 `medgraph` 入口或 wheel 分发包的安装验证。该脚本不安装依赖、不联网或修改仓库资料；运行前需按上文安装项目依赖。样例只用于软件验证，不调用在线医学服务，也不构成诊疗建议。
+第二条命令调用当前环境已安装的正式 `medgraph` 入口，实际执行 `medgraph evidence-graph --input <临时合成 JSONL> --entity "合成实体甲" --depth 1 --format json`。脚本会打印替换为实际临时路径的完整命令、完整 JSON 标准输出和标准错误；并核对甲→乙的 `supports` 与 `refutes`、乙→甲的反向 `supports`、两个来源各自唯一对应的原文证据，以及查询前后输入 JSONL 的 SHA-256 不变。这项检查与上一条验证仓库示例的隔离安装 CLI 相互补充，验证合成输入查询，不替代 wheel 分发包验证。脚本不安装依赖、不联网、不修改仓库资料；运行前需按上文安装项目依赖。样例只用于软件验证，不调用在线医学服务，也不构成诊疗建议。
 
 完成前面的安装后，可用内置实体 ID 查询医学目录。以下命令分别展开一层和两层关系，结果输出到终端。
 

@@ -84,6 +84,31 @@ def _installed_cli(directory: Path, environment: dict[str, str]) -> Path:
         environment=environment,
         timeout=600,
     )
+    _run(
+        [str(python), "-m", "pip", "check"],
+        directory=directory,
+        environment=environment,
+        timeout=120,
+    )
+    imports = _run(
+        [str(python), "-I", "-c", """\
+import sys
+from pathlib import Path
+
+import evidence_graph
+import medgraph_agent
+
+for module in (medgraph_agent, evidence_graph):
+    location = Path(module.__file__).resolve()
+    if not location.is_relative_to(Path(sys.prefix).resolve()):
+        raise RuntimeError(f"{module.__name__} was imported outside the virtual environment: {location}")
+    print(f"{module.__name__}: {location}")
+"""],
+        directory=directory,
+        environment=environment,
+        timeout=120,
+    )
+    print(_display(imports.stdout.rstrip(), directory), flush=True)
     cli = executable_directory / ("medgraph.exe" if os.name == "nt" else "medgraph")
     _require(cli.is_file(), "Wheel installation did not create the medgraph command")
     return cli
@@ -154,9 +179,11 @@ def main() -> int:
         temp_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="medgraph-clean-install-query-", dir=temp_root) as temporary:
             directory = Path(temporary)
+            _require(not directory.is_relative_to(ROOT), "Query working directory must be outside the repository")
             environment = os.environ.copy()
             environment.pop("PYTHONPATH", None)
             environment.pop("PYTHONHOME", None)
+            environment["PYTHONNOUSERSITE"] = "1"
             environment["TMPDIR"] = str(directory)
             environment["TMP"] = str(directory)
             environment["TEMP"] = str(directory)

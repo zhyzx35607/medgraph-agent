@@ -728,12 +728,24 @@ python3 -m venv "$WORK_DIR/venv"
 
 样例中的“头痛天数减少”和“饮水更加规律”都是合成记录里的结局，共同关联到“补水提醒计划”。每个共享邻居分别列出两侧的关系记录、极性与置信度，以及来源标识/版本、定位和原文片段（若有）。若任一侧没有匹配实体，报告会说明无法比较；若两侧均匹配但没有共享邻居，则报告当前范围内没有共享邻居。共享邻居只表示输入图谱中两侧均有关系连接到同一实体，不代表因果关系、临床相互作用或诊断结论；报告仅用于研究资料核对，整理当前数据集已有内容，不联网补充。
 
-整理某条关系的出处时，可用 `compare-relation-sources` 按主语实体 ID、关系谓词和宾语实体 ID 对照来源。命令只接受图谱中已收录的实体 ID，不接受名称或别名；先用 `medgraph evidence-graph --entity '实体名称' --format markdown` 查看“匹配实体”及 ID，再由整理者确认选择，不能仅凭名称或别名猜选，重名时尤其要人工消歧。用法为 `medgraph compare-relation-sources 主语实体ID 谓词 宾语实体ID [JSONL] --output 报告.md`；省略 JSONL 时查询内置目录。报告只收录方向和谓词都完全匹配的关系，按来源 ID/版本分组列出关系极性、置信度、来源状态、定位及原文片段；未匹配到来源、缺少定位或未收录原文片段时会明确标示，不补造信息。实体 ID 不存在时命令会报错；实体存在但没有完全匹配的关系时报告会说明没有匹配记录。此对照仅用于医学文献整理和出处核查，不构成诊断、治疗或临床决策支持。
+### 关系来源对照
+
+整理某条关系的出处时，可用 `compare-relation-sources` 按主语实体 ID、关系谓词和宾语实体 ID 对照来源。命令只接受图谱中已收录的实体 ID，不接受名称或别名；比较指定 JSONL 文件时，必须从同一文件查询并确认 ID，不能把内置目录的 ID 与 JSONL 输入混用。查询实体时显式传入 `--input`：
 
 ```bash
-medgraph compare-relation-sources "$SUBJECT_ID" "关系谓词" "$OBJECT_ID" \
+medgraph evidence-graph --input examples/evidence-graph/records.jsonl \
+  --entity '补水提醒计划' --format markdown
+```
+
+从结果中确认主语“补水提醒计划”和宾语“头痛天数减少”的 ID 后，运行完整示例：
+
+```bash
+medgraph compare-relation-sources \
+  entity:58d07f7fb45f9f68d46f "关联" entity:a6b26e22a2351837a67e \
   examples/evidence-graph/records.jsonl --output relation-sources.md
 ```
+
+该样例报告列出两个虚构来源对同一关系的支持与反驳记录，并保留来源定位和原文片段。一般用法为 `medgraph compare-relation-sources 主语实体ID 谓词 宾语实体ID [JSONL] --output 报告.md`；省略 JSONL 时查询内置目录。报告只收录方向和谓词都完全匹配的关系，按来源 ID/版本分组列出关系极性、置信度、来源状态、定位及原文片段；未匹配到来源、缺少定位或未收录原文片段时会明确标示，不补造信息。实体 ID 不存在时命令会报错；实体存在但没有完全匹配的关系时报告会说明没有匹配记录。此对照仅用于医学文献整理和出处核查，不构成诊断、治疗或临床决策支持。
 
 ### JSONL 输入格式
 

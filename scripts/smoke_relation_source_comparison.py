@@ -203,6 +203,8 @@ def main() -> int:
 
         cli = str(virtual_environment / "bin" / "medgraph")
         assert Path(cli).is_file(), f"安装后缺少正式 CLI：{cli}"
+        standalone_cli = str(virtual_environment / "bin" / "evidence-graph")
+        assert Path(standalone_cli).is_file(), f"安装后缺少正式 CLI：{standalone_cli}"
         base_command = [
             cli,
             "compare-relation-sources",
@@ -218,6 +220,14 @@ def main() -> int:
         assert terminal.returncode == 0, f"终端查询失败：\n{terminal.stderr}"
         assert not terminal.stderr, terminal.stderr
         verify_markdown(terminal.stdout, records)
+
+        standalone_command = [standalone_cli, *base_command[1:]]
+        standalone = run(standalone_command, environment=environment)
+        save_command_result(artifacts, "standalone-cli-query", standalone_command, standalone)
+        assert standalone.returncode == 0, f"独立 CLI 查询失败：\n{standalone.stderr}"
+        assert not standalone.stderr, standalone.stderr
+        assert standalone.stdout == terminal.stdout, "两个正式 CLI 的 Markdown 输出不一致"
+        verify_markdown(standalone.stdout, records)
 
         report_path = artifacts / "relation-sources.md"
         export_command = [*base_command, "--output", str(report_path)]
@@ -264,7 +274,7 @@ def main() -> int:
         (artifacts / "input-sha256-after.txt").write_text(input_hash_after + "\n", encoding="utf-8")
         assert input_hash_after == input_hash_before, "正式 CLI 改动了合成输入资料"
 
-    print("关系来源对照 smoke 通过：已用安装后的 medgraph CLI 查询并导出 Markdown。")
+    print("关系来源对照 smoke 通过：已用安装后的两个正式 CLI 查询，并用 medgraph 导出 Markdown。")
     print("已核对：两个来源、拒绝同名标签、不同 ID 隔离、方向/谓词过滤、空结果及缺失定位/原文提示。")
     print("终端输出与导出文件完全一致，且合成 JSONL 前后 SHA-256 未变。")
     print(f"实际命令、输出、导出文件和哈希记录：{artifacts}")

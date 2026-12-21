@@ -758,6 +758,8 @@ printf '%s\n' "$evidence_text_dir/text-search.md" "$evidence_text_dir/entity-evi
 python3 scripts/smoke_evidence_text_search.py
 ```
 
+完整提交差异、正式 CLI 注册说明、真实非 editable 安装后的逐条命令／退出码／脱敏输出，见[第二轮验证记录](docs/evidence-text-search/round-2-verification.md)；记录包含可继续查询的实体 ID、同证据多条有向关系、无原文来源与零命中边界，以及既有实体查询和出处导出。
+
 ### JSONL 输入格式
 
 输入为 UTF-8 文本，每个非空行是一个完整 JSON 对象，代表一条带出处的关系。下面是一行最小示例。

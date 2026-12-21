@@ -44,6 +44,9 @@ def run(
         timeout=timeout,
         check=False,
     )
+    print(f"[exit_code={result.returncode}]", flush=True)
+    for label, content in (("stdout", result.stdout), ("stderr", result.stderr)):
+        print(f"[{label}]\n{content or '（空）'}", flush=True)
     require(
         result.returncode == 0,
         f"命令退出码 {result.returncode}：\n{result.stderr}\n{result.stdout}",
@@ -200,6 +203,7 @@ def exercise(repository: Path, temporary: Path) -> None:
     cwd = temporary / "outside-repository"
     cwd.mkdir()
     environment = isolated_environment(temporary)
+    print(f"执行目录：{cwd}；PYTHONPATH/PYTHONHOME 已移除，使用非 editable 安装。", flush=True)
     fixture_source = repository / "examples" / "evidence-text-search"
     require(fixture_source.is_dir(), "缺少共享合成样例 examples/evidence-text-search")
     fixtures = temporary / "fixtures"
@@ -222,6 +226,8 @@ def exercise(repository: Path, temporary: Path) -> None:
     }
     absent_path = fixtures / "missing-original.jsonl"
     absent_path.write_text(json.dumps(absent_record, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[原文缺失合成输入 {absent_path}]\n{absent_path.read_text(encoding='utf-8')}", flush=True)
+    print(f"[未收录的定位文件 {absent_document}]\n{absent_document.read_text(encoding='utf-8')}", flush=True)
     before = snapshots(fixture_source) | snapshots(fixtures)
     try:
         binaries = install(repository, temporary, environment, cwd)
@@ -250,6 +256,7 @@ def exercise(repository: Path, temporary: Path) -> None:
             for claim in hit["claims"]:
                 require(claim["id"] in markdown and f'→ `{claim["predicate"]}` →' in markdown,
                         "原文报告缺少带方向的类型关系")
+        print(f"[导出文件 {report}]\n{markdown}", flush=True)
 
         zero = run(
             [*medgraph, "--input", str(input_path), "--search-text", "零命中紫色风筝",
@@ -292,19 +299,7 @@ def exercise(repository: Path, temporary: Path) -> None:
             require(record["source_id"] in old_markdown and record["source_version"] in old_markdown,
                     "原有出处导出缺少来源版本")
             require(record.get("locator", "") in old_markdown, "原有出处导出缺少定位信息")
-        print(json.dumps({
-            "query": query, "synthetic_hits": [{
-                "source_id": hit["source_id"], "source_version": hit["source_version"],
-                "locator": hit["locator"], "text": hit["text"], "start": hit["start"], "end": hit["end"],
-                "matches": hit["matches"], "relationships": [
-                    {key: claim[key] for key in ("id", "subject_id", "predicate", "object_id", "polarity")}
-                    for claim in hit["claims"]
-                ],
-            } for hit in result["hits"]],
-            "missing_original": {key: missing[key] for key in (
-                "status", "searchable_evidence_count", "missing_text_evidence_count", "sources_without_text_count"
-            )}, "zero_hit_report": zero.stdout.strip(), "existing_entity_export": "已验证",
-        }, ensure_ascii=False, indent=2), flush=True)
+        print(f"[导出文件 {old_report}]\n{old_markdown}", flush=True)
     finally:
         verify_unchanged(before)
     print("通过：正式安装入口的原文检索、出处导出及合成输入字节不变检查", flush=True)

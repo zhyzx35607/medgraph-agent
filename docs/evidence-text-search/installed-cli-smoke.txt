@@ -1,0 +1,894 @@
+$ ruff check scripts/smoke_evidence_text_search.py
+python3 scripts/smoke_evidence_text_search.py
+
+All checks passed!
+执行目录：/tmp/medgraph-evidence-text-smoke/outside-repository；PYTHONPATH/PYTHONHOME 已移除，使用非 editable 安装。
+[原文缺失合成输入 /tmp/medgraph-evidence-text-smoke/fixtures/missing-original.jsonl]
+{"source_id": "synthetic-missing-original", "source_version": "v1", "locator": "/tmp/medgraph-evidence-text-smoke/fixtures/not-recorded.txt", "metadata": {"title": "只在实体和定位中出现的离线关键词", "text": "只在实体和定位中出现的离线关键词"}, "text": " \t\n", "subject": "只在实体和定位中出现的离线关键词", "predicate": "关联", "object": "合成终点", "polarity": "uncertain", "confidence": 0.5}
+
+[未收录的定位文件 /tmp/medgraph-evidence-text-smoke/fixtures/not-recorded.txt]
+只在实体和定位中出现的离线关键词：这是未收录的外部原文，不得读取或补造命中。
+
+$ /tmp/medgraph-ci-python/bin/python3 -m venv /tmp/medgraph-evidence-text-smoke/venv
+[exit_code=0]
+[stdout]
+（空）
+[stderr]
+（空）
+$ /tmp/medgraph-evidence-text-smoke/venv/bin/python -m pip install --disable-pip-version-check --no-cache-dir /tmp/medgraph-evidence-text-smoke/source
+[exit_code=0]
+[stdout]
+Looking in links: /tmp/medgraph-wheelhouse
+Processing /tmp/medgraph-evidence-text-smoke/source
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Processing /tmp/medgraph-wheelhouse/pydantic-2.14.4-py3-none-any.whl (from medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/fastapi-0.168.3-py3-none-any.whl (from medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/uvicorn-0.58.0-py3-none-any.whl (from medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/httpx-0.29.0-py3-none-any.whl (from medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/jsonschema-4.26.0-py3-none-any.whl (from medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/starlette-1.11.2-py3-none-any.whl (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/anyio-4.16.0-py3-none-any.whl (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/typing_extensions-4.16.0-py3-none-any.whl (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/typing_inspection-0.4.5-py3-none-any.whl (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/annotated_doc-0.0.7-py3-none-any.whl (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/opentelemetry_api-1.46.2-py3-none-any.whl (from fastapi>=0.110.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/certifi-2026.11.20-py3-none-any.whl (from httpx>=0.26.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/httpcore-1.0.9-py3-none-any.whl (from httpx>=0.26.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/idna-3.22-py3-none-any.whl (from httpx>=0.26.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/h11-0.16.0-py3-none-any.whl (from httpcore==1.*->httpx>=0.26.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/attrs-26.1.0-py3-none-any.whl (from jsonschema>=4.21->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/jsonschema_specifications-2025.9.1-py3-none-any.whl (from jsonschema>=4.21->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/referencing-0.37.0-py3-none-any.whl (from jsonschema>=4.21->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from jsonschema>=4.21->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/annotated_types-0.8.0-py3-none-any.whl (from pydantic>=2.5.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from pydantic>=2.5.0->medgraph-agent==2.0.0)
+Processing /tmp/medgraph-wheelhouse/click-8.5.1-py3-none-any.whl (from uvicorn>=0.27.0->medgraph-agent==2.0.0)
+Building wheels for collected packages: medgraph-agent
+  Building wheel for medgraph-agent (pyproject.toml): started
+  Building wheel for medgraph-agent (pyproject.toml): finished with status 'done'
+  Created wheel for medgraph-agent: filename=medgraph_agent-2.0.0-py3-none-any.whl size=533858 sha256=e69c91cceb30723297cc9edf8b88c5e65077cd960c731beda98ddf47c026cf70
+  Stored in directory: /tmp/medgraph-evidence-text-smoke/tmp/pip-ephem-wheel-cache-n12cbvga/wheels/6f/7d/7e/ff63aec4d958b7366ecd853e75f39af4fd3099e006ccb8a8a5
+Successfully built medgraph-agent
+Installing collected packages: typing-extensions, rpds-py, idna, h11, click, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, referencing, pydantic-core, opentelemetry-api, httpcore, anyio, starlette, pydantic, jsonschema-specifications, httpx, jsonschema, fastapi, medgraph-agent
+Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 click-8.5.1 fastapi-0.168.3 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 medgraph-agent-2.0.0 opentelemetry-api-1.46.2 pydantic-2.14.4 pydantic-core-2.50.5 referencing-0.37.0 rpds-py-2026.9.1 starlette-1.11.2 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0
+
+[stderr]
+（空）
+$ /tmp/medgraph-evidence-text-smoke/venv/bin/medgraph evidence-graph --input /tmp/medgraph-evidence-text-smoke/fixtures/records.jsonl --search-text '午后短时步行' --format json
+[exit_code=0]
+[stdout]
+{
+  "schema_version": "1",
+  "disclaimer": "仅用于知识整理，不构成诊断或治疗建议。",
+  "query": "午后短时步行",
+  "context_chars": 40,
+  "status": "ok",
+  "source_count": 3,
+  "claim_count": 5,
+  "evidence_count": 3,
+  "searchable_evidence_count": 2,
+  "missing_text_evidence_count": 1,
+  "sources_without_text_count": 1,
+  "unresolved_text_evidence_count": 0,
+  "hits": [
+    {
+      "source_id": "synthetic-text-search-walking-copy",
+      "source_version": "1",
+      "start": 0,
+      "end": 136,
+      "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。",
+      "locator": "",
+      "metadata": {
+        "title": "同文但来源独立的完全合成资料",
+        "kind": "虚构独立来源"
+      },
+      "resolution": "resolved",
+      "position_consistent": true,
+      "matches": [
+        {
+          "start": 50,
+          "end": 56,
+          "text_start": 50,
+          "text_end": 56,
+          "context_start": 10,
+          "context_end": 96,
+          "context": "于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试"
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim:4295f184ed07afd7a204",
+          "subject_id": "entity:35745e4c63766b79faad",
+          "predicate": "关联",
+          "object_id": "entity:e5f0bdbb463b3be44d23",
+          "polarity": "supports",
+          "confidence": 0.72,
+          "provenance": [
+            {
+              "source_id": "synthetic-text-search-walking-copy",
+              "source_version": "1",
+              "start": 0,
+              "end": 136,
+              "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。"
+            }
+          ],
+          "interpretation": "extracted_association"
+        }
+      ]
+    },
+    {
+      "source_id": "synthetic-text-search-walking-pilot",
+      "source_version": "1",
+      "start": 0,
+      "end": 136,
+      "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。",
+      "locator": "",
+      "metadata": {
+        "title": "完全合成的步行试点资料",
+        "kind": "虚构研究资料"
+      },
+      "resolution": "resolved",
+      "position_consistent": true,
+      "matches": [
+        {
+          "start": 50,
+          "end": 56,
+          "text_start": 50,
+          "text_end": 56,
+          "context_start": 10,
+          "context_end": 96,
+          "context": "于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试"
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim:437d0e1af6b0a3438ab4",
+          "subject_id": "entity:04b6e93de3c7221a0f83",
+          "predicate": "观察主题",
+          "object_id": "entity:35745e4c63766b79faad",
+          "polarity": "supports",
+          "confidence": 0.9,
+          "provenance": [
+            {
+              "source_id": "synthetic-text-search-walking-pilot",
+              "source_version": "1",
+              "start": 0,
+              "end": 136,
+              "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。"
+            }
+          ],
+          "interpretation": "extracted_association"
+        },
+        {
+          "id": "claim:51a431f89116aa735c1c",
+          "subject_id": "entity:35745e4c63766b79faad",
+          "predicate": "关联",
+          "object_id": "entity:e5f0bdbb463b3be44d23",
+          "polarity": "supports",
+          "confidence": 0.72,
+          "provenance": [
+            {
+              "source_id": "synthetic-text-search-walking-pilot",
+              "source_version": "1",
+              "start": 0,
+              "end": 136,
+              "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。"
+            }
+          ],
+          "interpretation": "extracted_association"
+        },
+        {
+          "id": "claim:767afab09445de0050f4",
+          "subject_id": "entity:e5f0bdbb463b3be44d23",
+          "predicate": "观察结果来自",
+          "object_id": "entity:35745e4c63766b79faad",
+          "polarity": "supports",
+          "confidence": 0.61,
+          "provenance": [
+            {
+              "source_id": "synthetic-text-search-walking-pilot",
+              "source_version": "1",
+              "start": 0,
+              "end": 136,
+              "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。"
+            }
+          ],
+          "interpretation": "extracted_association"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "entity:04b6e93de3c7221a0f83",
+      "kind": "concept",
+      "label": "虚构步行试点",
+      "normalized_label": "虚构步行试点",
+      "aliases": []
+    },
+    {
+      "id": "entity:35745e4c63766b79faad",
+      "kind": "concept",
+      "label": "步行提醒计划",
+      "normalized_label": "步行提醒计划",
+      "aliases": []
+    },
+    {
+      "id": "entity:e5f0bdbb463b3be44d23",
+      "kind": "concept",
+      "label": "活动记录完整度",
+      "normalized_label": "活动记录完整度",
+      "aliases": []
+    }
+  ],
+  "diagnostics": []
+}
+
+[stderr]
+（空）
+$ /tmp/medgraph-evidence-text-smoke/venv/bin/evidence-graph --input /tmp/medgraph-evidence-text-smoke/fixtures/records.jsonl --search-text '午后短时步行' --format json
+[exit_code=0]
+[stdout]
+{
+  "schema_version": "1",
+  "disclaimer": "仅用于知识整理，不构成诊断或治疗建议。",
+  "query": "午后短时步行",
+  "context_chars": 40,
+  "status": "ok",
+  "source_count": 3,
+  "claim_count": 5,
+  "evidence_count": 3,
+  "searchable_evidence_count": 2,
+  "missing_text_evidence_count": 1,
+  "sources_without_text_count": 1,
+  "unresolved_text_evidence_count": 0,
+  "hits": [
+    {
+      "source_id": "synthetic-text-search-walking-copy",
+      "source_version": "1",
+      "start": 0,
+      "end": 136,
+      "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。",
+      "locator": "",
+      "metadata": {
+        "title": "同文但来源独立的完全合成资料",
+        "kind": "虚构独立来源"
+      },
+      "resolution": "resolved",
+      "position_consistent": true,
+      "matches": [
+        {
+          "start": 50,
+          "end": 56,
+          "text_start": 50,
+          "text_end": 56,
+          "context_start": 10,
+          "context_end": 96,
+          "context": "于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试"
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim:4295f184ed07afd7a204",
+          "subject_id": "entity:35745e4c63766b79faad",
+          "predicate": "关联",
+          "object_id": "entity:e5f0bdbb463b3be44d23",
+          "polarity": "supports",
+          "confidence": 0.72,
+          "provenance": [
+            {
+              "source_id": "synthetic-text-search-walking-copy",
+              "source_version": "1",
+              "start": 0,
+              "end": 136,
+              "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。"
+            }
+          ],
+          "interpretation": "extracted_association"
+        }
+      ]
+    },
+    {
+      "source_id": "synthetic-text-search-walking-pilot",
+      "source_version": "1",
+      "start": 0,
+      "end": 136,
+      "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。",
+      "locator": "",
+      "metadata": {
+        "title": "完全合成的步行试点资料",
+        "kind": "虚构研究资料"
+      },
+      "resolution": "resolved",
+      "position_consistent": true,
+      "matches": [
+        {
+          "start": 50,
+          "end": 56,
+          "text_start": 50,
+          "text_end": 56,
+          "context_start": 10,
+          "context_end": 96,
+          "context": "于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试"
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim:437d0e1af6b0a3438ab4",
+          "subject_id": "entity:04b6e93de3c7221a0f83",
+          "predicate": "观察主题",
+          "object_id": "entity:35745e4c63766b79faad",
+          "polarity": "supports",
+          "confidence": 0.9,
+          "provenance": [
+            {
+              "source_id": "synthetic-text-search-walking-pilot",
+              "source_version": "1",
+              "start": 0,
+              "end": 136,
+              "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。"
+            }
+          ],
+          "interpretation": "extracted_association"
+        },
+        {
+          "id": "claim:51a431f89116aa735c1c",
+          "subject_id": "entity:35745e4c63766b79faad",
+          "predicate": "关联",
+          "object_id": "entity:e5f0bdbb463b3be44d23",
+          "polarity": "supports",
+          "confidence": 0.72,
+          "provenance": [
+            {
+              "source_id": "synthetic-text-search-walking-pilot",
+              "source_version": "1",
+              "start": 0,
+              "end": 136,
+              "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。"
+            }
+          ],
+          "interpretation": "extracted_association"
+        },
+        {
+          "id": "claim:767afab09445de0050f4",
+          "subject_id": "entity:e5f0bdbb463b3be44d23",
+          "predicate": "观察结果来自",
+          "object_id": "entity:35745e4c63766b79faad",
+          "polarity": "supports",
+          "confidence": 0.61,
+          "provenance": [
+            {
+              "source_id": "synthetic-text-search-walking-pilot",
+              "source_version": "1",
+              "start": 0,
+              "end": 136,
+              "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。"
+            }
+          ],
+          "interpretation": "extracted_association"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "entity:04b6e93de3c7221a0f83",
+      "kind": "concept",
+      "label": "虚构步行试点",
+      "normalized_label": "虚构步行试点",
+      "aliases": []
+    },
+    {
+      "id": "entity:35745e4c63766b79faad",
+      "kind": "concept",
+      "label": "步行提醒计划",
+      "normalized_label": "步行提醒计划",
+      "aliases": []
+    },
+    {
+      "id": "entity:e5f0bdbb463b3be44d23",
+      "kind": "concept",
+      "label": "活动记录完整度",
+      "normalized_label": "活动记录完整度",
+      "aliases": []
+    }
+  ],
+  "diagnostics": []
+}
+
+[stderr]
+（空）
+$ /tmp/medgraph-evidence-text-smoke/venv/bin/medgraph evidence-graph --input /tmp/medgraph-evidence-text-smoke/fixtures/records.jsonl --search-text '午后短时步行' --format markdown --output /tmp/medgraph-evidence-text-smoke/search.md
+[exit_code=0]
+[stdout]
+（空）
+[stderr]
+（空）
+[导出文件 /tmp/medgraph-evidence-text-smoke/search.md]
+# 证据原文检索
+
+> 仅用于知识整理，不构成诊断或治疗建议。 本报告仅整理当前数据集已记录内容，不自动联网补充。
+
+- 关键词：`午后短时步行`
+- 状态：已找到原文命中
+- 检索范围：当前图谱 3 个来源版本、5 条关系中，3 个去重证据片段的 2 个非空原文片段。
+- 匹配方式：仅对已收录的 provenance.text 做逐字子串匹配；不检索实体名称、元数据或定位链接。
+- 原文缺失情况：1 个证据片段原文未收录或为空白；1 个来源版本没有可明确关联的非空原文片段。
+- 来源未确定：0 个非空原文片段缺少来源记录或存在版本歧义。
+- 位置约定：字符位置为从 0 开始、左闭右开的 [start, end)；仅显示已收录片段内的上下文。
+- 命中：2 个去重证据片段，共 2 处。
+
+## 证据 1
+
+- 来源：`synthetic-text-search-walking-copy` @ `1`
+- 来源状态：已匹配来源
+- 定位：未收录
+- 已收录原文范围：[0, 136)
+- 已有来源信息 `kind`：`虚构独立来源`
+- 已有来源信息 `title`：`同文但来源独立的完全合成资料`
+
+### 命中 1
+
+- 命中字符位置：[50, 56)
+- 上下文字符范围：[10, 96)
+- 片段内命中偏移：[50, 56)
+
+命中附近原文：
+
+```text
+于软件演示，不含真实患者或研究数据。
+
+完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试
+```
+
+### 关联关系
+
+- `步行提醒计划` (`entity:35745e4c63766b79faad`) → `关联` → `活动记录完整度` (`entity:e5f0bdbb463b3be44d23`)
+  - 关系 ID：`claim:4295f184ed07afd7a204`；极性：supports；置信度：0.72
+
+## 证据 2
+
+- 来源：`synthetic-text-search-walking-pilot` @ `1`
+- 来源状态：已匹配来源
+- 定位：未收录
+- 已收录原文范围：[0, 136)
+- 已有来源信息 `kind`：`虚构研究资料`
+- 已有来源信息 `title`：`完全合成的步行试点资料`
+
+### 命中 1
+
+- 命中字符位置：[50, 56)
+- 上下文字符范围：[10, 96)
+- 片段内命中偏移：[50, 56)
+
+命中附近原文：
+
+```text
+于软件演示，不含真实患者或研究数据。
+
+完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试
+```
+
+### 关联关系
+
+- `虚构步行试点` (`entity:04b6e93de3c7221a0f83`) → `观察主题` → `步行提醒计划` (`entity:35745e4c63766b79faad`)
+  - 关系 ID：`claim:437d0e1af6b0a3438ab4`；极性：supports；置信度：0.9
+- `步行提醒计划` (`entity:35745e4c63766b79faad`) → `关联` → `活动记录完整度` (`entity:e5f0bdbb463b3be44d23`)
+  - 关系 ID：`claim:51a431f89116aa735c1c`；极性：supports；置信度：0.72
+- `活动记录完整度` (`entity:e5f0bdbb463b3be44d23`) → `观察结果来自` → `步行提醒计划` (`entity:35745e4c63766b79faad`)
+  - 关系 ID：`claim:767afab09445de0050f4`；极性：supports；置信度：0.61
+
+$ /tmp/medgraph-evidence-text-smoke/venv/bin/medgraph evidence-graph --input /tmp/medgraph-evidence-text-smoke/fixtures/records.jsonl --search-text '零命中紫色风筝' --format markdown
+[exit_code=0]
+[stdout]
+# 证据原文检索
+
+> 仅用于知识整理，不构成诊断或治疗建议。 本报告仅整理当前数据集已记录内容，不自动联网补充。
+
+- 关键词：`零命中紫色风筝`
+- 状态：零命中，未找到匹配原文
+- 检索范围：当前图谱 3 个来源版本、5 条关系中，3 个去重证据片段的 2 个非空原文片段。
+- 匹配方式：仅对已收录的 provenance.text 做逐字子串匹配；不检索实体名称、元数据或定位链接。
+- 原文缺失情况：1 个证据片段原文未收录或为空白；1 个来源版本没有可明确关联的非空原文片段。
+- 来源未确定：0 个非空原文片段缺少来源记录或存在版本歧义。
+- 位置约定：字符位置为从 0 开始、左闭右开的 [start, end)；仅显示已收录片段内的上下文。
+- 命中：0 个去重证据片段，共 0 处。
+
+当前已收录原文范围内没有该关键词；这不表示完整来源或外部文献中不存在相关内容。
+原文未收录的来源不参与匹配，不从名称、元数据、定位链接或关联实体补造命中。
+
+[stderr]
+未找到匹配原文：仅检查已收录证据原文；未收录原文不会匹配，也不会联网检索。
+
+$ /tmp/medgraph-evidence-text-smoke/venv/bin/evidence-graph --input /tmp/medgraph-evidence-text-smoke/fixtures/missing-original.jsonl --search-text '只在实体和定位中出现的离线关键词' --format json
+[exit_code=0]
+[stdout]
+{
+  "schema_version": "1",
+  "disclaimer": "仅用于知识整理，不构成诊断或治疗建议。",
+  "query": "只在实体和定位中出现的离线关键词",
+  "context_chars": 40,
+  "status": "no_match",
+  "source_count": 1,
+  "claim_count": 1,
+  "evidence_count": 1,
+  "searchable_evidence_count": 0,
+  "missing_text_evidence_count": 1,
+  "sources_without_text_count": 1,
+  "unresolved_text_evidence_count": 0,
+  "hits": [],
+  "entities": [],
+  "diagnostics": []
+}
+
+[stderr]
+未找到匹配原文：仅检查已收录证据原文；未收录原文不会匹配，也不会联网检索。
+
+$ /tmp/medgraph-evidence-text-smoke/venv/bin/medgraph evidence-graph --input /tmp/medgraph-evidence-text-smoke/fixtures/records.jsonl --entity entity:35745e4c63766b79faad --depth 1 --format json
+[exit_code=0]
+[stdout]
+{
+  "schema_version": "1",
+  "disclaimer": "仅用于知识整理，不构成诊断或治疗建议。",
+  "query": "entity:35745e4c63766b79faad",
+  "depth": 1,
+  "matched_entity_ids": [
+    "entity:35745e4c63766b79faad"
+  ],
+  "status": "ok",
+  "nodes": [
+    {
+      "id": "entity:04b6e93de3c7221a0f83",
+      "kind": "concept",
+      "label": "虚构步行试点",
+      "normalized_label": "虚构步行试点",
+      "aliases": [],
+      "depth": 1,
+      "is_center": false
+    },
+    {
+      "id": "entity:35745e4c63766b79faad",
+      "kind": "concept",
+      "label": "步行提醒计划",
+      "normalized_label": "步行提醒计划",
+      "aliases": [],
+      "depth": 0,
+      "is_center": true
+    },
+    {
+      "id": "entity:913b1f3551b6ce7828f4",
+      "kind": "concept",
+      "label": "短期观察措辞",
+      "normalized_label": "短期观察措辞",
+      "aliases": [],
+      "depth": 1,
+      "is_center": false
+    },
+    {
+      "id": "entity:e5f0bdbb463b3be44d23",
+      "kind": "concept",
+      "label": "活动记录完整度",
+      "normalized_label": "活动记录完整度",
+      "aliases": [],
+      "depth": 1,
+      "is_center": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "claim:4295f184ed07afd7a204",
+      "subject_id": "entity:35745e4c63766b79faad",
+      "predicate": "关联",
+      "object_id": "entity:e5f0bdbb463b3be44d23",
+      "polarity": "supports",
+      "confidence": 0.72,
+      "provenance": [
+        {
+          "source_id": "synthetic-text-search-walking-copy",
+          "source_version": "1",
+          "start": 0,
+          "end": 136,
+          "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。",
+          "locator": "",
+          "metadata": {
+            "title": "同文但来源独立的完全合成资料",
+            "kind": "虚构独立来源"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:437d0e1af6b0a3438ab4",
+      "subject_id": "entity:04b6e93de3c7221a0f83",
+      "predicate": "观察主题",
+      "object_id": "entity:35745e4c63766b79faad",
+      "polarity": "supports",
+      "confidence": 0.9,
+      "provenance": [
+        {
+          "source_id": "synthetic-text-search-walking-pilot",
+          "source_version": "1",
+          "start": 0,
+          "end": 136,
+          "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。",
+          "locator": "",
+          "metadata": {
+            "title": "完全合成的步行试点资料",
+            "kind": "虚构研究资料"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:51a431f89116aa735c1c",
+      "subject_id": "entity:35745e4c63766b79faad",
+      "predicate": "关联",
+      "object_id": "entity:e5f0bdbb463b3be44d23",
+      "polarity": "supports",
+      "confidence": 0.72,
+      "provenance": [
+        {
+          "source_id": "synthetic-text-search-walking-pilot",
+          "source_version": "1",
+          "start": 0,
+          "end": 136,
+          "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。",
+          "locator": "",
+          "metadata": {
+            "title": "完全合成的步行试点资料",
+            "kind": "虚构研究资料"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:767afab09445de0050f4",
+      "subject_id": "entity:e5f0bdbb463b3be44d23",
+      "predicate": "观察结果来自",
+      "object_id": "entity:35745e4c63766b79faad",
+      "polarity": "supports",
+      "confidence": 0.61,
+      "provenance": [
+        {
+          "source_id": "synthetic-text-search-walking-pilot",
+          "source_version": "1",
+          "start": 0,
+          "end": 136,
+          "text": "本材料完全合成，仅用于软件演示，不含真实患者或研究数据。\n\n完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。\n\n上述关系只用于知识整理，不构成诊断或治疗建议。",
+          "locator": "",
+          "metadata": {
+            "title": "完全合成的步行试点资料",
+            "kind": "虚构研究资料"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    },
+    {
+      "id": "claim:eef247bc6f1e9634878a",
+      "subject_id": "entity:35745e4c63766b79faad",
+      "predicate": "记录范围",
+      "object_id": "entity:913b1f3551b6ce7828f4",
+      "polarity": "uncertain",
+      "confidence": 0.4,
+      "provenance": [
+        {
+          "source_id": "synthetic-text-search-uncollected",
+          "source_version": "1",
+          "start": 0,
+          "end": 1,
+          "text": " ",
+          "locator": "",
+          "metadata": {
+            "title": "原文未收录的完全合成来源",
+            "kind": "虚构缺失原文记录",
+            "original_text_status": "not_collected"
+          },
+          "resolution": "resolved"
+        }
+      ],
+      "interpretation": "extracted_association"
+    }
+  ],
+  "sources": [
+    {
+      "id": "synthetic-text-search-uncollected",
+      "version": "1",
+      "locator": "",
+      "metadata": {
+        "title": "原文未收录的完全合成来源",
+        "kind": "虚构缺失原文记录",
+        "original_text_status": "not_collected"
+      }
+    },
+    {
+      "id": "synthetic-text-search-walking-copy",
+      "version": "1",
+      "locator": "",
+      "metadata": {
+        "title": "同文但来源独立的完全合成资料",
+        "kind": "虚构独立来源"
+      }
+    },
+    {
+      "id": "synthetic-text-search-walking-pilot",
+      "version": "1",
+      "locator": "",
+      "metadata": {
+        "title": "完全合成的步行试点资料",
+        "kind": "虚构研究资料"
+      }
+    }
+  ],
+  "diagnostics": []
+}
+
+[stderr]
+（空）
+$ /tmp/medgraph-evidence-text-smoke/venv/bin/evidence-graph --input /tmp/medgraph-evidence-text-smoke/fixtures/records.jsonl --entity '步行提醒计划' --format markdown --output /tmp/medgraph-evidence-text-smoke/entity.md
+[exit_code=0]
+[stdout]
+（空）
+[stderr]
+（空）
+[导出文件 /tmp/medgraph-evidence-text-smoke/entity.md]
+# 实体证据报告
+
+> 仅用于知识整理，不构成诊断或治疗建议。 本报告仅整理当前数据集已记录内容，不自动联网补充。
+
+- 查询：`步行提醒计划`
+- 状态：已找到关系
+- 展开层数：1
+
+## 匹配实体
+
+- `entity:35745e4c63766b79faad` — `步行提醒计划`
+
+## 实体
+
+| ID | 名称 | 类型 | 层数 | 匹配中心 |
+| --- | --- | --- | ---: | :---: |
+| entity:04b6e93de3c7221a0f83 | 虚构步行试点 | concept | 1 | 否 |
+| entity:35745e4c63766b79faad | 步行提醒计划 | concept | 0 | 是 |
+| entity:913b1f3551b6ce7828f4 | 短期观察措辞 | concept | 1 | 否 |
+| entity:e5f0bdbb463b3be44d23 | 活动记录完整度 | concept | 1 | 否 |
+
+## 关系与证据
+
+### `claim:4295f184ed07afd7a204`：`步行提醒计划` (`entity:35745e4c63766b79faad`) → `关联` → `活动记录完整度` (`entity:e5f0bdbb463b3be44d23`)
+
+- 极性：supports
+- 置信度：0.72
+
+#### 证据 1
+
+- 来源：`synthetic-text-search-walking-copy` @ `1`
+- 来源状态：已匹配来源
+- 定位：未收录
+- 字符范围：[0, 136)
+- 来源元数据：
+  - `kind`：`虚构独立来源`
+  - `title`：`同文但来源独立的完全合成资料`
+
+原文片段：
+
+```text
+本材料完全合成，仅用于软件演示，不含真实患者或研究数据。
+
+完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。
+
+上述关系只用于知识整理，不构成诊断或治疗建议。
+```
+
+### `claim:437d0e1af6b0a3438ab4`：`虚构步行试点` (`entity:04b6e93de3c7221a0f83`) → `观察主题` → `步行提醒计划` (`entity:35745e4c63766b79faad`)
+
+- 极性：supports
+- 置信度：0.9
+
+#### 证据 1
+
+- 来源：`synthetic-text-search-walking-pilot` @ `1`
+- 来源状态：已匹配来源
+- 定位：未收录
+- 字符范围：[0, 136)
+- 来源元数据：
+  - `kind`：`虚构研究资料`
+  - `title`：`完全合成的步行试点资料`
+
+原文片段：
+
+```text
+本材料完全合成，仅用于软件演示，不含真实患者或研究数据。
+
+完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。
+
+上述关系只用于知识整理，不构成诊断或治疗建议。
+```
+
+### `claim:51a431f89116aa735c1c`：`步行提醒计划` (`entity:35745e4c63766b79faad`) → `关联` → `活动记录完整度` (`entity:e5f0bdbb463b3be44d23`)
+
+- 极性：supports
+- 置信度：0.72
+
+#### 证据 1
+
+- 来源：`synthetic-text-search-walking-pilot` @ `1`
+- 来源状态：已匹配来源
+- 定位：未收录
+- 字符范围：[0, 136)
+- 来源元数据：
+  - `kind`：`虚构研究资料`
+  - `title`：`完全合成的步行试点资料`
+
+原文片段：
+
+```text
+本材料完全合成，仅用于软件演示，不含真实患者或研究数据。
+
+完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。
+
+上述关系只用于知识整理，不构成诊断或治疗建议。
+```
+
+### `claim:767afab09445de0050f4`：`活动记录完整度` (`entity:e5f0bdbb463b3be44d23`) → `观察结果来自` → `步行提醒计划` (`entity:35745e4c63766b79faad`)
+
+- 极性：supports
+- 置信度：0.61
+
+#### 证据 1
+
+- 来源：`synthetic-text-search-walking-pilot` @ `1`
+- 来源状态：已匹配来源
+- 定位：未收录
+- 字符范围：[0, 136)
+- 来源元数据：
+  - `kind`：`虚构研究资料`
+  - `title`：`完全合成的步行试点资料`
+
+原文片段：
+
+```text
+本材料完全合成，仅用于软件演示，不含真实患者或研究数据。
+
+完全虚构的步行试点记录：步行提醒计划中的午后短时步行伴随活动记录完整度提高；活动记录完整度被标记为步行提醒计划的观察结果，虚构步行试点把步行提醒计划列为观察主题。
+
+上述关系只用于知识整理，不构成诊断或治疗建议。
+```
+
+### `claim:eef247bc6f1e9634878a`：`步行提醒计划` (`entity:35745e4c63766b79faad`) → `记录范围` → `短期观察措辞` (`entity:913b1f3551b6ce7828f4`)
+
+- 极性：uncertain
+- 置信度：0.4
+
+#### 证据 1
+
+- 来源：`synthetic-text-search-uncollected` @ `1`
+- 来源状态：已匹配来源
+- 定位：未收录
+- 字符范围：[0, 1)
+- 来源元数据：
+  - `kind`：`虚构缺失原文记录`
+  - `original_text_status`：`not_collected`
+  - `title`：`原文未收录的完全合成来源`
+
+原文片段：
+
+```text
+ 
+```
+
+通过：正式安装入口的原文检索、出处导出及合成输入字节不变检查
+
+[exit_code=0]

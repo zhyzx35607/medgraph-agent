@@ -747,6 +747,32 @@ medgraph compare-relation-sources \
 
 该样例报告列出两个虚构来源对同一关系的支持与反驳记录，并保留来源定位和原文片段。一般用法为 `medgraph compare-relation-sources 主语实体ID 谓词 宾语实体ID [JSONL] --output 报告.md`；省略 JSONL 时查询内置目录。报告只收录方向和谓词都完全匹配的关系，按来源 ID/版本分组列出关系极性、置信度、来源状态、定位及原文片段；未匹配到来源、缺少定位或未收录原文片段时会明确标示，不补造信息。实体 ID 不存在时命令会报错；实体存在但没有完全匹配的关系时报告会说明没有匹配记录。此对照仅用于医学文献整理和出处核查，不构成诊断、治疗或临床决策支持。
 
+### 概念路径查询
+
+安装项目后，运行 `medgraph concept-path START END` 查询两个概念之间的有向证据路径。`evidence-graph concept-path START END` 也提供同一命令。`START` 和 `END` 分别指定起点和终点，均可使用实体 ID、名称或别名。命令优先精确匹配 ID，其次对名称和别名规范化后精确匹配。省略输入文件时查询内置医学图谱。可把 JSONL 文件作为位置参数或通过 `--input`（`-i`）传入，使用 `-` 可从标准输入读取。
+
+在仓库根目录运行以下命令，从合成样例中查询补水提醒计划到日常功能改善的两跳路径，并将报告写入 `concept-path.md`。
+
+```bash
+medgraph concept-path "补水提醒计划" "日常功能改善" \
+  --input examples/concept_path/demo.jsonl \
+  --max-hops 3 \
+  --format markdown \
+  --output concept-path.md
+```
+
+`--max-hops` 接受正整数，默认值为 `3`。每条关系计一跳，查询只沿 `subject → object` 方向查找限制内的路径。`--format markdown` 生成 Markdown 报告，默认的 `--format json` 生成结构化结果。用 `--output`（`-o`）将报告写入指定文件，省略该参数时输出到终端。
+
+两种格式均记录路径节点的名称和 ID，并保留每条关系的谓词、极性、置信度和出处。出处包括来源 ID、版本、定位、字符范围以及输入记录中收录的原文片段。已匹配来源时标为 `resolved`，找不到对应来源记录时标为 `missing`，同一来源 ID 有多个版本且无法确定所引版本时标为 `ambiguous`。缺少原文片段时，Markdown 显示“原文片段：未提供出处”，JSON 保留空字符串。
+
+起点或终点没找到匹配实体时，状态为 `no_match`。同一个名称或别名匹配多个实体时，状态为 `ambiguous`。从报告列出的候选实体 ID 中选定一个，用它替换对应端点后重新查询。两个端点均已确定且在最大跳数内不可达时，状态为 `no_path`。这些结果也可导出为 Markdown 或 JSON，报告会保留查询、最大跳数及状态说明。
+
+一键冒烟脚本通过 Python 模块入口和安装后的 `medgraph` 命令验证直接路径、两跳路径、反向不可达和缺少出处文本的报告。
+
+```bash
+python scripts/smoke_medgraph_concept_path.py
+```
+
 ### JSONL 输入格式
 
 输入为 UTF-8 文本，每个非空行是一个完整 JSON 对象，代表一条带出处的关系。下面是一行最小示例。

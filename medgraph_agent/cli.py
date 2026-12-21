@@ -251,8 +251,10 @@ def main(argv: list[str] | None = None) -> int:
     from evidence_graph.cli import add_arguments as add_evidence_graph_arguments
     from evidence_graph.cli import (
         add_comparison_arguments,
+        add_concept_path_arguments,
         add_relation_source_comparison_arguments,
         run_comparison_command,
+        run_concept_path_command,
         run_relation_source_comparison_command,
     )
     from evidence_graph.cli import run_command as run_evidence_graph_command
@@ -282,6 +284,12 @@ def main(argv: list[str] | None = None) -> int:
         help="比较一条明确关系的不同出处，并输出 Markdown 报告",
     )
     add_relation_source_comparison_arguments(compare_relation_sources_p)
+
+    concept_path_p = sub.add_parser(
+        "concept-path",
+        help="查询两个概念之间的有向证据路径，并保留每一跳的出处",
+    )
+    add_concept_path_arguments(concept_path_p)
 
     serve_p = sub.add_parser("serve", help="启动 FastAPI 服务和 Web 推理工作台")
     serve_p.add_argument("--host", default="127.0.0.1", help="绑定地址（默认：127.0.0.1）")
@@ -668,6 +676,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_comparison_command(args, compare_entities_p)
     if args.command == "compare-relation-sources":
         return run_relation_source_comparison_command(args, compare_relation_sources_p)
+    if args.command == "concept-path":
+        return run_concept_path_command(args, concept_path_p)
 
     if args.command == "visit-questions":
         try:

@@ -250,6 +250,10 @@ def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
 def main(argv: list[str] | None = None) -> int:
     from evidence_graph.cli import add_arguments as add_evidence_graph_arguments
     from evidence_graph.cli import add_comparison_arguments, run_comparison_command
+    from evidence_graph.cli import (
+        add_relation_source_comparison_arguments,
+        run_relation_source_comparison_command,
+    )
     from evidence_graph.cli import run_command as run_evidence_graph_command
 
     if hasattr(sys.stdout, "reconfigure"):
@@ -271,6 +275,12 @@ def main(argv: list[str] | None = None) -> int:
         help="比较两个实体及其共享邻居和证据，输出 Markdown 报告",
     )
     add_comparison_arguments(compare_entities_p)
+
+    compare_relation_sources_p = sub.add_parser(
+        "compare-relation-sources",
+        help="比较一条明确关系的不同出处，并输出 Markdown 报告",
+    )
+    add_relation_source_comparison_arguments(compare_relation_sources_p)
 
     serve_p = sub.add_parser("serve", help="启动 FastAPI 服务和 Web 推理工作台")
     serve_p.add_argument("--host", default="127.0.0.1", help="绑定地址（默认：127.0.0.1）")
@@ -655,6 +665,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_evidence_graph_command(args, evidence_p)
     if args.command == "compare-entities":
         return run_comparison_command(args, compare_entities_p)
+    if args.command == "compare-relation-sources":
+        return run_relation_source_comparison_command(args, compare_relation_sources_p)
 
     if args.command == "visit-questions":
         try:

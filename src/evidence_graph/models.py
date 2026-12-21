@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 USAGE_NOTICE = "仅用于知识整理，不构成诊断或治疗建议。"
 
@@ -17,8 +17,14 @@ class ProvenanceSpan(StrictModel):
     source_id: str = Field(min_length=1)
     source_version: str | None = Field(default=None, min_length=1)
     start: int = Field(ge=0)
-    end: int = Field(gt=0)
+    end: int = Field(ge=0)
     text: str
+
+    @model_validator(mode="after")
+    def validate_span(self) -> "ProvenanceSpan":
+        if self.text != "" and self.end <= self.start:
+            raise ValueError("Non-empty provenance text must have a positive span")
+        return self
 
 
 class EvidenceSource(StrictModel):

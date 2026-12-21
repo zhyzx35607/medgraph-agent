@@ -72,6 +72,17 @@ class EntityComparison(StrictModel):
     shared_neighbors: tuple[SharedNeighborEvidence, ...] = ()
 
 
+class RelationSourceComparison(StrictModel):
+    disclaimer: str = USAGE_NOTICE
+    subject_id: str = Field(min_length=1)
+    predicate: str = Field(min_length=1)
+    object_id: str = Field(min_length=1)
+    subject_label: str | None = None
+    object_label: str | None = None
+    status: Literal["ok", "no_relationships"] = "ok"
+    edges: tuple[RelationshipEdge, ...] = ()
+
+
 def _match_entities(graph: EvidenceGraph, query: str) -> tuple[str, ...]:
     by_id = tuple(sorted(entity.id for entity in graph.entities if entity.id == query.strip()))
     if by_id:
@@ -283,6 +294,43 @@ def compare_entities(graph: EvidenceGraph, left_query: str, right_query: str) ->
     )
 
 
+def compare_relation_sources(
+    graph: EvidenceGraph,
+    subject_id: str,
+    predicate: str,
+    object_id: str,
+) -> RelationSourceComparison:
+    """Return evidence for claims matching the exact directed relation triple."""
+    claims = tuple(
+        sorted(
+            (
+                claim
+                for claim in graph.claims
+                if claim.subject_id == subject_id
+                and claim.predicate == predicate
+                and claim.object_id == object_id
+            ),
+            key=lambda claim: claim.id,
+        )
+    )
+    sources_by_key = {(source.id, source.version): source for source in graph.sources}
+    sources_by_id: dict[str, list[EvidenceSource]] = defaultdict(list)
+    for source in graph.sources:
+        sources_by_id[source.id].append(source)
+    edges = tuple(_resolve_edge(claim, sources_by_key, sources_by_id) for claim in claims)
+    entity_by_id = {entity.id: entity for entity in graph.entities}
+    return RelationSourceComparison(
+        disclaimer=graph.disclaimer,
+        subject_id=subject_id,
+        predicate=predicate,
+        object_id=object_id,
+        subject_label=entity_by_id[subject_id].label if subject_id in entity_by_id else None,
+        object_label=entity_by_id[object_id].label if object_id in entity_by_id else None,
+        status="ok" if edges else "no_relationships",
+        edges=edges,
+    )
+
+
 def _as_relationship_graph(graph: EvidenceGraph | RelationshipGraph) -> RelationshipGraph:
     if isinstance(graph, RelationshipGraph):
         return graph
@@ -433,6 +481,92 @@ def render_comparison_markdown(result: EntityComparison) -> str:
         else:
             lines.append("无关系记录。")
         lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_relation_source_comparison_markdown(result: RelationSourceComparison) -> str:
+    """Render exact-triple evidence grouped by source ID and version."""
+    subject_label = result.subject_label or result.subject_id
+    object_label = result.object_label or result.object_id
+    statuses = {
+        "ok": "已找到关系证据",
+        "no_relationships": "没有找到匹配的关系记录",
+    }
+    lines = [
+        "# 关系来源对照",
+        "",
+        f"> {result.disclaimer} 本报告仅整理当前数据集已记录内容，不自动联网补充。",
+        "",
+        (
+            f"- 目标关系：{_markdown_code(subject_label)} ({_markdown_code(result.subject_id)}) "
+            f"→ {_markdown_code(result.predicate)} → "
+            f"{_markdown_code(object_label)} ({_markdown_code(result.object_id)})"
+        ),
+        f"- 状态：{statuses[result.status]}",
+        "",
+        "## 按来源分组",
+        "",
+    ]
+    if not result.edges:
+        lines.append("当前数据集中没有完全匹配该方向关系的记录。")
+        return "\n".join(lines).rstrip() + "\n"
+
+    grouped: dict[
+        tuple[str, str | None],
+        list[tuple[RelationshipEdge, int, RelationshipProvenance]],
+    ] = defaultdict(list)
+    for edge in result.edges:
+        for evidence_index, reference in enumerate(edge.provenance, start=1):
+            grouped[(reference.source_id, reference.source_version)].append((edge, evidence_index, reference))
+
+    resolution_labels = {
+        "resolved": "已匹配来源",
+        "missing": "未匹配到来源记录",
+        "ambiguous": "同一来源标识对应多个版本，无法确定",
+    }
+    for (source_id, source_version), evidence_items in sorted(
+        grouped.items(), key=lambda item: (item[0][0], item[0][1] or "")
+    ):
+        version_label = source_version or "版本未确定"
+        lines.extend((
+            f"### 来源 {_markdown_code(source_id)} @ {_markdown_code(version_label)}",
+            "",
+        ))
+        for edge, evidence_index, reference in sorted(evidence_items, key=lambda item: (item[0].id, item[1])):
+            lines.extend((
+                (
+                    f"#### 关系 {_markdown_code(edge.id)}："
+                    f"{_markdown_code(subject_label)} ({_markdown_code(edge.subject_id)}) "
+                    f"→ {_markdown_code(edge.predicate)} → "
+                    f"{_markdown_code(object_label)} ({_markdown_code(edge.object_id)})"
+                ),
+                f"- 极性：{edge.polarity}；置信度：{edge.confidence:g}",
+                f"- 证据 {evidence_index}：来源状态：{resolution_labels[reference.resolution]}",
+                f"- 字符范围：[{reference.start}, {reference.end})",
+                f"- 定位：{_markdown_locator(reference.locator)}",
+            ))
+            if reference.metadata:
+                lines.append("- 来源元数据：")
+                for key, value in sorted(reference.metadata.items()):
+                    lines.append(f"  - {_markdown_code(key)}：{_markdown_code(value)}")
+            if reference.text:
+                quote_fence = _markdown_fence(reference.text)
+                quote_label = (
+                    "原文片段："
+                    if reference.resolution == "resolved"
+                    else "原文片段（未归属到已匹配来源）："
+                )
+                lines.extend((
+                    "",
+                    quote_label,
+                    "",
+                    f"{quote_fence}text",
+                    *reference.text.splitlines(),
+                    quote_fence,
+                ))
+            else:
+                lines.append("原文片段：未收录。")
+            lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
 

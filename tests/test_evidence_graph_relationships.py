@@ -16,12 +16,14 @@ from evidence_graph.ingest import ingest_records
 from evidence_graph.models import Claim, Entity, EvidenceGraph, EvidenceSource, ProvenanceSpan
 from evidence_graph.relationships import (
     compare_entities,
+    compare_relation_sources,
     expand_relationships,
     render_comparison_markdown,
     render_html,
     render_json,
     render_markdown,
     render_mermaid,
+    render_relation_source_comparison_markdown,
 )
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -493,6 +495,132 @@ def test_comparison_markdown_labels_one_sides_missing_source_and_excerpt():
     assert "原文片段：未收录。" in left_block
     assert "已匹配来源" in right_block
     assert "右侧原文" in right_block
+
+
+def test_relation_source_comparison_selects_exact_directed_triple_and_groups_sources():
+    graph = EvidenceGraph(
+        sources=(
+            EvidenceSource(
+                id="paper", version="v1", locator="documents/paper-v1.md#results",
+                metadata={"title": "来源第一版"},
+            ),
+            EvidenceSource(
+                id="paper", version="v2", locator="documents/paper-v2.md#results",
+                metadata={"title": "来源第二版"},
+            ),
+            EvidenceSource(id="distractor", version="v1", locator="distractor.md"),
+        ),
+        entities=(
+            Entity(id="subject-a", kind="concept", label="药物甲", normalized_label="药物甲"),
+            Entity(id="object-a", kind="concept", label="症状乙", normalized_label="症状乙"),
+            Entity(id="subject-b", kind="concept", label="药物甲", normalized_label="药物甲"),
+            Entity(id="object-b", kind="concept", label="症状乙", normalized_label="症状乙"),
+            Entity(id="other", kind="concept", label="其他实体", normalized_label="其他实体"),
+        ),
+        claims=(
+            Claim(
+                id="exact-v1-a", subject_id="subject-a", predicate="关联", object_id="object-a",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="paper", source_version="v1", start=0, end=7, text="第一版证据甲。",
+                ),),
+            ),
+            Claim(
+                id="exact-v1-b", subject_id="subject-a", predicate="关联", object_id="object-a",
+                polarity="refutes", confidence=0.6,
+                provenance=(ProvenanceSpan(
+                    source_id="paper", source_version="v1", start=0, end=7, text="第一版证据乙。",
+                ),),
+            ),
+            Claim(
+                id="exact-v2", subject_id="subject-a", predicate="关联", object_id="object-a",
+                polarity="uncertain", confidence=0.5,
+                provenance=(ProvenanceSpan(
+                    source_id="paper", source_version="v2", start=0, end=7, text="第二版证据。",
+                ),),
+            ),
+            Claim(
+                id="reverse", subject_id="object-a", predicate="关联", object_id="subject-a",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="distractor", source_version="v1", start=0, end=4, text="反向证据。",
+                ),),
+            ),
+            Claim(
+                id="alternate-predicate", subject_id="subject-a", predicate="导致", object_id="object-a",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="distractor", source_version="v1", start=0, end=5, text="其他谓词证据。",
+                ),),
+            ),
+            Claim(
+                id="same-label-different-ids", subject_id="subject-b", predicate="关联", object_id="object-b",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="distractor", source_version="v1", start=0, end=6, text="同名实体证据。",
+                ),),
+            ),
+            Claim(
+                id="unrelated-pair", subject_id="subject-a", predicate="关联", object_id="other",
+                polarity="supports", confidence=0.7,
+                provenance=(ProvenanceSpan(
+                    source_id="distractor", source_version="v1", start=0, end=6, text="无关实体证据。",
+                ),),
+            ),
+        ),
+    )
+
+    result = compare_relation_sources(graph, "subject-a", "关联", "object-a")
+
+    assert result.status == "ok"
+    assert result.subject_label == "药物甲"
+    assert result.object_label == "症状乙"
+    assert [edge.id for edge in result.edges] == ["exact-v1-a", "exact-v1-b", "exact-v2"]
+    references = [reference for edge in result.edges for reference in edge.provenance]
+    assert [(reference.source_id, reference.source_version) for reference in references] == [
+        ("paper", "v1"), ("paper", "v1"), ("paper", "v2"),
+    ]
+    assert references[0].locator == "documents/paper-v1.md#results"
+    assert references[0].metadata == {"title": "来源第一版"}
+
+    markdown = render_relation_source_comparison_markdown(result)
+    assert markdown.count("### 来源 `paper` @ `v1`") == 1
+    assert markdown.count("### 来源 `paper` @ `v2`") == 1
+    assert "documents/paper-v1.md#results" in markdown
+    assert "来源第一版" in markdown and "来源第二版" in markdown
+    assert "第一版证据甲。" in markdown and "第一版证据乙。" in markdown
+    assert "第二版证据。" in markdown
+    assert "反向证据。" not in markdown
+    assert "其他谓词证据。" not in markdown
+    assert "同名实体证据。" not in markdown
+    assert "无关实体证据。" not in markdown
+    assert "仅用于知识整理" in markdown
+
+
+def test_relation_source_comparison_exports_missing_source_and_empty_excerpt():
+    graph = EvidenceGraph(
+        entities=(
+            Entity(id="subject", kind="concept", label="药物甲", normalized_label="药物甲"),
+            Entity(id="object", kind="concept", label="症状乙", normalized_label="症状乙"),
+        ),
+        claims=(Claim(
+            id="missing-source-claim", subject_id="subject", predicate="关联", object_id="object",
+            polarity="supports", confidence=0.7,
+            provenance=(ProvenanceSpan(
+                source_id="missing-paper", source_version="v9", start=0, end=1, text="",
+            ),),
+        ),),
+    )
+
+    result = compare_relation_sources(graph, "subject", "关联", "object")
+    reference = result.edges[0].provenance[0]
+    markdown = render_relation_source_comparison_markdown(result)
+
+    assert reference.resolution == "missing"
+    assert reference.text == ""
+    assert "### 来源 `missing-paper` @ `v9`" in markdown
+    assert "未匹配到来源记录" in markdown
+    assert "原文片段：未收录。" in markdown
 
 
 @pytest.mark.parametrize("depth", [0, 3])

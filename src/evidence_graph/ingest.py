@@ -68,8 +68,10 @@ def ingest_records(records: Iterable[Mapping[str, object]], limits: IngestionLim
             diagnostics.append(_record_diagnostic("text_too_long", "Source text exceeds configured character limit", index))
             continue
         start, end = raw.get("start", 0), raw.get("end", len(text))
-        if not isinstance(start, int) or not isinstance(end, int) or start < 0 or end <= start or end > len(text):
-            diagnostics.append(_record_diagnostic("invalid_span", "Source span must satisfy 0 <= start < end <= text length", index))
+        empty_text_sentinel = text == "" and start == 0 and end == 0
+        valid_text_span = text != "" and isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(text)
+        if not empty_text_sentinel and not valid_text_span:
+            diagnostics.append(_record_diagnostic("invalid_span", "Source span must be 0,0 for empty text or satisfy 0 <= start < end <= text length", index))
             continue
         subject, obj, predicate = raw["subject"], raw["object"], raw["predicate"]
         if not all(isinstance(value, str) and value.strip() for value in (subject, obj, predicate)):

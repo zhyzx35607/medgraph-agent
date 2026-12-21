@@ -76,6 +76,19 @@ def add_comparison_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
 
 
+def add_relation_source_comparison_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add arguments for comparing sources supporting one explicit relation."""
+    parser.add_argument("subject_id", metavar="主语实体ID", help="关系主语的明确实体 ID")
+    parser.add_argument("predicate", metavar="关系谓词", help="要比较出处的关系谓词")
+    parser.add_argument("object_id", metavar="宾语实体ID", help="关系宾语的明确实体 ID")
+    parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--output", "-o", type=Path, help="将 Markdown 内容写入文件（默认输出到终端）")
+    parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
+    parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
+    parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
+
+
 def run_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Compare two entity queries and emit the comparison as Markdown."""
     from evidence_graph.relationships import compare_entities, render_comparison_markdown
@@ -116,6 +129,58 @@ def run_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentPa
 
         result = compare_entities(graph, args.left_id.strip(), args.right_id.strip())
         content = render_comparison_markdown(result)
+        if args.output is not None:
+            args.output.write_text(content, encoding="utf-8")
+        else:
+            print(content, end="" if content.endswith("\n") else "\n")
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f"evidence-graph: {error}", file=sys.stderr)
+        return 2
+    return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+
+
+def run_relation_source_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Compare the sources attached to an explicit relation and emit Markdown."""
+    from evidence_graph.relationships import (
+        compare_relation_sources,
+        render_relation_source_comparison_markdown,
+    )
+
+    if args.input is not None and args.input_option is not None:
+        parser.error("输入路径只能通过位置参数或 --input 指定一次")
+    if min(args.max_records, args.max_record_bytes, args.max_text_chars) <= 0:
+        parser.error("所有限制值都必须为正数")
+    if not args.subject_id.strip() or not args.predicate.strip() or not args.object_id.strip():
+        parser.error("主语实体 ID、关系谓词和宾语实体 ID 均不能为空")
+
+    subject_id = args.subject_id.strip()
+    predicate = args.predicate.strip()
+    object_id = args.object_id.strip()
+    input_path = args.input_option if args.input_option is not None else args.input
+    limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
+    try:
+        if input_path is None:
+            from medgraph_agent.evidence_graph import build_builtin_graph
+
+            graph = build_builtin_graph()
+        elif input_path == "-":
+            graph = ingest_records(_read_jsonl(iter(sys.stdin)), limits)
+        else:
+            with open(input_path, encoding="utf-8") as stream:
+                graph = ingest_records(_read_jsonl(iter(stream)), limits)
+
+        entity_ids = {entity.id for entity in graph.entities}
+        missing_ids = [entity_id for entity_id in (subject_id, object_id) if entity_id not in entity_ids]
+        if missing_ids:
+            missing = "、".join(f"“{entity_id}”" for entity_id in missing_ids)
+            raise ValueError(
+                f"关系参数必须使用图谱中已收录的明确实体 ID；未找到：{missing}。"
+                "请先运行 `medgraph evidence-graph [--input JSONL] --entity '实体名称' "
+                "--format markdown` 查看“匹配实体”及 ID，再选定 ID 重试。"
+            )
+
+        result = compare_relation_sources(graph, subject_id, predicate, object_id)
+        content = render_relation_source_comparison_markdown(result)
         if args.output is not None:
             args.output.write_text(content, encoding="utf-8")
         else:
@@ -183,6 +248,14 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
 def main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv[1:]
+    if argv and argv[0] == "compare-relation-sources":
+        parser = _ChineseArgumentParser(
+            prog="evidence-graph compare-relation-sources",
+            description="比较一条明确关系的不同出处，并输出 Markdown 报告。",
+        )
+        add_relation_source_comparison_arguments(parser)
+        args = parser.parse_args(argv[1:])
+        return run_relation_source_comparison_command(args, parser)
     if argv and argv[0] == "compare-entities":
         parser = _ChineseArgumentParser(
             prog="evidence-graph compare-entities",

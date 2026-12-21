@@ -687,11 +687,14 @@ python scripts/smoke_pico_evidence.py
 
 ### 快速验证与实体查询
 
-在仓库根目录运行已有的一键冒烟脚本。脚本在临时目录安装并验证 CLI，退出时清理临时虚拟环境；HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。Markdown 导出另有独立的安装后 CLI 冒烟验证 `python scripts/smoke_entity_evidence_export.py`；相关关系回归测试可运行 `python -m pytest tests/test_evidence_graph_relationships.py`。
+在仓库根目录运行以下冒烟脚本。第一条命令在临时目录安装并验证 CLI，退出时清理临时资料；HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。Markdown 导出另有独立的安装后 CLI 冒烟验证 `python scripts/smoke_entity_evidence_export.py`；相关关系回归测试可运行 `python -m pytest tests/test_evidence_graph_relationships.py`。
 
 ```bash
 bash scripts/smoke_evidence_graph.sh
+python scripts/smoke_medgraph_evidence_ci_recovery.py
 ```
+
+第二条命令使用当前 Python 解释器及预装依赖，通过 `python -m medgraph_agent.cli evidence-graph` 运行仓库源码中的 CLI，查询临时目录里的合成 JSONL；验证正向与反向关系、两个来源各自的原文证据，以及查询前后输入文件 SHA-256 不变。这是源码功能验证，不替代已安装 `medgraph` 入口或 wheel 分发包的安装验证。该脚本不安装依赖、不联网或修改仓库资料；运行前需按上文安装项目依赖。样例只用于软件验证，不调用在线医学服务，也不构成诊疗建议。
 
 完成前面的安装后，可用内置实体 ID 查询医学目录。以下命令分别展开一层和两层关系，结果输出到终端。
 
@@ -1019,8 +1022,9 @@ medgraph benchmark --suite clinical_300
 ## 测试与代码检查
 
 ```bash
-ruff check medgraph_agent src/evidence_graph tests benchmarks
-pytest -q
+python -m ruff check .
+python -m pytest -v
+python scripts/smoke_medgraph_evidence_ci_recovery.py
 python scripts/smoke-symptom-diary.py
 ```
 

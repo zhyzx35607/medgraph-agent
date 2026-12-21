@@ -687,7 +687,22 @@ python scripts/smoke_pico_evidence.py
 
 ### 快速验证与实体查询
 
-在仓库根目录运行已有的一键冒烟脚本。脚本在临时目录安装并验证 CLI，退出时清理临时虚拟环境；HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。Markdown 导出另有独立的安装后 CLI 冒烟验证 `python scripts/smoke_entity_evidence_export.py`；相关关系回归测试可运行 `python -m pytest tests/test_evidence_graph_relationships.py`。
+首次使用可在仓库根目录创建全新虚拟环境、安装项目，再通过安装后的 `medgraph` 命令查询仓库内的合成 JSONL 关系，并将可读的 Markdown 报告写入临时工作目录。要求 Python 3.10 或更高版本；命令不会使用仓库源码路径替代安装后的 CLI：
+
+```bash
+set -eu
+unset PYTHONPATH PYTHONHOME
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/medgraph-evidence-query.XXXXXX")"
+python3 -m venv "$WORK_DIR/venv"
+"$WORK_DIR/venv/bin/python" -m pip install --no-cache-dir .
+"$WORK_DIR/venv/bin/medgraph" evidence-graph \
+  --input examples/evidence-graph/records.jsonl \
+  --entity '补水提醒计划' --depth 2 --format markdown \
+  --output "$WORK_DIR/evidence-graph.md"
+printf '查询报告：%s\n' "$WORK_DIR/evidence-graph.md"
+```
+
+`--input` 指定本地 JSONL 文件，`--entity` 可填写实体 ID、标签或已有别名，`--depth` 设为 `1` 或 `2`；`--format` 可选 `json`、`html`、`markdown`、`mermaid`，省略时默认为 `json`。上述示例只使用虚构的仓库样例，不访问网络。运行 `python scripts/smoke_medgraph_clean_install_query.py` 可在临时虚拟环境中构建并安装 wheel、从仓库外启动正式 `medgraph` 命令，再校验合成关系“补水提醒计划 —关联→ 头痛天数减少”及其已解析来源 `synthetic-hydration-pilot`；脚本退出时会清理临时环境。需要验证 CLI 的其他行为时，可在仓库根目录运行一键冒烟脚本；它会在临时目录安装并验证 CLI，退出时清理临时虚拟环境，HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。Markdown 导出另有独立的安装后 CLI 冒烟验证 `python scripts/smoke_entity_evidence_export.py`；相关关系回归测试可运行 `python -m pytest tests/test_evidence_graph_relationships.py`。
 
 ```bash
 bash scripts/smoke_evidence_graph.sh

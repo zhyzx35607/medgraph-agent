@@ -263,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="command", required=True, parser_class=_ChineseArgumentParser)
 
-    evidence_p = sub.add_parser("evidence-graph", help="查询内置医学实体或导入 JSONL，展开并导出带来源的关系图")
+    evidence_p = sub.add_parser("evidence-graph", help="检索已收录证据原文、查询实体，并导出带来源的关系图")
     add_evidence_graph_arguments(evidence_p)
 
     compare_entities_p = sub.add_parser(

@@ -56,6 +56,11 @@ jobs:
       - name: 运行实体关联资料 Markdown 导出冒烟验证
         run: python scripts/smoke_entity_evidence_export.py
 
+      - name: 运行证据原文检索真实 CLI 冒烟验证
+        run: |
+          ruff check scripts/smoke_evidence_text_search.py
+          python3 scripts/smoke_evidence_text_search.py
+
       - name: 运行共享实体资料关联冒烟验证
         run: python scripts/smoke_shared_entity_evidence.py
 

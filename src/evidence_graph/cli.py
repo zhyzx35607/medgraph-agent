@@ -53,10 +53,14 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--entity", help="按实体 ID、名称或别名展开关系；省略输入文件时查询内置医学图谱")
+    parser.add_argument(
+        "--search-text", metavar="关键词",
+        help="仅搜索已收录证据原文，不读取来源地址或联网；与 --entity 互斥",
+    )
     parser.add_argument("--depth", type=int, choices=(1, 2), default=1, help="关系展开层数（默认：1）")
     parser.add_argument(
         "--format", choices=("json", "html", "markdown", "mermaid"), default="json",
-        help="导出格式；markdown 为含关系方向、出处和原文片段的可读资料（默认：json）",
+        help="导出格式；markdown 为可读资料，原文搜索仅支持 json 或 markdown（默认：json）",
     )
     parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
     parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
@@ -142,11 +146,18 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         parser.error("所有限制值都必须为正数")
     if args.entity is not None and not args.entity.strip():
         parser.error("实体名称或 ID 不能为空")
+    if args.search_text is not None:
+        if not args.search_text.strip():
+            parser.error("原文搜索关键词不能为空")
+        if args.entity is not None:
+            parser.error("原文搜索 --search-text 不能与实体查询 --entity 同时使用")
+        if args.format not in ("json", "markdown"):
+            parser.error("原文搜索仅支持 --format json 或 --format markdown")
 
     input_path = args.input_option if args.input_option is not None else args.input
     limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
     try:
-        if input_path is None and args.entity is not None:
+        if input_path is None and (args.entity is not None or args.search_text is not None):
             from medgraph_agent.evidence_graph import build_builtin_graph
 
             graph = build_builtin_graph()
@@ -156,20 +167,35 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
             with open(input_path, encoding="utf-8") as stream:
                 graph = ingest_records(_read_jsonl(iter(stream)), limits)
 
-        result = expand_relationships(graph, args.entity, args.depth) if args.entity is not None else graph
-        status = getattr(result, "status", "ok")
-        if status == "no_match":
-            print(f"未找到匹配实体：{args.entity}。", file=sys.stderr)
-        elif status == "no_relationships":
-            print(f"实体“{args.entity}”在 {args.depth} 层范围内没有关系。", file=sys.stderr)
+        if args.search_text is not None:
+            from evidence_graph.text_search import render_text_search_markdown, search_evidence_text
 
-        render = {
-            "json": render_json,
-            "html": render_html,
-            "markdown": render_markdown,
-            "mermaid": render_mermaid,
-        }[args.format]
-        content = render(result)
+            result = search_evidence_text(graph, args.search_text)
+            content = (
+                result.stable_json()
+                if args.format == "json"
+                else render_text_search_markdown(result)
+            )
+            if result.status == "no_match":
+                print(
+                    "未找到匹配原文：仅检查已收录证据原文；未收录原文不会匹配，也不会联网检索。",
+                    file=sys.stderr,
+                )
+        else:
+            result = expand_relationships(graph, args.entity, args.depth) if args.entity is not None else graph
+            status = getattr(result, "status", "ok")
+            if status == "no_match":
+                print(f"未找到匹配实体：{args.entity}。", file=sys.stderr)
+            elif status == "no_relationships":
+                print(f"实体“{args.entity}”在 {args.depth} 层范围内没有关系。", file=sys.stderr)
+
+            render = {
+                "json": render_json,
+                "html": render_html,
+                "markdown": render_markdown,
+                "mermaid": render_mermaid,
+            }[args.format]
+            content = render(result)
         if args.output is not None:
             args.output.write_text(content, encoding="utf-8")
         else:
@@ -194,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = _ChineseArgumentParser(
         prog="evidence-graph",
-        description="查询内置实体或导入证据 JSONL，展开关系并导出带出处的图谱或 Markdown 资料。",
+        description="查询内置实体或导入证据 JSONL，搜索已收录原文，展开关系并导出带出处的资料。",
     )
     add_arguments(parser)
     args = parser.parse_args(argv)

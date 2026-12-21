@@ -758,7 +758,7 @@ printf '%s\n' "$evidence_text_dir/text-search.md" "$evidence_text_dir/entity-evi
 python3 scripts/smoke_evidence_text_search.py
 ```
 
-完整提交差异、正式 CLI 注册说明、真实非 editable 安装后的逐条命令／退出码／脱敏输出，见[第二轮验证记录](docs/evidence-text-search/round-2-verification.md)；记录包含可继续查询的实体 ID、同证据多条有向关系、无原文来源与零命中边界，以及既有实体查询和出处导出。
+两次功能提交相对基线的实际差异、workflow 实跑结果，以及非 editable 安装后的中文命中、多关系、无原文、零命中、实体查询与出处导出命令和脱敏输出，见[第三轮验证记录](docs/evidence-text-search/round-3-verification.md)。[第二轮验证记录](docs/evidence-text-search/round-2-verification.md)保留前轮完整记录与原始脱敏安装日志。
 
 ### JSONL 输入格式
 

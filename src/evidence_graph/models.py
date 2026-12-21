@@ -21,7 +21,7 @@ class ProvenanceSpan(StrictModel):
     text: str
 
     @model_validator(mode="after")
-    def validate_span(self) -> "ProvenanceSpan":
+    def validate_span(self) -> ProvenanceSpan:
         if self.text != "" and self.end <= self.start:
             raise ValueError("Non-empty provenance text must have a positive span")
         return self

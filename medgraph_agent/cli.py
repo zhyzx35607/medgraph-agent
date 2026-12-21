@@ -249,9 +249,10 @@ def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     from evidence_graph.cli import add_arguments as add_evidence_graph_arguments
-    from evidence_graph.cli import add_comparison_arguments, run_comparison_command
     from evidence_graph.cli import (
+        add_comparison_arguments,
         add_relation_source_comparison_arguments,
+        run_comparison_command,
         run_relation_source_comparison_command,
     )
     from evidence_graph.cli import run_command as run_evidence_graph_command

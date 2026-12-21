@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """通过全新安装的正式 CLI 验证关系来源对照与 Markdown 导出。"""
 
 from __future__ import annotations
@@ -16,7 +15,7 @@ from typing import Any
 
 
 def entity_id(identity: str) -> str:
-    digest = hashlib.sha256(f"concept\x1f{identity}".encode("utf-8")).hexdigest()[:20]
+    digest = hashlib.sha256(f"concept\x1f{identity}".encode()).hexdigest()[:20]
     return f"entity:{digest}"
 
 
@@ -39,6 +38,7 @@ def save_command_result(
     (directory / f"{name}.command.txt").write_text(shlex.join(command) + "\n", encoding="utf-8")
     (directory / f"{name}.stdout.txt").write_text(result.stdout, encoding="utf-8")
     (directory / f"{name}.stderr.txt").write_text(result.stderr, encoding="utf-8")
+    (directory / f"{name}.exit-code.txt").write_text(str(result.returncode) + "\n", encoding="utf-8")
 
 
 def verify_markdown(markdown: str, records: list[dict[str, Any]]) -> None:
@@ -67,7 +67,8 @@ def verify_markdown(markdown: str, records: list[dict[str, Any]]) -> None:
     assert f"- 字符范围：[0, {len(records[0]['text'])})" in source_a
     assert "- 字符范围：[0, 0)" in source_b
     assert "- 定位：`合成文献甲.md#结果`" in source_a
-    assert "- 定位：`合成文献乙.md#结果`" in source_b
+    assert "- 定位：未收录" in source_b
+    assert "合成文献甲.md#结果" not in source_b
 
 
 def main() -> int:
@@ -136,7 +137,6 @@ def main() -> int:
             {
                 "source_id": "来源乙",
                 "source_version": "版本二",
-                "locator": "合成文献乙.md#结果",
                 "text": "",
                 "start": 0,
                 "end": 0,
@@ -230,12 +230,42 @@ def main() -> int:
         assert exported_markdown == terminal.stdout, "终端显示与导出的 Markdown 内容不一致"
         verify_markdown(exported_markdown, records)
 
+        label_command = [cli, "compare-relation-sources", "同名实体", "关联", entity_id("object-a"),
+                         str(input_path)]
+        rejected = run(label_command, environment=environment)
+        save_command_result(artifacts, "ambiguous-label", label_command, rejected)
+        assert rejected.returncode == 2 and not rejected.stdout, rejected
+        assert "明确实体 ID" in rejected.stderr and "查看“匹配实体”及 ID" in rejected.stderr
+
+        for name, subject, predicate, object_identity, record_index in (
+            ("reverse-direction", "object-a", "关联", "subject-a", 2),
+            ("other-predicate", "subject-a", "导致", "object-a", 3),
+            ("same-label-other-id", "subject-b", "关联", "object-a", 4),
+        ):
+            command = [cli, "compare-relation-sources", entity_id(subject), predicate,
+                       entity_id(object_identity), str(input_path)]
+            result = run(command, environment=environment)
+            save_command_result(artifacts, name, command, result)
+            assert result.returncode == 0 and not result.stderr, result
+            assert result.stdout.count("#### 关系 ") == 1, result.stdout
+            assert records[record_index]["text"] in result.stdout, result.stdout
+            for index, record in enumerate(records):
+                if index != record_index and record["text"]:
+                    assert record["text"] not in result.stdout, result.stdout
+
+        empty_command = [cli, "compare-relation-sources", entity_id("subject-a"), "无匹配谓词",
+                         entity_id("object-a"), str(input_path)]
+        empty = run(empty_command, environment=environment)
+        save_command_result(artifacts, "no-match", empty_command, empty)
+        assert empty.returncode == 0 and not empty.stderr, empty
+        assert "没有找到匹配的关系记录" in empty.stdout and "#### 关系 " not in empty.stdout
+
         input_hash_after = hashlib.sha256(input_path.read_bytes()).hexdigest()
         (artifacts / "input-sha256-after.txt").write_text(input_hash_after + "\n", encoding="utf-8")
         assert input_hash_after == input_hash_before, "正式 CLI 改动了合成输入资料"
 
     print("关系来源对照 smoke 通过：已用安装后的 medgraph CLI 查询并导出 Markdown。")
-    print("已核对：两个来源、同名不同 ID、精确正向关系、排除反向/其他谓词及空原文提示。")
+    print("已核对：两个来源、拒绝同名标签、不同 ID 隔离、方向/谓词过滤、空结果及缺失定位/原文提示。")
     print("终端输出与导出文件完全一致，且合成 JSONL 前后 SHA-256 未变。")
     print(f"实际命令、输出、导出文件和哈希记录：{artifacts}")
     return 0

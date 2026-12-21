@@ -166,3 +166,4 @@ def test_relation_source_markdown_marks_missing_source_and_empty_original_text()
     assert "原文片段（未归属到已匹配来源）：" in markdown
     assert "无法归属的原文片段。" in markdown
     assert "原文片段：未收录。" in markdown
+    assert markdown.count("- 定位：未收录") == 2

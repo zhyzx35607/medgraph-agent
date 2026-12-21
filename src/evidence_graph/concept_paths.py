@@ -380,6 +380,6 @@ __all__ = [
     "ConceptPathResult",
     "ConceptPathStatus",
     "find_concept_paths",
-    "render_concept_path_markdown",
     "render_concept_path_json",
+    "render_concept_path_markdown",
 ]

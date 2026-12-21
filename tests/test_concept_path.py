@@ -14,7 +14,6 @@ from evidence_graph.concept_paths import find_concept_paths, render_concept_path
 from evidence_graph.ingest import ingest_records
 from evidence_graph.models import Claim, Entity, EvidenceGraph, ProvenanceSpan
 
-
 REPOSITORY = Path(__file__).resolve().parents[1]
 
 

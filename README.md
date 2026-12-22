@@ -687,6 +687,22 @@ python scripts/smoke_pico_evidence.py
 
 图谱用于整理医学实体、关系和证据来源。可以查询仓库内置的医学目录，也可以导入已整理为 JSONL 的论文或指南摘要关系记录。示例资料全部为脱敏、虚构的教学材料，仅用于知识整理和软件验证，不构成诊断、处方或医疗建议。
 
+### 从本地 JSONL 导出一跳离线证据图
+
+完成项目安装后，在仓库根目录用现有 CLI 读取已整理好的合成记录：
+
+```bash
+offline_map_dir="$(mktemp -d "${TMPDIR:-/tmp}/medgraph-offline-map.XXXXXX")"
+evidence-graph --input examples/offline_evidence_map/records.jsonl \
+  --entity "虚构指标甲" --depth 1 --format html \
+  --output "$offline_map_dir/evidence-map.html"
+printf '%s\n' "$offline_map_dir/evidence-map.html"
+```
+
+命令退出后，双击输出的 HTML 或通过浏览器 `file://` 打开即可交互查看，无需运行后端，也不会自动上传资料。点击关系可核对同一三元组在当前来源范围内的全部导入记录及各自的立场、置信度和出处；未收录的定位或原文不会补造。`medgraph evidence-graph` 支持相同参数；追加 `--source source-a --source source-b` 使用两个来源的并集，不是仅取共同关系。
+
+样例材料、单来源筛选及 Playwright 浏览器验收步骤见[一跳离线证据图示例](examples/offline_evidence_map/README.md)。
+
 ### 快速验证与实体查询
 
 在仓库根目录运行已有的一键冒烟脚本。脚本在临时目录安装并验证 CLI，退出时清理临时虚拟环境；HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。Markdown 导出另有独立的安装后 CLI 冒烟验证 `python scripts/smoke_entity_evidence_export.py`；相关关系回归测试可运行 `python -m pytest tests/test_evidence_graph_relationships.py`。

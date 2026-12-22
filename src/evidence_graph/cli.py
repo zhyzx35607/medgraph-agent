@@ -108,6 +108,19 @@ def add_concept_path_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
 
 
+def add_source_relations_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add arguments for looking up relationships from a source ID or title."""
+    parser.add_argument("source_query", metavar="来源查询", help="来源的完整 ID 或标题片段；多个匹配时仅返回候选来源")
+    parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取；默认为内置医学图谱")
+    parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--source-version", help="明确选择来源版本；同一来源 ID 有多个版本时必须指定")
+    parser.add_argument("--format", choices=("json", "markdown"), default="json", help="输出格式（默认：json）")
+    parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
+    parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
+    parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
+    parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
+
+
 def run_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Compare two entity queries and emit the comparison as Markdown."""
     from evidence_graph.relationships import compare_entities, render_comparison_markdown
@@ -267,6 +280,56 @@ def run_concept_path_command(args: argparse.Namespace, parser: argparse.Argument
     return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
 
 
+def run_source_relations_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Look up cited relationships from one unambiguously selected source."""
+    from evidence_graph.source_relations import (
+        find_source_relations,
+        render_source_relations_json,
+        render_source_relations_markdown,
+    )
+
+    if args.input is not None and args.input_option is not None:
+        parser.error("输入路径只能通过位置参数或 --input 指定一次")
+    if min(args.max_records, args.max_record_bytes, args.max_text_chars) <= 0:
+        parser.error("所有限制值都必须为正数")
+    if not args.source_query.strip():
+        parser.error("来源查询不能为空")
+
+    input_path = args.input_option if args.input_option is not None else args.input
+    limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
+    try:
+        if input_path is None:
+            from medgraph_agent.evidence_graph import build_builtin_graph
+
+            graph = build_builtin_graph()
+        elif input_path == "-":
+            graph = ingest_records(_read_jsonl(iter(sys.stdin)), limits)
+        else:
+            input_file = Path(input_path)
+            if args.output is not None and (
+                args.output.resolve() == input_file.resolve()
+                or (args.output.exists() and input_file.exists() and args.output.samefile(input_file))
+            ):
+                raise ValueError("输出路径不能与输入 JSONL 文件相同")
+            with input_file.open(encoding="utf-8") as stream:
+                graph = ingest_records(_read_jsonl(iter(stream)), limits)
+
+        result = find_source_relations(graph, args.source_query, source_version=args.source_version)
+        if result.status != "ok":
+            print(result.message, file=sys.stderr)
+
+        render = render_source_relations_markdown if args.format == "markdown" else render_source_relations_json
+        content = render(result)
+        if args.output is not None:
+            args.output.write_text(content, encoding="utf-8")
+        else:
+            print(content, end="" if content.endswith("\n") else "\n")
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f"evidence-graph: {error}", file=sys.stderr)
+        return 2
+    return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+
+
 def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Execute a parsed evidence graph command without changing stdout contracts."""
     from evidence_graph.relationships import (
@@ -324,6 +387,14 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
 def main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv[1:]
+    if argv and argv[0] == "source-relations":
+        parser = _ChineseArgumentParser(
+            prog="evidence-graph source-relations",
+            description="按来源 ID 或标题查询该来源记录的关系，并保留定位与原文片段。",
+        )
+        add_source_relations_arguments(parser)
+        args = parser.parse_args(argv[1:])
+        return run_source_relations_command(args, parser)
     if argv and argv[0] == "compare-relation-sources":
         parser = _ChineseArgumentParser(
             prog="evidence-graph compare-relation-sources",

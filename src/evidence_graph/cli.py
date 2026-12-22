@@ -123,6 +123,31 @@ def add_concept_path_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
 
 
+def add_relation_paths_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add arguments for listing directed relationship paths from one query."""
+    parser.add_argument("start_query", metavar="起点查询", help="起点实体的 ID、名称或别名")
+    parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取；默认为内置医学图谱")
+    parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--max-hops", type=int, default=3, help="允许的最大有向关系跳数（默认：3）")
+    parser.add_argument(
+        "--source",
+        dest="source_ids",
+        action="append",
+        metavar="来源ID",
+        help="仅查询指定来源 ID 的证据；可重复指定；不指定时不限制来源",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("terminal", "json", "markdown"),
+        default="terminal",
+        help="输出格式；terminal 为可读终端资料，markdown 为可保存报告（默认：terminal）",
+    )
+    parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
+    parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
+    parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
+    parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
+
+
 def add_source_relations_arguments(parser: argparse.ArgumentParser) -> None:
     """Add arguments for looking up relationships from a source ID or title."""
     parser.add_argument("source_query", metavar="来源查询", help="来源的完整 ID 或标题片段；多个匹配时仅返回候选来源")
@@ -415,6 +440,161 @@ def run_concept_path_command(args: argparse.Namespace, parser: argparse.Argument
     return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
 
 
+def run_relation_paths_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Find directed paths from one concept query and emit the requested format."""
+    from evidence_graph.relationships import find_relation_paths
+
+    if args.input is not None and args.input_option is not None:
+        parser.error("输入路径只能通过位置参数或 --input 指定一次")
+    if min(args.max_records, args.max_record_bytes, args.max_text_chars) <= 0:
+        parser.error("所有限制值都必须为正数")
+    if args.max_hops <= 0:
+        parser.error("--max-hops 必须为正整数")
+    if not args.start_query.strip():
+        parser.error("起点查询不能为空")
+    source_ids = _validated_source_ids(args.source_ids, parser)
+
+    input_path = args.input_option if args.input_option is not None else args.input
+    limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
+    try:
+        if input_path is None:
+            from medgraph_agent.evidence_graph import build_builtin_graph
+
+            graph = build_builtin_graph()
+        elif input_path == "-":
+            graph = ingest_records(_read_jsonl(iter(sys.stdin)), limits)
+        else:
+            input_file = Path(input_path)
+            if args.output is not None and (
+                args.output.resolve() == input_file.resolve()
+                or (args.output.exists() and input_file.exists() and args.output.samefile(input_file))
+            ):
+                raise ValueError("输出路径不能与输入 JSONL 文件相同")
+            with input_file.open(encoding="utf-8") as stream:
+                graph = ingest_records(_read_jsonl(iter(stream)), limits)
+
+        result = find_relation_paths(
+            graph,
+            args.start_query,
+            max_hops=args.max_hops,
+            source_ids=source_ids,
+        )
+        if result.status != "ok":
+            print(result.message, file=sys.stderr)
+
+        if args.format == "markdown":
+            content = _render_relation_paths_markdown(result)
+        elif args.format == "json":
+            content = result.stable_json()
+        else:
+            content = _render_relation_paths_terminal(result)
+        if args.output is not None:
+            args.output.write_text(content, encoding="utf-8")
+        else:
+            print(content, end="" if content.endswith("\n") else "\n")
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f"evidence-graph: {error}", file=sys.stderr)
+        return 2
+    return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+
+
+def _render_relation_paths_terminal(result: object) -> str:
+    """Render a relation-path result with its retained evidence for terminal reading."""
+    lines = [
+        "从起点出发的有向关系路径",
+        f"起点查询：{result.start_query}",
+        f"最大跳数：{result.max_hops if result.max_hops is not None else '无效'}",
+        (
+            "来源范围：全部来源"
+            if result.source_ids is None
+            else f"来源范围：{'、'.join(result.source_ids) or '全部来源'}"
+        ),
+        f"状态：{result.status}",
+        f"说明：{result.message or result.status}",
+    ]
+    if result.matched_entity_ids:
+        lines.append(f"起点匹配 ID：{'、'.join(result.matched_entity_ids)}")
+    if result.unknown_source_ids:
+        lines.append(f"未知来源 ID：{'、'.join(result.unknown_source_ids)}")
+    if not result.paths:
+        lines.append("当前范围内没有可列出的路径。")
+        return "\n".join(lines) + "\n"
+
+    for path_index, path in enumerate(result.paths, start=1):
+        lines.extend(("", f"路径 {path_index}（{path.hops} 跳）"))
+        lines.append(" → ".join(f"{node.label} ({node.id})" for node in path.nodes))
+        for edge_index, edge in enumerate(path.edges, start=1):
+            subject = path.nodes[edge_index - 1]
+            obj = path.nodes[edge_index]
+            lines.extend((
+                (
+                    f"  关系 {edge_index}：{subject.label} ({subject.id}) → {edge.predicate} → "
+                    f"{obj.label} ({obj.id})"
+                ),
+                f"    关系 ID：{edge.id}；极性：{edge.polarity}；置信度：{edge.confidence:g}",
+            ))
+            for evidence_index, reference in enumerate(edge.provenance, start=1):
+                version = reference.source_version or "版本未确定"
+                lines.extend((
+                    (
+                        f"    出处 {evidence_index}：{reference.source_id} @ {version} "
+                        f"（{reference.resolution}）"
+                    ),
+                    f"      定位：{reference.locator or '未提供'}",
+                    f"      字符范围：[{reference.start}, {reference.end})",
+                ))
+                if reference.metadata:
+                    metadata = "；".join(f"{key}：{value}" for key, value in sorted(reference.metadata.items()))
+                    lines.append(f"      来源元数据：{metadata}")
+                if reference.text:
+                    lines.append("      原文片段：")
+                    lines.extend(f"        {line}" for line in reference.text.splitlines())
+                else:
+                    lines.append("      原文片段：未提供。")
+    return "\n".join(lines) + "\n"
+
+
+def _render_relation_paths_markdown(result: object) -> str:
+    """Render a relation-path result as a cited Markdown report."""
+    from evidence_graph.relationships import _append_comparison_claim, _markdown_code
+
+    lines = [
+        "# 有向关系路径证据",
+        "",
+        f"> {result.disclaimer} 本报告仅整理当前数据集已记录内容，不自动联网补充。",
+        "",
+        f"- 起点查询：{_markdown_code(result.start_query)}",
+        f"- 最大跳数：{result.max_hops if result.max_hops is not None else '无效'}",
+        (
+            "- 来源范围：全部来源"
+            if result.source_ids is None
+            else f"- 来源范围：{', '.join(_markdown_code(item) for item in result.source_ids)}"
+        ),
+        f"- 状态：{result.status}",
+        f"- 起点匹配 ID：{', '.join(_markdown_code(item) for item in result.matched_entity_ids) or '无'}",
+        f"- 说明：{result.message or result.status}",
+        "",
+        "## 路径",
+        "",
+    ]
+    if not result.paths:
+        lines.append(result.message or result.status)
+        return "\n".join(lines).rstrip() + "\n"
+
+    for path_index, path in enumerate(result.paths, start=1):
+        lines.extend((f"### 路径 {path_index}（{path.hops} 跳）", ""))
+        lines.append(
+            " → ".join(f"{_markdown_code(node.label)} ({_markdown_code(node.id)})" for node in path.nodes)
+        )
+        lines.extend(("", "关系与出处：", ""))
+        entity_by_id = {node.id: node for node in path.nodes}
+        for edge_index, edge in enumerate(path.edges, start=1):
+            lines.extend((f"#### 关系 {edge_index}", ""))
+            _append_comparison_claim(lines, edge, entity_by_id)
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def run_source_relations_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Look up cited relationships from one unambiguously selected source."""
     from evidence_graph.source_relations import (
@@ -637,6 +817,14 @@ def main(argv: list[str] | None = None) -> int:
         add_concept_path_arguments(parser)
         args = parser.parse_args(argv[1:])
         return run_concept_path_command(args, parser)
+    if argv and argv[0] == "relation-paths":
+        parser = _ChineseArgumentParser(
+            prog="evidence-graph relation-paths",
+            description="列出一个起点可达的有向关系路径，并保留每一跳的出处。",
+        )
+        add_relation_paths_arguments(parser)
+        args = parser.parse_args(argv[1:])
+        return run_relation_paths_command(args, parser)
 
     parser = _ChineseArgumentParser(
         prog="evidence-graph",

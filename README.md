@@ -28,7 +28,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **PubMed 重复文献审计**：按 DOI 优先、规范化标题兜底，检查本地清单中的重复记录；终端显示匹配依据和文献标识，也可导出 CSV。审计只读取清单，不会修改或删除记录。
 - **引文列表 CLI**：按概念查询本地 JSONL 关系记录，默认以终端格式显示，也可输出 Markdown；只呈现查询结果中已有的来源和出处字段，不联网检索、补加或推断引用。
-- **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出离线 HTML 交互图谱、JSON、Markdown 资料和 Mermaid；还可对照同一关系的不同来源，或查询保留逐跳出处的有向概念路径。
+- **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出离线 HTML 交互图谱、JSON、Markdown 资料和 Mermaid；还可对照同一关系的不同来源，或以单个实体为起点按最大跳数查询有向关系路径，并为每一跳保留来源与引用信息。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
 ## 快速开始：安装与启动
@@ -180,6 +180,7 @@ medgraph evidence-brief --help
 medgraph evidence-ris --help
 medgraph evidence-graph --help
 medgraph compare-relation-sources --help
+medgraph relation-paths --help
 medgraph concept-path --help
 medgraph pubmed completeness-report --help
 medgraph pubmed duplicate-audit --help
@@ -822,11 +823,45 @@ medgraph compare-source-relations "仅用于无匹配状态验证的合成概念
 
 样例及命令只整理指定本地 JSONL 中已有的关系，不联网补充信息；某来源未收录某关系不表示反驳、无效或缺乏证据。全部来源、摘录与置信度均为纯合成软件演示数据，不是真实医疗证据，不构成诊断、治疗或临床决策建议。正式样例仅包含甲、乙；离线冒烟脚本会另外在临时输入中加入第三来源，验证比较结果不会混入未选择来源。更多 fixture 结构与预期范围见[合成样例说明](examples/source_relation_compare/README.md)。
 
-### 概念路径查询
+### 有向关系路径查询
 
-安装项目后，运行 `medgraph concept-path START END` 查询两个概念之间的有向证据路径。`evidence-graph concept-path START END` 也提供同一命令。`START` 和 `END` 分别指定起点和终点，均可使用实体 ID、名称或别名。命令优先精确匹配 ID，其次对名称和别名规范化后精确匹配。省略输入文件时查询内置医学图谱。可把 JSONL 文件作为位置参数或通过 `--input`（`-i`）传入，使用 `-` 可从标准输入读取。
+安装项目后，可用 `medgraph relation-paths QUERY --max-hops N` 从一个起点实体查询最多 `N` 跳的有向关系路径。`QUERY` 可填写实体 ID、名称或别名；省略输入文件时查询内置医学图谱，也可通过 `--input`（`-i`）指定本地 JSONL 关系记录。查询只沿 `subject → object` 方向前进，并列出每条可达路径前缀。
 
-在仓库根目录运行以下命令，从合成样例中查询补水提醒计划到日常功能改善的两跳路径，并将报告写入 `concept-path.md`。
+在仓库根目录运行以下命令，从合成样例起点查询最多两跳的路径；默认以可读格式输出到终端：
+
+```bash
+medgraph relation-paths "虚构模块甲" \
+  --input examples/relation_paths/records.jsonl \
+  --max-hops 2
+```
+
+该样例会列出从“虚构模块甲”出发的两条一跳前缀，以及分别经由“虚构模块乙”和“虚构模块丁”到“虚构结果丙”的两条两跳路径。如需保存 Markdown 报告，可使用 `--format markdown` 并指定输出文件：
+
+```bash
+medgraph relation-paths "虚构模块甲" \
+  --input examples/relation_paths/records.jsonl \
+  --max-hops 2 \
+  --format markdown \
+  --output relation-paths.md
+```
+
+`--max-hops` 设置路径最大跳数，必须为正整数，默认值为 `3`；每条关系计一跳。支持 `terminal`、`json` 和 `markdown` 三种格式，默认格式为 `terminal`；省略 `--output`（`-o`）时，结果输出到终端，指定后则写入文件。可重复传入 `--source 来源ID`，将查询限制在选定来源的关系记录中；重复指定时使用所选来源的并集。
+
+各格式都会列出路径节点名称与 ID，并逐跳记录关系谓词、极性、置信度和出处。每跳的出处可包含来源 ID、版本、定位、字符范围及输入记录中的原文片段；缺失或无法唯一确认的来源会明确标记。路径由不同来源的关系串接而成时，每一跳仍单独标注其出处；这不表示任一来源单独报告了整条路径。样例仅为非医学的合成软件演示数据，不是真实医学证据，也不构成诊断、治疗或临床决策建议。
+
+没有匹配到起点实体时，状态为 `no_match`；起点实体在最大跳数内没有可达的有向关系时，状态为 `no_relationships`。查询会保留匹配起点、最大跳数及状态说明。
+
+一键冒烟脚本验证两条有向路径、逐跳出处和 Markdown 导出：
+
+```bash
+python scripts/smoke_medgraph_relation_paths.py
+```
+
+### 双端点概念路径查询
+
+安装项目后，运行 `medgraph concept-path START END` 查询两个概念之间的有向证据路径。`START` 和 `END` 分别指定起点和终点，均可使用实体 ID、名称或别名；命令优先精确匹配 ID，其次对名称和别名规范化后精确匹配。省略输入文件时查询内置医学图谱。可把 JSONL 文件作为位置参数或通过 `--input`（`-i`）传入，使用 `-` 可从标准输入读取。
+
+在仓库根目录运行以下命令，从合成样例中查询补水提醒计划到日常功能改善的两跳路径，并将 Markdown 报告写入 `concept-path.md`：
 
 ```bash
 medgraph concept-path "补水提醒计划" "日常功能改善" \
@@ -836,11 +871,9 @@ medgraph concept-path "补水提醒计划" "日常功能改善" \
   --output concept-path.md
 ```
 
-`--max-hops` 接受正整数，默认值为 `3`。每条关系计一跳，查询只沿 `subject → object` 方向查找限制内的路径。`--format markdown` 生成 Markdown 报告，默认的 `--format json` 生成结构化结果。用 `--output`（`-o`）将报告写入指定文件，省略该参数时输出到终端。
+`--max-hops` 接受正整数，默认值为 `3`；每条关系计一跳，查询只沿 `subject → object` 方向查找限制内的路径。支持 `json` 和 `markdown` 两种格式，默认格式为 `json`。用 `--output`（`-o`）将结果写入指定文件，省略该参数时输出到终端。两种格式均记录路径节点的名称和 ID，并保留每条关系的谓词、极性、置信度和出处；出处包括来源 ID、版本、定位、字符范围以及输入记录中收录的原文片段。已匹配来源时标为 `resolved`，找不到对应来源记录时标为 `missing`，同一来源 ID 有多个版本且无法确定所引版本时标为 `ambiguous`。
 
-两种格式均记录路径节点的名称和 ID，并保留每条关系的谓词、极性、置信度和出处。出处包括来源 ID、版本、定位、字符范围以及输入记录中收录的原文片段。已匹配来源时标为 `resolved`，找不到对应来源记录时标为 `missing`，同一来源 ID 有多个版本且无法确定所引版本时标为 `ambiguous`。缺少原文片段时，Markdown 显示“原文片段：未提供出处”，JSON 保留空字符串。
-
-起点或终点没找到匹配实体时，状态为 `no_match`。同一个名称或别名匹配多个实体时，状态为 `ambiguous`。从报告列出的候选实体 ID 中选定一个，用它替换对应端点后重新查询。两个端点均已确定且在最大跳数内不可达时，状态为 `no_path`。这些结果也可导出为 Markdown 或 JSON，报告会保留查询、最大跳数及状态说明。
+起点或终点没找到匹配实体时，状态为 `no_match`；同一个名称或别名匹配多个实体时，状态为 `ambiguous`。从报告列出的候选实体 ID 中选定一个，用它替换对应端点后重新查询。两个端点均已确定且在最大跳数内不可达时，状态为 `no_path`。缺少原文片段时，Markdown 显示“原文片段：未提供出处”，JSON 保留空字符串。
 
 一键冒烟脚本通过 Python 模块入口和安装后的 `medgraph` 命令验证直接路径、两跳路径、反向不可达和缺少出处文本的报告。
 
@@ -848,7 +881,7 @@ medgraph concept-path "补水提醒计划" "日常功能改善" \
 python scripts/smoke_medgraph_concept_path.py
 ```
 
-### 按来源限定概念路径
+### 按来源限定双端点概念路径
 
 此功能面向整理文献关系、核对出处并追踪概念间关系链的研究者。概念路径可能由多条关系记录串接而成；若不限定来源，路径可以把不同文献分别记录的边接在一起，看起来像一条完整链路，但这不表示任何一篇文献单独报告了整条路径。用 `--source` 指定完整来源 ID，可只在该来源记录的关系中搜索；重复指定多个 `--source` 时按来源并集搜索（任一所选来源中的边都可参与路径），不是要求每篇所选来源都包含整条路径。省略 `--source` 不做来源筛选：指定 `--input` 时使用该 JSONL 中的全部来源，不指定 `--input` 时使用内置图谱中的全部来源。
 

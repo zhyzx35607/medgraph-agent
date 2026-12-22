@@ -27,7 +27,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **研究初筛工作表**：将本地 PubMed 筛选结果导出为中文 CSV，按文献逐行核对题名、摘要和检索来源，手动填写“是否纳入”和“排除理由”。
 - **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **PubMed 重复文献审计**：按 DOI 优先、规范化标题兜底，检查本地清单中的重复记录；终端显示匹配依据和文献标识，也可导出 CSV。审计只读取清单，不会修改或删除记录。
-- **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出可点击节点的离线 HTML、JSON 和 Mermaid，并核对每条关系的原文出处。
+- **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出离线 HTML 交互图谱、JSON、Markdown 资料和 Mermaid；还可对照同一关系的不同来源，或查询保留逐跳出处的有向概念路径。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
 ## 快速开始：安装与启动
@@ -178,6 +178,8 @@ medgraph serve --help
 medgraph evidence-brief --help
 medgraph evidence-ris --help
 medgraph evidence-graph --help
+medgraph compare-relation-sources --help
+medgraph concept-path --help
 medgraph pubmed completeness-report --help
 medgraph pubmed duplicate-audit --help
 ```
@@ -746,6 +748,17 @@ medgraph compare-relation-sources \
 ```
 
 该样例报告列出两个虚构来源对同一关系的支持与反驳记录，并保留来源定位和原文片段。一般用法为 `medgraph compare-relation-sources 主语实体ID 谓词 宾语实体ID [JSONL] --output 报告.md`；省略 JSONL 时查询内置目录。报告只收录方向和谓词都完全匹配的关系，按来源 ID/版本分组列出关系极性、置信度、来源状态、定位及原文片段；未匹配到来源、缺少定位或未收录原文片段时会明确标示，不补造信息。实体 ID 不存在时命令会报错；实体存在但没有完全匹配的关系时报告会说明没有匹配记录。此对照仅用于医学文献整理和出处核查，不构成诊断、治疗或临床决策支持。
+
+### 按来源查看关系
+
+`source-relations` 按完整来源 ID 或标题片段查询该来源记录的全部关系，并保留关系方向、来源定位和原文片段。输入 JSONL 可通过位置参数或 `--input`（`-i`）指定，也支持 `--format markdown` 和 `--output`（`-o`）。指定 JSONL 时，来源查询必须来自同一文件；多匹配时仅列出候选来源，同一来源有多个版本时可用 `--source-version` 明确选择。`examples/source_relations/` 是纯合成演示数据，不构成医疗建议。
+
+```bash
+medgraph source-relations synthetic-hydration-source-a \
+  --input examples/source_relations/records.jsonl \
+  --format markdown \
+  --output /tmp/source-a-relations.md
+```
 
 ### 概念路径查询
 

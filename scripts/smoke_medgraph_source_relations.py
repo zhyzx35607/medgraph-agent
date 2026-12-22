@@ -300,9 +300,11 @@ def verify(artifacts: Path, temporary: Path) -> None:
             str(python),
             "-I",
             "-c",
-            "import evidence_graph, json, medgraph_agent, sys; "
-            "print(json.dumps({'prefix': sys.prefix, 'packages': "
-            "[evidence_graph.__file__, medgraph_agent.__file__]}))",
+            (
+                "import evidence_graph, json, medgraph_agent, sys; "
+                "print(json.dumps({'prefix': sys.prefix, 'packages': "
+                "[evidence_graph.__file__, medgraph_agent.__file__]}))"
+            ),
         ],
         environment,
     )

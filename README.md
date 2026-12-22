@@ -760,6 +760,38 @@ medgraph source-relations synthetic-hydration-source-a \
   --output /tmp/source-a-relations.md
 ```
 
+### 来源间关系比较
+
+`compare-source-relations` 对照同一概念在两个明确指定来源中的全部直接关系；只比较指定来源，不把输入文件中其他来源的关系并入结果。通过 `--input` 指定 JSONL，`--format markdown` 选择 Markdown 报告，`--output` 写入报告文件。使用 `--first-source-version` 和 `--second-source-version` 分别明确两个来源版本；若来源有多个版本，应显式选择，避免把不同版本混在一起。
+
+以下使用仅含来源甲、乙的纯合成样例比较“补水提醒计划”的全部直接关系。共同关系是“饮水更加规律”，甲独有关系是“头痛天数减少”，乙独有关系是“记录完成率提高”：
+
+```bash
+medgraph compare-source-relations "补水提醒计划" \
+  synthetic-hydration-comparison-source-a \
+  synthetic-hydration-comparison-source-b \
+  --input examples/source_relation_compare/records.jsonl \
+  --format markdown \
+  --output source-relation-comparison.md \
+  --first-source-version 1 \
+  --second-source-version 1
+```
+
+概念必须能在指定输入中匹配；若查无匹配概念，命令应明确报告无匹配，不应臆造关系。可将概念替换为样例中不存在的名称以核对该状态：
+
+```bash
+medgraph compare-source-relations "仅用于无匹配状态验证的合成概念" \
+  synthetic-hydration-comparison-source-a \
+  synthetic-hydration-comparison-source-b \
+  --input examples/source_relation_compare/records.jsonl \
+  --format markdown \
+  --output unmatched-concept.md \
+  --first-source-version 1 \
+  --second-source-version 1
+```
+
+样例及命令只整理指定本地 JSONL 中已有的关系，不联网补充信息；某来源未收录某关系不表示反驳、无效或缺乏证据。全部来源、摘录与置信度均为纯合成软件演示数据，不是真实医疗证据，不构成诊断、治疗或临床决策建议。正式样例仅包含甲、乙；离线冒烟脚本会另外在临时输入中加入第三来源，验证比较结果不会混入未选择来源。更多 fixture 结构与预期范围见[合成样例说明](examples/source_relation_compare/README.md)。
+
 ### 概念路径查询
 
 安装项目后，运行 `medgraph concept-path START END` 查询两个概念之间的有向证据路径。`evidence-graph concept-path START END` 也提供同一命令。`START` 和 `END` 分别指定起点和终点，均可使用实体 ID、名称或别名。命令优先精确匹配 ID，其次对名称和别名规范化后精确匹配。省略输入文件时查询内置医学图谱。可把 JSONL 文件作为位置参数或通过 `--input`（`-i`）传入，使用 `-` 可从标准输入读取。

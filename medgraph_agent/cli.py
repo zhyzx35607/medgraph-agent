@@ -253,10 +253,12 @@ def main(argv: list[str] | None = None) -> int:
         add_comparison_arguments,
         add_concept_path_arguments,
         add_relation_source_comparison_arguments,
+        add_source_relation_comparison_arguments,
         add_source_relations_arguments,
         run_comparison_command,
         run_concept_path_command,
         run_relation_source_comparison_command,
+        run_source_relation_comparison_command,
         run_source_relations_command,
     )
     from evidence_graph.cli import run_command as run_evidence_graph_command
@@ -286,6 +288,12 @@ def main(argv: list[str] | None = None) -> int:
         help="比较一条明确关系的不同出处，并输出 Markdown 报告",
     )
     add_relation_source_comparison_arguments(compare_relation_sources_p)
+
+    compare_source_relations_p = sub.add_parser(
+        "compare-source-relations",
+        help="比较两个来源记录的概念直接关系，并输出来源对照报告",
+    )
+    add_source_relation_comparison_arguments(compare_source_relations_p)
 
     concept_path_p = sub.add_parser(
         "concept-path",
@@ -685,6 +693,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_comparison_command(args, compare_entities_p)
     if args.command == "compare-relation-sources":
         return run_relation_source_comparison_command(args, compare_relation_sources_p)
+    if args.command == "compare-source-relations":
+        return run_source_relation_comparison_command(args, compare_source_relations_p)
     if args.command == "concept-path":
         return run_concept_path_command(args, concept_path_p)
     if args.command == "source-relations":

@@ -250,11 +250,13 @@ def _print_pretty_summary(case_title: str, resp_dict: dict) -> None:
 def main(argv: list[str] | None = None) -> int:
     from evidence_graph.cli import add_arguments as add_evidence_graph_arguments
     from evidence_graph.cli import (
+        add_citation_list_arguments,
         add_comparison_arguments,
         add_concept_path_arguments,
         add_relation_source_comparison_arguments,
         add_source_relation_comparison_arguments,
         add_source_relations_arguments,
+        run_citation_list_command,
         run_comparison_command,
         run_concept_path_command,
         run_relation_source_comparison_command,
@@ -276,6 +278,13 @@ def main(argv: list[str] | None = None) -> int:
 
     evidence_p = sub.add_parser("evidence-graph", help="查询内置医学实体或导入 JSONL，展开并导出带来源的关系图")
     add_evidence_graph_arguments(evidence_p)
+
+    citation_list_p = sub.add_parser(
+        "citation-list",
+        help="按实体列出关系附带的每条引文及其来源信息",
+        description="按实体查询关系引文，保留每条出处记录中的来源、定位与原文。",
+    )
+    add_citation_list_arguments(citation_list_p)
 
     compare_entities_p = sub.add_parser(
         "compare-entities",
@@ -689,6 +698,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "evidence-graph":
         return run_evidence_graph_command(args, evidence_p)
+    if args.command == "citation-list":
+        return run_citation_list_command(args, citation_list_p)
     if args.command == "compare-entities":
         return run_comparison_command(args, compare_entities_p)
     if args.command == "compare-relation-sources":

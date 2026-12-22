@@ -27,6 +27,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **研究初筛工作表**：将本地 PubMed 筛选结果导出为中文 CSV，按文献逐行核对题名、摘要和检索来源，手动填写“是否纳入”和“排除理由”。
 - **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **PubMed 重复文献审计**：按 DOI 优先、规范化标题兜底，检查本地清单中的重复记录；终端显示匹配依据和文献标识，也可导出 CSV。审计只读取清单，不会修改或删除记录。
+- **引文列表 CLI**：按概念查询本地 JSONL 关系记录，默认以终端格式显示，也可输出 Markdown；只呈现查询结果中已有的来源和出处字段，不联网检索、补加或推断引用。
 - **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出离线 HTML 交互图谱、JSON、Markdown 资料和 Mermaid；还可对照同一关系的不同来源，或查询保留逐跳出处的有向概念路径。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
@@ -192,6 +193,19 @@ medgraph validate-kg
 medgraph timeline docs/sample-treatment-note.txt
 medgraph timeline docs/sample-treatment-note.txt --format csv --output timeline.csv
 ```
+
+### 引文列表
+
+安装项目后，在仓库根目录按概念查询指定的本地 JSONL 关系记录；默认在终端显示引文列表，也可导出 Markdown 文件：
+
+```bash
+medgraph citation-list '偏头痛' --input examples/citation_list/records.jsonl
+medgraph citation-list '偏头痛' --input examples/citation_list/records.jsonl --format markdown --output citation-list.md
+```
+
+不传 `--input` 时查询内置图谱；默认展开一层关系，使用 `--depth 2` 可扩展到两层。
+
+命令只整理查询结果中已有的出处，不会检索外部来源或补写、推断引用信息。示例 JSONL 为纯合成演示数据，不代表真实研究或临床证据。
 
 ### 离线指南检索与来源引用
 

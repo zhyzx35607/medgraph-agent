@@ -6,7 +6,7 @@ import html
 import json
 import math
 import re
-from collections import defaultdict
+from collections import defaultdict, deque
 from typing import Literal
 from urllib.parse import quote, urlsplit
 
@@ -81,6 +81,30 @@ class RelationSourceComparison(StrictModel):
     object_label: str | None = None
     status: Literal["ok", "no_relationships"] = "ok"
     edges: tuple[RelationshipEdge, ...] = ()
+
+
+class RelationPath(StrictModel):
+    nodes: tuple[Entity, ...] = Field(min_length=2)
+    edges: tuple[RelationshipEdge, ...] = Field(min_length=1)
+    hops: int = Field(ge=1)
+
+
+RelationPathStatus = Literal["ok", "no_match", "no_relationships", "unknown_source", "invalid_hops"]
+
+
+class RelationPathResult(StrictModel):
+    disclaimer: str = USAGE_NOTICE
+    start_query: str
+    max_hops: int | None
+    matched_entity_ids: tuple[str, ...] = ()
+    source_ids: tuple[str, ...] | None = None
+    unknown_source_ids: tuple[str, ...] = ()
+    status: RelationPathStatus
+    paths: tuple[RelationPath, ...] = ()
+    message: str = ""
+
+    def stable_json(self) -> str:
+        return self.model_dump_json(indent=2)
 
 
 def _match_entities(graph: EvidenceGraph, query: str) -> tuple[str, ...]:
@@ -218,6 +242,166 @@ def expand_relationships(graph: EvidenceGraph, entity: str, depth: int = 1) -> R
         query=entity,
         depth=depth,
         matched_entity_ids=centres,
+    )
+
+
+def find_relation_paths(
+    graph: EvidenceGraph,
+    start_query: str,
+    max_hops: int = 3,
+    *,
+    source_ids: tuple[str, ...] | list[str] | None = None,
+) -> RelationPathResult:
+    """Find every simple directed path of up to ``max_hops`` from query matches.
+
+    Matching follows :func:`expand_relationships`: exact IDs take priority,
+    then normalized exact labels/aliases, then substring labels/aliases. All
+    matches are starts. Paths include each reachable prefix, retain each claim's
+    original direction and provenance, and are ordered by hops, node IDs, and
+    edge IDs. An optional source scope filters provenance before traversal.
+    """
+    query = start_query if isinstance(start_query, str) else ""
+    requested_source_ids = (
+        tuple(
+            sorted(
+                {
+                    source_id.strip()
+                    for source_id in source_ids
+                    if isinstance(source_id, str) and source_id.strip()
+                }
+            )
+        )
+        if source_ids is not None
+        else None
+    )
+    if not requested_source_ids:
+        requested_source_ids = None
+    result_hops = max_hops if isinstance(max_hops, int) and not isinstance(max_hops, bool) else None
+    if isinstance(max_hops, bool) or not isinstance(max_hops, int) or max_hops < 1:
+        return RelationPathResult(
+            disclaimer=graph.disclaimer,
+            start_query=query,
+            max_hops=result_hops,
+            source_ids=requested_source_ids,
+            status="invalid_hops",
+            message="最大跳数无效，必须是正整数。",
+        )
+
+    known_source_ids = {source.id for source in graph.sources}
+    known_source_ids.update(span.source_id for claim in graph.claims for span in claim.provenance)
+    unknown_source_ids = (
+        tuple(sorted(set(requested_source_ids) - known_source_ids))
+        if requested_source_ids is not None
+        else ()
+    )
+    if unknown_source_ids:
+        unknown_text = "、".join(unknown_source_ids)
+        return RelationPathResult(
+            disclaimer=graph.disclaimer,
+            start_query=query,
+            max_hops=max_hops,
+            source_ids=requested_source_ids,
+            unknown_source_ids=unknown_source_ids,
+            status="unknown_source",
+            message=(
+                f"未找到指定来源 ID：{unknown_text}。未执行全库查询；"
+                "请检查来源 ID 后重试。"
+            ),
+        )
+
+    matched_entity_ids = _match_entities(graph, query)
+    base_result = {
+        "disclaimer": graph.disclaimer,
+        "start_query": query,
+        "max_hops": max_hops,
+        "matched_entity_ids": matched_entity_ids,
+        "source_ids": requested_source_ids,
+    }
+    if not matched_entity_ids:
+        return RelationPathResult(
+            **base_result,
+            status="no_match",
+            message="未找到匹配的起点实体。",
+        )
+
+    selected_source_ids = set(requested_source_ids or ())
+    eligible_claims: list[Claim] = []
+    for claim in graph.claims:
+        if requested_source_ids is None:
+            eligible_claims.append(claim)
+            continue
+        provenance = tuple(span for span in claim.provenance if span.source_id in selected_source_ids)
+        if provenance:
+            eligible_claims.append(claim.model_copy(update={"provenance": provenance}))
+
+    entity_by_id = {entity.id: entity for entity in graph.entities}
+    valid_entity_ids = set(entity_by_id)
+    adjacency: dict[str, list[Claim]] = defaultdict(list)
+    for claim in eligible_claims:
+        if claim.subject_id in valid_entity_ids and claim.object_id in valid_entity_ids:
+            adjacency[claim.subject_id].append(claim)
+    for claims in adjacency.values():
+        claims.sort(key=lambda item: (item.id, item.predicate, item.object_id, item.polarity))
+
+    sources_by_key = {(source.id, source.version): source for source in graph.sources}
+    sources_by_id: dict[str, list[EvidenceSource]] = defaultdict(list)
+    for source in graph.sources:
+        sources_by_id[source.id].append(source)
+
+    paths: list[RelationPath] = []
+    signatures: set[tuple[tuple[str, ...], tuple[str, ...]]] = set()
+    queue: deque[tuple[str, tuple[str, ...], tuple[Claim, ...], frozenset[str]]] = deque(
+        (entity_id, (entity_id,), (), frozenset((entity_id,)))
+        for entity_id in matched_entity_ids
+    )
+    while queue:
+        current_id, node_ids, claims, visited = queue.popleft()
+        if len(claims) >= max_hops:
+            continue
+        for claim in adjacency.get(current_id, ()):
+            next_id = claim.object_id
+            if next_id in visited:
+                continue
+            next_node_ids = (*node_ids, next_id)
+            next_claims = (*claims, claim)
+            signature = (next_node_ids, tuple(item.id for item in next_claims))
+            if signature in signatures:
+                continue
+            signatures.add(signature)
+            paths.append(
+                RelationPath(
+                    nodes=tuple(entity_by_id[node_id] for node_id in next_node_ids),
+                    edges=tuple(_resolve_edge(item, sources_by_key, sources_by_id) for item in next_claims),
+                    hops=len(next_claims),
+                )
+            )
+            queue.append((next_id, next_node_ids, next_claims, visited | {next_id}))
+
+    ordered_paths = tuple(
+        sorted(
+            paths,
+            key=lambda path: (
+                path.hops,
+                tuple(node.id for node in path.nodes),
+                tuple(edge.id for edge in path.edges),
+            ),
+        )
+    )
+    if not ordered_paths:
+        return RelationPathResult(
+            **base_result,
+            status="no_relationships",
+            message="未找到最大跳数范围内的有向关系路径。",
+        )
+    return RelationPathResult(
+        **base_result,
+        status="ok",
+        paths=ordered_paths,
+        message=(
+            "已找到有向关系路径。"
+            if requested_source_ids is None
+            else "已找到有向关系路径；路径仅使用所选来源范围内的关系及出处。"
+        ),
     )
 
 

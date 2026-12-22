@@ -253,12 +253,14 @@ def main(argv: list[str] | None = None) -> int:
         add_citation_list_arguments,
         add_comparison_arguments,
         add_concept_path_arguments,
+        add_relation_paths_arguments,
         add_relation_source_comparison_arguments,
         add_source_relation_comparison_arguments,
         add_source_relations_arguments,
         run_citation_list_command,
         run_comparison_command,
         run_concept_path_command,
+        run_relation_paths_command,
         run_relation_source_comparison_command,
         run_source_relation_comparison_command,
         run_source_relations_command,
@@ -309,6 +311,12 @@ def main(argv: list[str] | None = None) -> int:
         help="查询两个概念之间的有向证据路径，并保留每一跳的出处",
     )
     add_concept_path_arguments(concept_path_p)
+
+    relation_paths_p = sub.add_parser(
+        "relation-paths",
+        help="列出一个起点可达的有向关系路径，并保留每一跳的出处",
+    )
+    add_relation_paths_arguments(relation_paths_p)
 
     source_relations_p = sub.add_parser(
         "source-relations",
@@ -708,6 +716,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_source_relation_comparison_command(args, compare_source_relations_p)
     if args.command == "concept-path":
         return run_concept_path_command(args, concept_path_p)
+    if args.command == "relation-paths":
+        return run_relation_paths_command(args, relation_paths_p)
     if args.command == "source-relations":
         return run_source_relations_command(args, source_relations_p)
 

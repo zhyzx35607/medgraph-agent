@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from evidence_graph.ingest import IngestionLimits, ingest_records
+from evidence_graph.models import EvidenceGraph
 
 
 class _ChineseArgumentParser(argparse.ArgumentParser):
@@ -53,6 +54,13 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--entity", help="按实体 ID、名称或别名展开关系；省略输入文件时查询内置医学图谱")
+    parser.add_argument(
+        "--source",
+        dest="source_ids",
+        action="append",
+        metavar="来源ID",
+        help="仅查询指定来源 ID 的证据；可重复指定；不指定时不限制来源",
+    )
     parser.add_argument("--depth", type=int, choices=(1, 2), default=1, help="关系展开层数（默认：1）")
     parser.add_argument(
         "--format", choices=("json", "html", "markdown", "mermaid"), default="json",
@@ -97,6 +105,13 @@ def add_concept_path_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--max-hops", type=int, default=3, help="允许的最大有向关系跳数（默认：3）")
     parser.add_argument(
+        "--source",
+        dest="source_ids",
+        action="append",
+        metavar="来源ID",
+        help="仅查询指定来源 ID 的证据；可重复指定；不指定时不限制来源",
+    )
+    parser.add_argument(
         "--format",
         choices=("json", "markdown"),
         default="json",
@@ -119,6 +134,35 @@ def add_source_relations_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
     parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
     parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
+
+
+def _validated_source_ids(source_ids: list[str] | None, parser: argparse.ArgumentParser) -> tuple[str, ...] | None:
+    if source_ids is None:
+        return None
+    if any(not source_id.strip() for source_id in source_ids):
+        parser.error("来源 ID 不能为空")
+    return tuple(dict.fromkeys(source_id.strip() for source_id in source_ids))
+
+
+def _scope_graph_to_sources(graph: EvidenceGraph, source_ids: tuple[str, ...]) -> EvidenceGraph:
+    selected = set(source_ids)
+    known = {source.id for source in graph.sources}
+    known.update(span.source_id for claim in graph.claims for span in claim.provenance)
+    unknown = tuple(sorted(selected - known))
+    if unknown:
+        raise ValueError(f"未找到指定来源 ID：{'、'.join(unknown)}。未执行全库查询；请检查来源 ID 后重试。")
+
+    claims = []
+    for claim in graph.claims:
+        provenance = tuple(span for span in claim.provenance if span.source_id in selected)
+        if provenance:
+            claims.append(claim.model_copy(update={"provenance": provenance}))
+    return graph.model_copy(
+        update={
+            "sources": tuple(source for source in graph.sources if source.id in selected),
+            "claims": tuple(claims),
+        }
+    )
 
 
 def run_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
@@ -239,6 +283,7 @@ def run_concept_path_command(args: argparse.Namespace, parser: argparse.Argument
         parser.error("--max-hops 必须为正整数")
     if not args.start_query.strip() or not args.end_query.strip():
         parser.error("起点查询和终点查询均不能为空")
+    source_ids = _validated_source_ids(args.source_ids, parser)
 
     input_path = args.input_option if args.input_option is not None else args.input
     limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
@@ -264,6 +309,7 @@ def run_concept_path_command(args: argparse.Namespace, parser: argparse.Argument
             args.start_query,
             args.end_query,
             max_hops=args.max_hops,
+            source_ids=source_ids,
         )
         if result.status != "ok":
             print(result.message, file=sys.stderr)
@@ -346,6 +392,7 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         parser.error("所有限制值都必须为正数")
     if args.entity is not None and not args.entity.strip():
         parser.error("实体名称或 ID 不能为空")
+    source_ids = _validated_source_ids(args.source_ids, parser)
 
     input_path = args.input_option if args.input_option is not None else args.input
     limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
@@ -360,6 +407,8 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
             with open(input_path, encoding="utf-8") as stream:
                 graph = ingest_records(_read_jsonl(iter(stream)), limits)
 
+        if source_ids is not None:
+            graph = _scope_graph_to_sources(graph, source_ids)
         result = expand_relationships(graph, args.entity, args.depth) if args.entity is not None else graph
         status = getattr(result, "status", "ok")
         if status == "no_match":

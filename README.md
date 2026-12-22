@@ -1058,12 +1058,13 @@ medgraph benchmark --suite clinical_300
 ## 测试与代码检查
 
 ```bash
-ruff check medgraph_agent src/evidence_graph tests benchmarks
-pytest -q
+python -m ruff check .
+python -m pytest -q
+python scripts/smoke_medgraph_concept_path.py
 python scripts/smoke-symptom-diary.py
 ```
 
-GitHub Actions 会在 Python 3.10、3.11 和 3.12 上运行 Ruff、知识图谱校验、测试、离线基准及工作台健康检查。
+概念路径冒烟脚本会调用已安装的 `medgraph` 命令，核对医学概念之间的路径方向、关系和出处，并检查 Markdown 导出内容。GitHub Actions 会在 Python 3.10、3.11 和 3.12 上运行 Ruff、知识图谱校验、测试、离线基准及工作台健康检查。
 
 ## 数据与安全边界
 

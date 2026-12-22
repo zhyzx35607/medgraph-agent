@@ -664,6 +664,150 @@ def render_markdown(graph: EvidenceGraph | RelationshipGraph) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def render_citation_list_markdown(graph: EvidenceGraph | RelationshipGraph) -> str:
+    """Render every provenance occurrence in the selected relationship view."""
+    view = _as_relationship_graph(graph)
+    nodes = {node.id: node for node in view.nodes}
+    resolution_labels = {
+        "resolved": "已匹配来源",
+        "missing": "未匹配到来源记录",
+        "ambiguous": "同一来源标识对应多个版本，无法确定",
+    }
+    status_labels = {
+        "ok": "已找到关系",
+        "no_match": "未找到匹配实体",
+        "no_relationships": "已找到实体但没有关系",
+    }
+    query = _markdown_code(view.query) if view.query is not None else "完整图谱"
+    lines = [
+        f"# 引文列表：{query}",
+        "",
+        f"> {view.disclaimer} 以下仅列出当前输入关系记录所附的出处与原文，不自动联网或补充来源。",
+        "",
+        f"- 状态：{status_labels[view.status]}",
+    ]
+    if view.depth is not None:
+        lines.append(f"- 关系展开层数：{view.depth}")
+    lines.extend(("", "## 关系引文", ""))
+    if not view.edges:
+        lines.append("当前范围内没有可列出的关系引文。")
+        return "\n".join(lines).rstrip() + "\n"
+
+    occurrence = 0
+    for edge in view.edges:
+        subject = nodes.get(edge.subject_id)
+        obj = nodes.get(edge.object_id)
+        subject_label = subject.label if subject else edge.subject_id
+        object_label = obj.label if obj else edge.object_id
+        lines.extend((
+            (
+                f"### {_markdown_code(subject_label)} ({_markdown_code(edge.subject_id)}) "
+                f"→ {_markdown_code(edge.predicate)} → "
+                f"{_markdown_code(object_label)} ({_markdown_code(edge.object_id)})"
+            ),
+            "",
+            f"- 极性：{edge.polarity}",
+            f"- 置信度：{edge.confidence:g}",
+            "",
+        ))
+        for evidence_index, reference in enumerate(edge.provenance, start=1):
+            occurrence += 1
+            version = reference.source_version or "版本未确定"
+            lines.extend((
+                f"#### 引文 {occurrence}",
+                "",
+                f"- 来源 ID：{_markdown_code(reference.source_id)}",
+                f"- 来源版本：{_markdown_code(version)}",
+                f"- 来源状态：{resolution_labels[reference.resolution]}",
+                f"- 定位：{_markdown_locator(reference.locator)}",
+                f"- 字符范围：[{reference.start}, {reference.end})",
+                f"- 关系内证据序号：{evidence_index}",
+            ))
+            if reference.metadata:
+                lines.append("- 来源元数据：")
+                for key, value in sorted(reference.metadata.items()):
+                    lines.append(f"  - {_markdown_code(key)}：{_markdown_code(value)}")
+            else:
+                lines.append("- 来源元数据：未收录。")
+            if reference.text:
+                quote_fence = _markdown_fence(reference.text)
+                quote_label = "原文片段：" if reference.resolution == "resolved" else "原文片段（未归属到已匹配来源）："
+                lines.extend((
+                    "",
+                    quote_label,
+                    "",
+                    f"{quote_fence}text",
+                    reference.text,
+                    quote_fence,
+                ))
+            else:
+                lines.append("- 原文片段：未收录。")
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_citation_list_terminal(graph: EvidenceGraph | RelationshipGraph) -> str:
+    """Render every provenance occurrence as plain terminal text."""
+    view = _as_relationship_graph(graph)
+    nodes = {node.id: node for node in view.nodes}
+    resolution_labels = {
+        "resolved": "已匹配来源",
+        "missing": "未匹配到来源记录",
+        "ambiguous": "同一来源标识对应多个版本，无法确定",
+    }
+    status_labels = {
+        "ok": "已找到关系",
+        "no_match": "未找到匹配实体",
+        "no_relationships": "已找到实体但没有关系",
+    }
+    query = view.query if view.query is not None else "完整图谱"
+    lines = [
+        f"引文列表：{query}",
+        f"状态：{status_labels[view.status]}",
+        "仅列出当前输入关系记录所附的出处与原文；不自动联网或补充来源。",
+    ]
+    if view.depth is not None:
+        lines.append(f"关系展开层数：{view.depth}")
+    if not view.edges:
+        lines.append("当前范围内没有可列出的关系引文。")
+        return "\n".join(lines) + "\n"
+
+    occurrence = 0
+    for edge in view.edges:
+        subject = nodes.get(edge.subject_id)
+        obj = nodes.get(edge.object_id)
+        subject_label = subject.label if subject else edge.subject_id
+        object_label = obj.label if obj else edge.object_id
+        lines.extend((
+            "",
+            f"关系：{subject_label} ({edge.subject_id}) → {edge.predicate} → {object_label} ({edge.object_id})",
+            f"极性：{edge.polarity}；置信度：{edge.confidence:g}",
+        ))
+        for reference in edge.provenance:
+            occurrence += 1
+            version = reference.source_version or "版本未确定"
+            lines.extend((
+                "",
+                f"引文 {occurrence}",
+                f"来源 ID：{reference.source_id}",
+                f"来源版本：{version}",
+                f"来源状态：{resolution_labels[reference.resolution]}",
+                f"定位：{reference.locator or '未收录'}",
+                f"字符范围：[{reference.start}, {reference.end})",
+            ))
+            if reference.metadata:
+                lines.append("来源元数据：")
+                lines.extend(f"  {key}: {value}" for key, value in sorted(reference.metadata.items()))
+            else:
+                lines.append("来源元数据：未收录。")
+            if reference.text:
+                quote_label = "原文片段：" if reference.resolution == "resolved" else "原文片段（未归属到已匹配来源）："
+                lines.extend((quote_label, *(f"  {line}" for line in reference.text.split("\n"))))
+            else:
+                lines.append("原文片段：未收录。")
+    return "\n".join(lines) + "\n"
+
+
 def _mermaid_text(value: str) -> str:
     return (
         value.replace("&", "#amp;")

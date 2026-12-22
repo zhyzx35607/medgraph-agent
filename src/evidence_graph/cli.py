@@ -136,6 +136,79 @@ def add_source_relations_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
 
 
+def add_citation_list_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add arguments for listing citations attached to a queried entity's relationships."""
+    parser.add_argument("query", metavar="概念查询", help="关系中心实体的 ID、名称或别名")
+    parser.add_argument("--input", "-i", dest="input_path", help="JSONL 文件路径；使用 - 从标准输入读取")
+    parser.add_argument("--depth", type=int, choices=(1, 2), default=1, help="关系展开层数（默认：1）")
+    parser.add_argument(
+        "--format",
+        choices=("terminal", "markdown"),
+        default="terminal",
+        help="输出格式（默认：terminal）",
+    )
+    parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
+    parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
+    parser.add_argument("--max-record-bytes", type=int, default=64_000, help="单条记录的最大字节数")
+    parser.add_argument("--max-text-chars", type=int, default=16_000, help="文本字段的最大字符数")
+
+
+def run_citation_list_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Render each supplied provenance occurrence for a queried entity."""
+    from evidence_graph.relationships import (
+        expand_relationships,
+        render_citation_list_markdown,
+        render_citation_list_terminal,
+    )
+
+    if min(args.max_records, args.max_record_bytes, args.max_text_chars) <= 0:
+        parser.error("所有限制值都必须为正数")
+    if not args.query.strip():
+        parser.error("概念查询不能为空")
+
+    limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
+    try:
+        if args.input_path is None:
+            from medgraph_agent.evidence_graph import build_builtin_graph
+
+            graph = build_builtin_graph()
+        elif args.input_path == "-":
+            graph = ingest_records(_read_jsonl(iter(sys.stdin)), limits)
+        else:
+            input_file = Path(args.input_path)
+            if args.output is not None and (
+                args.output.resolve() == input_file.resolve()
+                or (args.output.exists() and input_file.exists() and args.output.samefile(input_file))
+            ):
+                raise ValueError("输出路径不能与输入 JSONL 文件相同")
+            with input_file.open(encoding="utf-8") as stream:
+                graph = ingest_records(_read_jsonl(iter(stream)), limits)
+
+        for diagnostic in graph.diagnostics:
+            record = f"，记录 {diagnostic.record_index}" if diagnostic.record_index is not None else ""
+            print(
+                f"evidence-graph: {diagnostic.severity} · {diagnostic.code}{record}：{diagnostic.message}",
+                file=sys.stderr,
+            )
+
+        result = expand_relationships(graph, args.query, args.depth)
+        if result.status == "no_match":
+            print(f"未找到匹配实体：{args.query}。", file=sys.stderr)
+        elif result.status == "no_relationships":
+            print(f"实体“{args.query}”在 {args.depth} 层范围内没有关系。", file=sys.stderr)
+
+        render = render_citation_list_markdown if args.format == "markdown" else render_citation_list_terminal
+        content = render(result)
+        if args.output is not None:
+            args.output.write_text(content, encoding="utf-8")
+        else:
+            print(content, end="" if content.endswith("\n") else "\n")
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f"evidence-graph: {error}", file=sys.stderr)
+        return 2
+    return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+
+
 def add_source_relation_comparison_arguments(parser: argparse.ArgumentParser) -> None:
     """Add arguments for comparing relations cited by two selected sources."""
     parser.add_argument("concept_query", metavar="概念", help="要比较其直接关系的实体 ID、名称或别名")
@@ -516,6 +589,14 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
 def main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv[1:]
+    if argv and argv[0] == "citation-list":
+        parser = _ChineseArgumentParser(
+            prog="evidence-graph citation-list",
+            description="按实体查询关系引文，保留每条出处记录中的来源、定位与原文。",
+        )
+        add_citation_list_arguments(parser)
+        args = parser.parse_args(argv[1:])
+        return run_citation_list_command(args, parser)
     if argv and argv[0] == "source-relations":
         parser = _ChineseArgumentParser(
             prog="evidence-graph source-relations",

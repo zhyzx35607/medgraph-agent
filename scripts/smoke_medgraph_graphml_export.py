@@ -95,6 +95,7 @@ def _install_cli(repository: Path, temporary: Path) -> Path:
     environment = os.environ.copy()
     environment.pop("PYTHONPATH", None)
     environment.pop("PYTHONHOME", None)
+    environment["PYTHONIOENCODING"] = "utf-8"
     virtual_environment = temporary / "venv"
     virtual_environment_result = subprocess.run(
         [sys.executable, "-m", "venv", str(virtual_environment)],
@@ -213,37 +214,102 @@ def verify(executable: Path, directory: Path) -> None:
         str(output),
     )
     require(not graphml_result.stdout.strip(), "指定 --output 后 GraphML 不应写到标准输出")
-    _, keys, _, xml_nodes, xml_edges = _parse_graphml(output)
+    _, keys, graph_element, xml_nodes, xml_edges = _parse_graphml(output)
     require(len(xml_nodes) == len(json_nodes), "GraphML 节点数量与 JSON 不符")
     require(len(xml_edges) == len(json_edges), "GraphML 边数量与 JSON 不符")
 
+    graph_values = _data(graph_element, keys)
+    require(
+        graph_values.get("schema_version") == graph.get("schema_version"),
+        "GraphML schema_version 与 JSON 不符",
+    )
+    require(graph_values.get("disclaimer") == graph.get("disclaimer"), "GraphML disclaimer 与 JSON 不符")
+    require(graph_values.get("query") == graph.get("query"), "GraphML query 与 JSON 不符")
+    require(int(graph_values["depth"]) == graph.get("depth"), "GraphML depth 与 JSON 不符")
+    require(graph_values.get("status") == graph.get("status"), "GraphML status 与 JSON 不符")
+    require(
+        json.loads(graph_values["matched_entity_ids"]) == graph.get("matched_entity_ids"),
+        "GraphML matched_entity_ids 与 JSON 不符",
+    )
+    require(json.loads(graph_values["sources"]) == graph.get("sources"), "GraphML sources 与 JSON 不符")
+    require(
+        json.loads(graph_values["diagnostics"]) == graph.get("diagnostics"),
+        "GraphML diagnostics 与 JSON 不符",
+    )
+
     json_node_by_id = {node["id"]: node for node in json_nodes}
-    xml_node_by_id = {node.attrib.get("id"): node for node in xml_nodes}
-    require(set(xml_node_by_id) == set(json_node_by_id), "GraphML 节点 ID 集合与 JSON 不符")
-    for node_id, node in xml_node_by_id.items():
-        require(node_id is not None, "GraphML 节点缺少 ID")
+    xml_node_by_graphml_id = {node.attrib.get("id"): node for node in xml_nodes}
+    require(len(xml_node_by_graphml_id) == len(xml_nodes), "GraphML 节点 ID 缺失或重复")
+    xml_node_by_entity_id: dict[str, ET.Element] = {}
+    entity_id_by_graphml_id: dict[str, str] = {}
+    for graphml_id, node in xml_node_by_graphml_id.items():
+        require(graphml_id is not None, "GraphML 节点缺少 ID")
         values = _data(node, keys)
-        require(values.get("label") == json_node_by_id[node_id]["label"], f"节点 {node_id} 标签不符")
-        require(values.get("kind") == json_node_by_id[node_id]["kind"], f"节点 {node_id} kind 不符")
+        entity_id = values.get("entity_id")
+        require(bool(entity_id), f"GraphML 节点 {graphml_id} 缺少 entity_id")
+        require(entity_id not in xml_node_by_entity_id, f"GraphML entity_id 重复：{entity_id}")
+        xml_node_by_entity_id[entity_id] = node
+        entity_id_by_graphml_id[graphml_id] = entity_id
+    require(set(xml_node_by_entity_id) == set(json_node_by_id), "GraphML 节点 ID 集合与 JSON 不符")
+    for entity_id, node in xml_node_by_entity_id.items():
+        expected = json_node_by_id[entity_id]
+        values = _data(node, keys)
+        require(values.get("label") == expected["label"], f"节点 {entity_id} 标签不符")
+        require(values.get("kind") == expected["kind"], f"节点 {entity_id} kind 不符")
+        require(
+            values.get("normalized_label") == expected["normalized_label"],
+            f"节点 {entity_id} normalized_label 不符",
+        )
+        require(json.loads(values["aliases"]) == expected["aliases"], f"节点 {entity_id} aliases 不符")
+        require(int(values["depth"]) == expected["depth"], f"节点 {entity_id} depth 不符")
+        require(
+            values.get("is_center") == ("true" if expected["is_center"] else "false"),
+            f"节点 {entity_id} is_center 不符",
+        )
 
     json_edge_by_id = {edge["id"]: edge for edge in json_edges}
     require(len(json_edge_by_id) == len(json_edges), "JSON 关系 ID 重复")
-    xml_edge_by_id = {edge.attrib.get("id"): edge for edge in xml_edges}
-    require(set(xml_edge_by_id) == set(json_edge_by_id), "GraphML 边 ID 集合与 JSON 不符")
-    for edge_id, edge in xml_edge_by_id.items():
-        require(edge_id is not None, "GraphML 边缺少 ID")
-        expected = json_edge_by_id[edge_id]
-        require(edge.attrib.get("source") == expected["subject_id"], f"边 {edge_id} source 方向不符")
-        require(edge.attrib.get("target") == expected["object_id"], f"边 {edge_id} target 方向不符")
+    xml_edge_by_graphml_id = {edge.attrib.get("id"): edge for edge in xml_edges}
+    require(len(xml_edge_by_graphml_id) == len(xml_edges), "GraphML 边 ID 缺失或重复")
+    xml_edge_by_claim_id: dict[str, ET.Element] = {}
+    for graphml_id, edge in xml_edge_by_graphml_id.items():
+        require(graphml_id is not None, "GraphML 边缺少 ID")
         values = _data(edge, keys)
+        claim_id = values.get("claim_id")
+        require(bool(claim_id), f"GraphML 边 {graphml_id} 缺少 claim_id")
+        require(claim_id not in xml_edge_by_claim_id, f"GraphML claim_id 重复：{claim_id}")
+        xml_edge_by_claim_id[claim_id] = edge
+    require(set(xml_edge_by_claim_id) == set(json_edge_by_id), "GraphML 边 ID 集合与 JSON 不符")
+    for edge_id, edge in xml_edge_by_claim_id.items():
+        expected = json_edge_by_id[edge_id]
+        values = _data(edge, keys)
+        source_id = entity_id_by_graphml_id.get(edge.attrib.get("source", ""))
+        target_id = entity_id_by_graphml_id.get(edge.attrib.get("target", ""))
+        require(source_id == expected["subject_id"], f"边 {edge_id} source 方向不符")
+        require(target_id == expected["object_id"], f"边 {edge_id} target 方向不符")
         require(values.get("predicate") == expected["predicate"], f"边 {edge_id} 谓词不符")
         require(values.get("polarity") == expected["polarity"], f"边 {edge_id} 极性不符")
         require(float(values["confidence"]) == expected["confidence"], f"边 {edge_id} 置信度不符")
         require(
+            values.get("interpretation") == expected["interpretation"],
+            f"边 {edge_id} interpretation 不符",
+        )
+        require(
             json.loads(values["provenance"]) == expected["provenance"],
             f"边 {edge_id} 出处与 JSON 查询不符",
         )
+        require(
+            json.loads(values["source_ids"])
+            == [reference["source_id"] for reference in expected["provenance"]],
+            f"边 {edge_id} source_ids 与 JSON 不符",
+        )
+        require(
+            json.loads(values["source_versions"])
+            == [reference["source_version"] for reference in expected["provenance"]],
+            f"边 {edge_id} source_versions 与 JSON 不符",
+        )
         require(values.get("source_id") == "synthetic-graphml-smoke-source", f"边 {edge_id} 缺少来源 ID")
+        require(values.get("source_version") == "1", f"边 {edge_id} 缺少来源版本")
 
     require(fixture.read_bytes() == original, "GraphML 查询修改了 JSONL 输入")
 

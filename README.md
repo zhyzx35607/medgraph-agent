@@ -786,6 +786,31 @@ medgraph concept-path "补水提醒计划" "日常功能改善" \
 python scripts/smoke_medgraph_concept_path.py
 ```
 
+### 按来源限定概念路径
+
+此功能面向整理文献关系、核对出处并追踪概念间关系链的研究者。概念路径可能由多条关系记录串接而成；若不限定来源，路径可以把不同文献分别记录的边接在一起，看起来像一条完整链路，但这不表示任何一篇文献单独报告了整条路径。用 `--source` 指定完整来源 ID，可只在该来源记录的关系中搜索；重复指定多个 `--source` 时按来源并集搜索（任一所选来源中的边都可参与路径），不是要求每篇所选来源都包含整条路径。省略 `--source` 不做来源筛选：指定 `--input` 时使用该 JSONL 中的全部来源，不指定 `--input` 时使用内置图谱中的全部来源。
+
+以下仓库样例仅含两条完全虚构的非医学演示关系：来源甲记录“虚构起点甲 → 虚构中继乙”，来源乙记录“虚构中继乙 → 虚构终点丙”。在仓库根目录运行，单独限定来源甲应无路径；重复指定来源甲和乙则会得到两跳路径；省略来源参数时也会在整个 JSONL 中找到该路径：
+
+```bash
+medgraph concept-path '虚构起点甲' '虚构终点丙' \
+  --input examples/source_scoped_paths/records.jsonl \
+  --source synthetic-path-source-a \
+  --format markdown
+
+medgraph concept-path '虚构起点甲' '虚构终点丙' \
+  --input examples/source_scoped_paths/records.jsonl \
+  --source synthetic-path-source-a \
+  --source synthetic-path-source-b \
+  --format markdown
+
+medgraph concept-path '虚构起点甲' '虚构终点丙' \
+  --input examples/source_scoped_paths/records.jsonl \
+  --format markdown
+```
+
+该样例的合成数据不表达医学含义，路径结果仅用于展示关系筛选与出处追踪，不证明因果关系、疗效或任何医疗结论，也不构成诊断、治疗或临床决策建议。更多样例背景见 [`examples/source_scoped_paths/README.md`](examples/source_scoped_paths/README.md)。
+
 ### JSONL 输入格式
 
 输入为 UTF-8 文本，每个非空行是一个完整 JSON 对象，代表一条带出处的关系。下面是一行最小示例。

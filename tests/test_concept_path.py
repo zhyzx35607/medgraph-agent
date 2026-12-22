@@ -61,6 +61,7 @@ def test_find_concept_paths_follows_claim_direction_and_bounded_hops(chain_graph
     result = find_concept_paths(chain_graph, "origin", "destination", max_hops=2)
 
     assert result.status == "ok"
+    assert result.source_ids is None
     assert result.start_query == "origin"
     assert result.end_query == "destination"
     assert result.max_hops == 2
@@ -80,6 +81,70 @@ def test_find_concept_paths_follows_claim_direction_and_bounded_hops(chain_graph
     too_shallow = find_concept_paths(chain_graph, "origin", "destination", max_hops=1)
     assert too_shallow.status == "no_path"
     assert too_shallow.paths == ()
+
+
+def test_find_concept_paths_unions_source_ids_and_limits_each_edge_provenance():
+    graph = ingest_records(
+        [
+            _record("source-a", "origin", "leads to", "middle"),
+            _record("source-c", "origin", "leads to", "middle"),
+            _record("source-b", "middle", "leads to", "destination"),
+            _record("source-c", "middle", "leads to", "destination"),
+        ]
+    )
+
+    result = find_concept_paths(
+        graph,
+        "origin",
+        "destination",
+        max_hops=2,
+        source_ids=["source-b", "source-a", "source-a"],
+    )
+
+    assert result.status == "ok"
+    assert result.source_ids == ("source-a", "source-b")
+    assert len(result.paths) == 1
+    path = result.paths[0]
+    assert [
+        tuple(reference.source_id for reference in edge.provenance)
+        for edge in path.edges
+    ] == [("source-a",), ("source-b",)]
+    markdown = render_concept_path_markdown(result)
+    assert "来源范围：`source-a`, `source-b`" in markdown
+    assert "source-c" not in markdown
+
+
+def test_find_concept_paths_reports_no_path_inside_selected_source_scope(chain_graph):
+    result = find_concept_paths(
+        chain_graph,
+        "origin",
+        "destination",
+        max_hops=2,
+        source_ids=["source-a"],
+    )
+
+    assert result.status == "no_path"
+    assert result.paths == ()
+    assert result.source_ids == ("source-a",)
+    assert "所选来源范围" in result.message
+    assert "source-a" in render_concept_path_markdown(result)
+
+
+def test_find_concept_paths_unknown_source_never_falls_back_to_full_graph(chain_graph):
+    result = find_concept_paths(
+        chain_graph,
+        "origin",
+        "destination",
+        max_hops=2,
+        source_ids=["not-in-graph"],
+    )
+
+    assert result.status == "unknown_source"
+    assert result.paths == ()
+    assert result.source_ids == ("not-in-graph",)
+    assert result.unknown_source_ids == ("not-in-graph",)
+    assert "未找到指定来源 ID" in result.message
+    assert "未执行全库查询" in result.message
 
 
 @pytest.mark.parametrize("max_hops", [-1, 0, True, 1.5])
@@ -195,6 +260,11 @@ def test_missing_source_is_retained_and_marked_in_markdown():
     assert "not-registered" in markdown
     assert "cite" in markdown
     assert "(missing)" in markdown
+
+    scoped = find_concept_paths(graph, "start", "end", max_hops=1, source_ids=["not-registered"])
+    assert scoped.status == "ok"
+    assert scoped.paths[0].edges[0].provenance[0].source_id == "not-registered"
+    assert scoped.paths[0].edges[0].provenance[0].resolution == "missing"
 
 
 def test_unreachable_queries_report_no_path(chain_graph):

@@ -30,11 +30,13 @@ class ConceptPath(StrictModel):
     hops: int = Field(ge=0)
 
 
-ConceptPathStatus = Literal["ok", "no_match", "ambiguous", "no_path", "invalid_hops"]
+ConceptPathStatus = Literal[
+    "ok", "no_match", "ambiguous", "no_path", "unknown_source", "invalid_hops"
+]
 
 
 class ConceptPathResult(StrictModel):
-    """Result of a bounded concept-path query."""
+    """Result of a bounded concept-path query and its optional source scope."""
 
     disclaimer: str = USAGE_NOTICE
     start_query: str
@@ -43,6 +45,8 @@ class ConceptPathResult(StrictModel):
     start_candidates: tuple[str, ...] = ()
     end_candidates: tuple[str, ...] = ()
     candidate_ids: tuple[str, ...] = ()
+    source_ids: tuple[str, ...] | None = None
+    unknown_source_ids: tuple[str, ...] = ()
     status: ConceptPathStatus
     paths: tuple[ConceptPath, ...] = ()
     message: str = ""
@@ -96,13 +100,43 @@ def _sources_for_resolution(
     return sources_by_key, sources_by_id
 
 
-def _valid_adjacency(graph: EvidenceGraph) -> tuple[dict[str, tuple[Claim, ...]], dict[str, Entity]]:
+def _known_source_ids(graph: EvidenceGraph) -> set[str]:
+    """Include registered source IDs and IDs retained by unresolved citations."""
+
+    known_ids = {source.id for source in graph.sources}
+    known_ids.update(span.source_id for claim in graph.claims for span in claim.provenance)
+    return known_ids
+
+
+def _claims_for_sources(
+    graph: EvidenceGraph,
+    source_ids: tuple[str, ...] | None,
+) -> tuple[Claim, ...]:
+    """Return claims restricted to citations in the requested source scope."""
+
+    if source_ids is None:
+        return graph.claims
+
+    selected = set(source_ids)
+    scoped_claims: list[Claim] = []
+    for claim in graph.claims:
+        provenance = tuple(span for span in claim.provenance if span.source_id in selected)
+        if provenance:
+            scoped_claims.append(claim.model_copy(update={"provenance": provenance}))
+    return tuple(scoped_claims)
+
+
+def _valid_adjacency(
+    graph: EvidenceGraph,
+    claims: tuple[Claim, ...] | None = None,
+) -> tuple[dict[str, tuple[Claim, ...]], dict[str, Entity]]:
     """Build deterministic directed adjacency from claims between known entities."""
 
     entity_by_id = {entity.id: entity for entity in graph.entities}
     known_ids = set(entity_by_id)
     adjacency: dict[str, list[Claim]] = defaultdict(list)
-    for claim in graph.claims:
+    eligible_claims = graph.claims if claims is None else claims
+    for claim in eligible_claims:
         if claim.subject_id in known_ids and claim.object_id in known_ids:
             adjacency[claim.subject_id].append(claim)
     return (
@@ -183,15 +217,34 @@ def find_concept_paths(
     start_query: str,
     end_query: str,
     max_hops: int = 3,
+    *,
+    source_ids: tuple[str, ...] | list[str] | None = None,
 ) -> ConceptPathResult:
     """Find all simple directed paths between uniquely matched endpoint entities.
 
     Matching checks an exact entity ID before normalized exact labels and aliases.
-    Ambiguous queries return candidate IDs with no paths.
+    Ambiguous queries return candidate IDs with no paths. ``source_ids`` scopes
+    claims and their provenance by exact source ID; duplicate IDs are a union.
+    Omitting the scope searches the full graph.
     """
 
     start_text = _query_text(start_query)
     end_text = _query_text(end_query)
+    requested_source_ids = (
+        tuple(
+            sorted(
+                {
+                    source_id.strip()
+                    for source_id in source_ids
+                    if isinstance(source_id, str) and source_id.strip()
+                }
+            )
+        )
+        if source_ids is not None
+        else None
+    )
+    if not requested_source_ids:
+        requested_source_ids = None
     result_hops: int | None = max_hops if isinstance(max_hops, int) and not isinstance(max_hops, bool) else None
     if isinstance(max_hops, bool) or not isinstance(max_hops, int) or max_hops < 1:
         return ConceptPathResult(
@@ -199,8 +252,30 @@ def find_concept_paths(
             start_query=start_text,
             end_query=end_text,
             max_hops=result_hops,
+            source_ids=requested_source_ids,
             status="invalid_hops",
             message="最大跳数无效，必须是正整数。",
+        )
+
+    unknown_source_ids = (
+        tuple(sorted(set(requested_source_ids) - _known_source_ids(graph)))
+        if requested_source_ids is not None
+        else ()
+    )
+    if unknown_source_ids:
+        unknown_text = "、".join(unknown_source_ids)
+        return ConceptPathResult(
+            disclaimer=graph.disclaimer,
+            start_query=start_text,
+            end_query=end_text,
+            max_hops=max_hops,
+            source_ids=requested_source_ids,
+            unknown_source_ids=unknown_source_ids,
+            status="unknown_source",
+            message=(
+                f"未找到指定来源 ID：{unknown_text}。未执行全库查询；"
+                "请检查来源 ID 后重试。"
+            ),
         )
 
     start_candidates = _match_entities(graph, start_text)
@@ -213,6 +288,7 @@ def find_concept_paths(
             start_query=start_text,
             end_query=end_text,
             max_hops=max_hops,
+            source_ids=requested_source_ids,
             start_candidates=start_candidates,
             end_candidates=end_candidates,
             candidate_ids=candidate_ids,
@@ -231,6 +307,7 @@ def find_concept_paths(
             start_query=start_text,
             end_query=end_text,
             max_hops=max_hops,
+            source_ids=requested_source_ids,
             start_candidates=start_candidates,
             end_candidates=end_candidates,
             candidate_ids=candidate_ids,
@@ -238,7 +315,8 @@ def find_concept_paths(
             message=f"未找到匹配实体：{'、'.join(missing)}。",
         )
 
-    adjacency, entity_by_id = _valid_adjacency(graph)
+    scoped_claims = _claims_for_sources(graph, requested_source_ids)
+    adjacency, entity_by_id = _valid_adjacency(graph, scoped_claims)
     sources_by_key, sources_by_id = _sources_for_resolution(graph)
     paths = _paths_for_pair(
         start_candidates[0],
@@ -255,12 +333,17 @@ def find_concept_paths(
             start_query=start_text,
             end_query=end_text,
             max_hops=max_hops,
+            source_ids=requested_source_ids,
             start_candidates=start_candidates,
             end_candidates=end_candidates,
             candidate_ids=candidate_ids,
             status="ok",
             paths=paths,
-            message="已找到路径。",
+            message=(
+                "已找到路径。"
+                if requested_source_ids is None
+                else "已找到路径。路径仅使用所选来源范围内的关系及出处。"
+            ),
         )
 
     return ConceptPathResult(
@@ -268,11 +351,16 @@ def find_concept_paths(
         start_query=start_text,
         end_query=end_text,
         max_hops=max_hops,
+        source_ids=requested_source_ids,
         start_candidates=start_candidates,
         end_candidates=end_candidates,
         candidate_ids=candidate_ids,
         status="no_path",
-        message="无路径：在最大跳数范围内未找到有向路径。",
+        message=(
+            "无路径：在最大跳数范围内未找到有向路径。"
+            if requested_source_ids is None
+            else "无路径：在所选来源范围内、最大跳数范围内未找到有向路径。"
+        ),
     )
 
 
@@ -282,6 +370,7 @@ def _status_text(status: ConceptPathStatus) -> str:
         "no_match": "未找到匹配实体",
         "ambiguous": "匹配实体不唯一",
         "no_path": "无路径",
+        "unknown_source": "未找到指定来源",
         "invalid_hops": "最大跳数无效",
     }[status]
 
@@ -343,6 +432,11 @@ def render_concept_path_markdown(result: ConceptPathResult) -> str:
         f"- 起点查询：{_markdown_code(result.start_query)}",
         f"- 终点查询：{_markdown_code(result.end_query)}",
         f"- 最大跳数：{result.max_hops if result.max_hops is not None else '无效'}",
+        (
+            "- 来源范围：全部来源"
+            if result.source_ids is None
+            else f"- 来源范围：{', '.join(_markdown_code(item) for item in result.source_ids)}"
+        ),
         f"- 状态：{status} ({result.status})",
         f"- 起点候选 ID：{', '.join(_markdown_code(item) for item in result.start_candidates) or '无'}",
         f"- 终点候选 ID：{', '.join(_markdown_code(item) for item in result.end_candidates) or '无'}",

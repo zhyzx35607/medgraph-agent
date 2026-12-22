@@ -692,17 +692,111 @@ def test_cli_html_export_embeds_matching_graph_click_handlers_and_source_details
     assert "detail-panel" in script
     assert "textContent" in script
     visible_text = "".join(parsed.visible_text)
-    for original in evidence_records[:2]:
+    assert "图中关系不代表医学结论已获验证" in visible_text
+    for original in evidence_records[:4]:
+        assert original["source_id"] in visible_text
         assert original["locator"] in visible_text
         assert original["source_version"] in visible_text
         assert original["text"][original["start"]:original["end"]] in visible_text
+        assert f'[{original["start"]}, {original["end"]})' in visible_text
+        assert json.dumps(original["metadata"], ensure_ascii=False, sort_keys=True) in visible_text
+
+
+def test_html_embeds_all_sources_without_conflating_direction_or_predicate():
+    center = "虚构指标甲 <>&\"'"
+    target = "虚构表型乙"
+    records = [
+        _record("source-a", "v1", center, target, "第一份合成片段。", confidence=0.75),
+        _record("source-b", "v1", center, target, "第二份合成片段。", confidence=0.55),
+        _record("source-a", "v2", center, target, "第三份合成片段。", polarity="refutes", confidence=0.9),
+        _record("reverse", "v1", target, center, "反向关系的合成片段。"),
+        {**_record("other-predicate", "v1", center, target, "不同关系的合成片段。"), "predicate": "不同关系"},
+    ]
+    view = expand_relationships(ingest_records(records), "虚构指标甲")
+    parsed = _GraphHTML()
+    parsed.feed(render_html(view))
+    embedded = json.loads(parsed.graph_json[0])
+
+    assert embedded == json.loads(render_json(view))
+    assert len(embedded["edges"]) == len(records)
+    labels = {node["id"]: node["label"] for node in embedded["nodes"]}
+    relation_claims = [
+        edge for edge in embedded["edges"]
+        if (labels[edge["subject_id"]], edge["predicate"], labels[edge["object_id"]])
+        == (center, "关联", target)
+    ]
+    assert len(relation_claims) == 3
+    assert {
+        (span["source_id"], span["source_version"])
+        for edge in relation_claims for span in edge["provenance"]
+    } == {("source-a", "v1"), ("source-b", "v1"), ("source-a", "v2")}
+    references = {
+        (span["source_id"], span["source_version"]): (edge, span)
+        for edge in embedded["edges"] for span in edge["provenance"]
+    }
+    assert len(references) == len(records)
+    visible_text = "".join(parsed.visible_text)
+    for original in records:
+        edge, span = references[(original["source_id"], original["source_version"])]
+        assert (labels[edge["subject_id"]], edge["predicate"], labels[edge["object_id"]]) == (
+            original["subject"], original["predicate"], original["object"],
+        )
+        assert (edge["polarity"], edge["confidence"]) == (original["polarity"], original["confidence"])
+        assert span == {
+            **{key: original[key] for key in ("source_id", "source_version", "locator", "metadata", "start", "end")},
+            "text": original["text"][original["start"]:original["end"]],
+            "resolution": "resolved",
+        }
+        assert original["source_id"] in visible_text
+        assert original["locator"] in visible_text
+        assert span["text"] in visible_text
+
+
+def test_html_labels_missing_excerpt_and_locator_without_inventing_provenance():
+    graph = EvidenceGraph(
+        sources=(EvidenceSource(id="excerpt-not-collected", version="v1"),),
+        entities=(
+            Entity(id="center", kind="concept", label="虚构指标甲 <>&\"'", normalized_label="虚构指标甲"),
+            Entity(id="target", kind="concept", label="虚构表型乙", normalized_label="虚构表型乙"),
+        ),
+        claims=(Claim(
+            id="missing-evidence", subject_id="center", predicate="关联", object_id="target",
+            polarity="uncertain", confidence=0.4,
+            provenance=(
+                ProvenanceSpan(source_id="excerpt-not-collected", source_version="v1", start=0, end=0, text=""),
+                ProvenanceSpan(source_id="source-not-imported", source_version="v2", start=0, end=0, text=""),
+            ),
+        ),),
+    )
+    parsed = _GraphHTML()
+    parsed.feed(render_html(expand_relationships(graph, "虚构指标甲")))
+    embedded = json.loads(parsed.graph_json[0])
+    references = embedded["edges"][0]["provenance"]
+
+    assert len(references) == 2
+    assert {
+        (span["source_id"], span["source_version"], span["resolution"]) for span in references
+    } == {("excerpt-not-collected", "v1", "resolved"), ("source-not-imported", "v2", "missing")}
+    assert all(span["text"] == span["locator"] == "" for span in references)
+    assert all((span["start"], span["end"]) == (0, 0) for span in references)
+    assert embedded["sources"][0]["locator"] == ""
+    visible_text = "".join(parsed.visible_text)
+    assert visible_text.count("原文未收录") == 2
+    assert "定位未提供" in visible_text
+    assert "图中关系不代表医学结论已获验证" in visible_text
+    assert all(span["source_id"] in visible_text for span in references)
 
 
 def test_html_preserves_untrusted_labels_and_quotes_without_creating_elements():
-    label = "</script><script>alert('entity')</script>"
-    quote = "</script><img src=x onerror=alert('quote')>"
-    graph = ingest_records([_record("untrusted", "v1", label, "目标", quote)])
-    view = expand_relationships(graph, "目标")
+    label = "虚构指标甲 <>&\"' </script><script>alert('entity')</script>"
+    quote = "中文 <>&\"' </script><img src=x onerror=alert('quote')>"
+    source_id = "来源甲 <>&\"'"
+    version = "v<2>&\"'"
+    locator = "documents/资料 <>&\"'.md#片段"
+    metadata = {"title": "资料标题 <>&\"' </td><img src=x>"}
+    record = {**_record(source_id, version, label, "目标", quote), "locator": locator, "metadata": metadata}
+    graph = ingest_records([record])
+    view = expand_relationships(graph, "虚构指标甲")
     parsed = _GraphHTML()
     parsed.feed(render_html(view))
     assert parsed.tags.count("script") == 2
@@ -710,6 +804,14 @@ def test_html_preserves_untrusted_labels_and_quotes_without_creating_elements():
     embedded = json.loads(parsed.graph_json[0])
     assert label in {node["label"] for node in embedded["nodes"]}
     assert embedded["edges"][0]["provenance"][0]["text"] == quote
+    reference = embedded["edges"][0]["provenance"][0]
+    assert (reference["source_id"], reference["source_version"], reference["locator"], reference["metadata"]) == (
+        source_id, version, locator, metadata,
+    )
+    assert embedded["sources"] == [{"id": source_id, "version": version, "locator": locator, "metadata": metadata}]
+    visible_text = "".join(parsed.visible_text)
+    for original in (label, quote, source_id, version, locator, json.dumps(metadata, ensure_ascii=False, sort_keys=True)):
+        assert original in visible_text
 
 
 def test_cli_no_result_keeps_json_machine_readable_and_errors_are_nonzero(tmp_path, evidence_records):

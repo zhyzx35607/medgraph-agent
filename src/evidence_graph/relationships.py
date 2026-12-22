@@ -824,7 +824,7 @@ def _claim_rows(view: RelationshipGraph) -> str:
                 f"<li>{source_link}<br>"
                 f'<code>{html.escape(reference.locator or "定位未提供")}</code><br>'
                 f'字符 [{reference.start}, {reference.end}) · {html.escape(reference.resolution)}'
-                f'<blockquote>{html.escape(reference.text)}</blockquote></li>'
+                f'<blockquote>{html.escape(reference.text or "原文未收录")}</blockquote></li>'
             )
         rows.append(
             "<tr>"
@@ -855,7 +855,7 @@ def render_html(graph: EvidenceGraph | RelationshipGraph) -> str:
         query_description = f"检索 {view.query} · 展开 {view.depth} 层"
     source_rows = "".join(
         f'<tr id="source_{index}"><td>{html.escape(source.id)}</td><td>{html.escape(source.version)}</td>'
-        f"<td><code>{html.escape(source.locator)}</code></td>"
+        f'<td><code>{html.escape(source.locator or "定位未提供")}</code></td>'
         f"<td>{html.escape(json.dumps(source.metadata, ensure_ascii=False, sort_keys=True))}</td></tr>"
         for index, source in enumerate(view.sources, start=1)
     ) or '<tr><td colspan="4">当前范围内没有来源。</td></tr>'
@@ -938,6 +938,7 @@ code { font-size: .82rem; overflow-wrap: anywhere; }
 <h1>实体关系证据图</h1>
 <p>__QUERY_DESCRIPTION__</p>
 <p class="summary">__SUMMARY__</p>
+<p class="muted">仅显示已导入资料中的关系；图中关系不代表医学结论已获验证；不构成诊断或治疗建议；不会自动上传资料。</p>
 </header>
 <main>
 <div class="workspace">
@@ -995,28 +996,38 @@ function showEdge(id) {
   const object = nodes.get(edge.object_id);
   panel.append(element("h3", `${subject ? subject.label : edge.subject_id} → ${object ? object.label : edge.object_id}`));
   const details = element("dl");
-  field(details, "关系 ID", edge.id);
   field(details, "方向", `${edge.subject_id} → ${edge.object_id}`);
   field(details, "关系", edge.predicate);
-  field(details, "立场", edge.polarity);
-  field(details, "置信度", edge.confidence);
   panel.append(details);
-  edge.provenance.forEach(reference => {
-    panel.append(element("h3", "证据来源"));
-    const sourceDetails = element("dl");
-    field(sourceDetails, "来源 ID", reference.source_id);
-    field(sourceDetails, "版本", reference.source_version === null ? "版本未确定" : reference.source_version);
-    field(sourceDetails, "定位", reference.locator || "定位未提供");
-    field(sourceDetails, "字符范围", `[${reference.start}, ${reference.end})`);
-    field(sourceDetails, "来源解析", reference.resolution);
-    Object.entries(reference.metadata).sort().forEach(([key, value]) => field(sourceDetails, key, value));
-    panel.append(sourceDetails, element("blockquote", reference.text));
-    const anchor = sourceAnchors.get(JSON.stringify([reference.source_id, reference.source_version]));
-    if (anchor) {
-      const link = element("a", "查看来源版本");
-      link.href = `#${anchor}`;
-      panel.append(link);
-    }
+  const relatedClaims = graph.edges.filter(candidate =>
+    candidate.subject_id === edge.subject_id && candidate.predicate === edge.predicate &&
+    candidate.object_id === edge.object_id
+  );
+  panel.append(element("p", `同一关系在当前图中有 ${relatedClaims.length} 条已导入记录；以下逐条展示各记录的立场、置信度与已有出处。`));
+  relatedClaims.forEach(claim => {
+    panel.append(element("h3", "关系记录"));
+    const claimDetails = element("dl");
+    field(claimDetails, "关系 ID", claim.id);
+    field(claimDetails, "立场", claim.polarity);
+    field(claimDetails, "置信度", claim.confidence);
+    panel.append(claimDetails);
+    claim.provenance.forEach(reference => {
+      panel.append(element("h3", "证据来源"));
+      const sourceDetails = element("dl");
+      field(sourceDetails, "来源 ID", reference.source_id);
+      field(sourceDetails, "版本", reference.source_version === null ? "版本未确定" : reference.source_version);
+      field(sourceDetails, "定位", reference.locator || "定位未提供");
+      field(sourceDetails, "字符范围", `[${reference.start}, ${reference.end})`);
+      field(sourceDetails, "来源解析", reference.resolution);
+      Object.entries(reference.metadata).sort().forEach(([key, value]) => field(sourceDetails, key, value));
+      panel.append(sourceDetails, element("blockquote", reference.text || "原文未收录"));
+      const anchor = sourceAnchors.get(JSON.stringify([reference.source_id, reference.source_version]));
+      if (anchor) {
+        const link = element("a", "查看来源版本");
+        link.href = `#${anchor}`;
+        panel.append(link);
+      }
+    });
   });
 }
 function showNode(id) {

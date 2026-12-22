@@ -9,6 +9,7 @@ import re
 from collections import defaultdict, deque
 from typing import Literal
 from urllib.parse import quote, urlsplit
+from xml.etree import ElementTree as ET
 
 from pydantic import Field
 
@@ -531,6 +532,275 @@ def _as_relationship_graph(graph: EvidenceGraph | RelationshipGraph) -> Relation
 def render_json(graph: EvidenceGraph | RelationshipGraph) -> str:
     """Keep the ingestion JSON format for an unqueried EvidenceGraph."""
     return graph.stable_json()
+
+
+_GRAPHML_NAMESPACE = "http://graphml.graphdrawing.org/xmlns"
+_GRAPHML_XSI_NAMESPACE = "http://www.w3.org/2001/XMLSchema-instance"
+_GRAPHML_SCHEMA_LOCATION = (
+    f"{_GRAPHML_NAMESPACE} http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"
+)
+
+
+def _graphml_tag(name: str) -> str:
+    return f"{{{_GRAPHML_NAMESPACE}}}{name}"
+
+
+def _graphml_json(value: object) -> str:
+    """Encode JSON as deterministic ASCII text safe for XML 1.0."""
+    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+
+
+def _graphml_data(parent: ET.Element, key: str, value: object) -> None:
+    element = ET.SubElement(parent, _graphml_tag("data"), {"key": key})
+    if value is not None:
+        text = str(value)
+        if re.search(r"[\x00-\x08\x0B\x0C\x0E-\x1F\uD800-\uDFFF\uFFFE\uFFFF]", text):
+            raise ValueError("GraphML 数据包含 XML 1.0 不支持的字符")
+        element.text = text
+
+
+def _graphml_key(root: ET.Element, key: str, target: str, name: str, value_type: str) -> None:
+    ET.SubElement(
+        root,
+        _graphml_tag("key"),
+        {
+            "id": key,
+            "for": target,
+            "attr.name": name,
+            "attr.type": value_type,
+        },
+    )
+
+
+def _is_graphml_nmtoken(value: str) -> bool:
+    """Return whether ``value`` uses only XML 1.0 NameChar characters."""
+    if not value:
+        return False
+
+    def is_name_start(character: str) -> bool:
+        codepoint = ord(character)
+        return (
+            character in ":_"
+            or "A" <= character <= "Z"
+            or "a" <= character <= "z"
+            or 0xC0 <= codepoint <= 0xD6
+            or 0xD8 <= codepoint <= 0xF6
+            or 0xF8 <= codepoint <= 0x2FF
+            or 0x370 <= codepoint <= 0x37D
+            or 0x37F <= codepoint <= 0x1FFF
+            or 0x200C <= codepoint <= 0x200D
+            or 0x2070 <= codepoint <= 0x218F
+            or 0x2C00 <= codepoint <= 0x2FEF
+            or 0x3001 <= codepoint <= 0xD7FF
+            or 0xF900 <= codepoint <= 0xFDCF
+            or 0xFDF0 <= codepoint <= 0xFFFD
+            or 0x10000 <= codepoint <= 0xEFFFF
+        )
+
+    return all(
+        is_name_start(character)
+        or character in "-."
+        or "0" <= character <= "9"
+        or ord(character) == 0xB7
+        or 0x0300 <= ord(character) <= 0x036F
+        or 0x203F <= ord(character) <= 0x2040
+        for character in value
+    )
+
+
+def _graphml_identifier_maps(
+    entity_ids: tuple[str, ...], claim_ids: tuple[str, ...], reserved_ids: tuple[str, ...]
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Keep legal IDs intact and encode IDs that GraphML cannot represent."""
+    safe_ids = {
+        identifier
+        for identifier in (*entity_ids, *claim_ids)
+        if _is_graphml_nmtoken(identifier)
+    }
+    reserved = set(reserved_ids)
+    used = safe_ids | reserved
+    entity_map: dict[str, str] = {}
+    for identifier in sorted(set(entity_ids)):
+        if _is_graphml_nmtoken(identifier) and identifier not in reserved:
+            entity_map[identifier] = identifier
+            continue
+        candidate = "id-" + identifier.encode("utf-8").hex()
+        suffix = 1
+        while candidate in used:
+            suffix += 1
+            candidate = f"id-{identifier.encode('utf-8').hex()}-{suffix}"
+        entity_map[identifier] = candidate
+        used.add(candidate)
+
+    mapped_entity_ids = set(entity_map.values())
+    claim_map: dict[str, str] = {}
+    for identifier in sorted(set(claim_ids)):
+        if (
+            _is_graphml_nmtoken(identifier)
+            and identifier not in reserved
+            and identifier not in mapped_entity_ids
+        ):
+            claim_map[identifier] = identifier
+            used.add(identifier)
+            continue
+        candidate = "id-" + identifier.encode("utf-8").hex()
+        suffix = 1
+        while candidate in used:
+            suffix += 1
+            candidate = f"id-{identifier.encode('utf-8').hex()}-{suffix}"
+        claim_map[identifier] = candidate
+        used.add(candidate)
+    return entity_map, claim_map
+
+
+def render_graphml(graph: EvidenceGraph | RelationshipGraph) -> str:
+    """Render an evidence graph as standards-based GraphML.
+
+    Legal entity and claim IDs become GraphML node and edge IDs. Other IDs are
+    encoded deterministically, with original IDs retained in data fields.
+    Claim direction is retained by using each claim's ``subject_id`` as
+    ``source`` and ``object_id`` as ``target``. Every resolved provenance span
+    is encoded as JSON in the edge's ``provenance`` data field, with source IDs
+    and versions also available as JSON arrays for GraphML clients that do not
+    inspect nested provenance fields.
+    """
+    view = _as_relationship_graph(graph)
+    node_ids = tuple(node.id for node in view.nodes)
+    if len(node_ids) != len(set(node_ids)):
+        raise ValueError("GraphML 节点 ID 必须唯一")
+    edge_ids = tuple(edge.id for edge in view.edges)
+    if len(edge_ids) != len(set(edge_ids)):
+        raise ValueError("GraphML 关系 ID 必须唯一")
+    known_node_ids = set(node_ids)
+    if any(
+        edge.subject_id not in known_node_ids or edge.object_id not in known_node_ids
+        for edge in view.edges
+    ):
+        raise ValueError("GraphML 关系端点必须引用已定义节点")
+
+    root = ET.Element(
+        _graphml_tag("graphml"),
+        {
+            f"{{{_GRAPHML_XSI_NAMESPACE}}}schemaLocation": _GRAPHML_SCHEMA_LOCATION,
+        },
+    )
+
+    keys = (
+        ("graph_schema_version", "graph", "schema_version", "string"),
+        ("disclaimer", "graph", "disclaimer", "string"),
+        ("query", "graph", "query", "string"),
+        ("graph_depth", "graph", "depth", "int"),
+        ("status", "graph", "status", "string"),
+        ("matched_entity_ids", "graph", "matched_entity_ids", "string"),
+        ("sources", "graph", "sources", "string"),
+        ("diagnostics", "graph", "diagnostics", "string"),
+        ("label", "node", "label", "string"),
+        ("kind", "node", "kind", "string"),
+        ("normalized_label", "node", "normalized_label", "string"),
+        ("aliases", "node", "aliases", "string"),
+        ("entity_id", "node", "entity_id", "string"),
+        ("depth", "node", "depth", "int"),
+        ("is_center", "node", "is_center", "boolean"),
+        ("predicate", "edge", "predicate", "string"),
+        ("polarity", "edge", "polarity", "string"),
+        ("confidence", "edge", "confidence", "double"),
+        ("interpretation", "edge", "interpretation", "string"),
+        ("provenance", "edge", "provenance", "string"),
+        ("claim_id", "edge", "claim_id", "string"),
+        ("source_ids", "edge", "source_ids", "string"),
+        ("source_versions", "edge", "source_versions", "string"),
+        ("source_id", "edge", "source_id", "string"),
+        ("source_version", "edge", "source_version", "string"),
+    )
+    endpoint_ids = tuple(
+        endpoint_id
+        for edge in view.edges
+        for endpoint_id in (edge.subject_id, edge.object_id)
+    )
+    entity_ids = tuple(node.id for node in view.nodes) + endpoint_ids
+    entity_id_map, claim_id_map = _graphml_identifier_maps(
+        entity_ids,
+        tuple(edge.id for edge in view.edges),
+        ("G", *(key for key, _, _, _ in keys)),
+    )
+    for key, target, name, value_type in keys:
+        _graphml_key(root, key, target, name, value_type)
+
+    graph_element = ET.SubElement(
+        root,
+        _graphml_tag("graph"),
+        {"id": "G", "edgedefault": "directed"},
+    )
+    _graphml_data(graph_element, "graph_schema_version", view.schema_version)
+    _graphml_data(graph_element, "disclaimer", view.disclaimer)
+    if view.query is not None:
+        _graphml_data(graph_element, "query", view.query)
+    if view.depth is not None:
+        _graphml_data(graph_element, "graph_depth", view.depth)
+    _graphml_data(graph_element, "status", view.status)
+    _graphml_data(graph_element, "matched_entity_ids", _graphml_json(list(view.matched_entity_ids)))
+    _graphml_data(
+        graph_element,
+        "sources",
+        _graphml_json([source.model_dump(mode="json") for source in view.sources]),
+    )
+    _graphml_data(
+        graph_element,
+        "diagnostics",
+        _graphml_json([diagnostic.model_dump(mode="json") for diagnostic in view.diagnostics]),
+    )
+
+    for node in sorted(view.nodes, key=lambda item: item.id):
+        node_element = ET.SubElement(
+            graph_element,
+            _graphml_tag("node"),
+            {"id": entity_id_map[node.id]},
+        )
+        _graphml_data(node_element, "label", node.label)
+        _graphml_data(node_element, "kind", node.kind)
+        _graphml_data(node_element, "normalized_label", node.normalized_label)
+        _graphml_data(node_element, "aliases", _graphml_json(list(node.aliases)))
+        _graphml_data(node_element, "entity_id", node.id)
+        _graphml_data(node_element, "depth", node.depth)
+        _graphml_data(node_element, "is_center", "true" if node.is_center else "false")
+
+    for edge in sorted(
+        view.edges,
+        key=lambda item: (item.id, item.subject_id, item.object_id, item.predicate),
+    ):
+        edge_element = ET.SubElement(
+            graph_element,
+            _graphml_tag("edge"),
+            {
+                "id": claim_id_map[edge.id],
+                "source": entity_id_map[edge.subject_id],
+                "target": entity_id_map[edge.object_id],
+            },
+        )
+        _graphml_data(edge_element, "claim_id", edge.id)
+        _graphml_data(edge_element, "predicate", edge.predicate)
+        _graphml_data(edge_element, "polarity", edge.polarity)
+        _graphml_data(edge_element, "confidence", repr(edge.confidence))
+        _graphml_data(edge_element, "interpretation", edge.interpretation)
+        provenance = [reference.model_dump(mode="json") for reference in edge.provenance]
+        _graphml_data(edge_element, "provenance", _graphml_json(provenance))
+        _graphml_data(
+            edge_element,
+            "source_ids",
+            _graphml_json([reference.source_id for reference in edge.provenance]),
+        )
+        _graphml_data(
+            edge_element,
+            "source_versions",
+            _graphml_json([reference.source_version for reference in edge.provenance]),
+        )
+        if edge.provenance:
+            _graphml_data(edge_element, "source_id", edge.provenance[0].source_id)
+            _graphml_data(edge_element, "source_version", edge.provenance[0].source_version)
+
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True).decode("utf-8").replace(
+        "\r", "&#13;"
+    )
 
 
 def _markdown_code(value: str) -> str:

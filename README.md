@@ -1,6 +1,6 @@
 # MedGraph-Agent 临床记录与文献证据工作台
 
-MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识图谱演示工具，包含本地工作台、命令行工具和文献证据整理流程。工作台帮助用户在就诊前整理问题、个人用药、症状及检查结果，并生成可打印的就诊资料；文献流程可导入 PubMed NBIB 文件、筛选本地书目并导出 BibTeX 或 RIS。仓库中的患者、病历与指南示例均为虚构或教学材料。本项目仅用于科研、教学和软件验证，不构成诊断、处方或医疗建议。
+MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识图谱演示工具，包含本地工作台、命令行工具和文献证据整理流程。工作台帮助用户在就诊前整理问题、个人用药、症状及检查结果，并生成可打印的就诊资料；文献流程可导入 PubMed NBIB 文件、筛选本地书目并导出 BibTeX 或 RIS；证据图谱 CLI 可把带来源的关系记录导出为 HTML、JSON、Markdown、Mermaid 或 GraphML。仓库中的患者、病历与指南示例均为虚构或教学材料。本项目仅用于科研、教学和软件验证，不构成诊断、处方或医疗建议。
 
 ## 功能亮点
 
@@ -28,7 +28,7 @@ MedGraph-Agent 是一个离线优先、可追溯的临床记录整理与知识�
 - **引用完整度报告**：检查本地 PubMed 文献的作者、年份、期刊和 DOI 信息是否齐全，并可将全库报告导出为 CSV，便于后续整理。报告只读取已保存的书目信息，不会联网补全或修改文献。
 - **PubMed 重复文献审计**：按 DOI 优先、规范化标题兜底，检查本地清单中的重复记录；终端显示匹配依据和文献标识，也可导出 CSV。审计只读取清单，不会修改或删除记录。
 - **引文列表 CLI**：按概念查询本地 JSONL 关系记录，默认以终端格式显示，也可输出 Markdown；只呈现查询结果中已有的来源和出处字段，不联网检索、补加或推断引用。
-- **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出离线 HTML 交互图谱、JSON、Markdown 资料和 Mermaid；还可对照同一关系的不同来源，或以单个实体为起点按最大跳数查询有向关系路径，并为每一跳保留来源与引用信息。
+- **医学证据图谱**支持查询内置医学实体或导入带来源的 JSONL 关系记录，从指定实体展开一层或两层关系，导出离线 HTML 交互图谱、JSON、Markdown 资料、Mermaid 源码和 GraphML 网络文件；还可对照同一关系的不同来源，或以单个实体为起点按最大跳数查询有向关系路径，并为每一跳保留来源与引用信息。
 - **本地工作台**：FastAPI 服务提供患者详情、治疗记录、症状日记、家族史、证据表和报告术语解释等入口；无需外部模型或密钥即可运行。
 
 ## 快速开始：安装与启动
@@ -718,6 +718,35 @@ printf '%s\n' "$offline_map_dir/evidence-map.html"
 
 样例材料、单来源筛选及 Playwright 浏览器验收步骤见[一跳离线证据图示例](examples/offline_evidence_map/README.md)。
 
+### 一键导出 GraphML
+
+`examples/graphml_export/` 提供两份合成来源和八条虚构关系记录，包含分支、汇合以及同一条关系的多个来源，可用于观察 GraphML 导出如何保留网络方向和出处。样例说明见[GraphML 关系网络合成样例](examples/graphml_export/README.md)。安装完成后，可通过任一 CLI 入口把样例导出为标准 GraphML 文件：
+
+```bash
+graphml_output_dir="$(mktemp -d "${TMPDIR:-/tmp}/medgraph-graphml.XXXXXX")"
+evidence-graph \
+  --input examples/graphml_export/records.jsonl \
+  --entity "合成节点甲" --depth 2 \
+  --format graphml \
+  --output "$graphml_output_dir/evidence-graph.graphml"
+printf '%s\n' "$graphml_output_dir/evidence-graph.graphml"
+```
+
+也可使用 `medgraph` 子命令；`--input` 可换成 `-i`，`--output` 可换成 `-o`：
+
+```bash
+medgraph evidence-graph \
+  -i examples/graphml_export/records.jsonl \
+  --entity "合成节点甲" --depth 2 \
+  --format graphml -o "$graphml_output_dir/evidence-graph.graphml"
+```
+
+省略 `--output`（`-o`）时，GraphML XML 写到标准输出；指定后写入 UTF-8 文本文件。输入也可用位置参数提供，`--source` 可重复指定来源 ID 以筛选记录；这些选项和 `--entity`、`--depth` 在两种 CLI 入口中的含义与其他导出格式相同。GraphML 在满足 XML 命名和唯一性要求时沿用原始 ID，节点的 `entity_id` 和边的 `claim_id` 始终保留原始实体 ID 和关系 ID。图设为有向，边按主语到宾语保留原始方向，并导出标签、谓词、极性和置信度。每条边的 `provenance` 数据字段是 JSON 数组，逐项保留来源 ID、版本、定位、原文片段、字符范围、来源元数据和出处解析状态；`source_ids` 与 `source_versions` 另以 JSON 数组形式提供。图级数据包含查询状态、匹配实体、来源目录和诊断信息。
+
+XML 1.0 无法表示的直接字段字符会被明确拒绝；出处 JSON 使用 ASCII 转义，因此可完整保留原文中的任意 Unicode 字符。
+
+运行 `python scripts/smoke_medgraph_graphml_export.py` 可在临时目录安装正式 CLI，用合成资料逐项核对 JSON 查询与 GraphML 的节点、关系方向和出处，并检查原始输入未被修改。
+
 ### 快速验证与实体查询
 
 在仓库根目录运行已有的一键冒烟脚本。脚本在临时目录安装并验证 CLI，退出时清理临时虚拟环境；HTML、JSON 和 Mermaid 导出保留在 `${TMPDIR:-/tmp}/evidence-graph-validation/`，可直接打开检查。Markdown 导出另有独立的安装后 CLI 冒烟验证 `python scripts/smoke_entity_evidence_export.py`；相关关系回归测试可运行 `python -m pytest tests/test_evidence_graph_relationships.py`。
@@ -940,6 +969,9 @@ evidence-graph --input examples/evidence-graph/records.jsonl \
 evidence-graph --input examples/evidence-graph/records.jsonl \
   --entity "补水提醒计划" --depth 2 \
   --format mermaid --output "$evidence_graph_output_dir/evidence-graph.mmd"
+evidence-graph --input examples/evidence-graph/records.jsonl \
+  --entity "补水提醒计划" --depth 2 \
+  --format graphml --output "$evidence_graph_output_dir/evidence-graph.graphml"
 printf '%s\n' "$evidence_graph_output_dir"
 ```
 
@@ -951,6 +983,7 @@ printf '%s\n' "$evidence_graph_output_dir"
 | `evidence-graph.json` | 结构化查询结果，含节点、关系、来源、诊断信息和查询状态 |
 | `evidence-graph.md` | 可在 Markdown 查看器中阅读的报告，列出匹配实体、节点层数、关系方向、极性、置信度，以及每条关系的来源 ID/版本、解析状态、定位、原文摘录和字符范围；来源元数据存在时也会列出 |
 | `evidence-graph.mmd` | Mermaid 图谱源码，可用于支持 Mermaid 的文档或编辑器 |
+| `evidence-graph.graphml` | UTF-8 GraphML 网络文件，节点的 `entity_id` 和边的 `claim_id` 保留原始 ID，XML ID 必要时作确定性映射；同时保留有向关系、谓词、极性、置信度、出处 JSON 数组和图级查询状态；出处数组中的每项包含来源 ID/版本、定位、原文片段、字符范围、元数据和解析状态 |
 
 打开 HTML 后，点击节点查看实体详情和相连关系，选择关系查看原始方向、支持/反驳/不确定标记及置信度。HTML 和 Markdown 均保留来源 ID、版本、定位、原文摘录和字符范围，便于对照来源逐条核查。Markdown 对未解析出处显示“未匹配到来源记录”或“同一来源标识对应多个版本，无法确定”；缺少版本时显示“版本未确定”，缺少定位或原文片段时明确标注“未收录”，不会补造出处信息。来源匹配状态只说明是否匹配到图谱中的来源记录，不代表链接可访问、本地文件存在或内容已通过真实性核验。样例中的相对来源路径以仓库根目录为起点。JSON 的 `status` 为 `ok`、`no_match` 或 `no_relationships`，分别表示找到关系、未匹配实体或实体没有可展开的关系。
 

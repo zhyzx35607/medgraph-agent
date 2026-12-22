@@ -9,6 +9,7 @@ import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -19,6 +20,7 @@ from evidence_graph.relationships import (
     compare_relation_sources,
     expand_relationships,
     render_comparison_markdown,
+    render_graphml,
     render_html,
     render_json,
     render_markdown,
@@ -188,6 +190,191 @@ def test_json_export_resolves_each_source_version_locator_and_exact_quote(graph,
         assert edge["confidence"] == original["confidence"]
         assert edge["polarity"] == original["polarity"]
     assert render_json(view) == render_json(expand_relationships(graph, "药物甲", 2))
+
+
+def test_graphml_export_maps_invalid_ids_and_retains_original_ids():
+    provenance = (ProvenanceSpan(source_id="source", start=0, end=0, text=""),)
+    graph = EvidenceGraph(
+        entities=(
+            Entity(id="space id", kind="concept", label="左侧", normalized_label="左侧"),
+            Entity(id="患者", kind="concept", label="右侧", normalized_label="右侧"),
+            Entity(
+                id="id-7370616365206964",
+                kind="concept",
+                label="保留字面 ID",
+                normalized_label="保留字面 id",
+            ),
+            Entity(id="G", kind="concept", label="与图 ID 相同", normalized_label="与图 id 相同"),
+            Entity(id="label", kind="concept", label="与 key ID 相同", normalized_label="与 key id 相同"),
+        ),
+        claims=(
+            Claim(
+                id="space id",
+                subject_id="space id",
+                predicate="关联",
+                object_id="患者",
+                polarity="supports",
+                confidence=0.8,
+                provenance=provenance,
+            ),
+        ),
+    )
+
+    xml = render_graphml(graph)
+    root = ET.fromstring(xml)
+    namespace = "{http://graphml.graphdrawing.org/xmlns}"
+    keys = {
+        item.attrib["id"]: item.attrib["attr.name"]
+        for item in root.findall(f"{namespace}key")
+    }
+
+    def values(element):
+        return {
+            keys[item.attrib["key"]]: item.text or ""
+            for item in element.findall(f"{namespace}data")
+        }
+
+    graph_element = root.find(f"{namespace}graph")
+    assert graph_element is not None
+    nodes = list(graph_element.findall(f"{namespace}node"))
+    edges = list(graph_element.findall(f"{namespace}edge"))
+    node_by_original_id = {values(node)["entity_id"]: node for node in nodes}
+    assert node_by_original_id["患者"].attrib["id"] == "患者"
+    assert node_by_original_id["id-7370616365206964"].attrib["id"] == "id-7370616365206964"
+    assert node_by_original_id["space id"].attrib["id"] != "space id"
+    assert node_by_original_id["space id"].attrib["id"] != "id-7370616365206964"
+    assert node_by_original_id["G"].attrib["id"] != "G"
+    assert node_by_original_id["label"].attrib["id"] != "label"
+
+    assert len(edges) == 1
+    edge = edges[0]
+    edge_values = values(edge)
+    assert edge_values["claim_id"] == "space id"
+    assert edge.attrib["id"] != "space id"
+    assert edge.attrib["id"] != node_by_original_id["space id"].attrib["id"]
+    assert edge.attrib["source"] == node_by_original_id["space id"].attrib["id"]
+    assert edge.attrib["target"] == node_by_original_id["患者"].attrib["id"]
+    assert all(
+        not any(character.isspace() for character in item.attrib["id"])
+        for item in (*nodes, *edges)
+    )
+
+
+def test_graphml_export_rejects_values_xml_10_cannot_represent():
+    record = _record("source", "v1", "左侧", "右侧", "左侧与右侧有关联。")
+    record["predicate"] = "has\x00nul"
+    graph = ingest_records([record])
+
+    with pytest.raises(ValueError, match="XML"):
+        render_graphml(graph)
+
+
+def test_graphml_export_preserves_carriage_returns_in_scalar_data():
+    record = _record("source", "v1", "左侧", "右侧", "左侧与右侧有关联。")
+    record["predicate"] = "关联\r\n支持"
+    graph = ingest_records([record])
+
+    root = ET.fromstring(render_graphml(graph))
+    namespace = "{http://graphml.graphdrawing.org/xmlns}"
+    keys = {
+        item.attrib["id"]: item.attrib["attr.name"]
+        for item in root.findall(f"{namespace}key")
+    }
+    edge = root.find(f"{namespace}graph/{namespace}edge")
+    assert edge is not None
+    values = {
+        keys[item.attrib["key"]]: item.text
+        for item in edge.findall(f"{namespace}data")
+    }
+    assert values["predicate"] == "关联\r\n支持"
+
+
+def test_graphml_export_keeps_xml_forbidden_characters_in_provenance_json():
+    quote = "raw\uffffnoncharacter\r\n"
+    record = _record("source", "v1", "左侧", "右侧", quote)
+    graph = ingest_records([record])
+
+    root = ET.fromstring(render_graphml(graph))
+    namespace = "{http://graphml.graphdrawing.org/xmlns}"
+    keys = {
+        item.attrib["id"]: item.attrib["attr.name"]
+        for item in root.findall(f"{namespace}key")
+    }
+    edge = root.find(f"{namespace}graph/{namespace}edge")
+    assert edge is not None
+    values = {
+        keys[item.attrib["key"]]: item.text
+        for item in edge.findall(f"{namespace}data")
+    }
+    provenance = json.loads(values["provenance"])
+    assert provenance[0]["text"] == quote
+
+
+def test_graphml_export_rejects_duplicate_node_ids():
+    graph = EvidenceGraph(
+        entities=(
+            Entity(id="duplicate", kind="concept", label="节点甲", normalized_label="节点甲"),
+            Entity(id="duplicate", kind="concept", label="节点乙", normalized_label="节点乙"),
+        )
+    )
+
+    with pytest.raises(ValueError, match="节点 ID 必须唯一"):
+        render_graphml(graph)
+
+
+def test_graphml_export_rejects_duplicate_edge_ids():
+    provenance = (ProvenanceSpan(source_id="source", start=0, end=0, text=""),)
+    graph = EvidenceGraph(
+        entities=(
+            Entity(id="left", kind="concept", label="左侧", normalized_label="左侧"),
+            Entity(id="right", kind="concept", label="右侧", normalized_label="右侧"),
+        ),
+        claims=(
+            Claim(
+                id="duplicate",
+                subject_id="left",
+                predicate="关联",
+                object_id="right",
+                polarity="supports",
+                confidence=0.8,
+                provenance=provenance,
+            ),
+            Claim(
+                id="duplicate",
+                subject_id="right",
+                predicate="关联",
+                object_id="left",
+                polarity="supports",
+                confidence=0.8,
+                provenance=provenance,
+            ),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="关系 ID 必须唯一"):
+        render_graphml(graph)
+
+
+def test_graphml_export_rejects_dangling_edge_endpoints():
+    graph = EvidenceGraph(
+        entities=(
+            Entity(id="left", kind="concept", label="左侧", normalized_label="左侧"),
+        ),
+        claims=(
+            Claim(
+                id="dangling",
+                subject_id="left",
+                predicate="关联",
+                object_id="missing",
+                polarity="supports",
+                confidence=0.8,
+                provenance=(ProvenanceSpan(source_id="source", start=0, end=0, text=""),),
+            ),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="关系端点必须引用已定义节点"):
+        render_graphml(graph)
 
 
 def test_markdown_export_includes_entity_ids_claim_direction_and_full_provenance(graph, evidence_records):

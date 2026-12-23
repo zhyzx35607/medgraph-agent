@@ -83,6 +83,73 @@ def test_find_concept_paths_follows_claim_direction_and_bounded_hops(chain_graph
     assert too_shallow.paths == ()
 
 
+def test_find_concept_paths_returns_direct_path_instead_of_longer_detour():
+    graph = ingest_records(
+        [
+            _record("direct", "origin", "leads to", "destination"),
+            _record("detour-a", "origin", "leads to", "middle"),
+            _record("detour-b", "middle", "leads to", "destination"),
+        ]
+    )
+
+    result = find_concept_paths(graph, "origin", "destination", max_hops=3)
+
+    assert result.status == "ok"
+    assert len(result.paths) == 1
+    assert result.paths[0].hops == 1
+    assert result.paths[0].edges[0].provenance[0].source_id == "direct"
+
+
+def test_find_concept_paths_returns_all_tied_shortest_routes():
+    graph = ingest_records(
+        [
+            _record("left-a", "origin", "leads to", "left"),
+            _record("left-b", "left", "leads to", "destination"),
+            _record("right-a", "origin", "leads to", "right"),
+            _record("right-b", "right", "leads to", "destination"),
+            _record("long-a", "origin", "leads to", "detour"),
+            _record("long-b", "detour", "leads to", "detour-middle"),
+            _record("long-c", "detour-middle", "leads to", "destination"),
+        ]
+    )
+
+    result = find_concept_paths(graph, "origin", "destination", max_hops=4)
+
+    assert result.status == "ok"
+    assert len(result.paths) == 2
+    assert {path.hops for path in result.paths} == {2}
+    assert {
+        tuple(node.label for node in path.nodes)
+        for path in result.paths
+    } == {
+        ("origin", "left", "destination"),
+        ("origin", "right", "destination"),
+    }
+
+
+def test_find_concept_paths_handles_cycles_and_keeps_parallel_claim_paths():
+    graph = ingest_records(
+        [
+            _record("parallel-a", "origin", "activates", "middle"),
+            _record("parallel-b", "origin", "influences", "middle"),
+            _record("forward", "middle", "leads to", "destination"),
+            _record("cycle-a", "middle", "returns to", "origin"),
+            _record("cycle-b", "destination", "returns to", "middle"),
+        ]
+    )
+
+    result = find_concept_paths(graph, "origin", "destination", max_hops=4)
+
+    assert result.status == "ok"
+    assert len(result.paths) == 2
+    assert all(path.hops == 2 for path in result.paths)
+    assert all(
+        [node.label for node in path.nodes] == ["origin", "middle", "destination"]
+        for path in result.paths
+    )
+    assert len({path.edges[0].id for path in result.paths}) == 2
+
+
 def test_find_concept_paths_unions_source_ids_and_limits_each_edge_provenance():
     graph = ingest_records(
         [
@@ -329,6 +396,47 @@ def test_medgraph_concept_path_cli_emits_markdown(tmp_path):
         assert record["locator"] in markdown
         assert record["text"] in markdown
         assert f"[0, {record['end']})" in markdown
+
+
+def test_medgraph_concept_path_cli_emits_terminal_provenance(tmp_path):
+    records = [
+        _record("source-a", "origin", "leads to", "middle"),
+        _record("source-b", "middle", "leads to", "destination"),
+    ]
+    input_path = tmp_path / "chain.jsonl"
+    input_path.write_text(
+        "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records),
+        encoding="utf-8",
+    )
+    graph = ingest_records(records)
+    path = find_concept_paths(graph, "origin", "destination", max_hops=2).paths[0]
+
+    completed = _run_cli(
+        "concept-path",
+        "origin",
+        "destination",
+        "--input",
+        input_path,
+        "--max-hops",
+        "2",
+        "--format",
+        "terminal",
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    terminal = completed.stdout
+    assert "各跳可引用不同来源" in terminal
+    assert "整条路径不是单一来源结论" in terminal
+    for edge, record in zip(path.edges, records):
+        assert f"Claim ID：{edge.id}" in terminal
+        assert "极性：supports" in terminal
+        assert "置信度：0.8" in terminal
+        assert f"来源 ID：{record['source_id']}" in terminal
+        assert "来源解析：已匹配来源" in terminal
+        assert f"来源版本：{record['source_version']}" in terminal
+        assert record["locator"] in terminal
+        assert f"字符范围：[0, {record['end']})" in terminal
+        assert record["text"] in terminal
 
 
 @pytest.mark.parametrize("max_hops", ["0", "-1", "1.5"])

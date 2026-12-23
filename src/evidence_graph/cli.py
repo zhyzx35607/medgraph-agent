@@ -116,9 +116,9 @@ def add_concept_path_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--format",
-        choices=("json", "markdown"),
+        choices=("terminal", "json", "markdown"),
         default="json",
-        help="输出格式（默认：json）",
+        help="输出格式（terminal 为逐跳终端摘要；默认：json）",
     )
     parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
     parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
@@ -385,7 +385,7 @@ def run_relation_source_comparison_command(args: argparse.Namespace, parser: arg
 
 
 def run_concept_path_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
-    """Find a directed, cited concept path and emit JSON or Markdown."""
+    """Find a directed, cited concept path and emit the requested format."""
     from evidence_graph.concept_paths import (
         find_concept_paths,
         render_concept_path_json,
@@ -431,8 +431,12 @@ def run_concept_path_command(args: argparse.Namespace, parser: argparse.Argument
         if result.status != "ok":
             print(result.message, file=sys.stderr)
 
-        render = render_concept_path_markdown if args.format == "markdown" else render_concept_path_json
-        content = render(result)
+        if args.format == "markdown":
+            content = render_concept_path_markdown(result)
+        elif args.format == "terminal":
+            content = _render_concept_path_terminal(result)
+        else:
+            content = render_concept_path_json(result)
         if args.output is not None:
             args.output.write_text(content, encoding="utf-8")
         else:
@@ -441,6 +445,74 @@ def run_concept_path_command(args: argparse.Namespace, parser: argparse.Argument
         print(f"evidence-graph: {error}", file=sys.stderr)
         return 2
     return 1 if any(item.severity == "error" for item in graph.diagnostics) else 0
+
+
+def _render_concept_path_terminal(result: object) -> str:
+    """Render concept paths as a concise, hop-by-hop terminal report."""
+    lines = [
+        "有向概念路径证据",
+        (
+            f"说明：{result.disclaimer} 最短仅按关系跳数衡量；各跳可引用不同来源，"
+            "整条路径不是单一来源结论，也不表示因果关系或诊疗建议。"
+        ),
+        f"起点查询：{result.start_query}",
+        f"终点查询：{result.end_query}",
+        f"最大跳数：{result.max_hops if result.max_hops is not None else '无效'}",
+        (
+            "来源范围：全部来源"
+            if result.source_ids is None
+            else f"来源范围：{'、'.join(result.source_ids) or '全部来源'}"
+        ),
+        f"状态：{result.status}",
+        f"说明：{result.message or result.status}",
+    ]
+    if result.start_candidates:
+        lines.append(f"起点候选 ID：{'、'.join(result.start_candidates)}")
+    if result.end_candidates:
+        lines.append(f"终点候选 ID：{'、'.join(result.end_candidates)}")
+    if result.unknown_source_ids:
+        lines.append(f"未知来源 ID：{'、'.join(result.unknown_source_ids)}")
+    if not result.paths:
+        lines.append("当前范围内没有可列出的路径。")
+        return "\n".join(lines) + "\n"
+
+    for path_index, path in enumerate(result.paths, start=1):
+        lines.extend(("", f"路径 {path_index}（{path.hops} 跳）"))
+        lines.append(" → ".join(f"{node.label} ({node.id})" for node in path.nodes))
+        for edge_index, edge in enumerate(path.edges, start=1):
+            subject = path.nodes[edge_index - 1]
+            obj = path.nodes[edge_index]
+            lines.append(
+                f"  第 {edge_index} 跳：{subject.label} --[{edge.predicate}]--> {obj.label}"
+            )
+            lines.extend((
+                f"    Claim ID：{edge.id}",
+                f"    极性：{edge.polarity}",
+                f"    置信度：{edge.confidence:g}",
+            ))
+            if not edge.provenance:
+                lines.append("    出处：未提供")
+                continue
+            for evidence_index, reference in enumerate(edge.provenance, start=1):
+                resolution = {
+                    "resolved": "已匹配来源",
+                    "missing": "未匹配到来源记录",
+                    "ambiguous": "同一来源标识对应多个版本，无法确定",
+                }[reference.resolution]
+                lines.extend((
+                    f"    出处 {evidence_index}：",
+                    f"      来源 ID：{reference.source_id or '未提供'}",
+                    f"      来源解析：{resolution}",
+                    f"      来源版本：{reference.source_version or '版本未确定'}",
+                    f"      定位：{reference.locator or '未提供'}",
+                    f"      字符范围：[{reference.start}, {reference.end})",
+                ))
+                if reference.text:
+                    lines.append("      原文片段：")
+                    lines.extend(f"        {line}" for line in reference.text.splitlines())
+                else:
+                    lines.append("      原文片段：未收录")
+    return "\n".join(lines) + "\n"
 
 
 def run_relation_paths_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:

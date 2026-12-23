@@ -159,7 +159,7 @@ def _paths_for_pair(
     sources_by_key: dict[tuple[str, str], EvidenceSource],
     sources_by_id: dict[str, list[EvidenceSource]],
 ) -> tuple[ConceptPath, ...]:
-    """Enumerate simple directed paths for one resolved endpoint pair."""
+    """Enumerate shortest simple directed paths for one endpoint pair."""
 
     if start_id == end_id:
         entity = entity_by_id[start_id]
@@ -176,18 +176,29 @@ def _paths_for_pair(
     )
     paths: list[ConceptPath] = []
     signatures: set[tuple[tuple[str, ...], tuple[str, ...]]] = set()
+    shortest_hops: int | None = None
 
     while queue:
         current_id, node_ids, claims, visited = queue.popleft()
-        if len(claims) >= max_hops:
+        current_hops = len(claims)
+        if current_hops >= max_hops or (
+            shortest_hops is not None and current_hops >= shortest_hops
+        ):
             continue
         for claim in adjacency.get(current_id, ()):
             next_id = claim.object_id
             if next_id in visited:
                 continue
+            next_hops = current_hops + 1
+            if shortest_hops is not None and next_hops > shortest_hops:
+                continue
             next_node_ids = (*node_ids, next_id)
             next_claims = (*claims, claim)
             if next_id == end_id:
+                if shortest_hops is None:
+                    shortest_hops = next_hops
+                if next_hops != shortest_hops:
+                    continue
                 signature = (next_node_ids, tuple(item.id for item in next_claims))
                 if signature in signatures:
                     continue
@@ -198,7 +209,8 @@ def _paths_for_pair(
                 )
                 paths.append(ConceptPath(nodes=nodes, edges=edges, hops=len(next_claims)))
                 continue
-            queue.append((next_id, next_node_ids, next_claims, visited | {next_id}))
+            if shortest_hops is None or next_hops < shortest_hops:
+                queue.append((next_id, next_node_ids, next_claims, visited | {next_id}))
 
     return tuple(
         sorted(
@@ -220,12 +232,13 @@ def find_concept_paths(
     *,
     source_ids: tuple[str, ...] | list[str] | None = None,
 ) -> ConceptPathResult:
-    """Find all simple directed paths between uniquely matched endpoint entities.
+    """Find all shortest simple directed paths between matched endpoint entities.
 
     Matching checks an exact entity ID before normalized exact labels and aliases.
     Ambiguous queries return candidate IDs with no paths. ``source_ids`` scopes
     claims and their provenance by exact source ID; duplicate IDs are a union.
-    Omitting the scope searches the full graph.
+    Omitting the scope searches the full graph. Paths are shortest within the
+    selected graph and ``max_hops`` bound.
     """
 
     start_text = _query_text(start_query)

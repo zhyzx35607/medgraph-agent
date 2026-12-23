@@ -63,8 +63,11 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--depth", type=int, choices=(1, 2), default=1, help="关系展开层数（默认：1）")
     parser.add_argument(
-        "--format", choices=("json", "html", "markdown", "mermaid"), default="json",
-        help="导出格式；html 为单文件离线交互证据图，markdown 为含关系方向、出处和原文片段的可读资料（默认：json）",
+        "--format", choices=("json", "html", "markdown", "mermaid", "graphml"), default="json",
+        help=(
+            "导出格式；html 为单文件离线交互证据图，markdown 为含关系方向、出处和原文片段的可读资料，"
+            "graphml 为可供图分析工具导入的 GraphML 文件（默认：json）"
+        ),
     )
     parser.add_argument("--output", "-o", type=Path, help="将内容写入文件（默认输出到终端）")
     parser.add_argument("--max-records", type=int, default=10_000, help="最多读取的记录数")
@@ -713,6 +716,7 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     """Execute a parsed evidence graph command without changing stdout contracts."""
     from evidence_graph.relationships import (
         expand_relationships,
+        render_graphml,
         render_html,
         render_json,
         render_markdown,
@@ -754,6 +758,7 @@ def run_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
             "html": render_html,
             "markdown": render_markdown,
             "mermaid": render_mermaid,
+            "graphml": render_graphml,
         }[args.format]
         content = render(result)
         if args.output is not None:

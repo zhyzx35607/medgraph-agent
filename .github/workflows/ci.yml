@@ -7,9 +7,11 @@ on:
     branches: ["main"]
 
 jobs:
-  test:
+  unit-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
@@ -26,14 +28,31 @@ jobs:
       - name: Install package and test dependencies
         run: python -m pip install -e ".[dev]"
 
+      - name: Run pytest suite
+        run: pytest -v
+
+  quality-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: Run Ruff lint check
-        run: ruff check medgraph_agent src/evidence_graph tests benchmarks scripts/smoke_evidence_brief.py scripts/smoke_evidence_matrix.py scripts/smoke_entity_evidence_export.py scripts/smoke_shared_entity_evidence.py scripts/smoke_relation_source_comparison.py scripts/smoke_medgraph_search_filters.py scripts/smoke_publication_year_filter.py scripts/smoke_selected_evidence_ris.py scripts/smoke_pubmed_nbib_import.py scripts/smoke_reference_comparison_csv.py scripts/smoke_installed_screening_export.py scripts/smoke_reference_ris_export.py scripts/smoke_literature_ris_export.py scripts/smoke_reading_status_notes.py scripts/smoke_reading_list.py scripts/smoke_literature_import_dedup.py scripts/smoke_ris_export.py scripts/smoke_bibliography_export.py scripts/smoke_bibtex_export.py scripts/smoke_imported_abstract_reader.py scripts/smoke_literature_comparison.py scripts/smoke_evidence_checklist.py scripts/smoke_study_evidence_table.py scripts/smoke_study_comparison.py scripts/smoke_study_comparison_differences.py scripts/smoke_medication_list.py scripts/smoke_medication_schedule.py scripts/smoke_visit_timeline.py scripts/smoke_appointment_questions.py scripts/smoke_doi_dedup.py scripts/smoke_citation_completeness_report.py scripts/smoke_duplicate_literature_audit.py scripts/smoke_reference_duplicates.py scripts/smoke_literature_deduplication.py scripts/smoke_medgraph_concept_path.py scripts/smoke_medgraph_relation_paths.py scripts/smoke_medgraph_source_relations.py scripts/smoke_medgraph_source_filter.py scripts/smoke_medgraph_source_compare.py scripts/smoke_medgraph_evidence_map.py scripts/smoke_medgraph_citation_list.py
+        run: ruff check medgraph_agent src/evidence_graph tests benchmarks scripts/smoke_evidence_brief.py scripts/smoke_evidence_matrix.py scripts/smoke_entity_evidence_export.py scripts/smoke_shared_entity_evidence.py scripts/smoke_relation_source_comparison.py scripts/smoke_medgraph_search_filters.py scripts/smoke_publication_year_filter.py scripts/smoke_selected_evidence_ris.py scripts/smoke_pubmed_nbib_import.py scripts/smoke_reference_comparison_csv.py scripts/smoke_installed_screening_export.py scripts/smoke_reference_ris_export.py scripts/smoke_literature_ris_export.py scripts/smoke_reading_status_notes.py scripts/smoke_reading_list.py scripts/smoke_literature_import_dedup.py scripts/smoke_ris_export.py scripts/smoke_bibliography_export.py scripts/smoke_bibtex_export.py scripts/smoke_imported_abstract_reader.py scripts/smoke_literature_comparison.py scripts/smoke_evidence_checklist.py scripts/smoke_study_evidence_table.py scripts/smoke_study_comparison.py scripts/smoke_study_comparison_differences.py scripts/smoke_medication_list.py scripts/smoke_medication_schedule.py scripts/smoke_visit_timeline.py scripts/smoke_appointment_questions.py scripts/smoke_doi_dedup.py scripts/smoke_citation_completeness_report.py scripts/smoke_duplicate_literature_audit.py scripts/smoke_reference_duplicates.py scripts/smoke_literature_deduplication.py scripts/smoke_medgraph_concept_path.py scripts/smoke_medgraph_relation_paths.py scripts/smoke_medgraph_source_relations.py scripts/smoke_medgraph_source_filter.py scripts/smoke_medgraph_source_compare.py scripts/smoke_medgraph_evidence_map.py scripts/smoke_medgraph_citation_list.py scripts/smoke_medgraph_graphml_export.py
 
       - name: Validate knowledge graph
         run: medgraph validate-kg
-
-      - name: Run pytest suite
-        run: pytest -v
 
       - name: Enforce raw end-to-end P95 below 50 ms
         run: python benchmarks/latency_gate.py
@@ -44,8 +63,42 @@ jobs:
       - name: Verify CLI demo
         run: medgraph demo --case acute_glaucoma --json
 
+  graph-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: Run evidence graph smoke verification
         run: bash scripts/smoke_evidence_graph.sh
+
+  graph-paths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: Run cited concept-path smoke verification
         run: python scripts/smoke_medgraph_concept_path.py
@@ -56,11 +109,82 @@ jobs:
       - name: Run source-scoped concept-path smoke verification
         run: python scripts/smoke_medgraph_source_filter.py
 
+  graph-source-relations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: 运行按来源检索医学关系冒烟验证
         run: python scripts/smoke_medgraph_source_relations.py
 
+  graph-source-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: 运行来源间关系比较正式 CLI 冒烟验证
         run: python scripts/smoke_medgraph_source_compare.py
+
+  graph-graphml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: 运行医学关系 GraphML 导出正式 CLI 冒烟验证
+        run: python scripts/smoke_medgraph_graphml_export.py
+
+  evidence-brief-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: Run evidence brief smoke verification
         run: python scripts/smoke_evidence_brief.py
@@ -68,14 +192,82 @@ jobs:
       - name: Run evidence matrix smoke verification
         run: python scripts/smoke_evidence_matrix.py
 
+  evidence-entity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: 运行实体关联资料 Markdown 导出冒烟验证
         run: python scripts/smoke_entity_evidence_export.py
+
+  evidence-shared:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: 运行共享实体资料关联冒烟验证
         run: python scripts/smoke_shared_entity_evidence.py
 
+  evidence-source-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: 运行关系来源对照冒烟验证
         run: python scripts/smoke_relation_source_comparison.py
+
+  evidence-filtering:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: 运行医学检索筛选真实 CLI 冒烟验证
         run: python scripts/smoke_medgraph_search_filters.py
@@ -92,11 +284,62 @@ jobs:
       - name: 运行文献比较表 CSV 真实 CLI 冒烟验证
         run: python scripts/smoke_reference_comparison_csv.py
 
+  evidence-screening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: 运行文献筛选表 CSV 真实 CLI 冒烟验证
         run: python scripts/smoke_installed_screening_export.py
 
+  literature-reading-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: 运行文献阅读状态与个人备注冒烟验证
         run: python scripts/smoke_reading_status_notes.py
+
+  literature-reading-list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: 运行文献阅读清单冒烟验证
         run: python scripts/smoke_reading_list.py
@@ -106,6 +349,23 @@ jobs:
 
       - name: 运行文献导入去重冒烟验证
         run: python scripts/smoke_literature_import_dedup.py
+
+  literature-ris:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: 运行 PubMed RIS 多篇导出冒烟验证
         run: python scripts/smoke_ris_export.py
@@ -122,6 +382,23 @@ jobs:
       - name: 运行精简 BibTeX 真实 CLI 冒烟验证
         run: python scripts/smoke_bibtex_export.py
 
+  literature-audits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: 运行引用信息完整度真实 CLI 冒烟验证
         run: python scripts/smoke_citation_completeness_report.py
 
@@ -136,6 +413,23 @@ jobs:
 
       - name: 运行文献去重冒烟验证
         run: python scripts/smoke_literature_deduplication.py
+
+  literature-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: 运行导入文献摘要阅读器冒烟验证
         run: python3 scripts/smoke_imported_abstract_reader.py
@@ -154,6 +448,23 @@ jobs:
 
       - name: 运行本地文献证据核对清单冒烟验证
         run: python scripts/smoke_evidence_checklist.py
+
+  patient-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: 运行用药时间线冒烟验证
         run: python scripts/smoke_medication_timeline.py
@@ -176,6 +487,23 @@ jobs:
       - name: 运行就诊问题清单冒烟验证
         run: python scripts/smoke_appointment_questions.py
 
+  browser-evidence-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
       - name: 设置 Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -195,20 +523,144 @@ jobs:
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
+  browser-visit-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: 设置 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装 Chromium
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: 安装 Playwright Python 驱动
+        run: python -m pip install playwright
+
       - name: 运行就诊资料包浏览器打印冒烟验证
         run: node scripts/smoke_visit_pack_browser.mjs
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+  browser-symptom-diary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: 设置 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装 Chromium
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: 安装 Playwright Python 驱动
+        run: python -m pip install playwright
 
       - name: 运行症状日记浏览器打印冒烟验证
         run: node scripts/smoke_symptom_diary_browser.mjs
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
+  browser-visit-timeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: 设置 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装 Chromium
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: 安装 Playwright Python 驱动
+        run: python -m pip install playwright
+
       - name: 运行个人健康记录就诊时间线浏览器冒烟验证
         run: node scripts/smoke_visit_timeline_browser.mjs
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+  browser-appointment-questions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: 设置 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装 Chromium
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: 安装 Playwright Python 驱动
+        run: python -m pip install playwright
 
       - name: 运行就诊问题清单真实交互浏览器冒烟验证
         run: node scripts/smoke_appointment_questions_browser.mjs
@@ -217,6 +669,7 @@ jobs:
 
   compose-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

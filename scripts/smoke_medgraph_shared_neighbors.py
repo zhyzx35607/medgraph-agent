@@ -18,7 +18,7 @@ def require(condition: bool, message: str) -> None:
 
 
 def entity_id(identity: str) -> str:
-    digest = hashlib.sha256(f"concept\x1f{identity}".encode("utf-8")).hexdigest()[:20]
+    digest = hashlib.sha256(f"concept\x1f{identity}".encode()).hexdigest()[:20]
     return f"entity:{digest}"
 
 
@@ -204,9 +204,11 @@ def main() -> int:
         ):
             require(expected in left_block, f"左侧报告缺少来源或原文细节：{expected}")
         for expected in (
+            "synthetic-shared-neighbors-b",
             "synthetic-shared-neighbors-c",
+            "examples/shared_neighbors/source-b.md",
             "examples/shared_neighbors/source-c.md",
-            "合成来源丙记录：共同节点指向中心乙，方向与上一侧的记录相反。",
+            "合成来源乙记录：共同节点指向中心乙，方向与上一侧的记录相反。",
             "合成来源丙记录：中心乙也以相反方向连接到共同节点。",
         ):
             require(expected in right_block, f"右侧报告缺少来源或原文细节：{expected}")
@@ -248,7 +250,10 @@ def main() -> int:
         )
         require("- 状态：已找到实体但没有共享邻居" in no_common, no_common)
         require("当前范围内没有共享邻居。" in no_common, no_common)
-        require("左侧专属节点" not in no_common and "右侧专属节点" not in no_common)
+        require(
+            "左侧专属节点" not in no_common and "右侧专属节点" not in no_common,
+            "无共享邻居的报告错误纳入单方邻居",
+        )
     finally:
         input_after = input_path.read_bytes()
         unchanged = input_after == input_before

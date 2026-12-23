@@ -279,10 +279,10 @@ def main() -> int:
             assert "- 状态：已找到共享邻居" in shared, shared
             assert f"### `共同邻居` (`{common_id}`)" in shared, shared
             assert (
-                f"`{left_id}` (`{left_id}`) → `关联到` → `共同邻居` (`{common_id}`)" in shared
+                f"`同名中心` (`{left_id}`) → `关联到` → `共同邻居` (`{common_id}`)" in shared
             ), shared
             assert (
-                f"`共同邻居` (`{common_id}`) → `关联到` → `{right_id}` (`{right_id}`)" in shared
+                f"`共同邻居` (`{common_id}`) → `关联到` → `右侧中心` (`{right_id}`)" in shared
             ), shared
             assert second_homonym_id not in shared, "同名但 ID 不同的实体混入了按 ID 查询的结果"
             assert "左侧独有邻居" not in shared and "右侧独有邻居" not in shared, (

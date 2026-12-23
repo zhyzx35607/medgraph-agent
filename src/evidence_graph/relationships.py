@@ -69,6 +69,7 @@ class EntityComparison(StrictModel):
     right_query: str
     left_matched_entity_ids: tuple[str, ...] = ()
     right_matched_entity_ids: tuple[str, ...] = ()
+    matched_entities: tuple[Entity, ...] = ()
     status: Literal["ok", "no_match", "no_relationships"] = "ok"
     shared_neighbors: tuple[SharedNeighborEvidence, ...] = ()
 
@@ -474,6 +475,7 @@ def compare_entities(graph: EvidenceGraph, left_query: str, right_query: str) ->
         right_query=right_query,
         left_matched_entity_ids=left_centres,
         right_matched_entity_ids=right_centres,
+        matched_entities=tuple(entity_by_id[entity_id] for entity_id in sorted(left_center_ids | right_center_ids)),
         status=status,
         shared_neighbors=tuple(shared_neighbors),
     )
@@ -888,9 +890,43 @@ def _append_comparison_claim(
             lines.append("    - 原文片段：未收录。")
 
 
+def _comparison_relationships(
+    claims: tuple[RelationshipEdge, ...],
+    center_ids: tuple[str, ...],
+    neighbor_id: str,
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    center_set = set(center_ids)
+    predicates: set[str] = set()
+    directions: set[str] = set()
+    for edge in claims:
+        predicates.add(edge.predicate)
+        if edge.subject_id in center_set and edge.object_id == neighbor_id:
+            directions.add("中心 → 共同关联")
+        elif edge.object_id in center_set and edge.subject_id == neighbor_id:
+            directions.add("共同关联 → 中心")
+    return tuple(sorted(predicates)), tuple(sorted(directions))
+
+
+def _direction_comparison(left: tuple[str, ...], right: tuple[str, ...]) -> str:
+    if left == right:
+        return "同向"
+    left_outgoing = "中心 → 共同关联" in left
+    left_incoming = "共同关联 → 中心" in left
+    right_outgoing = "中心 → 共同关联" in right
+    right_incoming = "共同关联 → 中心" in right
+    if left_outgoing and not left_incoming and right_incoming and not right_outgoing:
+        return "反向"
+    if left_incoming and not left_outgoing and right_outgoing and not right_incoming:
+        return "反向"
+    if set(left) & set(right):
+        return "部分相同"
+    return "不同"
+
+
 def render_comparison_markdown(result: EntityComparison) -> str:
-    """Render shared-neighbor claims in separate left and right evidence blocks."""
-    entity_by_id = {group.entity.id: group.entity for group in result.shared_neighbors}
+    """Render stable shared-neighbor comparison table and evidence details."""
+    entity_by_id = {entity.id: entity for entity in result.matched_entities}
+    entity_by_id.update({group.entity.id: group.entity for group in result.shared_neighbors})
     statuses = {
         "ok": "已找到共享邻居",
         "no_match": "至少一侧未找到匹配实体",
@@ -915,6 +951,33 @@ def render_comparison_markdown(result: EntityComparison) -> str:
             else "当前范围内没有共享邻居。"
         )
         lines.append(empty_message)
+    else:
+        lines.extend((
+            "下表中的“共同关联”表示两侧都存在一跳关系连接，不表示两侧关系谓词或方向相同。",
+            "",
+            "| 共同关联对象 | 左侧关系类型 | 左侧方向 | 右侧关系类型 | 右侧方向 | 谓词对照 | 方向对照 |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
+        ))
+        for group in result.shared_neighbors:
+            left_predicates, left_directions = _comparison_relationships(
+                group.left_claims, result.left_matched_entity_ids, group.entity.id
+            )
+            right_predicates, right_directions = _comparison_relationships(
+                group.right_claims, result.right_matched_entity_ids, group.entity.id
+            )
+            predicate_comparison = "相同" if left_predicates == right_predicates else "不同"
+            direction_comparison = _direction_comparison(left_directions, right_directions)
+            values = (
+                f"{group.entity.label} ({group.entity.id})",
+                "、".join(left_predicates) or "未收录",
+                "、".join(left_directions) or "未收录",
+                "、".join(right_predicates) or "未收录",
+                "、".join(right_directions) or "未收录",
+                predicate_comparison,
+                direction_comparison,
+            )
+            lines.append("| " + " | ".join(_markdown_cell(value) for value in values) + " |")
+        lines.extend(("", "## 逐项来源与原文依据", ""))
     for group in result.shared_neighbors:
         entity = group.entity
         lines.extend((

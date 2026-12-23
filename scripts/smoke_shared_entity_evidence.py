@@ -279,10 +279,10 @@ def main() -> int:
             assert "- 状态：已找到共享邻居" in shared, shared
             assert f"### `共同邻居` (`{common_id}`)" in shared, shared
             assert (
-                f"`{left_id}` (`{left_id}`) → `关联到` → `共同邻居` (`{common_id}`)" in shared
+                f"`同名中心` (`{left_id}`) → `关联到` → `共同邻居` (`{common_id}`)" in shared
             ), shared
             assert (
-                f"`共同邻居` (`{common_id}`) → `关联到` → `{right_id}` (`{right_id}`)" in shared
+                f"`共同邻居` (`{common_id}`) → `关联到` → `右侧中心` (`{right_id}`)" in shared
             ), shared
             assert second_homonym_id not in shared, "同名但 ID 不同的实体混入了按 ID 查询的结果"
             assert "左侧独有邻居" not in shared and "右侧独有邻居" not in shared, (
@@ -330,8 +330,9 @@ def main() -> int:
             )
             save_process_result(ambiguous_result, artifacts, "homonym-rejected")
             assert ambiguous_result.returncode == 2, ambiguous_result
-            assert "必须是图谱中已收录的明确实体 ID" in ambiguous_result.stderr
-            assert "查看“匹配实体”及 ID" in ambiguous_result.stderr
+            assert "存在歧义" in ambiguous_result.stderr
+            assert left_id in ambiguous_result.stderr, ambiguous_result.stderr
+            assert second_homonym_id in ambiguous_result.stderr, ambiguous_result.stderr
             assert not ambiguous_output.exists(), "名称输入被自动比较，未要求用户选择明确 ID"
 
             no_shared = compare(

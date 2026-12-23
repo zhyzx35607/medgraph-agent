@@ -77,8 +77,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 
 def add_comparison_arguments(parser: argparse.ArgumentParser) -> None:
     """Add arguments for comparing two entities from a JSONL or built-in graph."""
-    parser.add_argument("left_id", metavar="左实体ID", help="左侧实体的明确 ID")
-    parser.add_argument("right_id", metavar="右实体ID", help="右侧实体的明确 ID")
+    parser.add_argument("left_id", metavar="左侧实体查询", help="左侧实体的 ID、精确名称或别名")
+    parser.add_argument("right_id", metavar="右侧实体查询", help="右侧实体的 ID、精确名称或别名")
     parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--output", "-o", type=Path, help="将 Markdown 内容写入文件（默认输出到终端）")
@@ -291,7 +291,7 @@ def run_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentPa
     if min(args.max_records, args.max_record_bytes, args.max_text_chars) <= 0:
         parser.error("所有限制值都必须为正数")
     if not args.left_id.strip() or not args.right_id.strip():
-        parser.error("左右实体 ID 不能为空")
+        parser.error("左右实体查询不能为空")
 
     input_path = args.input_option if args.input_option is not None else args.input
     limits = IngestionLimits(args.max_records, args.max_record_bytes, args.max_text_chars)
@@ -306,21 +306,25 @@ def run_comparison_command(args: argparse.Namespace, parser: argparse.ArgumentPa
             with open(input_path, encoding="utf-8") as stream:
                 graph = ingest_records(_read_jsonl(iter(stream)), limits)
 
-        entity_ids = {entity.id for entity in graph.entities}
-        missing_ids = [
-            entity_id
-            for entity_id in (args.left_id.strip(), args.right_id.strip())
-            if entity_id not in entity_ids
-        ]
-        if missing_ids:
-            missing = "、".join(f"“{entity_id}”" for entity_id in missing_ids)
-            raise ValueError(
-                f"比较参数必须是图谱中已收录的明确实体 ID；未找到：{missing}。"
-                "请先运行 `medgraph evidence-graph [--input JSONL] --entity '实体名称' "
-                "--format markdown` 查看“匹配实体”及 ID，再选定 ID 重试。"
-            )
+        from evidence_graph.concept_paths import _match_entities
 
-        result = compare_entities(graph, args.left_id.strip(), args.right_id.strip())
+        resolved_queries = []
+        for side, query in (("左侧", args.left_id.strip()), ("右侧", args.right_id.strip())):
+            matched_ids = _match_entities(graph, query)
+            if not matched_ids:
+                raise ValueError(
+                    f"{side}查询“{query}”未匹配到图谱实体。请检查 ID、精确名称或别名；"
+                    "也可运行 `medgraph evidence-graph --entity '实体名称' --format markdown` 查看匹配实体。"
+                )
+            if len(matched_ids) > 1:
+                candidates = "、".join(f"`{entity_id}`" for entity_id in matched_ids)
+                raise ValueError(
+                    f"{side}查询“{query}”存在歧义，匹配到多个实体：{candidates}。"
+                    "请改用其中一个明确实体 ID 后重试。"
+                )
+            resolved_queries.append(query)
+
+        result = compare_entities(graph, *resolved_queries)
         content = render_comparison_markdown(result)
         if args.output is not None:
             args.output.write_text(content, encoding="utf-8")
@@ -881,7 +885,7 @@ def main(argv: list[str] | None = None) -> int:
     if argv and argv[0] == "compare-entities":
         parser = _ChineseArgumentParser(
             prog="evidence-graph compare-entities",
-            description="比较两个实体及其共享邻居和证据，输出 Markdown 报告。",
+            description="比较两个实体的一跳共享关联，逐项显示两侧关系类型、方向和已有来源依据。",
         )
         add_comparison_arguments(parser)
         args = parser.parse_args(argv[1:])

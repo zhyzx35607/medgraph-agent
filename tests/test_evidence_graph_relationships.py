@@ -620,6 +620,108 @@ def test_comparison_intersects_neighbor_ids_preserves_claim_direction_and_resolv
     assert "仅用于知识整理" in markdown
 
 
+def test_comparison_markdown_distinguishes_predicate_and_direction_for_shared_neighbors():
+    graph = EvidenceGraph(
+        sources=(
+            EvidenceSource(id="left-paper", version="v1", locator="left.md"),
+            EvidenceSource(id="right-paper", version="v1", locator="right.md"),
+        ),
+        entities=(
+            Entity(id="left", kind="concept", label="左实体", normalized_label="左实体"),
+            Entity(id="right", kind="concept", label="右实体", normalized_label="右实体"),
+            Entity(id="same", kind="concept", label="谓词同向同", normalized_label="谓词同向同"),
+            Entity(id="different-predicate", kind="concept", label="谓词异向同", normalized_label="谓词异向同"),
+            Entity(id="different-direction", kind="concept", label="谓词同向异", normalized_label="谓词同向异"),
+            Entity(id="different-both", kind="concept", label="谓词方向皆异", normalized_label="谓词方向皆异"),
+        ),
+        claims=(
+            Claim(
+                id="same-left", subject_id="left", predicate="共享谓词", object_id="same",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="left-paper", source_version="v1", start=0,
+                    end=len("左侧同向原文。"), text="左侧同向原文。",
+                ),),
+            ),
+            Claim(
+                id="same-right", subject_id="right", predicate="共享谓词", object_id="same",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="right-paper", source_version="v1", start=0,
+                    end=len("右侧同向原文。"), text="右侧同向原文。",
+                ),),
+            ),
+            Claim(
+                id="different-predicate-left", subject_id="left", predicate="左侧谓词", object_id="different-predicate",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="left-paper", source_version="v1", start=0,
+                    end=len("左侧异谓词。"), text="左侧异谓词。",
+                ),),
+            ),
+            Claim(
+                id="different-predicate-right", subject_id="right", predicate="右侧谓词", object_id="different-predicate",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="right-paper", source_version="v1", start=0,
+                    end=len("右侧异谓词。"), text="右侧异谓词。",
+                ),),
+            ),
+            Claim(
+                id="different-direction-left", subject_id="left", predicate="共享谓词", object_id="different-direction",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="left-paper", source_version="v1", start=0,
+                    end=len("左侧同谓词。"), text="左侧同谓词。",
+                ),),
+            ),
+            Claim(
+                id="different-direction-right", subject_id="different-direction", predicate="共享谓词", object_id="right",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="right-paper", source_version="v1", start=0,
+                    end=len("右侧反向原文。"), text="右侧反向原文。",
+                ),),
+            ),
+            Claim(
+                id="different-both-left", subject_id="left", predicate="左侧谓词", object_id="different-both",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="left-paper", source_version="v1", start=0,
+                    end=len("左侧皆异原文。"), text="左侧皆异原文。",
+                ),),
+            ),
+            Claim(
+                id="different-both-right", subject_id="different-both", predicate="右侧谓词", object_id="right",
+                polarity="supports", confidence=0.8,
+                provenance=(ProvenanceSpan(
+                    source_id="right-paper", source_version="v1", start=0,
+                    end=len("右侧皆异原文。"), text="右侧皆异原文。",
+                ),),
+            ),
+        ),
+    )
+
+    result = compare_entities(graph, "左实体", "右实体")
+    markdown = render_comparison_markdown(result)
+    comparison_rows = {
+        label: next(line for line in markdown.splitlines() if f"| {label}" in line)
+        for label in ("谓词同向同", "谓词异向同", "谓词同向异", "谓词方向皆异")
+    }
+
+    assert result.status == "ok"
+    assert comparison_rows["谓词同向同"].endswith("| 相同 | 同向 |")
+    assert comparison_rows["谓词异向同"].endswith("| 不同 | 同向 |")
+    assert comparison_rows["谓词同向异"].endswith("| 相同 | 反向 |")
+    assert comparison_rows["谓词方向皆异"].endswith("| 不同 | 反向 |")
+    assert "`左实体` (`left`) → `共享谓词` → `谓词同向同`" in markdown
+    assert "`右实体` (`right`) → `共享谓词` → `谓词同向同` (`same`)" in markdown
+    assert "`谓词同向异` (`different-direction`) → `共享谓词` → `右实体` (`right`)" in markdown
+    assert "left-paper" in markdown and "right-paper" in markdown
+    for excerpt in ("左侧同向原文。", "右侧同向原文。", "左侧异谓词。", "右侧异谓词。"):
+        assert excerpt in markdown
+
+
 def test_comparison_excludes_matched_centres_and_reports_empty_states():
     graph = EvidenceGraph(
         entities=(

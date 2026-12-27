@@ -15,4 +15,4 @@ medgraph concept-path "补水提醒计划" "日常功能改善" \
   --output concept-path.md
 ```
 
-在仓库根目录运行 `python scripts/smoke_medgraph_concept_path.py` 可验证上述路径和出处。查询参数见[根目录 README](../../README.md#概念路径查询)。
+在仓库根目录运行 `python scripts/smoke_medgraph_concept_path.py` 可验证上述路径和出处。查询参数见[根目录 README](../../README.md#双端点概念路径查询)。

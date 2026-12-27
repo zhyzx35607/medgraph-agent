@@ -51,6 +51,7 @@ def _read_jsonl(stream: Iterator[str]) -> Iterator[dict[str, object]]:
 
 def add_arguments(parser: argparse.ArgumentParser) -> None:
     """Share evidence graph arguments between both installed CLI entry points."""
+    parser.epilog = "结果保留关系方向、来源定位与原文片段；仅用于知识整理，不构成诊断、治疗或临床决策建议。"
     parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")
     parser.add_argument("--entity", help="按实体 ID、名称或别名展开关系；省略输入文件时查询内置医学图谱")
@@ -77,6 +78,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 
 def add_comparison_arguments(parser: argparse.ArgumentParser) -> None:
     """Add arguments for comparing two entities from a JSONL or built-in graph."""
+    parser.epilog = "结果保留关系方向、来源定位与原文片段；仅用于知识整理，不构成诊断、治疗或临床决策建议。"
     parser.add_argument("left_id", metavar="左侧实体查询", help="左侧实体的 ID、精确名称或别名")
     parser.add_argument("right_id", metavar="右侧实体查询", help="右侧实体的 ID、精确名称或别名")
     parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取")
@@ -102,6 +104,7 @@ def add_relation_source_comparison_arguments(parser: argparse.ArgumentParser) ->
 
 def add_concept_path_arguments(parser: argparse.ArgumentParser) -> None:
     """Add arguments for a cited, directed path between two concept queries."""
+    parser.epilog = "结果保留关系方向、来源定位与原文片段；仅用于知识整理，不构成诊断、治疗或临床决策建议。"
     parser.add_argument("start_query", metavar="起点查询", help="起点实体的 ID、名称或别名")
     parser.add_argument("end_query", metavar="终点查询", help="终点实体的 ID、名称或别名")
     parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取；默认为内置医学图谱")
@@ -128,6 +131,7 @@ def add_concept_path_arguments(parser: argparse.ArgumentParser) -> None:
 
 def add_relation_paths_arguments(parser: argparse.ArgumentParser) -> None:
     """Add arguments for listing directed relationship paths from one query."""
+    parser.epilog = "结果保留关系方向、来源定位与原文片段；仅用于知识整理，不构成诊断、治疗或临床决策建议。"
     parser.add_argument("start_query", metavar="起点查询", help="起点实体的 ID、名称或别名")
     parser.add_argument("input", nargs="?", help="JSONL 文件路径；使用 - 从标准输入读取；默认为内置医学图谱")
     parser.add_argument("--input", "-i", dest="input_option", help="JSONL 文件路径；使用 - 从标准输入读取")

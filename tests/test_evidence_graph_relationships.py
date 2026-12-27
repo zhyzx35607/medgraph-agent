@@ -912,6 +912,34 @@ def test_relation_source_comparison_exports_missing_source_and_empty_excerpt():
     assert "原文片段：未收录。" in markdown
 
 
+@pytest.mark.parametrize("module", ["evidence_graph.cli", "medgraph_agent.cli"])
+@pytest.mark.parametrize(
+    ("command", "description"),
+    [
+        ("evidence-graph", "展开关系并导出带出处的图谱"),
+        ("compare-entities", "两侧关系类型、方向和已有来源依据"),
+        ("concept-path", "两个概念之间的有向证据路径"),
+        ("relation-paths", "一个起点可达的有向关系路径"),
+    ],
+)
+def test_cli_help_preserves_direction_provenance_and_nonclinical_boundary(module, command, description):
+    arguments = () if module == "evidence_graph.cli" and command == "evidence-graph" else (command,)
+
+    result = _run_cli(*arguments, "--help", module=module)
+
+    assert result.returncode == 0, result.stderr
+    assert not result.stderr
+    assert description in result.stdout
+    for expected in (
+        "关系方向",
+        "来源定位",
+        "原文片段",
+        "仅用于知识整理",
+        "不构成诊断、治疗或临床决策建议",
+    ):
+        assert expected in result.stdout
+
+
 @pytest.mark.parametrize("depth", [0, 3])
 def test_expansion_rejects_unsupported_depth(graph, depth):
     with pytest.raises(ValueError):

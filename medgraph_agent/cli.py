@@ -278,7 +278,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="command", required=True, parser_class=_ChineseArgumentParser)
 
-    evidence_p = sub.add_parser("evidence-graph", help="查询内置医学实体或导入 JSONL，展开并导出带来源的关系图")
+    evidence_p = sub.add_parser(
+        "evidence-graph",
+        help="查询内置医学实体或导入 JSONL，展开并导出带来源的关系图",
+        description="查询内置实体或导入证据 JSONL，展开关系并导出带出处的图谱或 Markdown 资料。",
+    )
     add_evidence_graph_arguments(evidence_p)
 
     citation_list_p = sub.add_parser(
@@ -291,6 +295,7 @@ def main(argv: list[str] | None = None) -> int:
     compare_entities_p = sub.add_parser(
         "compare-entities",
         help="比较两个实体及其共享邻居和证据，输出 Markdown 报告",
+        description="比较两个实体的一跳共享关联，逐项显示两侧关系类型、方向和已有来源依据。",
     )
     add_comparison_arguments(compare_entities_p)
 
@@ -309,12 +314,14 @@ def main(argv: list[str] | None = None) -> int:
     concept_path_p = sub.add_parser(
         "concept-path",
         help="查询两个概念之间的有向证据路径，并保留每一跳的出处",
+        description="查询两个概念之间的有向证据路径，并保留每一跳的出处。",
     )
     add_concept_path_arguments(concept_path_p)
 
     relation_paths_p = sub.add_parser(
         "relation-paths",
         help="列出一个起点可达的有向关系路径，并保留每一跳的出处",
+        description="列出一个起点可达的有向关系路径，并保留每一跳的出处。",
     )
     add_relation_paths_arguments(relation_paths_p)
 
